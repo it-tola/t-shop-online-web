@@ -1,10 +1,10 @@
 <template>
-  <div class="p-4 animate-fade-in animation-delay-1700">
+  <div class="p-2 animate-fade-in animation-delay-1700">
 
     <!-- Header -->
     <div class="mb-6 flex flex-col sm:flex-row gap-2 justify-between items-start sm:items-center">
       <h1 class="font-semibold text-xl text-base-content">All Suppliers</h1>
-      <button class="btn btn-primary btn-sm gap-2" @click=" ModelForm ">
+      <button class="btn btn-success btn-sm gap-2 text-white" @click=" ModelForm ">
         <Plus :size=" 16 " /> Add Supplier
       </button>
     </div>
@@ -84,116 +84,108 @@
       </div>
     </div>
 
-    <div class="card bg-base-100 border border-base-200 shadow-sm" :class=" { hidden: isActiveForm } ">
-      <div class="hidden sm:block overflow-x-auto">
-        <table class="table">
-          <!-- head -->
-          <thead>
-            <tr>
-              <th>No</th>
-              <th>Supplier name</th>
-              <th>Supplier Gender</th>
-              <th>Supplier Phone</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            <!-- row 1 -->
-            <tr>
-              <th>1</th>
-              <td>Cy Ganderton</td>
-              <td>Male</td>
-              <td>012 345 678</td>
-              <td>Active</td>
-              <td>
-                <div class="flex items-center gap-2">
-                  <button class="btn btn-warning btn-sm gap-2 text-white" title="កែប្រែ">
-                    <SquarePen :size=" 14 " />
-                  </button>
-                  <button class="btn btn-error btn-sm gap-2 text-white" title="លុប">
-                    <Trash :size=" 14 " />
-                  </button>
-                </div>
-              </td>
-            </tr>
-            <!-- row 2 -->
-            <tr>
-              <th>2</th>
-              <td>Hart Hagerty</td>
-            </tr>
-            <!-- row 3 -->
-            <tr>
-              <th>3</th>
-              <td>Brice Swyre</td>
-              <td>Tax Accountant</td>
-              <td>Red</td>
-            </tr>
-          </tbody>
-        </table>
+    <div class="hidden sm:block overflow-x-auto">
+      <table class="table">
+        <!-- head -->
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Supplier name</th>
+            <th>Supplier Gender</th>
+            <th>Supplier Phone</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- row 1 -->
+          <tr>
+            <th>1</th>
+            <td>Cy Ganderton</td>
+            <td>Male</td>
+            <td>012 345 678</td>
+            <td>Active</td>
+            <td>
+              <div class="flex items-center gap-2 mt-2">
+                <button type="button"
+                  class="bg-success text-white px-2 py-1.5 rounded text-xs w-full hover:bg-success/80 transition-colors flex items-center justify-center cursor-pointer"
+                  aria-label="View">
+                  <Eye :size=" 13 " />
+                </button>
+                <button
+                  class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
+                  title="កែប្រែ">
+                  <SquarePen :size=" 13 " />
+                </button>
+                <button
+                  class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
+                  title="លុប">
+                  <Trash :size=" 13 " />
+                </button>
+              </div>
+            </td>
+          </tr>
+          <!-- row 2 -->
+          <tr>
+            <th>2</th>
+            <td>Hart Hagerty</td>
+          </tr>
+          <!-- row 3 -->
+          <tr>
+            <th>3</th>
+            <td>Brice Swyre</td>
+            <td>Tax Accountant</td>
+            <td>Red</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- mobile responsive -->
+    <div class="sm:hidden p-1 mt-5">
+      <div class="grid grid-cols-2 gap-2">
+        <div class=" bg-white rounded shadow p-2 border
+        border-gray-200 text-xs">
+          <div class="flex flex-col h-full">
+            <div class="space-y-0.5 grow">
+              <div class="truncate font-medium first-letter:uppercase">
+                Name </div>
+              <div class="text-gray-500 first-letter:uppercase">
+                Test</div>
+              <div class="text-gray-500">Test</div>
+              <div class="truncate text-gray-500">
+                <!-- <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full"
+                :class=" statusClass( row.status ) ">
+                <span class="w-1.5 h-1.5 rounded-full" :class=" statusDot( row.status ) "></span>
+                {{ row.status }}
+              </span> -->
+              </div>
+            </div>
+            <div class="flex items-center gap-2 mt-2">
+              <button
+                class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
+                title="កែប្រែ">
+                <SquarePen :size=" 13 " />
+              </button>
+              <button
+                class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
+                title="លុប">
+                <Trash :size=" 13 " />
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
-
-
-
-
     </div>
 
   </div>
-  <!-- mobile responsive -->
-  <div class="sm:hidden p-0 mt-0 mb-2">
-    <div class="grid grid-cols-2 gap-1">
-      <div class="bg-white rounded shadow p-2">
-
-        <div class="font-medium first-letter:uppercase mt-1">
-          Supplier Name : <span class="font-bold">John Doe Supplies</span>
-        </div>
-
-        <div class="text-gray-500 first-letter:uppercase flex flex-wrap gap-x-1 mt-1">
-          <span>Gender :</span>
-          <span class="text-gray-900">Male</span>
-        </div>
-
-        <div class="text-gray-500 first-letter:uppercase flex flex-wrap gap-x-1 mt-1">
-          <span>Phone :</span>
-          <span class="text-gray-900 break-all">+1234567890</span>
-        </div>
-
-        <div class="text-gray-500 first-letter:uppercase flex flex-wrap gap-x-1 mt-1">
-          <span>Status :</span>
-          <span class="text-gray-900">Active</span>
-        </div>
-
-        <div class="flex justify-between mt-1 space-x-1">
-          <button type="button"
-            class="bg-yellow-500 text-white px-1 py-0.5 rounded text-[10px] w-full flex items-center justify-center"
-            aria-label="Edit">
-            <SquarePen :size=" 16 " />
-          </button>
-          <button type="button"
-            class="bg-red-500 text-white px-1 py-0.5 rounded text-[10px] w-full flex items-center justify-center"
-            aria-label="Delete">
-            <Trash :size=" 16 " />
-          </button>
-        </div>
-
-      </div>
 
 
-      <!-- Add More card unchanged -->
-      <div
-        class="border-2 border-dashed border-slate-200 rounded-[2.5rem] bg-slate-50/40 flex flex-col items-center justify-center p-12 text-center group cursor-pointer hover:bg-white hover:border-slate-300 transition-colors">
-        <div class="bg-white p-5 rounded-2xl shadow-sm mb-4 group-hover:scale-110 transition-transform">
-          <Plus :size=" 32 " class="text-slate-400" />
-        </div>
-        <h4 class="font-bold text-slate-600 text-sm">Add More</h4>
-      </div>
-    </div>
-  </div>
 </template>
 
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
-import { Plus, CloudUpload, SquarePen, Trash, Info } from 'lucide-vue-next'
+import { Plus, CloudUpload, SquarePen, Trash, Info, Eye } from 'lucide-vue-next'
 import type { SupplierForm } from '../types/Supplier'
 
 type supplierForm = SupplierForm;
@@ -224,10 +216,6 @@ const errors = reactive<FormErrors>( {
   supplierPhone: '',
 } )
 
-function clearError ( field: keyof FormErrors )
-{
-  errors[ field ] = ''
-}
 
 function ModelForm ()
 {

@@ -1,22 +1,22 @@
 <template>
   <div class="space-y-6 animate-fade-in animation-delay-1400">
     <!-- Stat Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 ">
-      <StatCard v-for="(stat, i) in stats" :key="stat.label" :stat="stat" :delay="i * 80" />
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-5">
+      <StatCard v-for=" ( stat, i ) in stats " :key=" stat.label " :stat=" stat " :delay=" i * 80 " />
     </div>
 
     <!-- Chart + Countries -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 shadow p-5 mt-6 ">
       <div class="lg:col-span-2">
-        <SalesChart :data="salesData"/>
+        <SalesChart :data=" salesData " />
       </div>
       <div class="lg:col-span-1">
-        <TopCountries :countries="countries"/>
+        <TopCountries :countries=" countries " />
       </div>
     </div>
 
     <!-- Recent Purchases -->
-    <RecentPurchases :purchases="purchases"/>
+    <RecentPurchases :purchases=" purchases " />
   </div>
 </template>
 

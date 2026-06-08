@@ -66,7 +66,6 @@ export const useAuthStore = defineStore( "auth", {
       }
       catch ( err )
       {
-        console.warn( "[auth] Token refresh failed — logging out", err )
         this.logout()
         return null
       }

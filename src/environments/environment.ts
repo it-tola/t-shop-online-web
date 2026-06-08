@@ -22,10 +22,3 @@ export const env: Environment = {
 		( import.meta.env.VITE_REFRESH_TOKEN_URL as string ),
 	isProd: import.meta.env.PROD
 }
-
-// // ─── Dev-only sanity check ─────────────────────────────────────────────────────
-// if ( !env.isProd )
-// {
-//   console.log( "[env] apiBaseUrl       :", env.apiBaseUrl )
-//   console.log( "[env] refreshEndpoint  :", env.refreshTokenEndpoint )
-// }

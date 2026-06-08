@@ -6,7 +6,19 @@ const router = createRouter( {
 	routes: [
 		{
 			path: "/",
-			redirect: "/dashboard",
+			redirect: "/register",
+		},
+		{
+			path: "/register",
+			name: "register",
+			component: () => import( "../composables/RegisterAdminPage.vue" ),
+			meta: { hideLayout: true }
+		},
+		{
+			path: "/otp",
+			name: "otp",
+			component: () => import( "../composables/Otp.vue" ),
+			meta: { hideLayout: true }
 		},
 		{
 			path: "/dashboard",
@@ -36,18 +48,28 @@ const router = createRouter( {
 		{
 			path: "/brands",
 			name: "brands",
-			component: () => import( "../components/DashboardAdminPage.vue" ),
+			component: () => import( "../components/Brand.vue" ),
 		},
 		{
 			path: "/pricing",
 			name: "pricing",
 			component: () => import( "../components/DashboardAdminPage.vue" ),
 		},
+		// {
+		// 	path: "/reports",
+		// 	name: "reports",
+		// 	component: () => import( "../components/DashboardAdminPage.vue" ),
+		// },
 		{
-			path: "/reports",
-			name: "reports",
-			component: () => import( "../components/DashboardAdminPage.vue" ),
+			path: "/product",
+			name: "product",
+			component: () => import( "../components/ProductAdminPage.vue" )
 		},
+		{
+			path: '/reports',
+			name: 'reports',
+			component: () => import( "../components/ReportPage.vue" )
+		}
 	],
 } )
 

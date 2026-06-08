@@ -1,8 +1,7 @@
-export
-	interface SupplierForm
+export interface SupplierForm
 {
 	supplierName: string
-	supplierGender: string
+	supplierGender: String
 	supplierPhone: string
 	supplierAddress: string
 	supplierCity: string
