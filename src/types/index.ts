@@ -31,3 +31,11 @@ export interface Purchase
 	price: string
 	status: 'Paid' | 'Pending' | 'Cancelled'
 }
+
+
+export interface ErrorResponse
+{
+	message: string;
+	status: number;
+	error<T> (): any;
+}

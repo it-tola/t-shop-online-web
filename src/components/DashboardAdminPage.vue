@@ -1,20 +1,18 @@
 <template>
   <div class="space-y-6 animate-fade-in animation-delay-1400">
     <!-- Stat Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-5">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 px-2 pb-2">
       <StatCard v-for=" ( stat, i ) in stats " :key=" stat.label " :stat=" stat " :delay=" i * 80 " />
     </div>
-
     <!-- Chart + Countries -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 shadow p-5 mt-6 ">
-      <div class="lg:col-span-2">
-        <SalesChart :data=" salesData " />
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 px-2 pb-2 ">
+      <div class="lg:col-span-2 shadow p-2">
+        <SalesChart />
       </div>
-      <div class="lg:col-span-1">
+      <div class="lg:col-span-1 shadow p-2">
         <TopCountries :countries=" countries " />
       </div>
     </div>
-
     <!-- Recent Purchases -->
     <RecentPurchases :purchases=" purchases " />
   </div>
@@ -26,22 +24,12 @@ import SalesChart from '../components/SaleChart.vue'
 import TopCountries from '../components/TopCountries.vue'
 import RecentPurchases from '../components/RecentPurchases.vue'
 import { CircleDollarSign, DollarSign, Users } from 'lucide-vue-next';
-import type { StatCard as StatCardType, SalesDataPoint, CountrySale, Purchase } from '../types'
+import type { StatCard as StatCardType, CountrySale, Purchase } from '../types'
 
 const stats: StatCardType[] = [
   { label: 'Total Sales', value: '41,308', prefix: DollarSign, change: 15, icon: CircleDollarSign, trend: 'up' },
   { label: 'Total Revenue', value: '15,220', prefix: DollarSign, change: 12, icon: CircleDollarSign, trend: 'up' },
   { label: 'Total Visitors', value: '27,645', change: -10, icon: Users, trend: 'down' },
-]
-
-const salesData: SalesDataPoint[] = [
-  { day: 'Sat', value: 3200 },
-  { day: 'Sun', value: 7560 },
-  { day: 'Mon', value: 5100 },
-  { day: 'Tue', value: 9800 },
-  { day: 'Wed', value: 6400 },
-  { day: 'Thu', value: 11200 },
-  { day: 'Fri', value: 8700 },
 ]
 
 const countries: CountrySale[] = [

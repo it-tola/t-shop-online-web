@@ -1,139 +1,177 @@
 <template>
-  <div class="card animate-slide-up animate-fade-in animate-delay-1400 shadow">
-    <div class="flex items-center justify-between mb-6">
-      <h2 class="font-semibold text-slate-800 text-base">Sales Overview</h2>
-      <div class="flex items-center gap-1 bg-slate-50 rounded-xl p-1">
-        <button v-for=" tab in tabs " :key=" tab " @click="activeTab = tab"
-          class="px-3 py-1.5 text-xs font-medium rounded-lg transition-all duration-150"
-          :class=" activeTab === tab ? 'bg-white text-brand-600 shadow-sm' : 'text-slate-500 hover:text-slate-700' ">
-          {{ tab }}
-        </button>
-      </div>
+  <div class="flex items-center justify-between mb-4 ">
+    <div>
+      <!-- <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Market Cap</span> -->
+      <h2 class="text-3xl font-bold tracking-tight text-white mt-1">
+        $2.94B
+      </h2>
     </div>
-
-    <!-- SVG Chart -->
-    <div class="relative">
-      <svg :viewBox=" `0 0 ${ svgWidth } ${ svgHeight }` " class="w-full" preserveAspectRatio="none"
-        style="height: 180px">
-        <defs>
-          <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#6366f1" stop-opacity="0.15" />
-            <stop offset="100%" stop-color="#6366f1" stop-opacity="0" />
-          </linearGradient>
-        </defs>
-
-        <!-- Y-axis grid lines -->
-        <g>
-          <line v-for=" ( y, i ) in yGridLines " :key=" i " :x1=" padding.left " :y1=" y "
-            :x2=" svgWidth - padding.right " :y2=" y " stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4" />
-        </g>
-
-        <!-- Area fill -->
-        <path :d=" areaPath " fill="url(#areaGradient)" />
-
-        <!-- Line -->
-        <path :d=" linePath " fill="none" stroke="#6366f1" stroke-width="2.5" stroke-linecap="round"
-          stroke-linejoin="round" />
-
-        <!-- Tooltip dot -->
-        <g v-if=" tooltip " :transform=" `translate(${ tooltip.x }, ${ tooltip.y })` ">
-          <circle r="5" fill="white" stroke="#6366f1" stroke-width="2.5" />
-          <!-- Vertical dashed line -->
-          <line :x1=" 0 " :y1=" 0 " :x2=" 0 " :y2=" svgHeight - padding.bottom - tooltip.y " stroke="#6366f1"
-            stroke-width="1.5" stroke-dasharray="3,3" opacity="0.6" />
-        </g>
-
-        <!-- Hover areas -->
-        <rect v-for=" ( point, i ) in chartPoints " :key=" i " :x=" point.x - pointSpacing / 2 " y="0"
-          :width=" pointSpacing " :height=" svgHeight " fill="transparent" class="cursor-pointer"
-          @mouseenter="showTooltip( point )" @mouseleave="tooltip = null" />
+    <div
+      class="flex items-center space-x-1 text-sm font-medium text-emerald-500 bg-emerald-500/10 px-2.5 py-1 rounded-lg">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd"
+          d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z"
+          clip-rule="evenodd" />
       </svg>
-
-      <!-- Tooltip bubble -->
-      <div v-if=" tooltip "
-        class="absolute -top-8 transform -translate-x-1/2 bg-success/80 text-green-600 text-xs font-semibold px-2.5 py-1 rounded-lg pointer-events-none shadow-lg"
-        :style=" { left: `${ ( tooltip.x / svgWidth ) * 100 }%` } ">
-        {{ tooltip.value.toLocaleString() }}
-        <div class="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-brand-600"></div>
-      </div>
+      <span>+22.5%</span>
     </div>
+  </div>
 
-    <!-- X-axis labels -->
-    <div class="flex justify-between mt-2 px-2">
-      <span v-for=" d in days " :key=" d " class="text-xs text-slate-400 font-medium">{{ d }}</span>
+  <div class="h-[350px] w-full relative">
+    <Line :data=" chartData " :options=" chartOptions " />
+  </div>
+
+  <div class="mt-3 flex justify-between items-center text-xs text-gray-600">
+    <span>13 Jun, 2026</span>
+    <div class="flex items-center space-x-1 opacity-60">
+      <span class="font-bold tracking-tight text-white">CoinMarketCap</span>
+      <span class="text-[10px] bg-gray-700 text-gray-300 px-1 rounded">USD</span>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import type { SalesDataPoint } from '../types'
-
-const props = defineProps<{ data: SalesDataPoint[] }>()
-
-const svgWidth = 600
-const svgHeight = 200
-const padding = { top: 20, bottom: 20, left: 10, right: 10 }
-const tabs = [ 'Product View', 'Add To Cart', 'Purchase' ]
-const activeTab = ref( 'Product View' )
-
-const days = computed( () => props.data.map( d => d.day ) )
-const values = computed( () => props.data.map( d => d.value ) )
-const maxVal = computed( () => Math.max( ...values.value ) * 1.2 )
-const minVal = computed( () => 0 )
-
-const yGridLines = computed( () =>
+import { ref, onMounted } from 'vue'; // Added onMounted
+import { Line } from 'vue-chartjs';
+import
 {
-  const count = 4
-  return Array.from( { length: count }, ( _, i ) =>
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Filler,
+  type ScriptableContext
+} from 'chart.js';
+
+ChartJS.register( CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Filler );
+
+const labels = [
+  '13 Jun', '1:00 AM', '2:00 AM', '3:00 AM', '4:00 AM', '5:00 AM', '6:00 AM',
+  '7:00 AM', '8:00 AM', '9:00 AM', '10:00 AM', '11:00 AM', '12:00 PM',
+  '1:00 PM', '2:00 PM', '3:00 PM', '4:00 PM', '5:00 PM', '6:00 PM',
+  '7:00 PM', '8:00 PM', '9:00 PM', 'Now'
+];
+
+const prices = [
+  2.38, 2.35, 2.33, 2.34, 2.33, 2.32, 2.31, 2.32, 2.34, 2.35,
+  2.38, 2.36, 2.38, 2.43, 2.58, 2.60, 2.68, 2.68, 2.71, 2.75,
+  2.76, 2.85, 2.94
+];
+
+const chartData = ref<{
+  labels: string[];
+  datasets: any[];
+}>( {
+  labels: [],
+  datasets: []
+} );
+
+onMounted( () =>
+{
+  setTimeout( () =>
   {
-    return padding.top + ( ( svgHeight - padding.top - padding.bottom ) / ( count - 1 ) ) * i
-  } )
+    chartData.value = {
+      labels: labels,
+      datasets: [
+        {
+          label: 'Market Cap',
+          data: prices,
+          borderWidth: 3,
+          pointRadius: 0,
+          pointHoverRadius: 6,
+          pointHoverBackgroundColor: '#C900BD',
+          pointHoverBorderColor: '#ffffff',
+          pointHoverBorderWidth: 2,
+          tension: 0.4,
+          fill: false,
+
+          borderColor: ( context: ScriptableContext<'line'> ) =>
+          {
+            const chart = context.chart;
+            const { ctx, chartArea } = chart;
+            if ( !chartArea ) return '#0B84CE';
+
+            const gradient = ctx.createLinearGradient( chartArea.left, 0, chartArea.right, 0 );
+            gradient.addColorStop( 0, '#0B84CE' );
+            gradient.addColorStop( 0.2, '#224CD1' );
+            gradient.addColorStop( 0.4, '#3A11C7' );
+            gradient.addColorStop( 0.6, '#7107C6' );
+            gradient.addColorStop( 0.8, '#C900BD' );
+            gradient.addColorStop( 1, '#D80155' );
+            return gradient;
+          },
+        },
+      ],
+    };
+  }, 50 );
+} );
+
+// 2. Update chartOptions — replace your animations block
+const chartOptions = ref( {
+  responsive: true,
+  maintainAspectRatio: false,
+
+  // Remove the old animations.tension block
+  animation: {
+    duration: 1200,
+    easing: 'easeInOutCubic' as const,
+    onProgress ( ctx: { currentStep: number; numSteps: number } )
+    {
+      const progress = ctx.currentStep / ctx.numSteps
+        // Drive the clip plugin's progress value
+        ; ( ctx as any ).chart.options.plugins.clipReveal.progress = progress
+    },
+    onComplete ( ctx: { currentStep: number; numSteps: number } )
+    {
+      ; ( ctx as any ).chart.options.plugins.clipReveal.progress = 1
+    },
+  },
+
+  plugins: {
+    clipReveal: { progress: 0 }, // ← starts hidden, animates to 1
+    legend: { display: false },
+    tooltip: {
+      mode: 'index' as const,
+      intersect: false,
+      backgroundColor: '#171924',
+      titleColor: '#a1a7bb',
+      bodyColor: '#fff',
+      borderColor: '#222531',
+      borderWidth: 1,
+      padding: 10,
+      displayColors: false,
+      callbacks: {
+        label: ( context: any ) => `$${ context.raw.toFixed( 2 ) }B`,
+      },
+    },
+  },
+
+  scales: {
+    x: {
+      grid: { display: false },
+      ticks: {
+        color: '#64748b',
+        font: { size: 11 },
+        maxRotation: 0,
+        autoSkip: true,
+        maxTicksLimit: 8,
+      },
+    },
+    y: {
+      position: 'right' as const,
+      min: 2.00,
+      max: 4.00,
+      grid: { color: 'rgba(255, 255, 255, 0.04)' },
+      ticks: {
+        color: '#64748b',
+        font: { size: 11 },
+        stepSize: 0.25,
+        callback: ( value: any ) => `${ value.toFixed( 2 ) }B`,
+      },
+    },
+  },
 } )
-
-const chartWidth = computed( () => svgWidth - padding.left - padding.right )
-const chartHeight = computed( () => svgHeight - padding.top - padding.bottom )
-const pointSpacing = computed( () => chartWidth.value / ( props.data.length - 1 ) )
-
-const chartPoints = computed( () =>
-  props.data.map( ( d, i ) => ( {
-    x: padding.left + i * pointSpacing.value,
-    y: padding.top + chartHeight.value - ( ( d.value - minVal.value ) / ( maxVal.value - minVal.value ) ) * chartHeight.value,
-    value: d.value,
-  } ) )
-)
-
-const linePath = computed( () =>
-{
-  const pts = chartPoints.value
-  if ( !pts.length ) return ''
-  const cp = ( a: { x: number; y: number }, b: { x: number; y: number } ) => ( {
-    x: ( a.x + b.x ) / 2,
-    y: ( a.y + b.y ) / 2,
-  } )
-  let d = `M ${ pts[ 0 ].x } ${ pts[ 0 ].y }`
-  for ( let i = 0; i < pts.length - 1; i++ )
-  {
-    const mid = cp( pts[ i ], pts[ i + 1 ] )
-    d += ` Q ${ pts[ i ].x } ${ pts[ i ].y } ${ mid.x } ${ mid.y }`
-  }
-  d += ` T ${ pts[ pts.length - 1 ].x } ${ pts[ pts.length - 1 ].y }`
-  return d
-} )
-
-const areaPath = computed( () =>
-{
-  const pts = chartPoints.value
-  if ( !pts.length ) return ''
-  const bottom = svgHeight - padding.bottom
-  return `${ linePath.value } L ${ pts[ pts.length - 1 ].x } ${ bottom } L ${ pts[ 0 ].x } ${ bottom } Z`
-} )
-
-interface TooltipState { x: number; y: number; value: number }
-const tooltip = ref<TooltipState | null>( null )
-
-function showTooltip ( point: { x: number; y: number; value: number } )
-{
-  tooltip.value = { x: point.x, y: point.y, value: point.value }
-}
 </script>

@@ -1,15 +1,30 @@
-<script setup lang="ts"></script>
-
 <template>
-<main class="grid min-h-full place-items-center bg-gray-900 px-6 py-24 sm:py-32 lg:px-8">
-  <div class="text-center">
-    <p class="text-base font-semibold text-indigo-400">404</p>
-    <h1 class="mt-4 text-5xl font-semibold tracking-tight text-balance text-white sm:text-7xl">Page not found</h1>
-    <p class="mt-6 text-lg font-medium text-pretty text-gray-400 sm:text-xl/8">Sorry, we couldn’t find the page you’re looking for.</p>
-    <div class="mt-10 flex items-center justify-center gap-x-6">
-      <a href="#" class="rounded-md bg-indigo-500 px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500">Go back home</a>
-      <a href="#" class="text-sm font-semibold text-white">Contact support <span aria-hidden="true">&rarr;</span></a>
+  <div class="w-full h-screen flex flex-col items-center justify-center">
+    <svg class="w-1/2 md:w-1/3 lg:w-1/4 text-blue-600" xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 860.13137 571.14799">
+      <!-- paste the full SVG path contents from the original component here -->
+    </svg>
+
+    <div class="flex flex-col items-center justify-center">
+      <p class="text-3xl md:text-4xl lg:text-5xl text-gray-800 mt-12">
+        Page Not Found
+      </p>
+      <p class="md:text-lg lg:text-xl text-gray-600 mt-8">
+        Sorry, the page you are looking for could not be found.
+      </p>
+      <RouterLink to="/" class="flex items-center space-x-2 bg-blue-600 hover:bg-blue-700 text-gray-100 px-4 py-2 mt-12 rounded transition
+        duration-150" title="Return Home">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd"
+            d="M9.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L7.414 9H15a1 1 0 110 2H7.414l2.293 2.293a1 1 0 010 1.414z"
+            clip-rule="evenodd" />
+        </svg>
+        <span>Return Home</span>
+      </RouterLink>
     </div>
   </div>
-</main>
 </template>
+
+<script setup lang="ts">
+// No props needed — this is a static page component
+</script>

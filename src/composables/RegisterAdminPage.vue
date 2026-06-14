@@ -8,35 +8,55 @@
 					<h2 class="title">Sign in</h2>
 					<div class="input-field">
 						<i>📧</i>
-						<input type="email" placeholder="Email" />
+						<input v-model=" loginForm.phoneNumber " type="text" placeholder="Phone Number" />
 					</div>
 					<div class="input-field">
 						<i>🔒</i>
-						<input type="password" placeholder="Password" />
+						<input v-model=" loginForm.password " type="password" placeholder="Password" />
 					</div>
-					<input type="submit" value="Login" class="btn solid" />
+					<button type="button" class="btn solid" @click="handleLogin()">Login</button>
 					<p class="social-text">Or sign in with social platforms</p>
 					<div class="social-media">
 						<SocialIcons />
 					</div>
+
 				</form>
 
 				<!-- Sign Up -->
 				<form class="sign-up-form">
 					<h2 class="title">Sign up</h2>
+					<div class="flex gap-2">
+						<div class="input-field">
+							<i>📧</i>
+							<input type="text" v-model=" registerForm.firstName " placeholder="First name" />
+						</div>
+						<div class="input-field">
+							<i>📧</i>
+							<input type="text" v-model=" registerForm.lastName " placeholder="Last name" />
+						</div>
+					</div>
 					<div class="input-field">
-						<i>👤</i>
-						<input type="text" placeholder="Username" />
+						<i></i>
+						<select name="gender" id="gender" v-model=" registerForm.gender " class="no-border">
+							<option value="">Gender</option>
+							<option value="0">Male</option>
+							<option value="1">Female</option>
+						</select>
+					</div>
+					<div class="input-field">
+						<i>📞</i>
+						<input type="text" v-model=" registerForm.phoneNumber " placeholder="Phone Number" />
 					</div>
 					<div class="input-field">
 						<i>📧</i>
-						<input type="email" placeholder="Email" />
+						<input type="email" v-model=" registerForm.email " placeholder="Email" />
 					</div>
+
 					<div class="input-field">
 						<i>🔒</i>
-						<input type="password" placeholder="Password" />
+						<input type="password" v-model=" registerForm.password " placeholder="Password" />
 					</div>
-					<input type="submit" value="Sign up" class="btn" />
+					<input type="submit" @click="handleRegister()" value="Sign up" class="btn" />
 					<p class="social-text">Or sign up with social platforms</p>
 					<div class="social-media">
 						<SocialIcons />
@@ -64,27 +84,172 @@
 			</div>
 		</div>
 	</div>
+
+	<!-- custome message error -->
+	<!-- <div v-if=" errorMessage " class="toast toast-top toast-end bg-red-500 z-[999999999]">
+		<div class="alert alert-error">
+			<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 shrink-0 stroke-current" fill="none"
+				viewBox="0 0 24 24">
+				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+					d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+			</svg>
+			<span>{{ errorMessage }}</span>
+
+		</div>
+	</div> -->
+
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
 import SocialIcons from './SocialIcons.vue';
-
+import Swal from 'sweetalert2';
+import { useRouter } from 'vue-router';
+import { useAuthStore } from '../stores/auth.store';
+import { login, register } from '../services/authService'
+import type { LoginRequest } from '../types/auth.ts';
+import type { RegisterRequest } from '../types/auth.ts';
 const isSignUp = ref<boolean>( false )
+const errorMessage = ref<string | null>( null )
+const registerForm = ref<RegisterRequest>( {
+	firstName: "",
+	lastName: "",
+	gender: 0,
+	phoneNumber: "",
+	email: "",
+	password: "",
+	role: ""
+}
+)
+
+const handleRegister = async () =>
+{
+	try
+	{
+		await register( registerForm.value )
+
+	} catch ( error: any )
+	{
+		Swal.mixin( {
+
+			toast: true,
+
+			position: "top-end",
+
+			showConfirmButton: false,
+
+			timer: 3000,
+
+			timerProgressBar: true,
+
+			didOpen: ( toast ) =>
+			{
+
+				toast.onmouseenter = Swal.stopTimer;
+
+				toast.onmouseleave = Swal.resumeTimer;
+
+			}
+
+		} ).fire( {
+
+			icon: "error",
+
+			title: error.message
+
+		} );
+		errorMessage.value = error.message
+		useAuthStore().logout()
+	}
+}
+
+const loginForm = ref<LoginRequest>( {
+	phoneNumber: "",
+	password: ""
+} )
+
+const router = useRouter()
+const handleLogin = async () =>
+{
+	try
+	{
+		const data = await login( loginForm.value )
+		{
+			Swal.mixin( {
+
+				toast: true,
+
+				position: "top-end",
+
+				showConfirmButton: false,
+
+				timer: 3000,
+
+				timerProgressBar: true,
+
+				didOpen: ( toast ) =>
+				{
+
+					toast.onmouseenter = Swal.stopTimer;
+
+					toast.onmouseleave = Swal.resumeTimer;
+
+				}
+
+			} ).fire( {
+
+				icon: "success",
+
+				title: data.message
+			} );
+
+			if ( data.data.role === "ROLE_USER" )
+				router.push( "/" )
+			else
+				router.push( "/dashboard" )
+		}
+	} catch ( error: any )
+	{
+		Swal.mixin( {
+
+			toast: true,
+
+			position: "top-end",
+
+			showConfirmButton: false,
+
+			timer: 3000,
+
+			timerProgressBar: true,
+
+			didOpen: ( toast ) =>
+			{
+
+				toast.onmouseenter = Swal.stopTimer;
+
+				toast.onmouseleave = Swal.resumeTimer;
+
+			}
+
+		} ).fire( {
+
+			icon: "error",
+
+			title: error.message
+
+		} );
+		errorMessage.value = error.message
+		useAuthStore().logout()
+	}
+}
 </script>
 
 <style scoped>
-* {
-	margin: 0;
-	padding: 0;
-	box-sizing: border-box;
-}
-
 .container {
 	position: relative;
 	width: 100%;
 	max-width: 900px;
-	height: 550px;
+	height: 750px;
 	background: white;
 	border-radius: 20px;
 	box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
@@ -151,6 +316,21 @@ form.sign-in-form {
 	padding: 0 0.4rem;
 	position: relative;
 	transition: 0.3s;
+}
+
+.no-border {
+	border: none;
+	outline: none;
+	background: transparent;
+	width: 100%;
+	font-size: 1rem;
+	color: #333;
+	appearance: none;
+	/* removes default browser style */
+}
+
+.no-border:focus {
+	outline: none;
 }
 
 .input-field:focus-within {
@@ -411,6 +591,14 @@ form.sign-in-form {
 		width: 110px;
 		height: 35px;
 		font-size: 0.7rem;
+	}
+
+	.no-border {
+		border: none;
+		outline: none;
+		/* Removes the focus outline */
+		background: transparent;
+		/* Optional */
 	}
 
 	.container::before {

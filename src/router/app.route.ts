@@ -1,100 +1,146 @@
-import { createRouter, createWebHistory } from "vue-router"
-import { useAuthStore } from "../stores/auth.store"
+import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '../stores/auth.store'
 
 const router = createRouter( {
 	history: createWebHistory(),
 	routes: [
 		{
-			path: "/",
-			redirect: "/register",
+			path: '/',
+			name: 'default',
+			component: () => import( '../views/defaultPageUser.vue' ),
+			meta: { hideLayout: true },
+			children: [
+				{
+					path: '',
+					redirect: '/inventory'
+				},
+				{
+					path: 'inventory',
+					name: 'user-inventory',
+					component: () => import( '../views/UserInventory.vue' ),
+				},
+				{
+					path: 'orders',
+					name: 'user-orders',
+					component: () => import( '../views/UserOrders.vue' ),
+					meta: { requiresAuth: true },
+				},
+				{
+					path: 'prices',
+					name: 'user-prices',
+					component: () => import( '../views/UserPrices.vue' ),
+				},
+				{
+					path: 'user-suppliers',
+					name: 'user-suppliers',
+					component: () => import( '../views/UserSuppliers.vue' ),
+				},
+				{
+					path: 'profile',
+					name: 'profile',
+					component: () => import( '../views/userProfilePage.vue' ),
+					meta: { requiresAuth: true },
+				},
+			],
 		},
 		{
-			path: "/register",
-			name: "register",
-			component: () => import( "../composables/RegisterAdminPage.vue" ),
-			meta: { hideLayout: true }
+			path: '/register',
+			name: 'register',
+			component: () => import( '../composables/RegisterAdminPage.vue' ),
+			meta: { hideLayout: true, requiresGuest: false },
 		},
 		{
-			path: "/otp",
-			name: "otp",
-			component: () => import( "../composables/Otp.vue" ),
-			meta: { hideLayout: true }
+			path: '/otp',
+			name: 'otp',
+			component: () => import( '../composables/Otp.vue' ),
+			meta: { hideLayout: true, requiresGuest: true },
 		},
 		{
-			path: "/dashboard",
-			name: "dashboard",
-			component: () => import( "../components/DashboardAdminPage.vue" ),
+			path: '/dashboard',
+			name: 'dashboard',
+			component: () => import( '../components/DashboardAdminPage.vue' ),
+			meta: { requiresAuth: true, role: 'ROLE_ADMIN' },
 		},
 		{
-			path: "/scan-barcode",
-			name: "scan-barcode",
-			component: () => import( "../components/BarCodeScanner.vue" ),
+			path: '/scan-barcode',
+			name: 'scan-barcode',
+			component: () => import( '../components/BarCodeScanner.vue' ),
+			meta: { requiresAuth: true },
 		},
 		{
-			path: "/products",
-			name: "products",
-			component: () => import( "../views/ProductsPage.vue" ),
+			path: '/products',
+			name: 'products',
+			component: () => import( '../components/ProductsPage.vue' ),
+			meta: { requiresAuth: true },
 		},
 		{
-			path: "/suppliers",
-			name: "suppliers",
-			component: () => import( "../components/SupplierControlPage.vue" ),
+			path: '/suppliers',
+			name: 'suppliers',
+			component: () => import( '../components/SupplierControlPage.vue' ),
+			meta: { requiresAuth: true },
 		},
 		{
-			path: "/categories",
-			name: "categories",
-			component: () => import( "../views/ViewPage.vue" ),
+			path: '/categories',
+			name: 'categories',
+			component: () => import( '../components/CategoryAdminPage.vue' ),
+			meta: { requiresAuth: true },
 		},
 		{
-			path: "/brands",
-			name: "brands",
-			component: () => import( "../components/Brand.vue" ),
+			path: '/brands',
+			name: 'brands',
+			component: () => import( '../components/Brand.vue' ),
+			meta: { requiresAuth: true },
 		},
 		{
-			path: "/pricing",
-			name: "pricing",
-			component: () => import( "../components/DashboardAdminPage.vue" ),
+			path: '/pricing',
+			name: 'pricing',
+			component: () => import( '../components/DashboardAdminPage.vue' ),
+			meta: { requiresAuth: true },
 		},
-		// {
-		// 	path: "/reports",
-		// 	name: "reports",
-		// 	component: () => import( "../components/DashboardAdminPage.vue" ),
-		// },
 		{
-			path: "/product",
-			name: "product",
-			component: () => import( "../components/ProductAdminPage.vue" )
+			path: '/products/create',
+			name: 'product-create',
+			component: () => import( '../components/ProductAdminPage.vue' ),
+			meta: { requiresAuth: true },
 		},
 		{
 			path: '/reports',
 			name: 'reports',
-			component: () => import( "../components/ReportPage.vue" )
-		}
+			component: () => import( '../components/ReportPage.vue' ),
+			meta: { requiresAuth: true },
+		},
+		{
+			path: '/403',
+			name: '403',
+			component: () => import( '../utils/PageNotFound.vue' ),
+			meta: { hideLayout: true },
+		},
+		{
+			path: '/user',
+			name: 'user',
+			component: () => import( '../components/User.vue' ),
+			meta: { requiresAuth: true, role: 'ROLE_ADMIN' },
+		},
 	],
 } )
 
-router.beforeEach( async ( to, _from, next ) =>
+router.beforeEach( ( to ) =>
 {
 	const auth = useAuthStore()
-
-	if ( !auth.isLoggedIn )
-	{
-		await auth.initAuth()
-	}
-
 	if ( to.meta.requiresAuth && !auth.isLoggedIn )
 	{
-		next( "/login" )
-		return
+		return { name: 'register' }
+	}
+
+	if ( to.meta.requiresGuest && auth.isLoggedIn )
+	{
+		return auth.isAdmin ? { name: 'dashboard' } : { path: '/' }
 	}
 
 	if ( to.meta.role && auth.role !== to.meta.role )
 	{
-		next( "/403" )
-		return
+		return { path: '/403' }
 	}
-
-	next()
 } )
 
 export default router

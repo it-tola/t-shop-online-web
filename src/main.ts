@@ -8,15 +8,13 @@ const app = createApp( App )
 const pinia = createPinia()
 
 app.use( pinia )
-app.use( router )
 
-// ─── Silent auth restore on page load ─────────────────────────────────────────
-// initAuth() attempts a silent token refresh using the httpOnly cookie.
-// If the cookie is valid → access token is loaded into memory.
-// If not → user stays logged out, no error is shown.
+// ✅ CRITICAL: restore session BEFORE installing the router.
+// The router's first beforeEach fires the moment app.use(router) is called.
+// If initAuth() runs after that, the store is still empty on the first
+// navigation and the guard redirects you to /register every time you refresh.
 const auth = useAuthStore()
-auth.initAuth().finally( () =>
-{
-  // Mount the app AFTER the auth check so the router guards have a token
-  app.mount( "#app" )
-} )
+auth.initAuth()   // synchronous — reads localStorage, no await needed
+
+app.use( router )
+app.mount( "#app" )

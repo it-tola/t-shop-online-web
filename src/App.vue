@@ -1,67 +1,119 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import Logo from "../src/assets/LogoStore.png"
-import { Menu, X, ChartColumnIncreasing, Barcode, Tag, LayoutGrid, Package, DollarSign, TrendingUp, Bell, Settings, Plus, User } from 'lucide-vue-next'
-
+import { Menu, X, ChartColumnIncreasing, ListCheck, Logs, Tag, LayoutGrid, Package, DollarSign, TrendingUp, Bell, Settings, User, Users, Search, ScanBarcode } from 'lucide-vue-next'
+import UserDropdown from "./composables/UserDropDown.vue"
+import type { UserStatus } from "@/types/UserDropDown.ts"
 const route = useRoute()
 const isSidebarOpen = ref( false )
+const openMenu = ref( null )
 
+const toggleMenu = ( label: any ) =>
+{
+  openMenu.value =
+    openMenu.value === label
+      ? null
+      : label
+}
+// const navItems = [
+//   { icon: ChartColumnIncreasing, label: 'Dashboard', route: '/dashboard' },
+//   { icon: Users, label: 'Users', route: '/user' },
+//   { icon: User, label: 'Suppliers', route: '/suppliers' },
+//   { icon: Tag, label: 'Brands', route: '/brands' },
+//   { icon: ListCheck, label: 'Products', route: '/product' },
+//   { icon: ScanBarcode, label: 'Scan Barcode', route: '/scan-barcode' },
+//   { icon: LayoutGrid, label: 'Categories', route: '/categories' },
+//   { icon: Package, label: 'Products', route: '/products' },
+//   { icon: DollarSign, label: 'Pricing', route: '/pricing' },
+//   { icon: TrendingUp, label: 'reports', route: '/reports' },
+// ]
 const navItems = [
-  { icon: ChartColumnIncreasing, label: 'Dashboard', route: '/dashboard' },
-  { icon: User, label: 'Suppliers', route: '/suppliers' },
-  { icon: Barcode, label: 'Products', route: '/product' },
-  { icon: Barcode, label: 'Scan Barcode', route: '/scan-barcode' },
-  { icon: Tag, label: 'Brands', route: '/brands' },
-  { icon: LayoutGrid, label: 'Categories', route: '/categories' },
-  { icon: Package, label: 'Products', route: '/products' },
-  { icon: DollarSign, label: 'Pricing', route: '/pricing' },
-  { icon: TrendingUp, label: 'reports', route: '/reports' },
+  { icon: ChartColumnIncreasing, label: 'ការគ្រប់គ្រងទូទៅ', route: '/dashboard' },
+  { icon: Users, label: 'ការគ្រប់គ្រងអ្នកប្រើប្រាស់', route: '/user' },
+  { icon: User, label: 'ការគ្រប់គ្រងអ្នកផ្គត់ផ្គង់', route: '/suppliers' },
+  { icon: Tag, label: 'ការគ្រប់គ្រងក្រុមហ៊ុន', route: '/brands' },
+
+  {
+    icon: Package,
+    label: 'ផលិតផល',
+    children: [
+      {
+        label: 'ការគ្រប់គ្រងប្រភេទផលិតផល',
+        route: '/categories'
+      },
+      {
+        label: 'ការគ្រប់គ្រងផលិតផល',
+        route: '/products/create'
+      },
+      {
+        label: 'ការនាំចូលផលិតផល',
+        route: '/products/import'
+      },
+      {
+        label: 'ការកំណត់តម្លៃផលិតផល',
+        route: '/products'
+      }
+    ]
+  },
+
+  { icon: ScanBarcode, label: 'ការស្កេនបាកូដនាំចូលផលិតផល', route: '/scan-barcode' },
+  { icon: LayoutGrid, label: 'ការបញ្ជាទិញពីអតិថិជន', route: '/categories' },
+  { icon: DollarSign, label: 'ការទូទាត់ប្រាក់', route: '/pricing' },
+  { icon: TrendingUp, label: 'ការរាយការណ៍', route: '/reports' },
+  { icon: Logs, label: 'រដ្ឋបាលប្រព័ន្ធ', route: '/audiit' }
+
 ]
+const status = ref<UserStatus>( "online" )
+
+function handleAction ( action: string )
+{
+  if ( action === "logout" )
+  {
+    console.log( "Logging out..." )
+    // router.push("/login")
+  }
+  console.log( "Action:", action )
+}
+
+function handleStatusChange ( newStatus: string )
+{
+  status.value = newStatus as UserStatus
+}
 </script>
 
 <template>
-  <!-- Render view without sidebar/header layout if hideLayout is true -->
-  <div v-if=" route.meta.hideLayout " class="min-h-screen w-full flex items-center justify-center bg-slate-100 p-4">
+  <div v-if=" route.meta.hideLayout " class="min-h-screen w-full flex items-center justify-center">
     <router-view></router-view>
   </div>
 
   <div v-else class="flex h-screen font-sans overflow-hidden">
-    <!-- Sidebar Backdrop for mobile -->
     <div v-if=" isSidebarOpen " @click="isSidebarOpen = false"
       class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 md:hidden transition-opacity duration-300"></div>
 
-    <!-- Sidebar -->
     <aside
-      class="fixed inset-y-0 left-0 z-50 w-60 bg-success text-success-content flex flex-col shrink-0 transition-transform duration-300 md:static md:translate-x-0"
+      class="fixed inset-y-0 left-0 z-50 w-60 bg-[#14A44D] text-success-content flex flex-col shrink-0 transition-transform duration-300 md:static md:translate-x-0"
       :class=" isSidebarOpen ? 'translate-x-0' : '-translate-x-full' ">
-      <!-- Logo + Close button -->
       <div class="px-2 py-2 flex items-center justify-between">
-        <router-link to="/dashboard" class="flex items-center gap-3 px-4 py-5 border-white/10 hover:cursor-pointer">
+        <router-link to="/dashboard" class="flex items-center gap-3 px-4 py-2 border-white/10 hover:cursor-pointer">
           <div class="w-12 h-12 shrink-0 rounded-full overflow-hidden object-cover">
             <img :src=" Logo " alt="Logo Store" style="width: 50px; height: 50px; object-fit: cover;">
           </div>
-
           <div class="overflow-hidden transition-all duration-300">
-            <p class="text-md truncate font-bold leading-tight">ហាងលក់ស្គីនខែ
-            </p>
-            <p class="text-sm truncate text-white font-bold leading-tight">Skin Care Store</p>
+            <h3 class="text-md truncate font-bold leading-tight animated-heading">
+              ហាងលក់ស្គីនខែ
+            </h3>
+            <h3 class="text-sm truncate text-neutral-50 font-bold leading-tight">Skin Care Store</h3>
           </div>
         </router-link>
-        <!-- <div>
-          <p class="text-sm font-semibold text-slate-800 leading-tight">Admin Control Panel</p>
-          <img src="" style="w-40" alt=""> -->
-        <!-- <p class="text-xs text-success-content mt-0.5">Management Portal</p> -->
-        <!-- </div> -->
-        <!-- Close button (Mobile only) -->
         <button @click="isSidebarOpen = false"
-          class="md:hidden p-1 text-slate-400 hover:text-success rounded-lg hover:bg-success/80 focus:outline-none transition-colors">
+          class="md:hidden p-1 text-neutral-50 hover:text-neutral-50 rounded-lg hover:bg-success/80 focus:outline-none transition-colors">
           <X class="w-5 h-5" />
         </button>
       </div>
 
       <!-- Nav -->
-      <nav class="flex-1 py-4 px-3 space-y-0.5 mt-6">
+      <!-- <nav class="flex-1 py-4 px-3 space-y-0.5 mt-6">
         <router-link v-for=" item in navItems " :key=" item.label " :to=" item.route " @click="isSidebarOpen = false"
           class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors" :class=" [
             route.path === item.route
@@ -71,23 +123,73 @@ const navItems = [
           <component :is=" item.icon " class="w-4 h-4 text-center" />
           {{ item.label }}
         </router-link>
+      </nav> -->
+
+      <nav class="flex-1 py-4 px-3 space-y-1 mt-2">
+        <template v-for=" item in navItems " :key=" item.label ">
+          <!-- Normal menu -->
+          <router-link v-if=" !item.children " :to=" item.route "
+            class="flex items-center gap-3 px-3 py-2 rounded-xl text-base transition" :class=" route.path === item.route
+              ? 'bg-gray-50 text-[#14A44D] font-medium'
+              : 'text-neutral-50 hover:bg-[#0f8a3f] hover:text-neutral-50' ">
+            <component :is=" item.icon " class="w-4 h-4 shrink-0" />
+
+            <span class="truncate">
+              {{ item.label }}
+            </span>
+          </router-link>
+          <!-- Parent menu -->
+          <div v-else>
+            <button @click="toggleMenu( item.label )"
+              class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-base text-neutral-50 transition">
+              <span class="flex items-center gap-3">
+                <component :is=" item.icon " class="w-4 h-4 text-neutral-50" />
+                {{ item.label }}
+              </span>
+              <svg class="w-4 h-4 transition-transform duration-200"
+                :class=" openMenu === item.label ? 'rotate-90' : '' " fill="none" stroke="currentColor"
+                viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+            <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1"
+              enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-150"
+              leave-from-class="opacity-100" leave-to-class="opacity-0">
+              <div v-if=" openMenu === item.label " class="ml-6 mt-1 space-y-1 border-l border-slate-200 pl-3">
+                <router-link v-for=" child in item.children " :key=" child.route " :to=" child.route "
+                  class="block px-3 py-2 rounded-lg text-sm transition truncate" :class=" route.path === child.route
+                    ? 'bg-gray-50 text-green-600 font-medium'
+                    : 'text-white hover:bg-[#0f8a3f] hover:text-white' ">
+                  {{ child.label }}
+                </router-link>
+              </div>
+            </Transition>
+          </div>
+        </template>
       </nav>
     </aside>
 
-    <!-- Main -->
     <div class="flex-1 flex flex-col overflow-hidden">
 
-      <!-- Top bar -->
       <header class="bg-white px-4 md:px-6 py-3 flex items-center gap-4 shrink-0">
-        <!-- Sidebar Toggle (Mobile only) -->
         <button @click="isSidebarOpen = true"
           class="md:hidden p-1.5 -ml-2 text-slate-500 hover:text-teal-600 hover:bg-slate-50 rounded-lg focus:outline-none transition-colors">
           <Menu class="w-5 h-5" />
         </button>
 
-        <div class="flex-1">
-          <input type="text" placeholder="ស្វែងរកផលិតផល..."
-            class="w-72 max-w-full px-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent" />
+        <div class="flex-1 hidden md:block">
+          <div class="relative w-72 max-w-full">
+            <Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input type="text" placeholder="ស្វែងរកផលិតផល..."
+              class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent" />
+          </div>
+        </div>
+
+        <!-- Mobile Search Icon -->
+        <div class="flex-1 flex justify-end">
+          <button class="md:hidden text-slate-400 hover:text-slate-600 transition-colors">
+            <Search class="w-5 h-5" />
+          </button>
         </div>
         <button class="relative text-slate-400 hover:text-slate-600 transition-colors cursor-pointer">
           <Bell class="w-5 h-5" />
@@ -96,20 +198,54 @@ const navItems = [
         <button class="text-slate-400 hover:text-slate-600 transition-colors cursor-pointer">
           <Settings class="w-5 h-5" />
         </button>
-        <button
-          class="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors shrink-0">
-          <Plus class="w-4 h-4" />
-          <span class="hidden sm:inline">បន្ថែមផលិតផល</span>
-          <span class="sm:hidden">+</span>
-        </button>
+        <UserDropdown :user=" {
+          name: 'Ayman Echakar',
+          username: '@aymanch-03',
+          avatar: Logo,
+          status,
+        } " :selected-status=" status " promo-discount="20% off" @action=" handleAction "
+          @status-change=" handleStatusChange " />
       </header>
 
-      <!-- Content -->
-      <main class="flex-1 overflow-y-auto px-0 lg:px-0 py-6 space-y-6 animate-fade-in">
+      <main class="flex-1 overflow-y-auto px-0 md:px-4 lg:px-0 py-6 space-y-6 animate-fade-in">
         <router-view></router-view>
       </main>
     </div>
   </div>
 </template>
 
-<style scoped></style>
+<style scoped>
+@keyframes rainbow-cycle {
+  0% {
+    color: #ff4e4e;
+  }
+
+  16% {
+    color: #ff9f1c;
+  }
+
+  33% {
+    color: #f9f871;
+  }
+
+  50% {
+    color: #2ec4b6;
+  }
+
+  66% {
+    color: #4361ee;
+  }
+
+  83% {
+    color: #c77dff;
+  }
+
+  100% {
+    color: #ff4e4e;
+  }
+}
+
+.animated-heading {
+  animation: rainbow-cycle 3s linear normal infinite;
+}
+</style>

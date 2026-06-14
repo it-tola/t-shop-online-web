@@ -2,9 +2,10 @@
 	<div class="p-4 animate-fade-in animation-delay-1700">
 
 		<!-- Header -->
-		<div class="mb-6 flex flex-col sm:flex-row gap-2 justify-between items-start sm:items-center">
-			<h1 class="text-xl text-base-content">All Suppliers</h1>
-			<button class="btn btn-success btn-sm gap-2 text-white" @click=" ModelForm ">
+		<div class="mb-6 flex flex-col-1 sm:flex-row gap-2 justify-between items-start sm:items-center">
+			<h1 class="text-xl text-base-content">All Products</h1>
+			<button class="btn bg-[#14A44D] text-white btn-sm gap-2 hover:bg-[#14A44D]/90 cursor-pointer"
+				@click=" ModelForm ">
 				<Plus :size=" 16 " /> Add Products
 			</button>
 		</div>
@@ -14,11 +15,11 @@
 			<div class="card-body p-6" :class=" { hidden: !isActiveForm } ">
 
 				<div class="flex items-center gap-2 mb-6 pb-4 border-b border-base-200">
-					<div class="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+					<div class="w-8 h-8 rounded-lg bg-[#14A44D]/10 text-[#14A44D] flex items-center justify-center">
 						<Info :size=" 16 " />
 					</div>
 					<div>
-						<p class="text-sm font-medium text-base-content">Supplier information</p>
+						<p class="text-sm font-medium text-base-content">Product information</p>
 						<p class="text-xs text-base-content/50">Fill in all required fields</p>
 					</div>
 				</div>
@@ -28,7 +29,7 @@
 
 						<!-- Product Name -->
 						<div class="form-control">
-							<label class="label pb-1"><span class="label-text text-sm font-medium">Supplier name <span
+							<label class="label pb-1"><span class="label-text text-sm font-medium">Product name <span
 										class="text-error">*</span></span></label>
 							<input v-model=" form.name " type="text" placeholder="e.g. John Smith"
 								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
@@ -57,7 +58,7 @@
 
 						<!-- category -->
 						<div class="form-control">
-							<label class="label pb-1"><span class="label-text text-sm font-medium">ctegory <span
+							<label class="label pb-1"><span class="label-text text-sm font-medium">category <span
 										class="text-error">*</span></span></label>
 							<select v-model=" form.categoryId "
 								class="select select-bordered select-sm focus:select-success w-full rounded-2xl"
@@ -98,7 +99,8 @@
 						<button type="button" class="btn btn-ghost btn-sm text-base-content/60" @click=" resetForm ">
 							Cancel
 						</button>
-						<button type="submit" class="btn btn-primary btn-sm gap-2">
+						<button type="submit"
+							class="btn bg-[#14A44D] text-white btn-sm gap-2 hover:bg-[#14A44D]/90 cursor-pointer">
 							<CloudUpload :size=" 14 " /> Save supplier
 						</button>
 					</div>
@@ -110,23 +112,63 @@
 				<table class="table">
 					<!-- head -->
 					<thead>
+
 						<tr>
 							<th>No</th>
-							<th>Supplier name</th>
-							<th>Supplier Gender</th>
-							<th>Supplier Phone</th>
+							<th>Product Name</th>
+							<th>thumbnail</th>
+							<th>Category</th>
+							<th>Brand</th>
+							<th>availableStock</th>
+							<th>SalePrice</th>
+							<th>discountPrice</th>
+							<th>colourNames</th>
+							<th>description</th>
 							<th>Status</th>
+							<th>Created At</th>
+							<th>Updated At</th>
 							<th>Action</th>
 						</tr>
 					</thead>
 					<tbody>
+						<tr v-if=" isLoading ">
+							<td colspan="6">
+								<CoreSpinLoader />
+							</td>
+						</tr>
+						<tr v-else-if=" productResponse.length === 0 ">
+							<td colspan="6" class="text-center py-8 text-base-content/50">
+								No data available
+							</td>
+						</tr>
 						<!-- row 1 -->
-						<tr>
-							<th>1</th>
-							<td>Cy Ganderton</td>
-							<td>Male</td>
-							<td>012 345 678</td>
-							<td>Active</td>
+						<tr v-else v-for=" ( item, index ) in productResponse " :key=" index ">
+							<td>{{ index + 1 }}</td>
+							<td>{{ item.name }}</td>
+							<td>{{ item.thumbnail || "NA" }}</td>
+							<td>{{ item.categoryName }}</td>
+							<td>{{ item.brandName }}</td>
+							<td>
+								<span
+									:class=" [ item.availableStock <= 10 ? 'text-red-500 font-semibold' : 'text-green-800' ] ">
+									{{ item.availableStock <= 10 ? "ស្តុកតិចជាង" : "ស្តកច្រើនជាង" }}​ {{
+										item.availableStock }}</span>
+							</td>
+							<td>{{ item.salePrice || "NA" }}</td>
+							<td>{{ item.discountPrice || "NA" }}</td>
+							<td>
+								<span v-for=" colour in item.colourNames " class="text-sm text-green-800">
+									​ {{ colour }}</span>
+							</td>
+							<td>{{ item.description }}</td>
+							<td>
+								<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+									:class=" { 'bg-green-100 text-green-800': item.isActive, 'bg-red-100 text-red-800': !item.isActive } ">
+									{{ item.isActive ? 'Active' : 'Inactive' }}
+								</span>
+							</td>
+							<td class="text-sm">{{ item.createdDate || "NA" }}</td>
+							<td>{{ item.updatedAt || "NA" }}</td>
 							<td>
 								<div class="flex items-center gap-2 mt-2">
 									<button
@@ -142,58 +184,54 @@
 								</div>
 							</td>
 						</tr>
-						<!-- row 2 -->
-						<tr>
-							<th>2</th>
-							<td>Hart Hagerty</td>
-						</tr>
-						<!-- row 3 -->
-						<tr>
-							<th>3</th>
-							<td>Brice Swyre</td>
-							<td>Tax Accountant</td>
-							<td>Red</td>
-						</tr>
 					</tbody>
 				</table>
 			</div>
-		</div>
 
-		<!-- mobile responsive -->
-		<div class="sm:hidden p-0 mt-0 mb-2">
-			<div class="grid grid-cols-2 gap-1">
-				<div class="bg-white rounded shadow p-2">
+			<!-- mobile responsive -->
+			<div class="sm:hidden p-0 mt-0 mb-2">
+				<div class="grid grid-cols-2 gap-1">
+					<div v-for=" product in productResponse " class="bg-white rounded shadow p-2">
+						<div class="font-sm first-letter:uppercase mt-1">
+							Productname :
+							<span class="font-bold">{{ product.name }}</span>
+						</div>
+						<div class="text-gray-500 first-letter:uppercase flex flex-wrap gap-x-1 mt-1">
+							CategoryName :
+							<span class="text-gray-900">{{ product.categoryName }}</span>
+						</div>
+						<div class="text-gray-500 first-letter:uppercase flex flex-wrap gap-x-1 mt-1">
+							description :
+							<span class="text-gray-900 break-all">{{ product.description }}</span>
+						</div>
+						<div class="text-gray-500 first-letter:uppercase">
+							<span
+								:class=" [ product.availableStock <= 10 ? 'text-red-500 font-semibold' : 'text-green-600' ] ">
+								{{ product.availableStock <= 10 ? "ស្តុកតិចជាង" : "ស្តកច្រើនជាង" }}​ {{
+									product.availableStock }}</span>
+						</div>
+						<div class="text-gray-500 first-letter:uppercase">
+							{{ product.salePrice }}</div>
+						<div class="text-gray-500 first-letter:uppercase flex flex-wrap gap-x-1 mt-1">
+							Status :
+							<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+								:class=" { 'bg-green-100 text-green-800': product.isActive, 'bg-red-100 text-red-800': !product.isActive } ">
+								{{ product.isActive ? 'Active' : 'Inactive' }}
+							</span>
+						</div>
 
-					<div class="font-medium first-letter:uppercase mt-1">
-						Supplier Name : <span class="font-bold">John Doe Supplies</span>
-					</div>
-
-					<div class="text-gray-500 first-letter:uppercase flex flex-wrap gap-x-1 mt-1">
-						<span>Gender :</span>
-						<span class="text-gray-900">Male</span>
-					</div>
-
-					<div class="text-gray-500 first-letter:uppercase flex flex-wrap gap-x-1 mt-1">
-						<span>Phone :</span>
-						<span class="text-gray-900 break-all">+1234567890</span>
-					</div>
-
-					<div class="text-gray-500 first-letter:uppercase flex flex-wrap gap-x-1 mt-1">
-						<span>Status :</span>
-						<span class="text-gray-900">Active</span>
-					</div>
-
-					<div class="flex items-center gap-2 mt-2">
-						<button
-							class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
-							title="កែប្រែ">
-							<SquarePen :size=" 13 " />
-						</button>
-						<button
-							class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
-							title="លុប">
-							<Trash :size=" 13 " />
-						</button>
+						<div class="flex items-center gap-2 mt-2">
+							<button
+								class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
+								title="កែប្រែ">
+								<SquarePen :size=" 13 " />
+							</button>
+							<button
+								class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
+								title="លុប">
+								<Trash :size=" 13 " />
+							</button>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -204,10 +242,15 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
 import { Plus, CloudUpload, SquarePen, Trash, Info } from 'lucide-vue-next'
-import type { ProductRequest } from '../types/Product';
-
+import type { ProductRequest, ProductReponse } from '../types/Product';
+import { retrievedProduct } from '../services/productService';
+import CoreSpinLoader from "../utils/CoreSpinLoader.vue"
+import type { ErrorResponse } from '../types';
+const errormessage = ref<ErrorResponse | null>( null )
 type productRequest = ProductRequest;
 const isActiveForm = ref( false );
+const productResponse = ref<ProductReponse[]>( [] );
+const isLoading = ref( false )
 
 interface FormErrors
 {
@@ -234,6 +277,32 @@ const errors = reactive<FormErrors>( {
 	description: '',
 } )
 
+const getData = async () =>
+{
+	isLoading.value = true;
+	try
+	{
+		const response = await retrievedProduct( 0, 5 );
+
+		productResponse.value.splice(
+			0,
+			productResponse.value.length,
+			...response.content
+		);
+		// console.log( productResponse )
+	} catch ( error: any )
+	{
+		errormessage.value = error.message;
+	} finally
+	{
+		setTimeout( () =>
+		{
+			isLoading.value = false
+		}, 1000 )
+	}
+};
+
+getData();
 
 function ModelForm ()
 {

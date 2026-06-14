@@ -13,40 +13,29 @@
 
     <!-- TABS -->
     <div class="flex gap-2">
-      <button
-        class="px-4 py-2 text-sm rounded border"
-        :class="tab === 'scanner' ? 'bg-black text-white' : 'bg-white text-gray-600'"
-        @click="tab = 'scanner'"
-      >
+      <button class="px-4 py-2 text-sm rounded border"
+        :class=" tab === 'scanner' ? 'bg-black text-white' : 'bg-white text-gray-600' " @click="tab = 'scanner'">
         Scanner
       </button>
 
-      <button
-        class="px-4 py-2 text-sm rounded border"
-        :class="tab === 'history' ? 'bg-black text-white' : 'bg-white text-gray-600'"
-        @click="tab = 'history'"
-      >
+      <button class="px-4 py-2 text-sm rounded border"
+        :class=" tab === 'history' ? 'bg-black text-white' : 'bg-white text-gray-600' " @click="tab = 'history'">
         History
       </button>
 
-      <button
-        class="px-4 py-2 text-sm rounded border"
-        :class="tab === 'api' ? 'bg-black text-white' : 'bg-white text-gray-600'"
-        @click="tab = 'api'"
-      >
+      <button class="px-4 py-2 text-sm rounded border"
+        :class=" tab === 'api' ? 'bg-black text-white' : 'bg-white text-gray-600' " @click="tab = 'api'">
         API
       </button>
     </div>
 
     <!-- SCANNER -->
-    <div v-if="tab === 'scanner'" class="space-y-4">
+    <div v-if=" tab === 'scanner' " class="space-y-4">
 
       <!-- CAMERA BOX -->
-      <div
-        class="relative h-44 flex items-center justify-center border-2 border-dashed rounded-lg overflow-hidden"
-        :class="cameraOn ? 'border-green-500' : 'border-gray-300'"
-      >
-        <div v-if="cameraOn" class="absolute inset-0">
+      <div class="relative h-44 flex items-center justify-center border-2 border-dashed rounded-lg overflow-hidden"
+        :class=" cameraOn ? 'border-green-500' : 'border-gray-300' ">
+        <div v-if=" cameraOn " class="absolute inset-0">
           <div class="absolute top-0 left-0 w-full h-1 bg-green-500 animate-pulse"></div>
         </div>
 
@@ -56,55 +45,40 @@
       </div>
 
       <!-- CAMERA BUTTON -->
-      <button
-        v-if="!cameraOn"
-        @click="startCamera"
-        class="w-full bg-green-600 text-white py-2 rounded hover:bg-green-700"
-      >
+      <button v-if=" !cameraOn " @click=" startCamera "
+        class="w-full bg-green-600 text-white py-2 rounded hover:bg-green-700">
         Start camera scan
       </button>
 
-      <button
-        v-else
-        @click="stopCamera"
-        class="w-full bg-red-600 text-white py-2 rounded hover:bg-red-700"
-      >
+      <button v-else @click=" stopCamera " class="w-full bg-red-600 text-white py-2 rounded hover:bg-red-700">
         Stop camera
       </button>
 
       <!-- MANUAL INPUT -->
       <div class="flex gap-2">
-        <input
-          v-model="barcodeInput"
-          placeholder="Enter barcode..."
-          class="flex-1 border rounded px-3 py-2 text-sm focus:outline-none focus:ring"
-        />
+        <input v-model=" barcodeInput " placeholder="Enter barcode..."
+          class="flex-1 border rounded px-3 py-2 text-sm focus:outline-none focus:ring" />
 
-        <button
-          @click="simulateScan"
-          class="bg-black text-white px-4 py-2 rounded text-sm"
-        >
+        <button @click=" simulateScan " class="bg-black text-white px-4 py-2 rounded text-sm">
           <ScanLine />
         </button>
       </div>
 
       <!-- RESULT -->
-      <div v-if="result" class="border rounded-lg overflow-hidden">
+      <div v-if=" result " class="border rounded-lg overflow-hidden">
 
         <div class="flex items-center justify-between p-3 border-b">
           <div class="text-sm font-medium">
             {{ result.found ? result.product.name : 'Not found' }}
           </div>
 
-          <span
-            class="text-xs px-2 py-1 rounded-full"
-            :class="result.found ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'"
-          >
+          <span class="text-xs px-2 py-1 rounded-full"
+            :class=" result.found ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' ">
             {{ result.found ? 'Found' : 'Not found' }}
           </span>
         </div>
 
-        <div v-if="result.found" class="grid grid-cols-2 text-sm">
+        <div v-if=" result.found " class="grid grid-cols-2 text-sm">
           <div class="p-3 border-r border-b">
             <p class="text-gray-400 text-xs">Barcode</p>
             <p>{{ result.code }}</p>
@@ -129,16 +103,12 @@
     </div>
 
     <!-- HISTORY -->
-    <div v-if="tab === 'history'" class="border rounded-lg p-3 space-y-2">
-      <div v-if="history.length === 0" class="text-sm text-gray-400 text-center py-4">
+    <div v-if=" tab === 'history' " class="border rounded-lg p-3 space-y-2">
+      <div v-if=" history.length === 0 " class="text-sm text-gray-400 text-center py-4">
         No scans yet
       </div>
 
-      <div
-        v-for="(h, i) in history"
-        :key="i"
-        class="flex items-center justify-between text-sm border-b pb-2"
-      >
+      <div v-for=" ( h, i ) in history " :key=" i " class="flex items-center justify-between text-sm border-b pb-2">
         <div>
           <p class="font-medium">{{ h.name }}</p>
           <p class="text-xs text-gray-400">{{ h.code }}</p>
@@ -149,7 +119,7 @@
     </div>
 
     <!-- API -->
-    <div v-if="tab === 'api'" class="border rounded-lg p-3 text-sm space-y-2">
+    <div v-if=" tab === 'api' " class="border rounded-lg p-3 text-sm space-y-2">
       <p class="font-semibold">Spring Boot APIs</p>
       <p><span class="text-green-600">GET</span> /api/products/scan/{barcode}</p>
       <p><span class="text-blue-600">POST</span> /api/products</p>
@@ -159,7 +129,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup="ts">
 import { ref } from "vue";
 import { ScanLine } from "lucide-vue-next"
 const tab = ref("scanner");

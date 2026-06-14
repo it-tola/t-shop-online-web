@@ -9,15 +9,26 @@
     }
   ],
   "compilerOptions": {
-    // "ignoreDeprecations": "6.0",
-    "baseUrl": ".",
+    "ignoreDeprecations": "5.0",
+    "moduleResolution": "bundler",
     "types": [
-      "zxing/browser"
+      "vite/client",
+      "zxing/browser",
+      "vue-router"
     ],
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "vue-router": [
+        "node_modules/vue-router/dist/vue-router.esm-bundler.js"
       ]
     }
-  }
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.d.ts",
+    "src/**/*.vue",
+    "env.d.ts"
+  ]
 }

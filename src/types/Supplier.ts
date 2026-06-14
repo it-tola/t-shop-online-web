@@ -10,3 +10,28 @@ export interface SupplierForm
 	supplierCountry: string
 	supplierStatus: 'active' | 'inactive'
 }
+
+export interface SupplierReponse
+{
+	id: string;
+	supplierName: string;
+	supplierGender: number;
+	supplierPhoneNumber: string;
+	isActive: boolean;
+	createdAt: Date;
+	updatedAt: Date;
+}
+
+export interface SupplierRequest
+{
+	supplierName: string;
+	supplierGender: number;
+	supplierPhone: string;
+}
+
+export interface FormErrors
+{
+	supplierName: string
+	supplierGender: string
+	supplierPhone: string
+}

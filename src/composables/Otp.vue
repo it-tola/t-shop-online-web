@@ -18,8 +18,9 @@
 			</div>
 			<h1 class="text-2xl font-semibold text-white mb-3">Enter verification code</h1>
 			<p class="text-white/70 text-sm leading-relaxed">
-				We emailed you a verification code to<br />
-				<span class="text-white">jamescarter@gmail.com</span>
+				We Phoned you a verification code to<br />
+				<!-- <span class="text-white">jamescarter@gmail.com</span> -->
+				<span class="text-white">{{ authStore.user?.phoneNumber }}</span>
 			</p>
 		</div>
 
@@ -74,11 +75,16 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-
+import { useRouter } from 'vue-router'
+import Swal from 'sweetalert2'
+import { useAuthStore } from '../stores/auth.store'
+import { sendOtp, verifyOtp } from '../services/authService'
+import type { VerifyOtpRequest } from '../types/auth'
 const otp = ref<string[]>( [ '', '', '', '', '', '' ] )
 const isLoading = ref<boolean>( false )
 const inputRefs: ( HTMLInputElement | null )[] = []
-
+const router = useRouter()
+const authStore = useAuthStore()
 function setInputRef ( el: HTMLInputElement | null, index: number ): void
 {
 	inputRefs[ index ] = el
@@ -103,20 +109,76 @@ function handleKeyDown ( index: number, e: KeyboardEvent ): void
 	}
 }
 
+const verifyOtpRequest = ref<VerifyOtpRequest>(
+	{
+		phoneNumber: authStore.user?.phoneNumber || '',
+		code: ''
+	}
+)
+
 async function handleVerify (): Promise<void>
 {
-	const code = otp.value.join( '' )
-	if ( code.length !== 6 ) return
-	isLoading.value = true
-	await new Promise( ( resolve ) => setTimeout( resolve, 2000 ) )
-	isLoading.value = false
-	console.log( 'OTP verified:', code )
-}
+	verifyOtpRequest.value.code = otp.value.join( '' )
 
+	if ( verifyOtpRequest.value.code.length !== 6 ) return
+	isLoading.value = true
+	try
+	{
+
+		const data = await verifyOtp( verifyOtpRequest.value.phoneNumber, verifyOtpRequest.value.code )
+		Swal.mixin( {
+			toast: true,
+			position: "top-end",
+			showConfirmButton: false,
+			timer: 3000,
+			timerProgressBar: true,
+			didOpen: ( toast ) =>
+			{
+				toast.onmouseenter = Swal.stopTimer;
+				toast.onmouseleave = Swal.resumeTimer;
+			}
+		} ).fire( {
+			icon: "success",
+			title: data
+		} );
+		if ( data ) router.push( "/dashboard" )
+		isLoading.value = false
+	} catch ( error: any )
+	{
+		Swal.mixin( {
+			toast: true,
+			position: "top-end",
+			showConfirmButton: false,
+			timer: 3000,
+			timerProgressBar: true,
+			didOpen: ( toast ) =>
+			{
+				toast.onmouseenter = Swal.stopTimer;
+				toast.onmouseleave = Swal.resumeTimer;
+			}
+		} ).fire( {
+			icon: "error",
+			title: error.message
+		} );
+	}
+}
 function handleResend (): void
 {
-	otp.value = [ '', '', '', '' ]
+	otp.value = [ '', '', '', '', '', '' ]
 	inputRefs[ 0 ]?.focus()
-	console.log( 'Resending OTP…' )
+}
+
+const handleSendOtp = async () =>
+{
+	try
+	{
+		// const data = await sendOtp( useAuthStore.user?.phoneNumber! )
+		// if ( data ) router.push( "/dashboard" )
+	} catch ( error: any )
+	{
+		alert( error.message )
+		useAuthStore().logout()
+		router.push( "/register" )
+	}
 }
 </script>

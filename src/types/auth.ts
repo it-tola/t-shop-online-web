@@ -1,15 +1,46 @@
-import type { User } from "./user";
+import type { UserRole } from "./user"
+
+export interface SingleResponse<T>
+{
+  data: T
+  message?: string
+  success: boolean
+}
 
 export interface AuthResponse
 {
-  /** Short-lived JWT access token — kept in memory only */
-  accessToken: string;
-  /** Long-lived refresh token — stored in httpOnly cookie by server */
-  refreshToken?: string;
-  user: User;
+  userId: string
+  firstName: string
+  lastName: string
+  email: string
+  phoneNumber: string
+  gender: number;
+  role: UserRole
+  isOtpVerified: boolean
+  accessToken: string
+  refreshToken?: string
 }
 
-export interface RefreshResponse
+
+export interface LoginRequest
 {
-  accessToken: string;
+  phoneNumber: string
+  password: string
+}
+
+export interface RegisterRequest
+{
+  firstName: string
+  lastName: string
+  phoneNumber: string
+  email: string
+  password: string
+  gender?: number
+  role: string;
+}
+
+export interface VerifyOtpRequest
+{
+  phoneNumber: string
+  code: string
 }

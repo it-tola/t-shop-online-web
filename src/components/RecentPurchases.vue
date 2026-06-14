@@ -5,7 +5,7 @@
       <button class="text-xs text-brand-600 font-semibold hover:text-brand-700 transition-colors">View All</button>
     </div>
 
-    <div class="overflow-x-auto sticky h-60 hidden sm:block">
+    <div class="overflow-x-auto sticky h-34 hidden sm:block">
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b border-slate-100">
@@ -86,7 +86,7 @@
             </div>
             <div class="flex items-center gap-2 mt-2">
               <button type="button"
-                class="bg-success text-white px-2 py-1.5 rounded text-xs w-full hover:bg-primary/80 transition-colors flex items-center justify-center cursor-pointer"
+                class="bg-[#14A44D] text-white px-2 py-1.5 rounded text-xs w-full hover:bg-[#14A44D]/80 transition-colors flex items-center justify-center cursor-pointer"
                 aria-label="View">
                 <Eye :size=" 13 " />
               </button>
@@ -101,15 +101,6 @@
                 <Trash :size=" 13 " />
               </button>
             </div>
-            <!-- <div class="flex justify-between m-1 space-x-1">
-             
-              <button type="button" class="bg-yellow-500 text-white rounded w-full hover:bg-warning" aria-label="Edit">
-                <SquarePen />
-              </button>
-              <button type="button" class="bg-red-500 text-white rounded w-full hover:bg-error" aria-label="Delete">
-                <Trash />
-              </button>
-            </div> -->
           </div>
         </div>
       </div>

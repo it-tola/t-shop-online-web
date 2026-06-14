@@ -1,5 +1,329 @@
-<script setup="ts">
-</script>
 <template>
+	<div class="p-2 animate-fade-in animation-delay-1700">
+
+		<!-- Header -->
+		<div class="mb-6 flex flex-col-1 sm:flex-row gap-2 justify-between items-start sm:items-center">
+			<h1 class="font-semibold text-xl text-base-content">All Suppliers</h1>
+			<button class="btn bg-[#14A44D] hover:bg-[#14A44D]/80 transition-colors btn-sm gap-2 text-white"
+				@click=" ModelForm ">
+				<Plus :size=" 16 " /> Add Brand
+			</button>
+		</div>
+
+		<!-- Form Card -->
+		<div class="card bg-base-100 border border-base-200 shadow-sm" :class=" { hidden: !isActiveForm } ">
+			<div class="card-body p-6">
+
+				<div class="flex items-center gap-2 mb-6 pb-4 border-b border-base-200">
+					<div class="w-8 h-8 rounded-lg bg-[#14A44D]/10 text-[#14A44D] flex items-center justify-center">
+						<Info :size=" 16 " />
+					</div>
+					<div>
+						<p class="text-sm font-medium text-base-content">Supplier information</p>
+						<p class="text-xs text-base-content/50">Fill in all required fields</p>
+					</div>
+				</div>
+
+				<form @submit.prevent=" handleSubmit " novalidate>
+					<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-5">
+
+						<!-- Supplier Name -->
+						<div class="form-control">
+							<label class="label pb-1"><span class="label-text text-sm font-medium">Brand name <span
+										class="text-error">*</span></span></label>
+							<input v-model=" form.name " type="text" placeholder="e.g. John Smith"
+								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
+								:class=" { 'input-error': errors.name } " />
+							<label v-if=" errors.name " class="label pt-1">
+								<span class="label-text-alt text-error">{{ errors.name }}</span>
+							</label>
+						</div>
+
+
+
+						<!-- Supplier Phone -->
+						<div class="form-control">
+							<label class="label pb-1"><span class="label-text text-sm font-medium">Slug <span
+										class="text-error">*</span></span></label>
+							<input v-model=" form.slug " type="text" placeholder="012 345 678"
+								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
+								:class=" { 'input-error': errors.slug } " />
+							<label v-if=" errors.slug " class="label pt-1">
+								<span class="label-text-alt text-error">{{ errors.slug }}</span>
+							</label>
+						</div>
+
+						<!-- Supplier Gender -->
+						<div class="form-control">
+							<label class="label pb-1"><span class="label-text text-sm font-medium">description <span
+										class="text-error">*</span></span></label>
+							<input v-model=" form.description " type="text" placeholder="012 345 678"
+								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
+								:class=" { 'input-error': errors.description } " />
+							<label v-if=" errors.description " class="label pt-1">
+								<span class="label-text-alt text-error">{{ errors.description }}</span>
+							</label>
+						</div>
+
+					</div>
+
+					<!-- Actions -->
+					<div class="flex justify-end gap-2 mt-8 pt-4 border-t border-base-200">
+						<button type="button" class="btn btn-ghost btn-sm text-base-content/60" @click=" resetForm ">
+							Cancel
+						</button>
+						<button type="button" @click="handleSubmit()"
+							class="btn bg-[#14A44D] hover:bg-[#14A44D]/80 transition-colors btn-sm gap-2 text-white">
+							<CloudUpload :size=" 14 " /> Save Brand
+						</button>
+					</div>
+				</form>
+
+			</div>
+		</div>
+
+		<div class="hidden sm:block overflow-x-auto">
+			<table class="table">
+				<!-- head -->
+				<thead>
+					<tr>
+						<th>No</th>
+						<th>Brand name</th>
+						<th>Brand slug</th>
+						<th>Brand description</th>
+						<th>Status</th>
+						<th>Created At</th>
+						<th>Updated At</th>
+						<th>Action</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr v-if=" isLoading ">
+						<td colspan="6">
+							<CoreSpinLoader />
+						</td>
+					</tr>
+					<tr v-else-if=" data.length === 0 ">
+						<td colspan="6" class="text-center py-8 text-base-content/50">
+							No data available
+						</td>
+					</tr>
+					<!-- row 1 -->
+					<tr v-else v-for=" ( item, index ) in data " :key=" index ">
+						<td>{{ index + 1 }}</td>
+						<td>{{ item.name }}</td>
+						<td>{{ item.slug }}</td>
+						<td>{{ item.description }}</td>
+						<td>
+							<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+								:class=" { 'bg-green-100 text-green-800': item.isActive, 'bg-red-100 text-red-800': !item.isActive } ">
+								{{ item.isActive ? 'Active' : 'Inactive' }}
+							</span>
+						</td>
+						<td>{{ item.createdAt }}</td>
+						<td>{{ item.updatedAt }}</td>
+						<td>
+							<div class="flex items-center gap-2 mt-2">
+								<button type="button"
+									class="bg-[#14A44D] text-white px-2 py-1.5 rounded text-xs w-full hover:bg-[#14A44D]/80 transition-colors flex items-center justify-center cursor-pointer"
+									aria-label="View">
+									<Eye :size=" 13 " />
+								</button>
+								<button
+									class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
+									title="កែប្រែ">
+									<SquarePen :size=" 13 " />
+								</button>
+								<button
+									class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
+									title="លុប">
+									<Trash :size=" 13 " />
+								</button>
+							</div>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<!-- mobile responsive -->
+		<div class="sm:hidden p-1 mt-5">
+			<div class="grid grid-cols-2 gap-2">
+				<div v-for=" ( item, index ) in data " :key=" index " class=" bg-white rounded shadow p-2 border
+        border-gray-200 text-xs">
+					<div class="flex flex-col h-full">
+						<div class="space-y-0.5 grow">
+							<div class="truncate font-medium first-letter:uppercase">
+								{{ item.name }} </div>
+							<div class="text-gray-500 first-letter:uppercase">
+								{{ item.slug }}</div>
+							<div class="text-gray-500">{{ item.description }}</div>
+							<div class="truncate text-gray-500">
+								<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+									:class=" { 'bg-green-100 text-green-800': item.isActive, 'bg-red-100 text-red-800': !item.isActive } ">
+									{{ item.isActive ? 'Active' : 'Inactive' }}
+								</span>
+							</div>
+							<div class="text-gray-500">{{ item.createdAt }}</div>
+							<div class="text-gray-500">{{ item.updatedAt }}</div>
+						</div>
+						<div class="flex items-center gap-2 mt-2">
+							<button
+								class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
+								title="កែប្រែ">
+								<SquarePen :size=" 13 " />
+							</button>
+							<button
+								class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
+								title="លុប">
+								<Trash :size=" 13 " />
+							</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div>
+
 
 </template>
+
+<script setup lang="ts">
+import { reactive, ref } from 'vue'
+import { Plus, CloudUpload, SquarePen, Trash, Info, Eye } from 'lucide-vue-next'
+import type { BrandRequest, BrandResponse, FormErrors } from '../types/brand';
+import { create, retrievedData } from '../services/brandService';
+import Swal from 'sweetalert2';
+import CoreSpinLoader from "../utils/CoreSpinLoader.vue"
+const isActiveForm = ref( false );
+const data = reactive<BrandResponse[]>( [] )
+const isLoading = ref( false )
+
+
+const form = reactive<BrandRequest>( {
+	name: '',
+	slug: '',
+	description: ''
+} )
+
+const errors = reactive<FormErrors>( {
+	name: '',
+	slug: '',
+	description: '',
+} )
+
+
+function ModelForm ()
+{
+	isActiveForm.value = !isActiveForm.value;
+}
+
+function validate (): boolean
+{
+	let valid = true
+	if ( !form.name.trim() )
+	{
+		errors.name = 'Name is required.'
+		valid = false
+	} else
+	{
+		errors.name = ''
+	}
+	if ( !form.slug.trim() )
+	{
+		errors.slug = 'slug is required.'
+		valid = false
+	} else
+	{
+		errors.slug = ''
+	}
+	if ( !form.description.trim() )
+	{
+		errors.description = 'Valid description is required.'
+		valid = false
+	} else
+	{
+		errors.description = ''
+	}
+	return valid
+}
+
+const handleSubmit = async () =>
+{
+	if ( !validate() ) return
+	try
+	{
+		const data = await create( form )
+		Swal.mixin( {
+			toast: true,
+			position: "top-end",
+			showConfirmButton: false,
+			timer: 3000,
+			timerProgressBar: true,
+			didOpen: ( toast ) =>
+			{
+				toast.onmouseenter = Swal.stopTimer;
+				toast.onmouseleave = Swal.resumeTimer;
+			}
+
+		} ).fire( {
+
+			icon: "success",
+
+			title: data.message
+		} );
+		await getAllBrand();
+		resetForm();
+
+
+	} catch ( error: any )
+	{
+		Swal.mixin( {
+			toast: true,
+			position: "top-end",
+			showConfirmButton: false,
+			timer: 3000,
+			timerProgressBar: true,
+			didOpen: ( toast ) =>
+			{
+				toast.onmouseenter = Swal.stopTimer;
+				toast.onmouseleave = Swal.resumeTimer;
+			}
+
+		} ).fire( {
+
+			icon: "error",
+
+			title: error.message
+		} );
+
+	}
+	resetForm()
+}
+const getAllBrand = async () =>
+{
+	isLoading.value = true
+	try
+	{
+		const response = await retrievedData()
+		data.splice( 0, data.length, ...response.data )
+	} finally
+	{
+		setTimeout( () =>
+		{
+			isLoading.value = false
+		}, 1000 )
+	}
+}
+getAllBrand()
+function resetForm ()
+{
+	Object.assign( form, {
+		supplierName: '', supplierEmail: '', supplierPhone: '',
+		supplierAddress: '', supplierCity: '', supplierState: '',
+		supplierZip: '', supplierCountry: '', supplierStatus: 'active',
+	} )
+	Object.assign( errors, { supplierName: '', supplierEmail: '', supplierPhone: '' } )
+}
+</script>
