@@ -32,3 +32,11 @@ export interface StatusItem
 	icon: Component
 	label: string
 }
+
+export interface ProfileMenuItem
+{
+	label: string
+	subtitle: string
+	icon: Component
+	iconBg: string
+}

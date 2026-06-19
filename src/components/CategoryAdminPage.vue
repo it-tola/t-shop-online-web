@@ -11,8 +11,8 @@
     </div>
 
     <!-- Form Card -->
-    <div class="card bg-base-100 border border-base-200 shadow-sm">
-      <div class="card-body p-6" :class=" { hidden: !isActiveForm } ">
+    <div class="card bg-base-100 border border-base-200 shadow-sm" :class=" { hidden: !isActiveForm } ">
+      <div class="card-body p-6">
 
         <div class="flex items-center gap-2 mb-6 pb-4 border-b border-base-200">
           <div class="w-8 h-8 rounded-lg bg-[#14A44D]/10 text-[#14A44D] flex items-center justify-center">
@@ -23,7 +23,6 @@
             <p class="text-xs text-base-content/50">Fill in all required fields</p>
           </div>
         </div>
-
         <form @submit.prevent=" handleSubmit " novalidate>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-5">
 
@@ -62,7 +61,6 @@
                 <span class="label-text-alt text-error">{{ errors.description }}</span>
               </label>
             </div>
-
           </div>
 
           <!-- Actions -->
@@ -76,93 +74,51 @@
             </button>
           </div>
         </form>
-
       </div>
+    </div>
 
-      <div class="hidden sm:block overflow-x-auto">
-        <table class="table">
-          <!-- head -->
-          <thead>
-            <tr>
-              <th>No</th>
-              <th>Category</th>
-              <th>Category slug</th>
-              <th>Category description</th>
-              <th>Status</th>
-              <th>Created At</th>
-              <th>Updated At</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-if=" isLoading ">
-              <td colspan="6">
-                <CoreSpinLoader />
-              </td>
-            </tr>
-            <tr v-else-if=" retrievedCategory?.data.length === 0 ">
-              <td colspan=" 6 " class="text-center py-8 text-base-content/50">
-                No data available
-              </td>
-            </tr>
-            <tr v-else v-for=" ( category, index ) in retrievedCategory?.data " :key=" index ">
-              <td>{{ index + 1 }}</td>
-              <td>{{ category.name }}</td>
-              <td>{{ category.slug }}</td>
-              <td>{{ category.description }}</td>
-              <td>
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
-                  :class=" { 'bg-green-100 text-green-800': category.isActive, 'bg-red-100 text-red-800': !category.isActive } ">
-                  {{ category.isActive ? 'Active' : 'Inactive' }}
-                </span>
-              </td>
-              <td>{{ category.createdAt }}</td>
-              <td>{{ category.updatedAt }}</td>
-              <td>
-                <div class="flex items-center gap-2 mt-2">
-                  <button type="button"
-                    class="bg-[#14A44D] text-white px-2 py-1.5 rounded text-xs w-full hover:bg-[#14A44D]/80 transition-colors flex items-center justify-center cursor-pointer"
-                    aria-label="View">
-                    <Eye :size=" 13 " />
-                  </button>
-                  <button
-                    class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
-                    title="កែប្រែ">
-                    <SquarePen :size=" 13 " />
-                  </button>
-                  <button
-                    class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
-                    title="លុប">
-                    <Trash :size=" 13 " />
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- mobile responsive -->
-      <div class="sm:hidden p-1 mt-5">
-        <div class="grid grid-cols-2 gap-2">
-          <div v-for=" ( item, index ) in retrievedCategory?.data " :key=" index " class=" bg-white rounded shadow p-2 border
-        border-gray-200 text-xs">
-            <div class="flex flex-col h-full">
-              <div class="space-y-0.5 grow">
-                <div class="truncate font-medium first-letter:uppercase">
-                  {{ item.name }} </div>
-                <div class="text-gray-500 first-letter:uppercase">
-                  {{ item.slug }}</div>
-                <div class="text-gray-500">{{ item.description }}</div>
-                <div class="truncate text-gray-500">
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
-                    :class=" { 'bg-green-100 text-green-800': item.isActive, 'bg-red-100 text-red-800': !item.isActive } ">
-                    {{ item.isActive ? 'Active' : 'Inactive' }}
-                  </span>
-                </div>
-                <div class="text-gray-500">{{ item.createdAt }}</div>
-                <div class="text-gray-500">{{ item.updatedAt }}</div>
-              </div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-5" :class=" { hidden: isActiveForm } ">
+      <StatCard v-for=" ( stat, i ) in stats " :key=" stat.label " :stat=" stat " :delay=" i * 80 " />
+    </div>
+    <div class="hidden sm:block overflow-x-auto pt-5" v-show=" !isActiveForm ">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Category</th>
+            <th>Category slug</th>
+            <th>Category description</th>
+            <th>Status</th>
+            <th>Created At</th>
+            <th>Updated At</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-if=" isLoading ">
+            <td colspan="6">
+              <CoreSpinLoader />
+            </td>
+          </tr>
+          <tr v-else-if=" retrievedCategory?.data.length === 0 ">
+            <td colspan=" 6 " class="text-center py-8 text-base-content/50">
+              No data available
+            </td>
+          </tr>
+          <tr v-else v-for=" ( category, index ) in retrievedCategory?.data " :key=" index ">
+            <td>{{ index + 1 }}</td>
+            <td>{{ category.name }}</td>
+            <td>{{ category.slug }}</td>
+            <td>{{ category.description }}</td>
+            <td>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                :class=" { 'bg-green-100 text-green-800': category.isActive, 'bg-red-100 text-red-800': !category.isActive } ">
+                {{ category.isActive ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+            <td>{{ category.createdAt }}</td>
+            <td>{{ category.updatedAt }}</td>
+            <td>
               <div class="flex items-center gap-2 mt-2">
                 <button
                   class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
@@ -174,7 +130,46 @@
                   title="លុប">
                   <Trash :size=" 13 " />
                 </button>
+                <input type="checkbox" class="toggle toggle-primary" />
               </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- mobile responsive -->
+    <div class="sm:hidden p-1 mt-5">
+      <div class="grid grid-cols-2 gap-2">
+        <div v-for=" ( item, index ) in retrievedCategory?.data " :key=" index " class=" bg-white rounded shadow p-2 border
+        border-gray-200 text-xs">
+          <div class="flex flex-col h-full">
+            <div class="space-y-0.5 grow">
+              <div class="truncate font-medium first-letter:uppercase">
+                {{ item.name }} </div>
+              <div class="text-gray-500 first-letter:uppercase">
+                {{ item.slug }}</div>
+              <div class="text-gray-500">{{ item.description }}</div>
+              <div class="truncate text-gray-500">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                  :class=" { 'bg-green-100 text-green-800': item.isActive, 'bg-red-100 text-red-800': !item.isActive } ">
+                  {{ item.isActive ? 'Active' : 'Inactive' }}
+                </span>
+              </div>
+              <div class="text-gray-500">{{ item.createdAt }}</div>
+              <div class="text-gray-500">{{ item.updatedAt }}</div>
+            </div>
+            <div class="flex items-center gap-2 mt-2">
+              <button
+                class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
+                title="កែប្រែ">
+                <SquarePen :size=" 13 " />
+              </button>
+              <button
+                class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
+                title="លុប">
+                <Trash :size=" 13 " />
+              </button>
             </div>
           </div>
         </div>
@@ -185,7 +180,7 @@
 
 <script setup lang="ts">
 import { reactive, ref, onMounted } from 'vue'
-import { Plus, CloudUpload, SquarePen, Trash, Info, Eye } from 'lucide-vue-next'
+import { Plus, CloudUpload, SquarePen, Trash, Info, CircleDollarSign, DollarSign, Users } from 'lucide-vue-next'
 import type { CategoryRequest } from '../types/category.ts';
 import type { FormErrors } from '../types/category.ts';
 import { create } from '../services/categoryService.ts';
@@ -194,10 +189,18 @@ import Swal from 'sweetalert2';
 import CoreSpinLoader from "../utils/CoreSpinLoader.vue"
 import type { SingleResponse } from '@/types/auth.ts';
 import type { CategoryResponse } from '../types/category.ts';
+import StatCard from '../components/StatCard.vue'
+import type { StatCard as StatCardType, CountrySale, Purchase } from '../types'
 const isActiveForm = ref( false );
 // const data = reactive<CategoryRequest[]>( [] )
 const retrievedCategory = ref<SingleResponse<CategoryResponse[]> | null>( null );
 const isLoading = ref( false )
+
+const stats: StatCardType[] = [
+  { label: 'Total Sales', value: '41,308', prefix: DollarSign, change: 15, icon: CircleDollarSign, trend: 'up' },
+  { label: 'Total Revenue', value: '15,220', prefix: DollarSign, change: 12, icon: CircleDollarSign, trend: 'up' },
+  { label: 'Total Visitors', value: '27,645', change: -10, icon: Users, trend: 'down' },
+]
 
 const form = reactive<CategoryRequest>( {
   name: '',

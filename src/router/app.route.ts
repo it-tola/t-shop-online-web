@@ -72,6 +72,19 @@ const router = createRouter( {
 			name: 'products',
 			component: () => import( '../components/ProductsPage.vue' ),
 			meta: { requiresAuth: true },
+		}
+		,
+		{
+			path: '/colours',
+			name: 'colours',
+			component: () => import( '../components/ColourAdminPage.vue' ),
+			meta: { requiresAuth: true },
+		},
+		{
+			path: '/products/import',
+			name: 'products',
+			component: () => import( '../components/ImportProduct.vue' ),
+			meta: { requiresAuth: true },
 		},
 		{
 			path: '/suppliers',
@@ -116,8 +129,8 @@ const router = createRouter( {
 			meta: { hideLayout: true },
 		},
 		{
-			path: '/user',
-			name: 'user',
+			path: '/control-user',
+			name: 'control-user',
 			component: () => import( '../components/User.vue' ),
 			meta: { requiresAuth: true, role: 'ROLE_ADMIN' },
 		},

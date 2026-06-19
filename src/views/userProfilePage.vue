@@ -54,7 +54,7 @@
 				<div class="flex items-center gap-4">
 					<div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0"
 						:style=" { background: item.iconBg } ">
-						{{ item.icon }}
+						<component :is=" item.icon " />
 					</div>
 					<div>
 						<h4 class="text-slate-800 font-bold text-sm">{{ item.label }}</h4>
@@ -73,7 +73,7 @@
 				<div class="flex items-center gap-4">
 					<div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0"
 						:style=" { background: item.iconBg } ">
-						{{ item.icon }}
+						<component :is=" item.icon " />
 					</div>
 					<div>
 						<h4 class="text-slate-800 font-bold text-sm">{{ item.label }}</h4>
@@ -89,8 +89,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
+import type { ProfileMenuItem } from '../types/UserDropDown'
 import { useAuthStore } from '../stores/auth.store'
-import { LogOut, Wallet, ChevronRight } from 'lucide-vue-next'
+import { LogOut, Wallet, ChevronRight, Heart, Settings, Info, BookCheck } from 'lucide-vue-next'
 import Swal from 'sweetalert2'
 const router = useRouter()
 const authStore = useAuthStore()
@@ -138,58 +139,52 @@ const handleLogout = () =>
 	} )
 }
 
-interface MenuItem
-{
-	label: string
-	subtitle: string
-	icon: string
-	iconBg: string
-}
 
-const menuItems: MenuItem[] = [
+
+const menuItems: ProfileMenuItem[] = [
 	{
 		label: 'About Skin Care Store',
 		subtitle: 'Our origins, organic philosophy, and vision',
-		icon: '🌿',
+		icon: Info,
 		iconBg: 'rgba(16, 185, 129, 0.1)',
 	},
 	{
 		label: 'Language Settings',
 		subtitle: 'Choose your preferred language / ភាសា',
-		icon: '🌐',
+		icon: Settings,
 		iconBg: 'rgba(59, 130, 246, 0.1)',
 	},
 	{
 		label: 'My Favorites',
 		subtitle: 'Skincare products and routines you saved',
-		icon: '❤️',
+		icon: Heart,
 		iconBg: 'rgba(244, 63, 94, 0.1)',
 	},
 	{
 		label: 'Security & Settings',
 		subtitle: 'Manage OTP verification, password, and alerts',
-		icon: '⚙️',
+		icon: Settings,
 		iconBg: 'rgba(107, 114, 128, 0.1)',
 	},
 ]
 
-const legalItems: MenuItem[] = [
+const legalItems: ProfileMenuItem[] = [
 	{
 		label: 'FAQ & Support',
 		subtitle: 'Payments, shipping, and return policies',
-		icon: 'ℹ️',
+		icon: Info,
 		iconBg: 'rgba(59, 130, 246, 0.1)',
 	},
 	{
 		label: 'Terms of Use',
 		subtitle: 'Read our store rules and conditions',
-		icon: '📄',
+		icon: BookCheck,
 		iconBg: 'rgba(139, 92, 246, 0.1)',
 	},
 	{
 		label: 'Privacy Policy',
 		subtitle: 'How we protect your account details',
-		icon: '📋',
+		icon: BookCheck,
 		iconBg: 'rgba(20, 184, 166, 0.1)',
 	},
 ]

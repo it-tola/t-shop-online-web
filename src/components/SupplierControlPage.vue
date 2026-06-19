@@ -41,7 +41,7 @@
             <div class="form-control">
               <label class="label pb-1"><span class="label-text text-sm font-medium">Phone number <span
                     class="text-error">*</span></span></label>
-              <input v-model=" form.supplierPhone " type="tel" placeholder="012 345 678"
+              <input v-model=" form.supplierPhoneNumber " type="tel" placeholder="012 345 678"
                 class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
                 :class=" { 'input-error': errors.supplierPhone } " />
               <label v-if=" errors.supplierPhone " class="label pt-1">
@@ -119,11 +119,11 @@
             <td>{{ supplier.updatedAt }}</td>
             <td>
               <div class="flex items-center gap-2 mt-2">
-                <button type="button"
+                <!-- <button type="button"
                   class="bg-[#14A44D] text-white px-2 py-1.5 rounded text-xs w-full hover:bg-[#14A44D]/80 transition-colors flex items-center justify-center cursor-pointer"
                   aria-label="View">
                   <Eye :size=" 13 " />
-                </button>
+                </button> -->
                 <button
                   class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
                   title="កែប្រែ">
@@ -198,7 +198,7 @@ const isLoading = ref( false )
 const form = reactive<SupplierRequest>( {
   supplierName: '',
   supplierGender: 1,
-  supplierPhone: '',
+  supplierPhoneNumber: '',
 } )
 
 const errors = reactive<FormErrors>( {
@@ -251,7 +251,7 @@ function validate (): boolean
     errors.supplierGender = 'Valid gender is required.'
     valid = false
   }
-  if ( !form.supplierPhone.trim() || !/^\d{6,10}$/.test( form.supplierPhone.replace( /\s/g, '' ) ) )
+  if ( !form.supplierPhoneNumber.trim() || !/^\d{6,10}$/.test( form.supplierPhoneNumber.replace( /\s/g, '' ) ) )
   {
     errors.supplierPhone = 'Valid phone number is required.'
     valid = false

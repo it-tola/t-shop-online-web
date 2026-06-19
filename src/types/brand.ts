@@ -1,17 +1,17 @@
 export interface BrandRequest
 {
-	name: String;
-	slug: String;
-	description: String;
+	name: string;
+	slug: string;
+	description: string;
 }
 
 export interface BrandResponse
 {
-	name: String;
-	slug: String;
-	description: String;
-	id: String;
-	isActive: Boolean;
+	name: string;
+	slug: string;
+	description: string;
+	id: string;
+	isActive: boolean;
 	createdAt: Date;
 	updatedAt: Date;
 	message: string;

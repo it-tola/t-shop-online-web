@@ -26,7 +26,7 @@ export interface SupplierRequest
 {
 	supplierName: string;
 	supplierGender: number;
-	supplierPhone: string;
+	supplierPhoneNumber: string;
 }
 
 export interface FormErrors

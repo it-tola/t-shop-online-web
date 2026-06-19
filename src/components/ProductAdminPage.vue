@@ -181,6 +181,7 @@
 										title="លុប">
 										<Trash :size=" 13 " />
 									</button>
+									<input type="checkbox" class="toggle toggle-primary" />
 								</div>
 							</td>
 						</tr>
@@ -243,7 +244,7 @@
 import { reactive, ref } from 'vue'
 import { Plus, CloudUpload, SquarePen, Trash, Info } from 'lucide-vue-next'
 import type { ProductRequest, ProductReponse } from '../types/Product';
-import { retrievedProduct } from '../services/productService';
+import { getAllProduct, retrievedProduct } from '../services/productService';
 import CoreSpinLoader from "../utils/CoreSpinLoader.vue"
 import type { ErrorResponse } from '../types';
 const errormessage = ref<ErrorResponse | null>( null )
@@ -277,22 +278,47 @@ const errors = reactive<FormErrors>( {
 	description: '',
 } )
 
+// const getData = async () =>
+// {
+// 	isLoading.value = true;
+// 	try
+// 	{
+// 		const response = await retrievedProduct( 0, 5 );
+
+// 		productResponse.value.splice(
+// 			0,
+// 			productResponse.value.length,
+// 			...response.content
+// 		);
+// 		// console.log( productResponse )
+// 	} catch ( error: any )
+// 	{
+// 		errormessage.value = error.message;
+// 	} finally
+// 	{
+// 		setTimeout( () =>
+// 		{
+// 			isLoading.value = false
+// 		}, 1000 )
+// 	}
+// };
 const getData = async () =>
 {
 	isLoading.value = true;
 	try
 	{
-		const response = await retrievedProduct( 0, 5 );
+		const response = await getAllProduct();
 
 		productResponse.value.splice(
 			0,
 			productResponse.value.length,
-			...response.content
+			...response.data
 		);
 		// console.log( productResponse )
 	} catch ( error: any )
 	{
 		errormessage.value = error.message;
+		console.log( error.message )
 	} finally
 	{
 		setTimeout( () =>
@@ -301,6 +327,7 @@ const getData = async () =>
 		}, 1000 )
 	}
 };
+
 
 getData();
 

@@ -70,9 +70,10 @@ function handleStatusChange ( value: string )
 const handleLogout = async () =>
 {
 	await Swal.fire( {
-		title: "Are you sure?",
-		text: "You will be logged out.",
-		icon: "warning",
+		title: "តើអ្នកពិតជាចង់ចាកចេញពីកម្មវិធីនេះមែនទេ?",
+		icon: "question",
+		confirmButtonColor: '#0f766e',
+		cancelButtonColor: '#ef4444',
 		confirmButtonText: "Logout",
 		cancelButtonText: "Cancel",
 		showCancelButton: true,

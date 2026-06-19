@@ -4,7 +4,7 @@ import type { SingleResponse } from "../types/auth";
 
 export async function retrievedData (): Promise<SingleResponse<SupplierReponse[]>>
 {
-	const data = await api<SingleResponse<SupplierReponse[]>>( "/supplier", {
+	const data = await api<SingleResponse<SupplierReponse[]>>( "/supplier?status=true", {
 		method: "GET",
 	} )
 	return data;

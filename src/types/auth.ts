@@ -7,6 +7,23 @@ export interface SingleResponse<T>
   success: boolean
 }
 
+export interface MultipleResponse<T>
+{
+  success: boolean
+  status: number
+  message: string
+  content: T[]
+
+  number: number
+  size: number
+  totalPage: number
+  totalElements: number
+
+  hasNext: boolean
+  hasPrevious: boolean
+  timeStamp: string
+}
+
 export interface AuthResponse
 {
   userId: string

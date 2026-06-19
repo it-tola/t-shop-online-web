@@ -16,31 +16,23 @@ const toggleMenu = ( label: any ) =>
       ? null
       : label
 }
-// const navItems = [
-//   { icon: ChartColumnIncreasing, label: 'Dashboard', route: '/dashboard' },
-//   { icon: Users, label: 'Users', route: '/user' },
-//   { icon: User, label: 'Suppliers', route: '/suppliers' },
-//   { icon: Tag, label: 'Brands', route: '/brands' },
-//   { icon: ListCheck, label: 'Products', route: '/product' },
-//   { icon: ScanBarcode, label: 'Scan Barcode', route: '/scan-barcode' },
-//   { icon: LayoutGrid, label: 'Categories', route: '/categories' },
-//   { icon: Package, label: 'Products', route: '/products' },
-//   { icon: DollarSign, label: 'Pricing', route: '/pricing' },
-//   { icon: TrendingUp, label: 'reports', route: '/reports' },
-// ]
 const navItems = [
   { icon: ChartColumnIncreasing, label: 'ការគ្រប់គ្រងទូទៅ', route: '/dashboard' },
-  { icon: Users, label: 'ការគ្រប់គ្រងអ្នកប្រើប្រាស់', route: '/user' },
+  { icon: Users, label: 'ការគ្រប់គ្រងអ្នកប្រើប្រាស់', route: '/control-user' },
   { icon: User, label: 'ការគ្រប់គ្រងអ្នកផ្គត់ផ្គង់', route: '/suppliers' },
   { icon: Tag, label: 'ការគ្រប់គ្រងក្រុមហ៊ុន', route: '/brands' },
 
   {
     icon: Package,
-    label: 'ផលិតផល',
+    label: 'ការគ្រប់គ្រងផលិតផល',
     children: [
       {
         label: 'ការគ្រប់គ្រងប្រភេទផលិតផល',
         route: '/categories'
+      },
+      {
+        label: 'ការបង្កើតពណ័ផលិតផល',
+        route: '/colours'
       },
       {
         label: 'ការគ្រប់គ្រងផលិតផល',
@@ -65,16 +57,6 @@ const navItems = [
 
 ]
 const status = ref<UserStatus>( "online" )
-
-function handleAction ( action: string )
-{
-  if ( action === "logout" )
-  {
-    console.log( "Logging out..." )
-    // router.push("/login")
-  }
-  console.log( "Action:", action )
-}
 
 function handleStatusChange ( newStatus: string )
 {
@@ -111,19 +93,6 @@ function handleStatusChange ( newStatus: string )
           <X class="w-5 h-5" />
         </button>
       </div>
-
-      <!-- Nav -->
-      <!-- <nav class="flex-1 py-4 px-3 space-y-0.5 mt-6">
-        <router-link v-for=" item in navItems " :key=" item.label " :to=" item.route " @click="isSidebarOpen = false"
-          class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors" :class=" [
-            route.path === item.route
-              ? 'bg-teal-50 text-teal-900 font-medium'
-              : 'text-success-content hover:bg-slate-50 hover:text-slate-700'
-          ] ">
-          <component :is=" item.icon " class="w-4 h-4 text-center" />
-          {{ item.label }}
-        </router-link>
-      </nav> -->
 
       <nav class="flex-1 py-4 px-3 space-y-1 mt-2">
         <template v-for=" item in navItems " :key=" item.label ">
@@ -187,7 +156,8 @@ function handleStatusChange ( newStatus: string )
 
         <!-- Mobile Search Icon -->
         <div class="flex-1 flex justify-end">
-          <button class="md:hidden text-slate-400 hover:text-slate-600 transition-colors">
+          <button class="md:hidden text-slate-400 hover:text-slate-600 transition-colors"
+            onclick="my_modal_4.showModal()">
             <Search class="w-5 h-5" />
           </button>
         </div>
@@ -203,8 +173,7 @@ function handleStatusChange ( newStatus: string )
           username: '@aymanch-03',
           avatar: Logo,
           status,
-        } " :selected-status=" status " promo-discount="20% off" @action=" handleAction "
-          @status-change=" handleStatusChange " />
+        } " :selected-status=" status " promo-discount="20% off" @status-change=" handleStatusChange " />
       </header>
 
       <main class="flex-1 overflow-y-auto px-0 md:px-4 lg:px-0 py-6 space-y-6 animate-fade-in">
@@ -212,6 +181,18 @@ function handleStatusChange ( newStatus: string )
       </main>
     </div>
   </div>
+  <dialog id="my_modal_4" class="modal modal-top sm:modal-middle">
+    <div class="modal-box w-full md:w-2xl relative">
+      <form method="dialog">
+        <div class="relative w-full">
+          <Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input type="text" placeholder="ស្វែងរកផលិតផល..."
+            class="w-full pl-10 pr-4 py-2 text-sm rounded-lg focus:outline-none border-b border-gray-500" />
+          <button class="btn btn-sm btn-circle btn-ghost absolute right-0 top-1/2 -translate-y-1/2">✕</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
 </template>
 
 <style scoped>
