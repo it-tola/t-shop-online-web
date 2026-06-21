@@ -105,7 +105,7 @@
               No data available
             </td>
           </tr>
-          <tr v-else v-for=" ( category, index ) in retrievedCategory?.data " :key=" index ">
+          <tr v-else v-for=" ( category, index ) in retrievedCategory?.data " :key=" category.id ">
             <td>{{ index + 1 }}</td>
             <td>{{ category.name }}</td>
             <td>{{ category.slug }}</td>
@@ -130,7 +130,8 @@
                   title="លុប">
                   <Trash :size=" 13 " />
                 </button>
-                <input type="checkbox" class="toggle toggle-primary" />
+                <input type="checkbox" :checked=" !category.isActive " @change="toggleActive( category.id, $event )"
+                  class="toggle toggle-primary" />
               </div>
             </td>
           </tr>
@@ -141,7 +142,7 @@
     <!-- mobile responsive -->
     <div class="sm:hidden p-1 mt-5">
       <div class="grid grid-cols-2 gap-2">
-        <div v-for=" ( item, index ) in retrievedCategory?.data " :key=" index " class=" bg-white rounded shadow p-2 border
+        <div v-for=" ( item, index ) in retrievedCategory?.data " :key=" item.id " class=" bg-white rounded shadow p-2 border
         border-gray-200 text-xs">
           <div class="flex flex-col h-full">
             <div class="space-y-0.5 grow">
@@ -190,9 +191,8 @@ import CoreSpinLoader from "../utils/CoreSpinLoader.vue"
 import type { SingleResponse } from '@/types/auth.ts';
 import type { CategoryResponse } from '../types/category.ts';
 import StatCard from '../components/StatCard.vue'
-import type { StatCard as StatCardType, CountrySale, Purchase } from '../types'
+import type { StatCard as StatCardType } from '../types'
 const isActiveForm = ref( false );
-// const data = reactive<CategoryRequest[]>( [] )
 const retrievedCategory = ref<SingleResponse<CategoryResponse[]> | null>( null );
 const isLoading = ref( false )
 
@@ -213,8 +213,41 @@ const errors = reactive<FormErrors>( {
   slug: '',
   description: '',
 } )
-
-
+const loadCategories = async () =>
+{
+  const res = await categoryService.getAllCategory();
+  if ( res?.data )
+  {
+    res.data.sort( ( a, b ) => a.id.localeCompare( b.id ) );
+  }
+  retrievedCategory.value = res;
+}
+const toggleActive = async ( id: string, event: Event ) =>
+{
+  try
+  {
+    const res = await categoryService.updateCategoryStatus( id )
+    Swal.fire( {
+      toast: true,
+      position: "top-end",
+      icon: "success",
+      title: res.message,
+      timer: 3000,
+      showConfirmButton: false,
+    } )
+    await loadCategories();
+  } catch ( error )
+  {
+    Swal.fire( {
+      toast: true,
+      position: "top-end",
+      icon: "error",
+      title: "Update failed",
+      timer: 3000,
+      showConfirmButton: false,
+    } )
+  }
+}
 function ModelForm ()
 {
   isActiveForm.value = !isActiveForm.value;
@@ -308,7 +341,7 @@ onMounted( async () =>
   isLoading.value = true;
   try
   {
-    retrievedCategory.value = await categoryService.getCategory();
+    await loadCategories();
   } catch ( error )
   {
     console.error( error );

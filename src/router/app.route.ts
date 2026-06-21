@@ -41,13 +41,34 @@ const router = createRouter( {
 					component: () => import( '../views/userProfilePage.vue' ),
 					meta: { requiresAuth: true },
 				},
+				{
+					path: 'pay-with-qr',
+					name: 'pay-with-qr',
+					component: () => import( '../utils/ImagegenerateQrCode.vue' ),
+					// meta: { requiresAuth: true },
+				},
+				{
+					path: 'product-detail/:id',
+					name: 'product-detail',
+					component: () => import( '../views/Productdetail.vue' ),
+				},
+				{
+					path: 'add-to-cart',
+					name: 'add-to-cart',
+					component: () => import( '../views/Shoppingcart.vue' ),
+				},
+				{
+					path: 'checkout',
+					name: 'checkout',
+					component: () => import( '../views/Checkoutpage.vue' ),
+				},
 			],
 		},
 		{
 			path: '/register',
 			name: 'register',
 			component: () => import( '../composables/RegisterAdminPage.vue' ),
-			meta: { hideLayout: true, requiresGuest: false },
+			meta: { hideLayout: true, requiresGuest: true },
 		},
 		{
 			path: '/otp',

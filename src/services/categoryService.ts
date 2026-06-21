@@ -10,6 +10,15 @@ export async function getCategory (): Promise<SingleResponse<CategoryResponse[]>
 	return data;
 }
 
+export async function getAllCategory (): Promise<SingleResponse<CategoryResponse[]>>
+{
+	const data = await api<SingleResponse<CategoryResponse[]>>( "/category/getAll", {
+		method: "GET"
+	} )
+	return data;
+}
+
+
 export async function create ( categoryRequest: CategoryRequest )
 {
 	const data = await api<SingleResponse<CategoryRequest[]>>( "/category", {
@@ -19,11 +28,12 @@ export async function create ( categoryRequest: CategoryRequest )
 	return data;
 }
 
-export async function deleted ( id: string )
+export async function updateCategoryStatus ( id: string )
 {
-	const data = await api<SingleResponse<CategoryResponse[]>>( `/category/${ id }`, {
-		method: "PATCH",
-		body: JSON.stringify( id )
-	} )
-	return data;
+	return await api<SingleResponse<CategoryResponse>>(
+		`/category/${ id }`,
+		{
+			method: "PATCH"
+		}
+	)
 }

@@ -42,3 +42,11 @@ export async function searchProduct ( productName: string )
 		method: "GET",
 	} )
 }
+
+export async function updateProductStatus ( id: string )
+{
+	const data = await api<SingleResponse<ProductReponse>>( `/product/${ id }`, {
+		method: "PATCH",
+	} )
+	return data;
+}

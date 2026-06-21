@@ -142,7 +142,7 @@
 							</td>
 						</tr>
 						<!-- row 1 -->
-						<tr v-else v-for=" ( item, index ) in productResponse " :key=" index ">
+						<tr v-else v-for=" ( item, index ) in productResponse " :key=" item.id ">
 							<td>{{ index + 1 }}</td>
 							<td>{{ item.name }}</td>
 							<td>{{ item.thumbnail || "NA" }}</td>
@@ -181,7 +181,8 @@
 										title="លុប">
 										<Trash :size=" 13 " />
 									</button>
-									<input type="checkbox" class="toggle toggle-primary" />
+									<input type="checkbox" :checked=" !item.isActive "
+										@change="toggleActive( item.id, $event )" class="toggle toggle-primary" />
 								</div>
 							</td>
 						</tr>
@@ -192,7 +193,7 @@
 			<!-- mobile responsive -->
 			<div class="sm:hidden p-0 mt-0 mb-2">
 				<div class="grid grid-cols-2 gap-1">
-					<div v-for=" product in productResponse " class="bg-white rounded shadow p-2">
+					<div v-for=" product in productResponse " :key=" product.id " class="bg-white rounded shadow p-2">
 						<div class="font-sm first-letter:uppercase mt-1">
 							Productname :
 							<span class="font-bold">{{ product.name }}</span>
@@ -244,9 +245,10 @@
 import { reactive, ref } from 'vue'
 import { Plus, CloudUpload, SquarePen, Trash, Info } from 'lucide-vue-next'
 import type { ProductRequest, ProductReponse } from '../types/Product';
-import { getAllProduct, retrievedProduct } from '../services/productService';
+import { getAllProduct, retrievedProduct, updateProductStatus } from '../services/productService';
 import CoreSpinLoader from "../utils/CoreSpinLoader.vue"
 import type { ErrorResponse } from '../types';
+import Swal from 'sweetalert2';
 const errormessage = ref<ErrorResponse | null>( null )
 type productRequest = ProductRequest;
 const isActiveForm = ref( false );
@@ -302,6 +304,33 @@ const errors = reactive<FormErrors>( {
 // 		}, 1000 )
 // 	}
 // };
+const toggleActive = async ( id: string, event: Event ) =>
+{
+	const checkbox = event.target as HTMLInputElement
+	checkbox.disabled = true
+	try
+	{
+		const res = await updateProductStatus( id )
+		productResponse.value = productResponse.value.map( c =>
+			c.id === id ? { ...c, isActive: !c.isActive } : c
+		)
+		Swal.fire( {
+			toast: true,
+			position: "top-end",
+			icon: "success",
+			title: res.message,
+			timer: 2000,
+			showConfirmButton: false,
+		} )
+	} catch ( error: any )
+	{
+		console.error( 'Failed to update category status:', error )
+		checkbox.checked = !checkbox.checked
+	} finally
+	{
+		checkbox.disabled = false
+	}
+}
 const getData = async () =>
 {
 	isLoading.value = true;

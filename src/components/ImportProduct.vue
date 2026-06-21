@@ -157,7 +157,8 @@
 									title="លុប">
 									<Trash :size=" 13 " />
 								</button>
-								<input type="checkbox" class="toggle toggle-primary" />
+								<input type="checkbox" @change=" toggleActive( item.id )" :checked=" !item.isActive "
+									class="toggle toggle-primary" />
 							</div>
 						</td>
 					</tr>
@@ -210,7 +211,7 @@
 import { reactive, ref, onMounted } from 'vue'
 import { Plus, CloudUpload, SquarePen, Trash, Info, Eye } from 'lucide-vue-next'
 import type { ImportProductRequest, ImportProductResponse, FormImportProductErrors } from '@/types/importProduct.ts';
-import { create, getImportProduct } from '../services/importProductService.ts';
+import { create, deletedImportProduct, getImportProduct, updateImportProduct } from '../services/importProductService.ts';
 import type { ProductReponse } from '@/types/Product.ts';
 import Swal from 'sweetalert2';
 import CoreSpinLoader from "../utils/CoreSpinLoader.vue"
@@ -247,6 +248,44 @@ onMounted( async () =>
 
 	}
 } )
+
+const toggleActive = async ( id: string ) =>
+{
+	try
+	{
+		const res = await deletedImportProduct( id )
+		Swal.fire( {
+			toast: true,
+			position: "top-end",
+			icon: "success",
+			title: res.message,
+			timer: 3000,
+			showConfirmButton: false,
+		} )
+		await getAllImportProduct()
+
+	} catch ( error: any )
+	{
+		console.error( error );
+		Swal.mixin( {
+			toast: true,
+			position: "top-end",
+			showConfirmButton: false,
+			timer: 3000,
+			timerProgressBar: true,
+			didOpen: ( toast ) =>
+			{
+				toast.onmouseenter = Swal.stopTimer;
+				toast.onmouseleave = Swal.resumeTimer;
+			}
+
+		} ).fire( {
+
+			icon: "error",
+			title: error.message
+		} );
+	}
+}
 
 function ModelForm ()
 {

@@ -83,9 +83,9 @@ function handleStatusChange ( newStatus: string )
           </div>
           <div class="overflow-hidden transition-all duration-300">
             <h3 class="text-md truncate font-bold leading-tight animated-heading">
-              ហាងលក់ស្គីនខែ
+              ធីអិលខេប៊ីយូធីស្ទ័រ
             </h3>
-            <h3 class="text-sm truncate text-neutral-50 font-bold leading-tight">Skin Care Store</h3>
+            <h3 class="text-sm truncate text-neutral-50 font-bold leading-tight">TLK Beauty Store</h3>
           </div>
         </router-link>
         <button @click="isSidebarOpen = false"

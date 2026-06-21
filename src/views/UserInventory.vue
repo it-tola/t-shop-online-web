@@ -1,241 +1,196 @@
+<script setup lang="ts">
+import { reactive, ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import type { ProductReponse } from '../types/Product'
+import { retrievedProduct } from "../services/productService"
+const router = useRouter()
+
+const productResponse = reactive<ProductReponse[]>( [] );
+
+onMounted( async () =>
+{
+	await getAllProduct()
+}
+)
+
+const saleProducts = computed( () =>
+	productResponse.filter( p => p.salePrice != null )
+);
+
+const getAllProduct = async () =>
+{
+	const response = await retrievedProduct( 0, 5 );
+	productResponse.splice( 0, productResponse.length, ...response.content );
+}
+const categories = [ 'Apparel', 'Accessories', 'Footwear', 'Lifestyle' ] as const
+const selectedCategories = ref<string[]>( [ 'Accessories' ] )
+
+function toggleCategory ( cat: string )
+{
+	const idx = selectedCategories.value.indexOf( cat )
+	if ( idx === -1 ) selectedCategories.value.push( cat )
+	else selectedCategories.value.splice( idx, 1 )
+}
+
+const priceMax = ref( 1000 )
+
+const colorPalette = [
+	{ name: 'Black', hex: '#1a1a1a' },
+	{ name: 'Charcoal', hex: '#6b6b6b' },
+	{ name: 'Ivory', hex: '#f4f1ea' },
+	{ name: 'Navy', hex: '#2c4a7c' },
+	{ name: 'Tan', hex: '#a9794f' },
+]
+const selectedColor = ref<string | null>( 'Navy' )
+
+const wishlisted = ref<Set<string>>( new Set() )
+function toggleWishlist ( id: string )
+{
+	if ( wishlisted.value.has( id ) ) wishlisted.value.delete( id )
+	else wishlisted.value.add( id )
+}
+
+function clearFilters ()
+{
+	selectedCategories.value = []
+	priceMax.value = 1000
+	selectedColor.value = null
+}
+function goToProductDetail ( id: string )
+{
+	router.push( {
+		name: 'product-detail',
+		params: {
+			id,
+		}
+	} )
+}
+</script>
+
 <template>
-	<div class="space-y-6 pb-24">
-		<!-- Filters -->
-		<div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 transition-all">
-			<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
-				<h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-					<Filter class="w-4 h-4 text-emerald-600" />
-					Filters
-				</h2>
-				<button class="text-xs text-slate-400 hover:text-emerald-600 font-semibold transition"
-					@click="selectedBrand = 'All Brands'; selectedCategory = 'All Categories'">
-					Reset Filters
+	<div class="min-h-screen text-stone-900 font-sans">
+		<div class="mx-auto max-w-7xl px-6 py-10 lg:flex lg:gap-12">
+			<!-- Sidebar filters -->
+			<aside class="w-full lg:w-64 shrink-0 space-y-10 hidden sm:block">
+				<div>
+					<h3 class="text-xs font-semibold tracking-widest text-stone-500 uppercase mb-4">Categories</h3>
+					<ul class="space-y-3">
+						<li v-for=" cat in categories " :key=" cat " class="flex items-center gap-3">
+							<input :id=" `cat-${ cat }` " type="checkbox"
+								class="h-4 w-4 rounded-sm border-stone-300 text-blue-700 focus:ring-blue-700"
+								:checked=" selectedCategories.includes( cat ) " @change="toggleCategory( cat )" />
+							<label :for=" `cat-${ cat }` " class="text-sm text-stone-700 cursor-pointer">{{ cat
+							}}</label>
+						</li>
+					</ul>
+				</div>
+
+				<div>
+					<h3 class="text-xs font-semibold tracking-widest text-stone-500 uppercase mb-4">Price range</h3>
+					<input type="range" min="0" max="1000" step="10" v-model.number=" priceMax "
+						class="w-full accent-blue-700" />
+					<div class="flex justify-between text-xs text-stone-500 mt-2">
+						<span>$0</span>
+						<span>${{ priceMax >= 1000 ? '1,000+' : priceMax }}</span>
+					</div>
+				</div>
+
+				<div>
+					<h3 class="text-xs font-semibold tracking-widest text-stone-500 uppercase mb-4">Color palette</h3>
+					<div class="flex gap-3">
+						<button v-for=" c in colorPalette " :key=" c.name " :aria-label=" c.name "
+							@click="selectedColor = selectedColor === c.name ? null : c.name"
+							class="h-7 w-7 rounded-full border-2 transition"
+							:class=" selectedColor === c.name ? 'border-blue-700' : 'border-transparent' "
+							:style=" { backgroundColor: c.hex } " />
+					</div>
+				</div>
+
+				<button @click=" clearFilters "
+					class="w-full border border-stone-300 text-sm font-medium py-2.5 rounded-md hover:bg-stone-100 transition">
+					Clear filters
 				</button>
-			</div>
+			</aside>
 
-			<div class="flex flex-col gap-4">
-				<!-- BRAND -->
-				<div class="flex flex-col sm:flex-row sm:items-center gap-2">
-					<span class="text-xs font-semibold text-slate-500 w-[80px]">Brand</span>
-					<div class="flex gap-2 overflow-x-auto no-scrollbar py-1">
-						<button v-for=" brand in brands " :key=" brand " @click="selectedBrand = brand"
-							class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition-all duration-200"
-							:class=" selectedBrand === brand
-								? 'bg-emerald-600 text-white border-emerald-600 shadow-sm shadow-emerald-600/10'
-								: 'bg-slate-50 text-slate-600 border-slate-200 hover:border-emerald-600 hover:bg-white' ">
-							{{ brand }}
-						</button>
-					</div>
-				</div>
+			<!-- Main content -->
+			<main class="flex-1 mt-10 lg:mt-0 ">
+				<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+					<article v-for=" p in saleProducts " :key=" p.id " class="group hover:cursor-pointer"
+						@click="goToProductDetail( p.id )">
+						<div
+							class="relative aspect-4/5 rounded-lg overflow-hidden flex items-center justify-center bg-stone-100">
+							<img :src=" p.thumbnail " :alt=" p.name "
+								class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105" />
 
-				<!-- CATEGORY -->
-				<div class="flex flex-col sm:flex-row sm:items-center gap-2">
-					<span class="text-xs font-semibold text-slate-500 w-[80px]">Category</span>
-					<div class="flex gap-2 overflow-x-auto no-scrollbar py-1">
-						<button v-for=" cat in retrievedCategory " :key=" cat " @click="selectedCategory = cat"
-							class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition-all duration-200"
-							:class=" selectedCategory === cat
-								? 'bg-emerald-600 text-white border-emerald-600 shadow-sm shadow-emerald-600/10'
-								: 'bg-slate-50 text-slate-600 border-slate-200 hover:border-emerald-600 hover:bg-white' ">
-							{{ cat }}
-						</button>
-					</div>
-				</div>
-			</div>
-		</div>
-
-		<!-- Product List -->
-		<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-			<TransitionGroup name="fade">
-				<div v-for=" product in filteredProducts " :key=" product.id "
-					class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm hover:shadow-md hover:border-emerald-100 transition-all duration-300 flex flex-col justify-between group">
-
-					<div>
-						<!-- Top row -->
-						<div class="flex gap-3 mb-4">
-							<div
-								class="w-14 h-14 rounded-2xl bg-emerald-50 shrink-0 flex items-center justify-center text-3xl group-hover:scale-110 transition-transform duration-300">
-								{{ product.emoji }}
-							</div>
-							<div class="flex-1 min-w-0">
-								<h3
-									class="text-base font-bold text-slate-800 leading-snug mb-0.5 truncate group-hover:text-emerald-700 transition-colors">
-									{{ product.name }}
-								</h3>
-								<p class="text-xs text-slate-400 font-medium">{{ product.brand }}</p>
-							</div>
-						</div>
-
-						<!-- Meta row -->
-						<div class="grid grid-cols-2 gap-4 mb-4 pt-3 border-t border-slate-50">
-							<div>
-								<p class="text-[9px] uppercase tracking-wider text-slate-400 font-bold mb-1">Category
-								</p>
-								<span
-									class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">
-									{{ product.category }}
-								</span>
-							</div>
-							<div>
-								<p class="text-[9px] uppercase tracking-wider text-slate-400 font-bold mb-1">Price</p>
-								<p class="text-sm font-extrabold text-slate-800">${{ product.price.toFixed( 2 ) }}</p>
-							</div>
-						</div>
-					</div>
-
-					<!-- Stock -->
-					<div class="pt-3 border-t border-slate-50">
-						<div class="flex justify-between items-center mb-1.5">
-							<p class="text-[9px] uppercase tracking-wider text-slate-400 font-bold">Stock Level</p>
-							<span :class=" [
-								'text-[10px] font-bold',
-								stockLevel( product ) === 'high' ? 'text-emerald-600' :
-									stockLevel( product ) === 'mid' ? 'text-amber-600' : 'text-rose-600'
-							] ">
-								{{ product.stock }} / {{ product.maxStock }}
+							<span v-if=" !p.isActive "
+								class="absolute top-3 left-3 bg-blue-800 text-white text-[10px] font-semibold tracking-wide uppercase px-2 py-1 rounded-sm">
+								{{ p.name }}
 							</span>
+							<button @click.stop="toggleWishlist( p.id )"
+								:aria-label=" wishlisted.has( p.id ) ? 'Remove from wishlist' : 'Add to wishlist' "
+								class="absolute top-3 right-3 h-8 w-8 rounded-full bg-white/90 flex items-center justify-center shadow-sm hover:bg-white transition z-10">
+								<svg v-if=" wishlisted.has( p.id ) " class="h-4 w-4 text-stone-900" viewBox="0 0 24 24"
+									fill="currentColor">
+									<path
+										d="M12 21s-7.5-4.9-10-9.2C.4 8.6 1.7 5 5.2 4.2 7.6 3.7 9.8 4.8 12 7c2.2-2.2 4.4-3.3 6.8-2.8 3.5.8 4.8 4.4 3.2 7.6C19.5 16.1 12 21 12 21z" />
+								</svg>
+								<svg v-else class="h-4 w-4 text-stone-700" viewBox="0 0 24 24" fill="none"
+									stroke="currentColor" stroke-width="1.8">
+									<path
+										d="M12 21s-7.5-4.9-10-9.2C.4 8.6 1.7 5 5.2 4.2 7.6 3.7 9.8 4.8 12 7c2.2-2.2 4.4-3.3 6.8-2.8 3.5.8 4.8 4.4 3.2 7.6C19.5 16.1 12 21 12 21z" />
+								</svg>
+							</button>
 						</div>
-						<div class="h-1.5 bg-slate-100 rounded-full overflow-hidden mb-2">
-							<div :class=" [
-								'h-full rounded-full transition-[width] duration-500',
-								stockLevel( product ) === 'high' ? 'bg-emerald-500' :
-									stockLevel( product ) === 'mid' ? 'bg-amber-500' : 'bg-rose-500'
-							] " :style=" { width: stockPercent( product ) + '%' } " />
+						<p class="text-[11px] font-semibold tracking-widest text-stone-500 uppercase mt-3">{{
+							p.categoryName
+						}}</p>
+						<div class="flex items-center justify-between mt-1">
+							<h4 class="text-sm font-medium text-stone-900">{{ p.name }}</h4>
+							<span class="text-sm font-semibold text-blue-800">${{ p.salePrice }}</span>
 						</div>
-						<p :class=" [
-							'text-[11px] font-semibold flex items-center gap-1',
-							stockLevel( product ) === 'high' ? 'text-emerald-600' :
-								stockLevel( product ) === 'mid' ? 'text-amber-600' : 'text-rose-600'
-						] ">
-							<span v-if=" stockLevel( product ) === 'low' ">⚠️ Low Stock Alert</span>
-							<span v-else-if=" stockLevel( product ) === 'mid' ">Stock is running low</span>
-							<span v-else>In Stock & Ready</span>
-						</p>
-					</div>
+					</article>
+					<!-- <article v-for=" p in products " :key=" p.id " class="group hover:cursor-pointer"
+						@click="goToProductDetail( p.id )">
+						<div class="relative aspect-4/5 rounded-lg overflow-hidden flex items-center justify-center">
+							<span v-if=" p.badge "
+								class="absolute top-3 left-3 bg-blue-800 text-white text-[10px] font-semibold tracking-wide uppercase px-2 py-1 rounded-sm">
+								{{ p.badge }}
+							</span>
+							<button @click="toggleWishlist( p.id )"
+								:aria-label=" wishlisted.has( p.id ) ? 'Remove from wishlist' : 'Add to wishlist' "
+								class="absolute top-3 right-3 h-8 w-8 rounded-full bg-white/90 flex items-center justify-center shadow-sm hover:bg-white transition">
+								<svg v-if=" wishlisted.has( p.id ) " class="h-4 w-4 text-stone-900" viewBox="0 0 24 24"
+									fill="currentColor">
+									<path
+										d="M12 21s-7.5-4.9-10-9.2C.4 8.6 1.7 5 5.2 4.2 7.6 3.7 9.8 4.8 12 7c2.2-2.2 4.4-3.3 6.8-2.8 3.5.8 4.8 4.4 3.2 7.6C19.5 16.1 12 21 12 21z" />
+								</svg>
+								<svg v-else class="h-4 w-4 text-stone-700" viewBox="0 0 24 24" fill="none"
+									stroke="currentColor" stroke-width="1.8">
+									<path
+										d="M12 21s-7.5-4.9-10-9.2C.4 8.6 1.7 5 5.2 4.2 7.6 3.7 9.8 4.8 12 7c2.2-2.2 4.4-3.3 6.8-2.8 3.5.8 4.8 4.4 3.2 7.6C19.5 16.1 12 21 12 21z" />
+								</svg>
+							</button>
+						</div>
+						<p class="text-[11px] font-semibold tracking-widest text-stone-500 uppercase mt-3">{{ p.category
+						}}</p>
+						<div class="flex items-center justify-between mt-1">
+							<h4 class="text-sm font-medium text-stone-900">{{ p.name }}</h4>
+							<span class="text-sm font-semibold text-blue-800">${{ p.price }}</span>
+						</div>
+					</article> -->
 				</div>
-			</TransitionGroup>
-		</div>
-
-		<!-- Empty state -->
-		<div v-if=" filteredProducts.length === 0 "
-			class="text-center py-16 px-5 bg-white rounded-3xl border border-slate-100 shadow-sm text-slate-400">
-			<div class="text-5xl mb-4">
-				<Search class="h-12 w-12 mx-auto text-slate-400" />
-			</div>
-			<h3 class="text-lg font-bold text-slate-800 mb-1">No products found</h3>
+			</main>
 		</div>
 	</div>
 </template>
 
-<script setup lang="ts">
-import { ref, computed, inject, onMounted } from 'vue'
-import { Search } from 'lucide-vue-next'
-import { retrievedData } from '../services/brandService'
-import type { BrandResponse } from '@/types/brand'
-import type { Ref } from 'vue'
-import * as categoryService from '../services/categoryService'
-import type { CategoryResponse } from '../types/category'
-import { Filter } from 'lucide-vue-next'
-import type { SingleResponse } from '@/types/auth'
-
-// ─── Types ────────────────────────────────────────────────────────────────────
-interface Product
-{
-	id: number
-	name: string
-	brand: string
-	category: string
-	price: number
-	stock: number
-	maxStock: number
-	emoji: string
-}
-
-const searchQuery = inject<Ref<string>>( 'searchQuery', ref( '' ) )
-const selectedBrand = ref( 'All Brands' )
-const selectedCategory = ref( 'All Categories' )
-
-const brands = ref<string[]>( [ 'All Brands' ] )
-const retrievedCategory = ref<string[]>( [ 'All Categories' ] )
-
-const products = ref<Product[]>( [
-	{ id: 1, name: 'Radiance Vitamin C Serum', brand: 'Glow Botanics', category: 'Serums', price: 85, stock: 42, maxStock: 100, emoji: '🌿' },
-	{ id: 2, name: 'Gentle Milky Cleanser', brand: 'Aura Clinical', category: 'Cleansers', price: 42, stock: 8, maxStock: 100, emoji: '🥛' },
-	{ id: 3, name: 'Hyaluronic Cloud Cream', brand: 'Silk Essence', category: 'Moisturizers', price: 68, stock: 156, maxStock: 200, emoji: '☁️' },
-	{ id: 4, name: 'Daily Shield SPF 50+', brand: 'Aura Clinical', category: 'SPF', price: 54, stock: 23, maxStock: 80, emoji: '🌤️' },
-	{ id: 5, name: 'Retinol Renewal Serum', brand: 'Silk Essence', category: 'Serums', price: 120, stock: 5, maxStock: 60, emoji: '✨' },
-	{ id: 6, name: 'Peptide Firming Mist', brand: 'Glow Botanics', category: 'Serums', price: 76, stock: 88, maxStock: 120, emoji: '💧' },
-	{ id: 7, name: 'AHA Glow Toner', brand: 'Aura Clinical', category: 'Cleansers', price: 48, stock: 34, maxStock: 90, emoji: '🍋' },
-	{ id: 8, name: 'Barrier Repair Moisturizer', brand: 'Silk Essence', category: 'Moisturizers', price: 95, stock: 12, maxStock: 70, emoji: '🌸' },
-] )
-
-onMounted( async () =>
-{
-	try
-	{
-		const response = await categoryService.getCategory()
-		retrievedCategory.value = [ 'All Categories', ...response.data.map( ( c: CategoryResponse ) => c.name ) ]
-	} catch ( error: any )
-	{
-		console.error( error.message );
-	}
-} );
-
-// ─── Data fetching ────────────────────────────────────────────────────────────
-const getAllBrand = async () =>
-{
-	try
-	{
-		const response = await retrievedData()
-		brands.value = [ 'All Brands', ...response.data.map( ( b: BrandResponse ) => b.name ) ]
-	} catch ( error: any )
-	{
-		console.error( error.message )
-	}
-}
-getAllBrand()
-
-// ─── Computed ─────────────────────────────────────────────────────────────────
-const filteredProducts = computed( () =>
-	products.value.filter( p =>
-	{
-		const matchesBrand = selectedBrand.value === 'All Brands' || p.brand === selectedBrand.value
-		const matchesCat = selectedCategory.value === 'All Categories' || p.category === selectedCategory.value
-		const matchesSearch = !searchQuery.value
-			|| p.name.toLowerCase().includes( searchQuery.value.toLowerCase() )
-			|| p.brand.toLowerCase().includes( searchQuery.value.toLowerCase() )
-		return matchesBrand && matchesCat && matchesSearch
-	} )
-)
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-const stockPercent = ( p: Product ) => Math.min( 100, Math.round( ( p.stock / p.maxStock ) * 100 ) )
-const stockLevel = ( p: Product ): 'low' | 'mid' | 'high' =>
-{
-	const pct = stockPercent( p )
-	if ( pct <= 15 ) return 'low'
-	if ( pct <= 40 ) return 'mid'
-	return 'high'
-}
-</script>
-
 <style scoped>
-.no-scrollbar::-webkit-scrollbar {
+.hide-scrollbar::-webkit-scrollbar {
 	display: none;
 }
 
-.no-scrollbar {
+.hide-scrollbar {
 	-ms-overflow-style: none;
 	scrollbar-width: none;
-}
-
-.fade-enter-active,
-.fade-leave-active {
-	transition: opacity 0.25s ease, transform 0.25s ease;
-}
-
-.fade-enter-from,
-.fade-leave-to {
-	opacity: 0;
-	transform: translateY(10px);
 }
 </style>

@@ -1,0 +1,438 @@
+<script setup lang="ts">
+import { ref, computed, nextTick } from 'vue'
+import { useRouter } from 'vue-router'
+import ImagegenerateQrCode from '../utils/ImagegenerateQrCode.vue'
+import
+{
+	Truck,
+	Bike,
+	CreditCard,
+	Wallet,
+	Lock,
+	ShieldCheck,
+	ChevronDown,
+} from 'lucide-vue-next'
+
+interface WalletOption
+{
+	id: string
+	name: string
+	description: string
+	logoText: string
+	logoBg: string
+	logoTextColor: string
+}
+interface OrderItem
+{
+	id: string
+	name: string
+	variant: string
+	qty: number
+	price: number
+	image: string
+}
+
+interface ShippingForm
+{
+	firstName: string
+	lastName: string
+	address: string
+	city: string
+	state: string
+	zip: string
+}
+
+const shipping = ref<ShippingForm>( {
+	firstName: 'John',
+	lastName: 'Doe',
+	address: '123 Luxury Ave, Suite 400',
+	city: 'New York',
+	state: 'NY',
+	zip: '10001',
+} )
+
+const items = ref<OrderItem[]>( [
+	{
+		id: 'tote',
+		name: 'Signature Leather Tote',
+		variant: 'Espresso Brown',
+		qty: 1,
+		price: 450.0,
+		image:
+			'https://images.unsplash.com/photo-1591561954557-26941169b49e?w=200&q=80',
+	},
+	{
+		id: 'sneaker',
+		name: 'Urban Minimalist Sneaker',
+		variant: 'Arctic White',
+		qty: 1,
+		price: 220.0,
+		image:
+			'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=200&q=80',
+	},
+] )
+
+type DeliveryMethodId = 'standard' | 'express'
+
+interface DeliveryMethod
+{
+	id: DeliveryMethodId
+	label: string
+	detail: string
+	price: number
+}
+
+const deliveryMethods: DeliveryMethod[] = [
+	{ id: 'standard', label: 'Standard Shipping', detail: '3-5 business days', price: 0 },
+	{ id: 'express', label: 'Express Delivery', detail: 'Next business day', price: 25.0 },
+]
+
+const selectedDelivery = ref<DeliveryMethodId>( 'standard' )
+
+type PaymentTab = 'card' | 'wallet'
+const paymentTab = ref<PaymentTab>( 'card' )
+
+const card = ref( {
+	name: '',
+	number: '',
+	expiry: '',
+	cvv: '',
+} )
+
+const subtotal = computed( () =>
+	items.value.reduce( ( sum, item ) => sum + item.price * item.qty, 0 )
+)
+
+const shippingCost = computed( () =>
+{
+	const method = deliveryMethods.find( ( m ) => m.id === selectedDelivery.value )
+	return method ? method.price : 0
+} )
+
+const taxRate = 0.08
+const tax = computed( () => subtotal.value * taxRate )
+
+const total = computed( () => subtotal.value + shippingCost.value + tax.value )
+
+const currency = ( value: number ) =>
+	value.toLocaleString( 'en-US', { style: 'currency', currency: 'USD' } )
+
+const isPlacingOrder = ref( false )
+const placeOrder = () =>
+{
+	isPlacingOrder.value = true
+	setTimeout( () =>
+	{
+		isPlacingOrder.value = false
+	}, 1200 )
+}
+const showQrModal = ref( false )
+const qrModalRef = ref<InstanceType<typeof ImagegenerateQrCode> | null>( null )
+
+const openModal = async () =>
+{
+	isPlacingOrder.value = true
+
+	setTimeout( async () =>
+	{
+		showQrModal.value = true
+		isPlacingOrder.value = false
+		await nextTick()
+		qrModalRef.value?.openModal()
+	}, 1000 )
+}
+const walletOptions: WalletOption[] = [
+	{
+		id: 'aba',
+		name: 'ABA PAY',
+		description: 'Scan to pay with ABA Mobile',
+		logoText: 'ABA',
+		logoBg: 'bg-[#0a3d5c]',
+		logoTextColor: 'text-white',
+	},
+	{
+		id: 'khqr',
+		name: 'KHQR',
+		description: 'Scan to pay with any banking app',
+		logoText: 'KHQR',
+		logoBg: 'bg-[#e6213d]',
+		logoTextColor: 'text-white',
+	},
+]
+
+const selectedWallet = ref<string>( 'aba' )
+
+const timeLeft = ref( 60 ) // 60 seconds
+let timer: any = null
+const paymentModal = ref<HTMLDialogElement | null>( null )
+
+</script>
+
+<template>
+	<div class="min-h-screen bg-slate-50 py-10 px-4">
+		<div class="mx-auto max-w-5xl">
+			<!-- Page header -->
+			<header class="mb-8">
+				<h1 class="text-2xl font-bold text-slate-900">Checkout</h1>
+				<p class="mt-1 text-sm text-slate-500">
+					Review your items and complete your purchase.
+				</p>
+			</header>
+
+			<div class="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_380px]">
+				<!-- Left column -->
+				<div class="space-y-6">
+					<!-- Shipping address -->
+					<section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+						<h2 class="mb-5 flex items-center gap-2 text-base font-semibold text-slate-900">
+							<Truck class="h-5 w-5 text-indigo-600" />
+							Shipping address
+						</h2>
+
+						<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+							<div>
+								<label class="mb-1.5 block text-xs font-medium text-slate-500">First name</label>
+								<input v-model=" shipping.firstName " type="text"
+									class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
+							</div>
+							<div>
+								<label class="mb-1.5 block text-xs font-medium text-slate-500">Last name</label>
+								<input v-model=" shipping.lastName " type="text"
+									class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
+							</div>
+
+							<div class="sm:col-span-2">
+								<label class="mb-1.5 block text-xs font-medium text-slate-500">Address</label>
+								<input v-model=" shipping.address " type="text"
+									class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
+							</div>
+
+							<div>
+								<label class="mb-1.5 block text-xs font-medium text-slate-500">City</label>
+								<input v-model=" shipping.city " type="text"
+									class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
+							</div>
+
+							<div class="grid grid-cols-2 gap-4">
+								<div>
+									<label class="mb-1.5 block text-xs font-medium text-slate-500">State</label>
+									<div class="relative">
+										<select v-model=" shipping.state "
+											class="w-full appearance-none rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100">
+											<option value="NY">NY</option>
+											<option value="CA">CA</option>
+											<option value="TX">TX</option>
+											<option value="FL">FL</option>
+										</select>
+										<ChevronDown
+											class="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+									</div>
+								</div>
+								<div>
+									<label class="mb-1.5 block text-xs font-medium text-slate-500">ZIP Code</label>
+									<input v-model=" shipping.zip " type="text"
+										class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
+								</div>
+							</div>
+						</div>
+					</section>
+
+					<!-- Delivery method -->
+					<section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+						<h2 class="mb-5 flex items-center gap-2 text-base font-semibold text-slate-900">
+							<Bike class="h-5 w-5 text-indigo-600" />
+							Delivery method
+						</h2>
+
+						<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+							<button v-for=" method in deliveryMethods " :key=" method.id " type="button"
+								@click="selectedDelivery = method.id"
+								class="flex items-start justify-between rounded-lg border p-4 text-left transition"
+								:class=" selectedDelivery === method.id
+									? 'border-indigo-500 bg-indigo-50/60 ring-1 ring-indigo-200'
+									: 'border-slate-200 hover:border-slate-300'
+									">
+								<div>
+									<p class="text-sm font-semibold text-slate-900">{{ method.label }}</p>
+									<p class="mt-1 text-xs text-slate-500">{{ method.detail }}</p>
+									<p class="mt-2 text-sm font-semibold text-slate-900">
+										{{ method.price === 0 ? 'Free' : currency( method.price ) }}
+									</p>
+								</div>
+								<span
+									class="mt-0.5 inline-flex h-4 w-4 flex-none items-center justify-center rounded-full border"
+									:class=" selectedDelivery === method.id
+										? 'border-indigo-600'
+										: 'border-slate-300'
+										">
+									<span v-if=" selectedDelivery === method.id "
+										class="h-2 w-2 rounded-full bg-indigo-600" />
+								</span>
+							</button>
+						</div>
+					</section>
+				</div>
+
+				<!-- Right column -->
+				<div class="space-y-6">
+					<section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+						<h2 class="mb-4 text-base font-semibold text-slate-900">Order summary</h2>
+
+						<ul class="space-y-4">
+							<li v-for=" item in items " :key=" item.id " class="flex gap-3">
+								<img :src=" item.image " :alt=" item.name "
+									class="h-14 w-14 flex-none rounded-lg object-cover" />
+								<div class="flex-1 text-sm">
+									<p class="font-medium text-slate-900">{{ item.name }}</p>
+									<p class="mt-0.5 text-xs text-slate-500">
+										{{ item.variant }} | Qty: {{ item.qty }}
+									</p>
+									<p class="mt-1.5 font-semibold text-slate-900">
+										{{ currency( item.price ) }}
+									</p>
+								</div>
+							</li>
+						</ul>
+
+						<div class="my-4 border-t border-slate-100" />
+
+						<dl class="space-y-2 text-sm">
+							<div class="flex justify-between text-slate-500">
+								<dt>Subtotal</dt>
+								<dd class="text-slate-700">{{ currency( subtotal ) }}</dd>
+							</div>
+							<div class="flex justify-between text-slate-500">
+								<dt>Shipping</dt>
+								<dd class="text-slate-700">
+									{{ shippingCost === 0 ? 'Calculated next step' : currency( shippingCost ) }}
+								</dd>
+							</div>
+							<div class="flex justify-between text-slate-500">
+								<dt>Tax</dt>
+								<dd class="text-slate-700">{{ currency( tax ) }}</dd>
+							</div>
+						</dl>
+
+						<div class="my-4 border-t border-slate-100" />
+
+						<div class="flex items-center justify-between">
+							<span class="text-sm font-semibold text-slate-900">Total</span>
+							<span class="text-lg font-bold text-indigo-600">{{ currency( total ) }}</span>
+						</div>
+					</section>
+
+					<section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+						<h2 class="mb-4 text-sm font-semibold text-slate-900">Payment details</h2>
+
+						<div class="mb-4 grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1">
+							<button type="button" @click="paymentTab = 'card'"
+								class="flex items-center justify-center gap-1.5 rounded-md py-2 text-xs font-semibold transition"
+								:class=" paymentTab === 'card'
+									? 'bg-indigo-600 text-white shadow-sm'
+									: 'text-slate-500 hover:text-slate-700'
+									">
+								<CreditCard class="h-3.5 w-3.5" />
+								Card
+							</button>
+							<button type="button" @click="paymentTab = 'wallet'"
+								class="flex items-center justify-center gap-1.5 rounded-md py-2 text-xs font-semibold transition"
+								:class=" paymentTab === 'wallet'
+									? 'bg-indigo-600 text-white shadow-sm'
+									: 'text-slate-500 hover:text-slate-700'
+									">
+								<Wallet class="h-3.5 w-3.5" />
+								Wallet
+							</button>
+						</div>
+
+						<div v-if=" paymentTab === 'card' " class="space-y-4">
+							<div>
+								<label class="mb-1.5 block text-xs font-medium text-slate-500">Cardholder Name</label>
+								<input v-model=" card.name " type="text" placeholder="John Doe"
+									class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" />
+							</div>
+							<div>
+								<label class="mb-1.5 block text-xs font-medium text-slate-500">Card Number</label>
+								<div class="relative">
+									<input v-model=" card.number " type="text" placeholder="•••• •••• •••• 4421"
+										class="w-full rounded-lg border border-slate-200 px-3 py-2.5 pr-9 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" />
+									<CreditCard
+										class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+								</div>
+							</div>
+							<div class="grid grid-cols-2 gap-4">
+								<div>
+									<label class="mb-1.5 block text-xs font-medium text-slate-500">Expiry Date</label>
+									<input v-model=" card.expiry " type="text" placeholder="MM/YY"
+										class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" />
+								</div>
+								<div>
+									<label class="mb-1.5 block text-xs font-medium text-slate-500">CVV</label>
+									<input v-model=" card.cvv " type="text" placeholder="•••"
+										class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" />
+								</div>
+							</div>
+						</div>
+
+						<div v-else
+							class="rounded-lg border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">
+							<div class="space-y-3">
+								<button v-for=" option in walletOptions " :key=" option.id " type="button"
+									@click="selectedWallet = option.id"
+									class="flex w-full items-center justify-between rounded-full border-2 px-4 py-3 transition"
+									:class=" selectedWallet === option.id
+										? 'border-[#49ad35] bg-[#49ad35]'
+										: 'border-[#49ad35]/60 bg-white hover:border-[#49ad35]'
+										">
+									<div class="flex items-center gap-3">
+										<span
+											class="flex h-9 w-9 flex-none items-center justify-center rounded-full text-[9px] font-extrabold leading-none"
+											:class=" [ option.logoBg, option.logoTextColor ] ">
+											{{ option.logoText }}
+										</span>
+										<span class="text-left">
+											<span class="block text-sm font-bold"
+												:class=" selectedWallet === option.id ? 'text-white' : 'text-slate-900' ">
+												{{ option.name }}
+											</span>
+											<span class="block text-xs font-medium"
+												:class=" selectedWallet === option.id ? 'text-white/90' : 'text-slate-500' ">
+												{{ option.description }}
+											</span>
+										</span>
+									</div>
+
+									<span
+										class="flex h-5 w-5 flex-none items-center justify-center rounded-full border-2"
+										:class=" selectedWallet === option.id
+											? 'border-white'
+											: 'border-[#f5a3bb]'
+											">
+										<span v-if=" selectedWallet === option.id "
+											class="h-2.5 w-2.5 rounded-full bg-white" />
+									</span>
+								</button>
+							</div>
+						</div>
+
+						<div v-if=" showQrModal " class="fixed inset-0 z-50 flex items-center justify-center">
+							<ImagegenerateQrCode ref="qrModalRef" />
+						</div>
+
+						<button type="button" :disabled=" isPlacingOrder " @click=" openModal "
+							class="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-70">
+
+							<Lock class="h-4 w-4" />
+							{{ isPlacingOrder ? 'Processing...' : 'Place order' }}
+						</button>
+
+						<p class="mt-3 flex items-center justify-center gap-1.5 text-xs text-slate-400">
+							<ShieldCheck class="h-3.5 w-3.5" />
+							SSL Encrypted Secure Transaction
+						</p>
+					</section>
+				</div>
+			</div>
+		</div>
+	</div>
+</template>

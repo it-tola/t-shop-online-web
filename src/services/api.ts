@@ -1,5 +1,6 @@
 import { useAuthStore } from "../stores/auth.store"
 import { env } from "../environments/environment"
+import router from "../router/app.route"
 
 export async function api<T> (
   url: string,
@@ -13,8 +14,6 @@ export async function api<T> (
     ...( options.headers as Record<string, string> ),
   }
 
-  // ✅ Use the token getter directly (getToken() was removed from the store)
-  // ✅ Add "Bearer " here — not in the store
   if ( auth.token )
   {
     headers.Authorization = `Bearer ${ auth.token }`
@@ -23,9 +22,6 @@ export async function api<T> (
   const res = await fetch( env.apiBaseUrl + url, {
     ...options,
     headers,
-    // Note: credentials: "include" sends cookies cross-origin.
-    // Remove it if you are using Bearer tokens exclusively — mixing both
-    // can cause CORS preflight failures on some servers.
   } )
 
   if ( res.ok )
@@ -35,8 +31,12 @@ export async function api<T> (
 
   if ( res.status === 401 )
   {
+    const wasLoggedIn = auth.isLoggedIn
     auth.logout()
-    window.location.href = "/register"
+    if ( wasLoggedIn )
+    {
+      router.push( { name: "register" } )
+    }
     throw new Error( "Session expired." )
   }
 
@@ -47,7 +47,7 @@ export async function api<T> (
     errorMessage = body?.message ?? errorMessage
   } catch
   {
-    // response body is not JSON — keep the default message
+    console.log( "error" );
   }
 
   throw new Error( errorMessage )

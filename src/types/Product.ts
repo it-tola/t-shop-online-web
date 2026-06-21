@@ -8,6 +8,7 @@ export interface ProductRequest
 }
 export interface ProductReponse
 {
+	message: string;
 	id: string;
 	name: string;
 	barCode?: string;

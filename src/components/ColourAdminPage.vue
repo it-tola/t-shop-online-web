@@ -105,7 +105,7 @@
 								No data available
 							</td>
 						</tr>
-						<tr v-else v-for=" ( category, index ) in retrievedCategory?.data " :key=" index ">
+						<tr v-else v-for=" ( category, index ) in retrievedCategory?.data " :key=" category.id ">
 							<td>{{ index + 1 }}</td>
 							<td>{{ category.name }}</td>
 							<td>{{ category.slug }}</td>
@@ -141,7 +141,7 @@
 			<!-- mobile responsive -->
 			<div class="sm:hidden p-1 mt-5">
 				<div class="grid grid-cols-2 gap-2">
-					<div v-for=" ( item, index ) in retrievedCategory?.data " :key=" index " class=" bg-white rounded shadow p-2 border
+					<div v-for=" ( item, index ) in retrievedCategory?.data " :key=" item.id " class=" bg-white rounded shadow p-2 border
         border-gray-200 text-xs">
 						<div class="flex flex-col h-full">
 							<div class="space-y-0.5 grow">

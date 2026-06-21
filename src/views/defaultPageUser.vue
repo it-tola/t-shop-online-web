@@ -1,6 +1,6 @@
 <template>
 	<div class="min-h-screen w-full bg-slate-50 flex flex-col font-sans">
-		<div class="fixed top-0 left-0 right-0 z-50 bg-emerald-600 px-4 py-3 md:px-8 shadow-sm">
+		<div class="fixed top-0 left-0 right-0 z-50 bg-[#32b624] px-4 py-3 md:px-8 shadow-sm">
 			<div class="max-w-7xl mx-auto flex items-center gap-4">
 
 				<!-- Search Input (Desktop only) -->
@@ -19,7 +19,8 @@
 						<Search class="w-6 h-6" />
 					</button>
 
-					<button class="relative text-white p-1.5 hover:bg-white/10 rounded-lg">
+					<button class="relative text-white p-1.5 hover:bg-white/10 rounded-lg"
+						@click=" navigateTo( '/add-to-cart' )">
 						<ShoppingCart class="w-6 h-6" />
 						<span
 							class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 flex items-center justify-center bg-rose-500 text-white text-[10px] rounded-full font-medium">
@@ -43,15 +44,15 @@
 		<main class="flex-1 w-full max-w-7xl mx-auto pt-20 px-4 md:px-8">
 			<router-view v-slot=" { Component } ">
 				<transition name="fade" mode="out-in">
-					<component :is=" Component " />
+					<component :is=" Component " :key=" route.fullPath " />
 				</transition>
 			</router-view>
 		</main>
 
 		<nav
 			class="bg-white/80 backdrop-blur-md border-t border-slate-100 flex py-2 fixed bottom-0 right-0 left-0 z-50 shadow-lg justify-around">
-			<button v-for=" nav in navItems " :key=" nav.id " @click="navigateTo( nav )"
-				class="flex-1 flex flex-col items-center gap-1 py-1 transition-all duration-200 hover:text-emerald-600">
+			<button v-for=" nav in navItems " :key=" nav.id " @click="navigateTo( nav.path )"
+				class="flex-1 flex flex-col items-center gap-1 py-1 transition-all duration-200 hover:text-emerald-600 hover:cursor-pointer">
 				<span :class=" [ 'w-6 h-6 flex items-center justify-center transition-colors duration-200',
 					activeNav === nav.id ? 'text-emerald-600 scale-110' : 'text-slate-400'
 				] " v-html=" nav.icon " />
@@ -117,9 +118,9 @@ const navItems = [
 	{ id: 'Me', label: 'Me', icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`, path: '/profile' },
 ]
 
-const navigateTo = ( nav: any ) =>
+const navigateTo = ( nav: string ) =>
 {
-	router.push( nav.path )
+	router.push( nav )
 }
 </script>
 

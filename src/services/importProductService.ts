@@ -32,7 +32,7 @@ export async function updateImportProduct ( id: UUID, importProductRequest: Impo
 
 export async function deletedImportProduct ( id: UUID )
 {
-	const request = await api<SingleResponse<ImportProductResponse[]>>( `  / product / importProduct / ${ id }`, {
+	const request = await api<SingleResponse<ImportProductResponse[]>>( `/product/importProduct/${ id }`, {
 		method: "PATCH"
 	} )
 	return request;
