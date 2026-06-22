@@ -1,60 +1,43 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import type { AddToCartResponse } from '@/types/addToCart';
+import *as AddToCartService from "../services/addToCartService"
 const router = useRouter();
-interface CartItem
+const addToCartData = ref<AddToCartResponse[]>( [] )
+
+onMounted( async () =>
 {
-	id: number
-	name: string
-	size?: string
-	color: string
-	price: number
-	originalPrice?: number
-	quantity: number
+	await retrieveAddToCartData()
+}
+)
+
+const retrieveAddToCartData = async () =>
+{
+	const data = await AddToCartService.retrievedData();
+	console.log( data.data )
+	if ( data?.success )
+	{
+		addToCartData.value = data.data;
+	}
 }
 
-const items = ref<CartItem[]>( [
-	{
-		id: 1,
-		name: 'Signature Cashmere Crew',
-		size: 'Medium',
-		color: 'Charcoal',
-		price: 295,
-		originalPrice: 345,
-		quantity: 1,
-	},
-	{
-		id: 2,
-		name: 'Luxe Leather Sneakers',
-		size: '42',
-		color: 'Pristine White',
-		price: 180,
-		quantity: 1,
-	},
-	{
-		id: 3,
-		name: 'Titanium Frame Sunglasses',
-		color: 'Gunmetal Blue',
-		price: 420,
-		quantity: 1,
-	},
-] )
 
-function increment ( item: CartItem )
+function increment ( item: AddToCartResponse )
 {
 	item.quantity += 1
 }
-function decrement ( item: CartItem )
+function decrement ( item: AddToCartResponse )
 {
 	if ( item.quantity > 1 ) item.quantity -= 1
 }
-function removeItem ( id: number )
+function removeItem ( id: string )
 {
-	items.value = items.value.filter( ( i ) => i.id !== id )
+	// items.value = items.value.filter( ( i ) => i.id !== id )
 }
 
 const subtotal = computed( () =>
-	items.value.reduce( ( sum, i ) => sum + i.price * i.quantity, 0 )
+	addToCartData.value.reduce( ( sum, i ) => sum + i.salePrice * i.quantity, 0 )
 )
 const estimatedShipping = 0
 const taxRate = 0.08
@@ -87,26 +70,28 @@ const navigate = ( path: string ): void =>
 </script>
 
 <template>
-	<div class="min-h-screen bg-base-200" data-theme="light">
+	<div class="bg-base-200">
 		<div class="mx-auto max-w-5xl px-6 py-10">
 			<h1 class="text-2xl font-bold mb-6">Shopping Bag</h1>
-
 			<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
 				<!-- Items list -->
 				<div class="lg:col-span-2 space-y-4">
-					<div v-if=" items.length === 0 "
+					<div v-if=" addToCartData.length === 0 "
 						class="bg-base-100 rounded-xl p-10 text-center text-sm text-neutral-500">
 						Your bag is empty.
 					</div>
 
-					<div v-for=" item in items " :key=" item.id "
+					<div v-for=" item in addToCartData " :key=" item.id "
 						class="bg-base-100 rounded-xl p-4 flex gap-4 items-start">
-						<div class="h-20 w-20 rounded-lg bg-neutral-200 shrink-0"></div>
+						<!-- <div class="h-20 w-20 rounded-lg bg-neutral-200 shrink-0"></div> -->
+						<div class="h-20 w-20 rounded-lg overflow-hidden bg-neutral-200 shrink-0">
+							<img :src=" item.thumbnail " :alt=" item.productName " class="w-full h-full object-cover" />
+						</div>
 
 						<div class="flex-1 min-w-0">
 							<div class="flex items-start justify-between">
-								<h3 class="font-semibold text-sm">{{ item.name }}</h3>
+								<h3 class="font-semibold text-sm">{{ item.productName }}</h3>
 								<button class="btn btn-ghost btn-xs btn-square" aria-label="Remove item"
 									@click="removeItem( item.id )">
 									<svg class="h-4 w-4 text-neutral-400" fill="none" viewBox="0 0 24 24"
@@ -117,9 +102,9 @@ const navigate = ( path: string ): void =>
 								</button>
 							</div>
 
-							<p class="text-xs text-neutral-500 mt-1">
+							<!-- <p class="text-xs text-neutral-500 mt-1">
 								<span v-if=" item.size ">Size: {{ item.size }} | </span>Color: {{ item.color }}
-							</p>
+							</p> -->
 
 							<div class="flex items-end justify-between mt-4">
 								<div class="join">
@@ -132,10 +117,10 @@ const navigate = ( path: string ): void =>
 								</div>
 
 								<div class="text-right">
-									<p v-if=" item.originalPrice " class="text-xs text-neutral-400 line-through">
-										{{ currency( item.originalPrice ) }}
+									<p v-if=" item.salePrice " class="text-xs text-neutral-400 line-through">
+										{{ currency( item.salePrice ) }}
 									</p>
-									<p class="text-sm font-semibold text-primary">{{ currency( item.price ) }}</p>
+									<p class="text-sm font-semibold text-primary">{{ currency( item.salePrice ) }}</p>
 								</div>
 							</div>
 						</div>
@@ -181,7 +166,7 @@ const navigate = ( path: string ): void =>
 					<p v-if=" promoApplied " class="text-xs text-success -mt-3 mb-3">Promo code applied</p>
 
 					<button class="btn btn-primary w-full" :class=" { loading: isCheckingOut } "
-						:disabled=" items.length === 0 " @click="navigate( '/checkout' )">
+						:disabled=" addToCartData?.length === 0 " @click="navigate( '/checkout' )">
 						{{ isCheckingOut ? '' : 'Proceed to checkout →' }}
 					</button>
 

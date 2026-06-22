@@ -31,7 +31,7 @@
 						<div class="form-control">
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Product name <span
 										class="text-error">*</span></span></label>
-							<input v-model=" form.name " type="text" placeholder="e.g. John Smith"
+							<input v-model=" form.name " type="text" placeholder="e.g. Air Max 90"
 								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
 								:class=" { 'input-error': errors.name } " />
 							<label v-if=" errors.name " class="label pt-1">
@@ -39,44 +39,42 @@
 							</label>
 						</div>
 
-						<!-- brand -->
+						<!-- Brand -->
 						<div class="form-control">
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Brand <span
 										class="text-error">*</span></span></label>
 							<select v-model=" form.brandId "
 								class="select select-bordered select-sm focus:select-success w-full rounded-2xl"
 								:class=" { 'select-error': errors.brandId } ">
-								<option value="" disabled selected>Select gender</option>
-								<option value=0>Male</option>
-								<option value=1>Female</option>
+								<option value="" disabled>Select brand</option>
+								<option v-for=" b in brandResponse " :key=" b.id " :value=" b.id ">{{ b.name }}</option>
 							</select>
 							<label v-if=" errors.brandId " class="label pt-1">
 								<span class="label-text-alt text-error">{{ errors.brandId }}</span>
 							</label>
 						</div>
 
-
-						<!-- category -->
+						<!-- Category -->
 						<div class="form-control">
-							<label class="label pb-1"><span class="label-text text-sm font-medium">category <span
+							<label class="label pb-1"><span class="label-text text-sm font-medium">Category <span
 										class="text-error">*</span></span></label>
 							<select v-model=" form.categoryId "
 								class="select select-bordered select-sm focus:select-success w-full rounded-2xl"
 								:class=" { 'select-error': errors.categoryId } ">
-								<option value="" disabled selected>Select gender</option>
-								<option value=0>Male</option>
-								<option value=1>Female</option>
+								<option value="" disabled>Select category</option>
+								<option v-for=" c in categoryResponse " :key=" c.id " :value=" c.id ">{{ c.name
+								}}</option>
 							</select>
 							<label v-if=" errors.categoryId " class="label pt-1">
 								<span class="label-text-alt text-error">{{ errors.categoryId }}</span>
 							</label>
 						</div>
 
-						<!-- Product description -->
+						<!-- Description -->
 						<div class="form-control">
-							<label class="label pb-1"><span class="label-text text-sm font-medium">Supplier name <span
+							<label class="label pb-1"><span class="label-text text-sm font-medium">Description <span
 										class="text-error">*</span></span></label>
-							<input v-model=" form.description " type="text" placeholder="e.g. John Smith"
+							<input v-model=" form.description " type="text" placeholder="Short description"
 								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
 								:class=" { 'input-error': errors.description } " />
 							<label v-if=" errors.description " class="label pt-1">
@@ -84,16 +82,27 @@
 							</label>
 						</div>
 					</div>
-					<!-- Product Colour -->
+
+					<!-- Product Colours (multi-select) -->
 					<div class="form-control mt-4">
-						<label class="label pb-1"><span class="label-text text-sm font-medium">Colour Products <span
+						<label class="label pb-1"><span class="label-text text-sm font-medium">Colours <span
 									class="text-error">*</span></span></label>
-						<input v-model=" form.colourIds " type="checkbox" class="checkbox"
-							:class=" { 'input-error': errors.colourIds } " />
+						<div class="flex flex-wrap gap-3">
+							<label v-for=" colour in colours " :key=" colour.id "
+								class="flex items-center gap-2 px-3 py-1.5 border rounded-full cursor-pointer transition"
+								:class=" form.colourIds.includes( colour.id ) ? 'border-success bg-success/10' : 'border-base-300' ">
+								<input type="checkbox" class="checkbox checkbox-xs" :value=" colour.id "
+									v-model=" form.colourIds " />
+								<span class="w-3 h-3 rounded-full border"
+									:style=" { backgroundColor: colour.hex } "></span>
+								<span class="text-sm">{{ colour.name }}</span>
+							</label>
+						</div>
 						<label v-if=" errors.colourIds " class="label pt-1">
 							<span class="label-text-alt text-error">{{ errors.colourIds }}</span>
 						</label>
 					</div>
+
 					<!-- Actions -->
 					<div class="flex justify-end gap-2 mt-8 pt-4 border-t border-base-200">
 						<button type="button" class="btn btn-ghost btn-sm text-base-content/60" @click=" resetForm ">
@@ -101,7 +110,7 @@
 						</button>
 						<button type="submit"
 							class="btn bg-[#14A44D] text-white btn-sm gap-2 hover:bg-[#14A44D]/90 cursor-pointer">
-							<CloudUpload :size=" 14 " /> Save supplier
+							<CloudUpload :size=" 14 " /> Save product
 						</button>
 					</div>
 				</form>
@@ -168,9 +177,14 @@
 								</span>
 							</td>
 							<td class="text-sm">{{ item.createdDate || "NA" }}</td>
-							<td>{{ item.updatedAt || "NA" }}</td>
+							<td class="text-sm">{{ item.updatedAt || "NA" }}</td>
 							<td>
 								<div class="flex items-center gap-2 mt-2">
+									<button
+										class="bg-green-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-green-600 transition-colors flex items-center justify-center cursor-pointer"
+										title="set sale price">
+										<BadgeDollarSign :size=" 13 " />
+									</button>
 									<button
 										class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
 										title="កែប្រែ">
@@ -224,6 +238,11 @@
 
 						<div class="flex items-center gap-2 mt-2">
 							<button
+								class="bg-green-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-green-600 transition-colors flex items-center justify-center cursor-pointer"
+								title="set sale price">
+								<BadgeDollarSign :size=" 13 " />
+							</button>
+							<button
 								class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
 								title="កែប្រែ">
 								<SquarePen :size=" 13 " />
@@ -233,6 +252,8 @@
 								title="លុប">
 								<Trash :size=" 13 " />
 							</button>
+							<input type="checkbox" :checked=" !product.isActive "
+								@change="toggleActive( product.id, $event )" class="toggle toggle-primary" />
 						</div>
 					</div>
 				</div>
@@ -242,11 +263,15 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
-import { Plus, CloudUpload, SquarePen, Trash, Info } from 'lucide-vue-next'
+import { reactive, ref, onMounted } from 'vue'
+import { Plus, CloudUpload, SquarePen, Trash, Info, BadgeDollarSign } from 'lucide-vue-next'
 import type { ProductRequest, ProductReponse } from '../types/Product';
 import { getAllProduct, retrievedProduct, updateProductStatus } from '../services/productService';
 import CoreSpinLoader from "../utils/CoreSpinLoader.vue"
+import { getCategory } from '../services/categoryService.ts';
+import { retrievedData } from '../services/brandService.ts';
+import type { BrandResponse } from '../types/brand';
+import type { CategoryResponse } from '../types/category.ts';
 import type { ErrorResponse } from '../types';
 import Swal from 'sweetalert2';
 const errormessage = ref<ErrorResponse | null>( null )
@@ -254,7 +279,8 @@ type productRequest = ProductRequest;
 const isActiveForm = ref( false );
 const productResponse = ref<ProductReponse[]>( [] );
 const isLoading = ref( false )
-
+const categoryResponse = ref<CategoryResponse[]>( [] );
+const brandResponse = ref<BrandResponse[]>( [] );
 interface FormErrors
 {
 	name: string
@@ -263,6 +289,20 @@ interface FormErrors
 	colourIds: String
 	description: String
 }
+
+interface colours
+{
+	id: string;
+	name: string;
+	hex: string
+}
+
+const colours: colours[] = [
+	{ id: "1", name: 'Red', hex: '#ef4444' },
+	{ id: "2", name: 'Blue', hex: '#3b82f6' },
+	{ id: "3", name: 'Black', hex: '#000000' },
+	{ id: "4", name: 'White', hex: '#ffffff' },
+]
 
 const form = reactive<productRequest>( {
 	brandId: '',
@@ -280,30 +320,51 @@ const errors = reactive<FormErrors>( {
 	description: '',
 } )
 
-// const getData = async () =>
-// {
-// 	isLoading.value = true;
-// 	try
-// 	{
-// 		const response = await retrievedProduct( 0, 5 );
+onMounted( () =>
+{
+	getCategories();
+	getBrands();
+} )
+const getCategories = async () =>
+{
+	isLoading.value = true;
+	try
+	{
+		const response = await getCategory();
+		categoryResponse.value = response.data;
+		// console.log( productResponse )
+	} catch ( error: any )
+	{
+		errormessage.value = error.message;
+	} finally
+	{
+		setTimeout( () =>
+		{
+			isLoading.value = false
+		}, 1000 )
+	}
+};
 
-// 		productResponse.value.splice(
-// 			0,
-// 			productResponse.value.length,
-// 			...response.content
-// 		);
-// 		// console.log( productResponse )
-// 	} catch ( error: any )
-// 	{
-// 		errormessage.value = error.message;
-// 	} finally
-// 	{
-// 		setTimeout( () =>
-// 		{
-// 			isLoading.value = false
-// 		}, 1000 )
-// 	}
-// };
+const getBrands = async () =>
+{
+	isLoading.value = true;
+	try
+	{
+		const response = await retrievedData();
+		brandResponse.value = response.data;
+		// console.log( productResponse )
+	} catch ( error: any )
+	{
+		errormessage.value = error.message;
+	} finally
+	{
+		setTimeout( () =>
+		{
+			isLoading.value = false
+		}, 1000 )
+	}
+}
+
 const toggleActive = async ( id: string, event: Event ) =>
 {
 	const checkbox = event.target as HTMLInputElement

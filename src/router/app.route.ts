@@ -6,12 +6,12 @@ const router = createRouter( {
 	routes: [
 		{
 			path: '/',
-			name: 'default',
-			component: () => import( '../views/defaultPageUser.vue' ),
+			component: () => import( '../views/DefaultPageUser.vue' ),
 			meta: { hideLayout: true },
 			children: [
 				{
 					path: '',
+					name: 'default',
 					redirect: '/inventory'
 				},
 				{
@@ -39,6 +39,12 @@ const router = createRouter( {
 					path: 'profile',
 					name: 'profile',
 					component: () => import( '../views/userProfilePage.vue' ),
+					meta: { requiresAuth: true },
+				},
+				{
+					path: 'favourite',
+					name: 'favourite',
+					component: () => import( '../views/FavouriteUserPage.vue' ),
 					meta: { requiresAuth: true },
 				},
 				{
@@ -103,7 +109,7 @@ const router = createRouter( {
 		},
 		{
 			path: '/products/import',
-			name: 'products',
+			name: 'products-import',
 			component: () => import( '../components/ImportProduct.vue' ),
 			meta: { requiresAuth: true },
 		},
@@ -142,6 +148,12 @@ const router = createRouter( {
 			name: 'reports',
 			component: () => import( '../components/ReportPage.vue' ),
 			meta: { requiresAuth: true },
+		},
+		{
+			path: '/audit',
+			name: 'audit',
+			component: () => import( '../composables/AuditPage.vue' ),
+			meta: { requiresAuth: true, role: 'ROLE_ADMIN' },
 		},
 		{
 			path: '/403',

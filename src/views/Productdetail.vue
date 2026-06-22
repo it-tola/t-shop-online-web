@@ -40,6 +40,12 @@ const thumbnails = [
 	{ id: 2, label: 'Knit detail' },
 	{ id: 3, label: 'Styled on model' },
 	{ id: 4, label: 'Fabric close-up' },
+	{ id: 5, label: 'Styled on model' },
+	{ id: 6, label: 'Fabric close-up' },
+	{ id: 7, label: 'Styled on model' },
+	{ id: 8, label: 'Fabric close-up' },
+	{ id: 9, label: 'Styled on model' },
+	{ id: 10, label: 'Fabric close-up' },
 ]
 const activeThumbnail = ref( 1 )
 
@@ -90,7 +96,7 @@ const formattedPrice = computed( () =>
 </script>
 
 <template>
-	<div class="min-h-screen text-base-content" data-theme="light">
+	<div class="min-h-screen text-base-content">
 		<div class="mx-auto max-w-6xl px-6 py-8">
 			<div class="text-xs breadcrumbs mb-6">
 				<ul>
@@ -108,9 +114,10 @@ const formattedPrice = computed( () =>
 							Already sold
 						</span>
 					</div>
-					<div class="grid grid-cols-4 gap-3 mt-4">
+					<div class="flex gap-2 mt-4 overflow-x-auto pr-1">
 						<button v-for=" t in thumbnails " :key=" t.id " @click="activeThumbnail = t.id"
-							:aria-label=" t.label " class="aspect-square rounded-md bg-neutral-200 border-2 transition"
+							:aria-label=" t.label "
+							class="aspect-square w-10 h-10 shrink-0 rounded-md bg-neutral-200 border-2 transition"
 							:class=" activeThumbnail === t.id ? 'border-primary' : 'border-transparent' " />
 					</div>
 				</div>

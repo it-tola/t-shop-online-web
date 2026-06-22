@@ -39,4 +39,5 @@ export interface ProfileMenuItem
 	subtitle: string
 	icon: Component
 	iconBg: string
+	route: string
 }

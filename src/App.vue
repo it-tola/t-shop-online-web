@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, reactive } from 'vue'
+import type { AddToCartResponse } from './types/addToCart.ts'
+import * as AddToCartService from "./services/addToCartService.js"
 import { useRoute } from 'vue-router'
 import Logo from "../src/assets/LogoStore.png"
 import { Menu, X, ChartColumnIncreasing, ListCheck, Logs, Tag, LayoutGrid, Package, DollarSign, TrendingUp, Bell, Settings, User, Users, Search, ScanBarcode } from 'lucide-vue-next'
@@ -8,6 +10,15 @@ import type { UserStatus } from "@/types/UserDropDown.ts"
 const route = useRoute()
 const isSidebarOpen = ref( false )
 const openMenu = ref( null )
+const addToCartResponse = ref<AddToCartResponse[]>( [] );
+const count = ref( 0 )
+onMounted( async () =>
+{
+  const response = await AddToCartService.retrievedData();
+  addToCartResponse.value = response.data;
+  count.value = response.data.length;
+
+} );
 
 const toggleMenu = ( label: any ) =>
 {
@@ -53,7 +64,7 @@ const navItems = [
   { icon: LayoutGrid, label: 'ការបញ្ជាទិញពីអតិថិជន', route: '/categories' },
   { icon: DollarSign, label: 'ការទូទាត់ប្រាក់', route: '/pricing' },
   { icon: TrendingUp, label: 'ការរាយការណ៍', route: '/reports' },
-  { icon: Logs, label: 'រដ្ឋបាលប្រព័ន្ធ', route: '/audiit' }
+  { icon: Logs, label: 'រដ្ឋបាលប្រព័ន្ធ', route: '/audit' }
 
 ]
 const status = ref<UserStatus>( "online" )
