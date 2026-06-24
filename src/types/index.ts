@@ -37,5 +37,5 @@ export interface ErrorResponse
 {
 	message: string;
 	status: number;
-	error<T> (): any;
+	error: any;
 }

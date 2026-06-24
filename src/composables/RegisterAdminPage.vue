@@ -629,4 +629,42 @@ form.sign-in-form {
 		padding: 0.5rem 1rem;
 	}
 }
+
+.page-fade-enter-active {
+	transition: opacity 0.65s cubic-bezier(0.215, 0.610, 0.355, 1.000),
+		transform 0.65s cubic-bezier(0.175, 0.885, 0.320, 1.100);
+}
+
+.page-fade-leave-active {
+	transition: opacity 0.4s cubic-bezier(0.25, 1, 0.5, 1),
+		transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+	position: absolute;
+	width: 100%;
+}
+
+.page-fade-enter-from {
+	opacity: 0;
+	transform: translateY(24px) scale(0.97);
+}
+
+.page-fade-leave-to {
+	opacity: 0;
+	transform: translateY(-8px) scale(0.99);
+}
+
+@keyframes scaleUp {
+	from {
+		transform: scale(0);
+		opacity: 0;
+	}
+
+	to {
+		transform: scale(1);
+		opacity: 1;
+	}
+}
+
+.animate-scale-up {
+	animation: scaleUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
 </style>

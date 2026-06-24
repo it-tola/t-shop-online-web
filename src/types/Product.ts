@@ -1,10 +1,11 @@
 export interface ProductRequest
 {
-	brandId: String;
-	name: String;
-	categoryId: String;
-	colourIds: String;
-	description: String;
+	name: string;
+	description: string;
+	brandId: string;
+	image: File | null;
+	categoryId: string;
+	colourIds: string[];
 }
 export interface ProductReponse
 {
@@ -48,4 +49,14 @@ export interface PageResponse<T>
 	hasNext: boolean;
 	hasPrevious: boolean;
 	timeStamp: string;
+}
+
+export interface FormErrors
+{
+	name: string
+	brandId: string
+	categoryId: string
+	colourIds: String
+	description: String
+	image: File | null;
 }

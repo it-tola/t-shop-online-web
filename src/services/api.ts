@@ -1,7 +1,6 @@
 import { useAuthStore } from "../stores/auth.store"
 import { env } from "../environments/environment"
 import router from "../router/app.route"
-
 export async function api<T> (
   url: string,
   options: RequestInit = {},
@@ -9,8 +8,10 @@ export async function api<T> (
 {
   const auth = useAuthStore()
 
+  const isFormData = options.body instanceof FormData
+
   const headers: Record<string, string> = {
-    "Content-Type": "application/json",
+    ...( isFormData ? {} : { "Content-Type": "application/json" } ),
     ...( options.headers as Record<string, string> ),
   }
 

@@ -63,7 +63,7 @@
 
 						<!-- Supplier Gender -->
 						<div class="form-control">
-							<label class="label pb-1"><span class="label-text text-sm font-medium">description <span
+							<label class="label pb-1"><span class="label-text text-sm font-medium">Import Price <span
 										class="text-error">*</span></span></label>
 							<input v-model=" form.importPrice " type="text" placeholder="012 345 678"
 								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
@@ -74,9 +74,9 @@
 						</div>
 
 						<div class="form-control">
-							<label class="label pb-1"><span class="label-text text-sm font-medium">description <span
+							<label class="label pb-1"><span class="label-text text-sm font-medium">stockQuanity <span
 										class="text-error">*</span></span></label>
-							<input v-model=" form.stockQuanity " type="text" placeholder="012 345 678"
+							<input v-model=" form.stockQuantity " type="text" placeholder="012 345 678"
 								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
 								:class=" { 'input-error': errors.stockQunatity } " />
 							<label v-if=" errors.stockQunatity " class="label pt-1">
@@ -228,7 +228,7 @@ const form = reactive<ImportProductRequest>( {
 	supplierId: '',
 	productId: '',
 	importPrice: 0,
-	stockQuanity: 0
+	stockQuantity: 0
 } )
 
 const errors = reactive<FormImportProductErrors>( {
@@ -311,7 +311,7 @@ function validate (): boolean
 	{
 		errors.productId = ''
 	}
-	if ( !form.stockQuanity.valueOf() || form.stockQuanity < 0 )
+	if ( !form.stockQuantity.valueOf() || form.stockQuantity < 0 )
 	{
 		errors.stockQunatity = 0
 		valid = false
@@ -319,7 +319,7 @@ function validate (): boolean
 	{
 		errors.stockQunatity = 0
 	}
-	if ( !form.importPrice.valueOf() || form.stockQuanity < 0 )
+	if ( !form.importPrice.valueOf() || form.stockQuantity < 0 )
 	{
 		errors.importPrice = 0
 		valid = false

@@ -20,13 +20,29 @@ export async function getAllProduct (): Promise<SingleResponse<ProductReponse[]>
 }
 export async function createProduct ( productRequest: ProductRequest )
 {
-	const data = await api<SingleResponse<ProductReponse>>( "/product", {
+	const formData = new FormData();
+
+	formData.append( "name", productRequest.name );
+	formData.append( "brandId", productRequest.brandId );
+	formData.append( "categoryId", productRequest.categoryId );
+	formData.append( "description", productRequest.description );
+
+	productRequest.colourIds.forEach( ( id ) =>
+	{
+		formData.append( "colourIds", id );
+	} );
+
+	if ( productRequest.image )
+	{
+		formData.append( "image", productRequest.image );
+	}
+
+	const data = await api<SingleResponse<ProductReponse[]>>( "/product", {
 		method: "POST",
-		body: JSON.stringify( productRequest )
-	} )
+		body: formData
+	} );
 	return data;
 }
-
 export async function updateProduct ( id: string, productRequest: ProductRequest )
 {
 	const data = await api<SingleResponse<ProductReponse>>( `/product/${ id }`, {

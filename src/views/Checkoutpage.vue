@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, nextTick } from 'vue'
+import { ref, computed, nextTick, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import ImagegenerateQrCode from '../utils/ImagegenerateQrCode.vue'
 import
@@ -12,6 +12,8 @@ import
 	ShieldCheck,
 	ChevronDown,
 } from 'lucide-vue-next'
+
+const router = useRouter();
 
 interface WalletOption
 {
@@ -117,30 +119,66 @@ const total = computed( () => subtotal.value + shippingCost.value + tax.value )
 const currency = ( value: number ) =>
 	value.toLocaleString( 'en-US', { style: 'currency', currency: 'USD' } )
 
-const isPlacingOrder = ref( false )
-const placeOrder = () =>
+/* -------------------------------------------------------------------------- */
+/* Validation                                                                  */
+/* -------------------------------------------------------------------------- */
+
+const formError = ref<string | null>( null )
+
+const validateShipping = (): string | null =>
 {
-	isPlacingOrder.value = true
-	setTimeout( () =>
-	{
-		isPlacingOrder.value = false
-	}, 1200 )
+	const { firstName, lastName, address, city, state, zip } = shipping.value
+	if ( !firstName.trim() || !lastName.trim() )
+		return 'Please enter your first and last name.'
+	if ( !address.trim() )
+		return 'Please enter a shipping address.'
+	if ( !city.trim() )
+		return 'Please enter a city.'
+	if ( !state.trim() )
+		return 'Please select a state.'
+	if ( !/^\d{5}(-\d{4})?$/.test( zip.trim() ) )
+		return 'Please enter a valid ZIP code.'
+	return null
 }
+
+const validateCard = (): string | null =>
+{
+	if ( !card.value.name.trim() )
+		return 'Please enter the cardholder name.'
+	const digits = card.value.number.replace( /\s+/g, '' )
+	if ( !/^\d{13,19}$/.test( digits ) )
+		return 'Please enter a valid card number.'
+	if ( !/^(0[1-9]|1[0-2])\/\d{2}$/.test( card.value.expiry.trim() ) )
+		return 'Please enter expiry as MM/YY.'
+	if ( !/^\d{3,4}$/.test( card.value.cvv.trim() ) )
+		return 'Please enter a valid CVV.'
+	return null
+}
+
+const validateOrder = (): string | null =>
+{
+	const shippingError = validateShipping()
+	if ( shippingError ) return shippingError
+
+	if ( paymentTab.value === 'card' )
+	{
+		const cardError = validateCard()
+		if ( cardError ) return cardError
+	}
+
+	return null
+}
+
+/* -------------------------------------------------------------------------- */
+/* Order placement / QR modal                                                 */
+/* -------------------------------------------------------------------------- */
+
+const isPlacingOrder = ref( false )
 const showQrModal = ref( false )
 const qrModalRef = ref<InstanceType<typeof ImagegenerateQrCode> | null>( null )
 
-const openModal = async () =>
-{
-	isPlacingOrder.value = true
+const selectedWallet = ref<string>( 'aba' )
 
-	setTimeout( async () =>
-	{
-		showQrModal.value = true
-		isPlacingOrder.value = false
-		await nextTick()
-		qrModalRef.value?.openModal()
-	}, 1000 )
-}
 const walletOptions: WalletOption[] = [
 	{
 		id: 'aba',
@@ -160,12 +198,81 @@ const walletOptions: WalletOption[] = [
 	},
 ]
 
-const selectedWallet = ref<string>( 'aba' )
+/* Countdown timer used while the QR payment modal is open */
+const QR_TIMEOUT_SECONDS = 60
+const timeLeft = ref( QR_TIMEOUT_SECONDS )
+let timer: ReturnType<typeof setInterval> | null = null
+const stopTimer = () =>
+{
+	if ( timer )
+	{
+		clearInterval( timer )
+		timer = null
+	}
+}
 
-const timeLeft = ref( 60 ) // 60 seconds
-let timer: any = null
-const paymentModal = ref<HTMLDialogElement | null>( null )
+const closeQrModal = () =>
+{
+	showQrModal.value = false
+	stopTimer()
+}
 
+const startTimer = () =>
+{
+	stopTimer()
+	timeLeft.value = QR_TIMEOUT_SECONDS
+	timer = setInterval( () =>
+	{
+		if ( timeLeft.value <= 1 )
+		{
+			timeLeft.value = 0
+			stopTimer()
+			// QR code expired before the customer paid — close and let them retry.
+			closeQrModal()
+			formError.value = 'Payment session expired. Please try again.'
+			return
+		}
+		timeLeft.value -= 1
+	}, 1000 )
+}
+
+const placeOrder = () =>
+{
+	isPlacingOrder.value = true
+	setTimeout( () =>
+	{
+		isPlacingOrder.value = false
+	}, 1200 )
+}
+
+const openModal = async () =>
+{
+	formError.value = validateOrder()
+	if ( formError.value ) return
+
+	// Card payments don't need the QR flow — submit directly.
+	if ( paymentTab.value === 'card' )
+	{
+		placeOrder()
+		return
+	}
+
+	isPlacingOrder.value = true
+
+	setTimeout( async () =>
+	{
+		showQrModal.value = true
+		isPlacingOrder.value = false
+		startTimer()
+		await nextTick()
+		qrModalRef.value?.openModal()
+	}, 1000 )
+}
+
+onBeforeUnmount( () =>
+{
+	stopTimer()
+} )
 </script>
 
 <template>
@@ -179,6 +286,13 @@ const paymentModal = ref<HTMLDialogElement | null>( null )
 				</p>
 			</header>
 
+			<!-- Form-level error banner -->
+			<p v-if=" formError "
+				class="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+				role="alert">
+				{{ formError }}
+			</p>
+
 			<div class="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_380px]">
 				<!-- Left column -->
 				<div class="space-y-6">
@@ -191,33 +305,40 @@ const paymentModal = ref<HTMLDialogElement | null>( null )
 
 						<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 							<div>
-								<label class="mb-1.5 block text-xs font-medium text-slate-500">First name</label>
-								<input v-model=" shipping.firstName " type="text"
+								<label for="firstName" class="mb-1.5 block text-xs font-medium text-slate-500">First
+									name</label>
+								<input id="firstName" v-model=" shipping.firstName " type="text"
+									autocomplete="given-name"
 									class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
 							</div>
 							<div>
-								<label class="mb-1.5 block text-xs font-medium text-slate-500">Last name</label>
-								<input v-model=" shipping.lastName " type="text"
+								<label for="lastName" class="mb-1.5 block text-xs font-medium text-slate-500">Last
+									name</label>
+								<input id="lastName" v-model=" shipping.lastName " type="text"
+									autocomplete="family-name"
 									class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
 							</div>
 
 							<div class="sm:col-span-2">
-								<label class="mb-1.5 block text-xs font-medium text-slate-500">Address</label>
-								<input v-model=" shipping.address " type="text"
+								<label for="address"
+									class="mb-1.5 block text-xs font-medium text-slate-500">Address</label>
+								<input id="address" v-model=" shipping.address " type="text"
+									autocomplete="street-address"
 									class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
 							</div>
 
 							<div>
-								<label class="mb-1.5 block text-xs font-medium text-slate-500">City</label>
-								<input v-model=" shipping.city " type="text"
+								<label for="city" class="mb-1.5 block text-xs font-medium text-slate-500">City</label>
+								<input id="city" v-model=" shipping.city " type="text" autocomplete="address-level2"
 									class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
 							</div>
 
 							<div class="grid grid-cols-2 gap-4">
 								<div>
-									<label class="mb-1.5 block text-xs font-medium text-slate-500">State</label>
+									<label for="state"
+										class="mb-1.5 block text-xs font-medium text-slate-500">State</label>
 									<div class="relative">
-										<select v-model=" shipping.state "
+										<select id="state" v-model=" shipping.state "
 											class="w-full appearance-none rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100">
 											<option value="NY">NY</option>
 											<option value="CA">CA</option>
@@ -229,8 +350,9 @@ const paymentModal = ref<HTMLDialogElement | null>( null )
 									</div>
 								</div>
 								<div>
-									<label class="mb-1.5 block text-xs font-medium text-slate-500">ZIP Code</label>
-									<input v-model=" shipping.zip " type="text"
+									<label for="zip" class="mb-1.5 block text-xs font-medium text-slate-500">ZIP
+										Code</label>
+									<input id="zip" v-model=" shipping.zip " type="text" autocomplete="postal-code"
 										class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
 								</div>
 							</div>
@@ -281,7 +403,7 @@ const paymentModal = ref<HTMLDialogElement | null>( null )
 						<ul class="space-y-4">
 							<li v-for=" item in items " :key=" item.id " class="flex gap-3">
 								<img :src=" item.image " :alt=" item.name "
-									class="h-14 w-14 flex-none rounded-lg object-cover" />
+									class="h-14 w-14 flex-none rounded-lg object-cover" loading="lazy" />
 								<div class="flex-1 text-sm">
 									<p class="font-medium text-slate-900">{{ item.name }}</p>
 									<p class="mt-0.5 text-xs text-slate-500">
@@ -304,7 +426,7 @@ const paymentModal = ref<HTMLDialogElement | null>( null )
 							<div class="flex justify-between text-slate-500">
 								<dt>Shipping</dt>
 								<dd class="text-slate-700">
-									{{ shippingCost === 0 ? 'Calculated next step' : currency( shippingCost ) }}
+									{{ shippingCost === 0 ? 'Free' : currency( shippingCost ) }}
 								</dd>
 							</div>
 							<div class="flex justify-between text-slate-500">
@@ -347,14 +469,18 @@ const paymentModal = ref<HTMLDialogElement | null>( null )
 
 						<div v-if=" paymentTab === 'card' " class="space-y-4">
 							<div>
-								<label class="mb-1.5 block text-xs font-medium text-slate-500">Cardholder Name</label>
-								<input v-model=" card.name " type="text" placeholder="John Doe"
+								<label for="cardName" class="mb-1.5 block text-xs font-medium text-slate-500">Cardholder
+									Name</label>
+								<input id="cardName" v-model=" card.name " type="text" placeholder="John Doe"
+									autocomplete="cc-name"
 									class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" />
 							</div>
 							<div>
-								<label class="mb-1.5 block text-xs font-medium text-slate-500">Card Number</label>
+								<label for="cardNumber" class="mb-1.5 block text-xs font-medium text-slate-500">Card
+									Number</label>
 								<div class="relative">
-									<input v-model=" card.number " type="text" placeholder="•••• •••• •••• 4421"
+									<input id="cardNumber" v-model=" card.number " type="text"
+										placeholder="•••• •••• •••• 4421" autocomplete="cc-number"
 										class="w-full rounded-lg border border-slate-200 px-3 py-2.5 pr-9 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" />
 									<CreditCard
 										class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -362,13 +488,17 @@ const paymentModal = ref<HTMLDialogElement | null>( null )
 							</div>
 							<div class="grid grid-cols-2 gap-4">
 								<div>
-									<label class="mb-1.5 block text-xs font-medium text-slate-500">Expiry Date</label>
-									<input v-model=" card.expiry " type="text" placeholder="MM/YY"
+									<label for="cardExpiry"
+										class="mb-1.5 block text-xs font-medium text-slate-500">Expiry Date</label>
+									<input id="cardExpiry" v-model=" card.expiry " type="text" placeholder="MM/YY"
+										autocomplete="cc-exp"
 										class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" />
 								</div>
 								<div>
-									<label class="mb-1.5 block text-xs font-medium text-slate-500">CVV</label>
-									<input v-model=" card.cvv " type="text" placeholder="•••"
+									<label for="cardCvv"
+										class="mb-1.5 block text-xs font-medium text-slate-500">CVV</label>
+									<input id="cardCvv" v-model=" card.cvv " type="text" placeholder="•••"
+										autocomplete="cc-csc"
 										class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" />
 								</div>
 							</div>
@@ -415,10 +545,6 @@ const paymentModal = ref<HTMLDialogElement | null>( null )
 							</div>
 						</div>
 
-						<div v-if=" showQrModal " class="fixed inset-0 z-50 flex items-center justify-center">
-							<ImagegenerateQrCode ref="qrModalRef" />
-						</div>
-
 						<button type="button" :disabled=" isPlacingOrder " @click=" openModal "
 							class="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-70">
 
@@ -434,5 +560,6 @@ const paymentModal = ref<HTMLDialogElement | null>( null )
 				</div>
 			</div>
 		</div>
+		<ImagegenerateQrCode ref="qrModalRef" />
 	</div>
 </template>

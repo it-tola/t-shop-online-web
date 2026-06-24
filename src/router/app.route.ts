@@ -62,6 +62,8 @@ const router = createRouter( {
 					path: 'add-to-cart',
 					name: 'add-to-cart',
 					component: () => import( '../views/Shoppingcart.vue' ),
+
+					meta: { requiresAuth: true }
 				},
 				{
 					path: 'checkout',

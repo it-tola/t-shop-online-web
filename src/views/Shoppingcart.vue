@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { Trash } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import type { AddToCartResponse } from '@/types/addToCart';
 import *as AddToCartService from "../services/addToCartService"
+import Swal from 'sweetalert2';
 const router = useRouter();
 const addToCartData = ref<AddToCartResponse[]>( [] )
 
@@ -25,7 +27,20 @@ const retrieveAddToCartData = async () =>
 
 function increment ( item: AddToCartResponse )
 {
-	item.quantity += 1
+	if ( item.availableStock > item.quantity )
+	{
+		item.quantity++;
+	} else
+	{
+		Swal.fire( {
+			toast: true,
+			position: "top-end",
+			icon: "warning",
+			title: `Maximum stock reached, You can only buy ${ item.availableStock } items`,
+			timer: 3000,
+			showConfirmButton: false,
+		} );
+	}
 }
 function decrement ( item: AddToCartResponse )
 {
@@ -56,12 +71,6 @@ const currency = ( n: number ) =>
 	new Intl.NumberFormat( 'en-US', { style: 'currency', currency: 'USD' } ).format( n )
 
 const isCheckingOut = ref( false )
-async function proceedToCheckout ()
-{
-	isCheckingOut.value = true
-	await new Promise( ( resolve ) => setTimeout( resolve, 600 ) )
-	isCheckingOut.value = false
-}
 
 const navigate = ( path: string ): void =>
 {
@@ -94,11 +103,7 @@ const navigate = ( path: string ): void =>
 								<h3 class="font-semibold text-sm">{{ item.productName }}</h3>
 								<button class="btn btn-ghost btn-xs btn-square" aria-label="Remove item"
 									@click="removeItem( item.id )">
-									<svg class="h-4 w-4 text-neutral-400" fill="none" viewBox="0 0 24 24"
-										stroke="currentColor" stroke-width="1.8">
-										<path stroke-linecap="round" stroke-linejoin="round"
-											d="M6 7h12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-7 0 .6 12.4A2 2 0 0 0 9.6 21h4.8a2 2 0 0 0 2-1.6L17 7" />
-									</svg>
+									<Trash class="h-4 w-4 text-error" />
 								</button>
 							</div>
 
@@ -126,9 +131,10 @@ const navigate = ( path: string ): void =>
 						</div>
 					</div>
 
-					<a href="#" class="link link-primary text-sm inline-flex items-center gap-1">
+					<button class="btn btn-primary text-sm inline-flex items-center gap-1 cursor-pointer"
+						@click="navigate( '/inventory' )">
 						<span>‹</span> Continue shopping
-					</a>
+					</button>
 				</div>
 
 				<!-- Order summary -->

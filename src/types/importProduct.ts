@@ -2,7 +2,7 @@ type UUID = string;
 
 export interface ImportProductRequest
 {
-	stockQuanity: number;
+	stockQuantity: number;
 	importPrice: number;
 	supplierId: UUID;
 	productId: UUID;

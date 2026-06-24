@@ -4,7 +4,7 @@ import { Bell, Search, ShoppingCart } from 'lucide-vue-next'
 import { storeToRefs } from 'pinia'
 import { useCartStore } from '../stores/cartStore.ts'
 import { useRouter, useRoute } from 'vue-router'
-
+import logo from "../assets/LogoStore.png"
 const router = useRouter()
 const route = useRoute()
 const searchQuery = ref( '' )
@@ -55,15 +55,14 @@ const navigateTo = ( nav: string ) =>
 
 		<div class="fixed top-0 left-0 right-0 z-50 bg-[#32b624] px-4 py-3.5 md:px-8 shadow-md shadow-emerald-900/5">
 			<div class="max-w-7xl mx-auto flex items-center gap-4">
-
-				<!-- Desktop Search: Borderless, relies on light background depth -->
+				<img :src=" logo " alt="" class="w-14 h-14 object-contain block md:hidden"
+					@click="navigateTo( '/inventory' )" />
 				<div
 					class="hidden lg:flex flex-1 items-center gap-2.5 max-w-[420px] bg-white/10 backdrop-blur-md rounded-xl px-4 py-2 transition-all">
 					<Search class="w-4 h-4 text-emerald-100 group-focus-within:text-slate-400 transition-colors" />
-					<input v-model=" searchQuery " type="text" placeholder="Search by name or brand…"
+					<input v-model=" searchQuery " type="text" placeholder="ស្វែងរកផលិតផល..."
 						class="flex-1 border-none outline-none text-sm text-white" />
 				</div>
-
 				<!-- Right Side Actions -->
 				<div class="flex items-center gap-4 ml-auto">
 					<button class="lg:hidden text-white hover:opacity-85 transition p-1.5 hover:bg-white/10 rounded-lg"

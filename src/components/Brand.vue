@@ -3,7 +3,7 @@
 
 		<!-- Header -->
 		<div class="mb-6 flex flex-col-1 sm:flex-row gap-2 justify-between items-start sm:items-center">
-			<h1 class="font-semibold text-xl text-base-content">All Suppliers</h1>
+			<h1 class="font-semibold text-xl text-base-content">All Brands</h1>
 			<button class="btn bg-[#14A44D] hover:bg-[#14A44D]/80 transition-colors btn-sm gap-2 text-white"
 				@click=" ModelForm ">
 				<Plus :size=" 16 " /> Add Brand

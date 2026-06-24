@@ -7,6 +7,7 @@ export interface AddToCartResponse
 	isActive: boolean;
 	productId: UUID;
 	productName: string;
+	availableStock: number;
 	salePrice: number;
 	thumbnail: string;
 	productDescription: string;
