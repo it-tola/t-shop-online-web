@@ -61,3 +61,19 @@ export interface VerifyOtpRequest
   phoneNumber: string
   code: string
 }
+
+
+export interface AuthSession
+{
+  user: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    phoneNumber: string;
+    role: string;
+  };
+  accessToken: string;
+  refreshToken: string;
+  isOtpVerified: boolean;
+}

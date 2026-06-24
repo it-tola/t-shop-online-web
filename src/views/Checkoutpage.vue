@@ -86,7 +86,7 @@ interface DeliveryMethod
 
 const deliveryMethods: DeliveryMethod[] = [
 	{ id: 'standard', label: 'Standard Shipping', detail: '3-5 business days', price: 0 },
-	{ id: 'express', label: 'Express Delivery', detail: 'Next business day', price: 25.0 },
+	{ id: 'express', label: 'Express Delivery', detail: 'Next business day', price: 10000 },
 ]
 
 const selectedDelivery = ref<DeliveryMethodId>( 'standard' )
