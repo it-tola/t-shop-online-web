@@ -4,6 +4,7 @@ import { Bell, Search, ShoppingCart } from 'lucide-vue-next'
 import { storeToRefs } from 'pinia'
 import { useCartStore } from '../stores/cartStore.ts'
 import { useRouter, useRoute } from 'vue-router'
+import { useAuthStore } from '../stores/auth.store.ts'
 import logo from "../assets/LogoStore.png"
 const router = useRouter()
 const route = useRoute()
@@ -13,9 +14,17 @@ const searchModal = ref<HTMLDialogElement | null>( null )
 
 const cartStore = useCartStore()
 const { count } = storeToRefs( cartStore )
+const authStore = useAuthStore()
 onMounted( async () =>
 {
-	cartStore.fetchCart()
+	const userId = authStore.user?.id
+	if ( !userId )
+	{
+		console.warn( "No userId yet — skipping cart fetch" )
+		return
+	}
+
+	cartStore.fetchCart( userId )
 
 } );
 

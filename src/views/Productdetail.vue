@@ -7,7 +7,6 @@ import Swal from 'sweetalert2';
 const router = useRoute();
 const productStore = useProductStore();
 const { productResponse } = storeToRefs( productStore );
-const imgRef = ref( null )
 const zoomScale = 2 // how much to zoom in
 
 const imgStyle = reactive( {
@@ -47,19 +46,11 @@ interface RelatedProduct
 onMounted( async () =>
 {
 	await productStore.filterProduct( router.params.id as string );
-	console.log( productResponse.value )
 } )
 
-const breadcrumbs = [ 'Home', 'Catalog', 'Aether Cashmere Overcoat' ]
-
-const productName = 'Aether Cashmere overcoat'
-const isLimited = true
 const rating = 4.8
 const reviewCount = 132
 const price = 1250
-
-const description =
-	'A definitive statement in modern luxury. This overcoat is hand-finished from premium Mongolian cashmere, offering unparalleled warmth and a feather-light feel. Featuring a structured silhouette and minimal lapel detailing.'
 
 const colors: ColorOption[] = [
 	{ name: 'Charcoal', hex: '#3a3a3a' },

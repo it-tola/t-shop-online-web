@@ -17,7 +17,6 @@ export const useQrPaymentStore = defineStore( "order", () =>
 
 		if ( !response?.qr )
 		{
-			console.error( "QR API returned empty response" );
 			return null;
 		}
 

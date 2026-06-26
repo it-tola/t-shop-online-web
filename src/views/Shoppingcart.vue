@@ -9,11 +9,12 @@ import ImagegenerateQrCode from '../utils/ImagegenerateQrCode.vue'
 import type { RequestQrPaymentRequest } from '../types/generateQrRequest'
 import type { AuthSession } from '../types/auth.ts'
 import { useQrPaymentStore } from '../stores/requestQrPayment'
-
+import { useCartStore } from '../stores/cartStore'
 const router = useRouter()
 
 const qrPaymentStore = useQrPaymentStore()
 
+const cartStore = useCartStore()
 /* -------------------------------------------------------------------------- */
 /* Cart data                                                                   */
 /* -------------------------------------------------------------------------- */
@@ -22,18 +23,12 @@ const addToCartData = ref<AddToCartResponse[]>( [] )
 
 onMounted( async () =>
 {
-	await retrieveAddToCartData()
+	const userId = authSession.user?.id
+	if ( !userId ) return
+	await cartStore.fetchCart( userId )
+	addToCartData.value = cartStore.items
+
 } )
-
-const retrieveAddToCartData = async () =>
-{
-	const data = await AddToCartService.retrievedData()
-	if ( data?.success )
-	{
-		addToCartData.value = data.data
-	}
-}
-
 function increment ( item: AddToCartResponse )
 {
 	if ( item.availableStock > item.quantity )
@@ -262,6 +257,7 @@ const authSession: AuthSession = JSON.parse(
 );
 
 const email = authSession.user.email;
+const id = authSession.user.id;
 const userName = `${ authSession.user.firstName } ${ authSession.user.lastName }`;
 
 const requestQrPaymentRequest = computed<RequestQrPaymentRequest>( () => ( {
