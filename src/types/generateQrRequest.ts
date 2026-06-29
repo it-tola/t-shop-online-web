@@ -12,4 +12,6 @@ export interface RequestQrPaymentRequest
 	email: string,
 	userName: string
 	currency: string
+	payMethod: string
+	orderId: string
 }

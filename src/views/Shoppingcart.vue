@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, nextTick, onBeforeUnmount } from 'vue'
-import { Trash, Truck, Bike, CreditCard, Wallet, Lock, ShieldCheck, ChevronDown } from 'lucide-vue-next'
+import { Trash, Truck, Bike, Lock, ShieldCheck } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import type { AddToCartResponse } from '../types/addToCart'
 import * as AddToCartService from '../services/addToCartService'
@@ -11,16 +11,24 @@ import type { AuthSession } from '../types/auth.ts'
 import { useQrPaymentStore } from '../stores/requestQrPayment'
 import { useCartStore } from '../stores/cartStore'
 const router = useRouter()
-
+const authSession: AuthSession = JSON.parse(
+	sessionStorage.getItem( "auth_session" ) || "{}" );
+const email = authSession.user.email;
+const id = authSession.user.id;
+const firstName = authSession.user.firstName;
+const lastName = authSession.user.lastName;
+const userName = `${ authSession.user.firstName } ${ authSession.user.lastName }`;
 const qrPaymentStore = useQrPaymentStore()
-
 const cartStore = useCartStore()
-/* -------------------------------------------------------------------------- */
-/* Cart data                                                                   */
-/* -------------------------------------------------------------------------- */
-
 const addToCartData = ref<AddToCartResponse[]>( [] )
-
+const selectedWallet = ref<string>( 'aba' )
+const formError = ref<string | null>( null )
+const isPlacingOrder = ref( false )
+const qrModalRef = ref<InstanceType<typeof ImagegenerateQrCode> | null>( null )
+let timer: ReturnType<typeof setInterval> | null = null
+type DeliveryMethodId = 'standard' | 'express'
+const promoCode = ref( '' )
+const promoApplied = ref( false )
 onMounted( async () =>
 {
 	const userId = authSession.user?.id
@@ -63,34 +71,19 @@ const navigate = ( path: string ): void =>
 const currency = ( n: number ) =>
 	new Intl.NumberFormat( 'en-US', { style: 'currency', currency: 'USD' } ).format( n )
 
-/* -------------------------------------------------------------------------- */
-/* Shipping form                                                              */
-/* -------------------------------------------------------------------------- */
-
 interface ShippingForm
 {
 	firstName: string
 	lastName: string
 	address: string
-	city: string
-	state: string
-	zip: string
 }
 
 const shipping = ref<ShippingForm>( {
-	firstName: 'John',
-	lastName: 'Doe',
-	address: '123 Luxury Ave, Suite 400',
-	city: 'New York',
-	state: 'NY',
-	zip: '10001',
+	firstName: firstName,
+	lastName: lastName,
+	address: '',
 } )
 
-/* -------------------------------------------------------------------------- */
-/* Delivery method                                                            */
-/* -------------------------------------------------------------------------- */
-
-type DeliveryMethodId = 'standard' | 'express'
 
 interface DeliveryMethod
 {
@@ -120,43 +113,20 @@ const shippingCost = computed( () =>
 	return method ? method.price : 0
 } )
 
-/* -------------------------------------------------------------------------- */
-/* Promo code                                                                 */
-/* -------------------------------------------------------------------------- */
 
-const promoCode = ref( '' )
-const promoApplied = ref( false )
 function applyPromo ()
 {
 	if ( !promoCode.value ) return
 	promoApplied.value = true
 }
 
-/* -------------------------------------------------------------------------- */
-/* Totals (driven by real cart data)                                         */
-/* -------------------------------------------------------------------------- */
-
 const subtotal = computed( () =>
 	addToCartData.value.reduce( ( sum, i ) => sum + i.salePrice * i.quantity, 0 )
 )
-const taxRate = 0.08
-const tax = computed( () => subtotal.value * taxRate )
-const total = computed( () => subtotal.value + shippingCost.value + tax.value )
-
-/* -------------------------------------------------------------------------- */
-/* Payment                                                                    */
-/* -------------------------------------------------------------------------- */
-
-type PaymentTab = 'card' | 'wallet'
-const paymentTab = ref<PaymentTab>( 'card' )
-
-const card = ref( {
-	name: '',
-	number: '',
-	expiry: '',
-	cvv: '',
-} )
-
+// const taxRate = 0.08
+// const tax = computed( () => subtotal.value * taxRate )
+// const total = computed( () => subtotal.value + shippingCost.value + tax.value )
+const total = computed( () => subtotal.value + shippingCost.value )
 interface WalletOption
 {
 	id: string
@@ -170,14 +140,14 @@ interface WalletOption
 const walletOptions: WalletOption[] = [
 	{
 		id: 'aba',
-		name: 'ABA PAY',
+		name: 'ABA',
 		description: 'Scan to pay with ABA Mobile',
 		logoText: 'ABA',
 		logoBg: 'bg-[#0a3d5c]',
 		logoTextColor: 'text-white',
 	},
 	{
-		id: 'khqr',
+		id: 'KHQR',
 		name: 'KHQR',
 		description: 'Scan to pay with any banking app',
 		logoText: 'KHQR',
@@ -186,62 +156,6 @@ const walletOptions: WalletOption[] = [
 	},
 ]
 
-const selectedWallet = ref<string>( 'aba' )
-
-/* -------------------------------------------------------------------------- */
-/* Validation                                                                 */
-/* -------------------------------------------------------------------------- */
-
-const formError = ref<string | null>( null )
-
-const validateShipping = (): string | null =>
-{
-	const { firstName, lastName, address, city, state, zip } = shipping.value
-	if ( !firstName.trim() || !lastName.trim() ) return 'Please enter your first and last name.'
-	if ( !address.trim() ) return 'Please enter a shipping address.'
-	if ( !city.trim() ) return 'Please enter a city.'
-	if ( !state.trim() ) return 'Please select a state.'
-	if ( !/^\d{5}(-\d{4})?$/.test( zip.trim() ) ) return 'Please enter a valid ZIP code.'
-	return null
-}
-
-const validateCard = (): string | null =>
-{
-	if ( !card.value.name.trim() ) return 'Please enter the cardholder name.'
-	const digits = card.value.number.replace( /\s+/g, '' )
-	if ( !/^\d{13,19}$/.test( digits ) ) return 'Please enter a valid card number.'
-	if ( !/^(0[1-9]|1[0-2])\/\d{2}$/.test( card.value.expiry.trim() ) ) return 'Please enter expiry as MM/YY.'
-	if ( !/^\d{3,4}$/.test( card.value.cvv.trim() ) ) return 'Please enter a valid CVV.'
-	return null
-}
-
-const validateOrder = (): string | null =>
-{
-	if ( addToCartData.value.length === 0 ) return 'Your bag is empty.'
-
-	const shippingError = validateShipping()
-	if ( shippingError ) return shippingError
-
-	if ( paymentTab.value === 'card' )
-	{
-		const cardError = validateCard()
-		if ( cardError ) return cardError
-	}
-
-	return null
-}
-
-/* -------------------------------------------------------------------------- */
-/* Order placement / QR modal                                                 */
-/* -------------------------------------------------------------------------- */
-
-const isPlacingOrder = ref( false )
-const showQrModal = ref( false )
-const qrModalRef = ref<InstanceType<typeof ImagegenerateQrCode> | null>( null )
-
-const QR_TIMEOUT_SECONDS = 60
-const timeLeft = ref( QR_TIMEOUT_SECONDS )
-let timer: ReturnType<typeof setInterval> | null = null
 
 const stopTimer = () =>
 {
@@ -252,20 +166,15 @@ const stopTimer = () =>
 	}
 }
 
-const authSession: AuthSession = JSON.parse(
-	sessionStorage.getItem( "auth_session" ) || "{}"
-);
-
-const email = authSession.user.email;
-const id = authSession.user.id;
-const userName = `${ authSession.user.firstName } ${ authSession.user.lastName }`;
 
 const requestQrPaymentRequest = computed<RequestQrPaymentRequest>( () => ( {
 	email: email,
 	userName: userName,
 	amount: total.value,
 	transactionId: trandScriptNo.value,
-	currency: 'USD'
+	currency: 'USD',
+	payMethod: selectedWallet.value,
+	orderId: '59b9f1e7-5714-4e88-a1d6-5a7e8bd408b6',
 } ) )
 const qrData = ref<any>( null )
 const requestQrPayment = async () =>
@@ -273,74 +182,13 @@ const requestQrPayment = async () =>
 	const response = await qrPaymentStore.generateQrPaymentRequest(
 		requestQrPaymentRequest.value
 	)
-
 	if ( response )
 	{
 		qrData.value = response
-
 		await nextTick()
 		qrModalRef.value?.openModal()
 	}
-
 	return response
-}
-const closeQrModal = () =>
-{
-	showQrModal.value = false
-	stopTimer()
-}
-
-const startTimer = () =>
-{
-	stopTimer()
-	timeLeft.value = QR_TIMEOUT_SECONDS
-	timer = setInterval( () =>
-	{
-		if ( timeLeft.value <= 1 )
-		{
-			timeLeft.value = 0
-			stopTimer()
-			// QR code expired before the customer paid — close and let them retry.
-			closeQrModal()
-			formError.value = 'Payment session expired. Please try again.'
-			return
-		}
-		timeLeft.value -= 1
-	}, 1000 )
-}
-
-const placeOrder = () =>
-{
-	isPlacingOrder.value = true
-	setTimeout( () =>
-	{
-		isPlacingOrder.value = false
-		// TODO: navigate to an order-confirmation page once the API call is wired up.
-	}, 1200 )
-}
-
-const openModal = async () =>
-{
-	formError.value = validateOrder()
-	if ( formError.value ) return
-
-	// Card payments don't need the QR flow — submit directly.
-	if ( paymentTab.value === 'card' )
-	{
-		placeOrder()
-		return
-	}
-
-	isPlacingOrder.value = true
-
-	setTimeout( async () =>
-	{
-		showQrModal.value = true
-		isPlacingOrder.value = false
-		startTimer()
-		await nextTick()
-		qrModalRef.value
-	}, 1000 )
 }
 
 onBeforeUnmount( () =>
@@ -425,28 +273,32 @@ onBeforeUnmount( () =>
 							<label for="firstName" class="mb-1.5 block text-xs font-medium text-slate-500">First
 								name</label>
 							<input id="firstName" v-model=" shipping.firstName " type="text" autocomplete="given-name"
+								placeholder="Jon"
 								class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
 						</div>
 						<div>
 							<label for="lastName" class="mb-1.5 block text-xs font-medium text-slate-500">Last
 								name</label>
-							<input id="lastName" v-model=" shipping.lastName " type="text" autocomplete="family-name"
+							<input id="lastName" placeholder="Doe" v-model=" shipping.lastName " type="text"
+								autocomplete="family-name"
 								class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
 						</div>
 
 						<div class="sm:col-span-2">
 							<label for="address" class="mb-1.5 block text-xs font-medium text-slate-500">Address</label>
-							<input id="address" v-model=" shipping.address " type="text" autocomplete="street-address"
+							<input id="address" placeholder="address" v-model=" shipping.address " type="text"
+								autocomplete="street-address"
 								class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
 						</div>
 
-						<div>
+						<!-- <div>
 							<label for="city" class="mb-1.5 block text-xs font-medium text-slate-500">City</label>
-							<input id="city" v-model=" shipping.city " type="text" autocomplete="address-level2"
+							<input id="city" v-model=" shipping.city " placeholder="city" type="text"
+								autocomplete="address-level2"
 								class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
-						</div>
+						</div> -->
 
-						<div class="grid grid-cols-2 gap-4">
+						<!-- <div class="grid grid-cols-2 gap-4">
 							<div>
 								<label for="state" class="mb-1.5 block text-xs font-medium text-slate-500">State</label>
 								<div class="relative">
@@ -465,9 +317,10 @@ onBeforeUnmount( () =>
 								<label for="zip" class="mb-1.5 block text-xs font-medium text-slate-500">ZIP
 									Code</label>
 								<input id="zip" v-model=" shipping.zip " type="text" autocomplete="postal-code"
+									placeholder="Zip code"
 									class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
 							</div>
-						</div>
+						</div> -->
 					</div>
 				</section>
 
@@ -519,13 +372,13 @@ onBeforeUnmount( () =>
 							<dd class="text-slate-700">{{ shippingCost === 0 ? 'Free' : currency( shippingCost ) }}
 							</dd>
 						</div>
-						<div class="flex justify-between text-slate-500">
+						<!-- <div class="flex justify-between text-slate-500">
 							<dt>Tax</dt>
 							<dd class="text-slate-700">{{ currency( tax ) }}</dd>
-						</div>
+						</div> -->
 					</dl>
 
-					<div class="my-4 border-t border-slate-100" />
+					<div class="my-4 border-t border-slate-100"></div>
 
 					<label for="promoCode" class="mb-1.5 block text-xs font-medium text-slate-500">Promo
 						code</label>
@@ -540,7 +393,7 @@ onBeforeUnmount( () =>
 					</div>
 					<p v-if=" promoApplied " class="-mt-3 mb-3 text-xs text-emerald-600">Promo code applied</p>
 
-					<div class="my-4 border-t border-slate-100" />
+					<div class="my-4 border-t border-slate-100"></div>
 
 					<div class="flex items-center justify-between">
 						<span class="text-sm font-semibold text-slate-900">Total</span>
@@ -552,7 +405,7 @@ onBeforeUnmount( () =>
 				<section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
 					<h2 class="mb-4 text-sm font-semibold text-slate-900">Payment details</h2>
 
-					<div class="mb-4 grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1">
+					<!-- <div class="mb-4 grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1">
 						<button type="button" @click="paymentTab = 'card'"
 							class="flex items-center justify-center gap-1.5 rounded-md py-2 text-xs font-semibold transition"
 							:class=" paymentTab === 'card' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700' ">
@@ -565,9 +418,9 @@ onBeforeUnmount( () =>
 							<Wallet class="h-3.5 w-3.5" />
 							Wallet
 						</button>
-					</div>
+					</div> -->
 
-					<div v-if=" paymentTab === 'card' " class="space-y-4">
+					<!-- <div v-if=" paymentTab === 'card' " class="space-y-4">
 						<div>
 							<label for="cardName" class="mb-1.5 block text-xs font-medium text-slate-500">Cardholder
 								Name</label>
@@ -601,9 +454,9 @@ onBeforeUnmount( () =>
 									class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" />
 							</div>
 						</div>
-					</div>
+					</div> -->
 
-					<div v-else
+					<div
 						class="rounded-lg border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">
 						<div class="space-y-3">
 							<button v-for=" option in walletOptions " :key=" option.id " type="button"
@@ -634,7 +487,7 @@ onBeforeUnmount( () =>
 								<span class="flex h-5 w-5 flex-none items-center justify-center rounded-full border-2"
 									:class=" selectedWallet === option.id ? 'border-white' : 'border-[#f5a3bb]' ">
 									<span v-if=" selectedWallet === option.id "
-										class="h-2.5 w-2.5 rounded-full bg-white" />
+										class="h-2.5 w-2.5 rounded-full bg-white"></span>
 								</span>
 							</button>
 						</div>

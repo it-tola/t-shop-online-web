@@ -97,9 +97,9 @@ const router = createRouter( {
 			meta: { requiresAuth: true },
 		},
 		{
-			path: '/products',
-			name: 'products',
-			component: () => import( '../components/ProductsPage.vue' ),
+			path: '/product-images',
+			name: 'product-images',
+			component: () => import( '../components/ProductImageDetail.vue' ),
 			meta: { requiresAuth: true },
 		}
 		,

@@ -7,31 +7,73 @@ export interface ProductRequest
 	categoryId: string;
 	colourIds: string[];
 }
-export interface ProductReponse
+// export interface ProductReponse
+// {
+// 	message: string;
+// 	id: string;
+// 	name: string;
+// 	barCode?: string;
+// 	description: string;
+// 	availableStock: number;
+// 	salePrice?: number;
+// 	discountPrice?: number;
+
+// 	brandId: string;
+// 	brandName: string;
+
+// 	colourIds: string[];
+// 	colourNames: string[];
+
+// 	categoryId: string;
+// 	categoryName: string;
+
+// 	isActive: boolean;
+// 	thumbnail?: string;
+
+// 	createdDate: string;
+// 	updatedAt: string;
+// }
+
+export interface ColourDto
 {
-	message: string;
-	id: string;
-	name: string;
-	barCode?: string;
-	description: string;
-	availableStock: number;
-	salePrice?: number;
-	discountPrice?: number;
+	id: string
+	name: string
+}
 
-	brandId: string;
-	brandName: string;
+export interface ProductImage
+{
+	id: string
+	productId: string | null
+	url: string
+}
 
-	colourIds: string[];
-	colourNames: string[];
+export interface ProductResponse
+{
+	message: string
+	id: string
+	name: string
+	barCode?: string
+	description: string
+	availableStock: number
+	salePrice?: number
+	discountPrice?: number
 
-	categoryId: string;
-	categoryName: string;
+	brandId: string
+	brandName: string
 
-	isActive: boolean;
-	thumbnail?: string;
+	colourIds: string[] | null
+	colourDto: ColourDto[]
 
-	createdDate: string;
-	updatedAt: string;
+	productImages: ProductImage[]
+
+	categoryId: string
+	categoryName: string
+
+	isActive: boolean
+	thumbnail?: string
+
+	createdDate: string
+	updatedAt: string
 }
 
 export interface PageResponse<T>

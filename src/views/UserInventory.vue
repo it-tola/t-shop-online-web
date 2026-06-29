@@ -2,7 +2,7 @@
 import { reactive, ref, computed, onMounted } from 'vue'
 import { ShoppingCart, Check } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
-import type { ProductReponse } from '../types/Product'
+import type { ProductResponse } from '../types/Product'
 import { useCartStore } from '../stores/cartStore'
 import { getAllProduct } from '../services/productService'
 import type { AddToCartRequest } from '../types/addToCart'
@@ -15,7 +15,7 @@ import * as CategoryService from "../services/categoryService"
 import Swal from 'sweetalert2'
 const router = useRouter()
 const addedToCart = ref( new Set() )
-const productResponse = reactive<ProductReponse[]>( [] );
+const productResponse = reactive<ProductResponse[]>( [] );
 const userId = ref<string>( "" )
 const categoryResponse = ref<CategoryResponse[]>( [] );
 const cartStore = useCartStore()

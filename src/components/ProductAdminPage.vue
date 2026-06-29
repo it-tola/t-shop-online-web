@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref, onMounted } from 'vue'
 import { Plus, CloudUpload, SquarePen, Trash, Info, BadgeDollarSign } from 'lucide-vue-next'
-import type { ProductRequest, ProductReponse, FormErrors } from '../types/Product';
+import type { ProductRequest, ProductResponse, FormErrors } from '../types/Product';
 import { getAllProduct, retrievedProduct, updateProductStatus, createProduct } from '../services/productService';
 import CoreSpinLoader from "../utils/CoreSpinLoader.vue"
 import { getCategory } from '../services/categoryService.ts';
@@ -17,7 +17,7 @@ import Swal from 'sweetalert2';
 const errormessage = ref<ErrorResponse | null>( null )
 type productRequest = ProductRequest;
 const isActiveForm = ref( false );
-const productResponse = ref<ProductReponse[]>( [] );
+const productResponse = ref<ProductResponse[]>( [] );
 const isLoading = ref( false )
 const categoryResponse = ref<CategoryResponse[]>( [] );
 const brandResponse = ref<BrandResponse[]>( [] );
@@ -433,7 +433,7 @@ const handleImageChange = ( event: Event ) =>
 						<!-- row 1 -->
 						<tr v-else v-for=" ( item, index ) in productResponse " :key=" item.id ">
 							<td>{{ index + 1 }}</td>
-							<td>{{ item.name }}</td>
+							<td class="truncate max-w-[100px]">{{ item.name }}</td>
 							<td><img class="w-12 h-12 object-cover" :src=" item.thumbnail " :alt=" item.name "></td>
 							<td>{{ item.categoryName }}</td>
 							<td>{{ item.brandName }}</td>
@@ -446,10 +446,15 @@ const handleImageChange = ( event: Event ) =>
 							<td>{{ item.salePrice || "NA" }}</td>
 							<td>{{ item.discountPrice || "NA" }}</td>
 							<td>
-								<span v-for=" colour in item.colourNames " class="text-sm text-green-800">
-									​ {{ colour }}</span>
+								<div class="flex flex-wrap gap-2">
+									<div v-for=" colour in item.colourDto " :key=" colour.id "
+										class="flex items-center gap-2">
+										<span class="w-5 h-5 rounded-full border border-gray-300"
+											:style=" { backgroundColor: colour.name } "></span>
+									</div>
+								</div>
 							</td>
-							<td>{{ item.description }}</td>
+							<td class="text-xs max-w-[150px] truncate">{{ item.description }}</td>
 							<td>
 								<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
 									:class=" { 'bg-green-100 text-green-800': item.isActive, 'bg-red-100 text-red-800': !item.isActive } ">

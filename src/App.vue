@@ -63,8 +63,8 @@ const navItems = [
         route: '/products/import'
       },
       {
-        label: 'ការកំណត់តម្លៃផលិតផល',
-        route: '/products'
+        label: 'ការដាក់រូបភាពផលិតផល',
+        route: '/product-images'
       }
     ]
   },

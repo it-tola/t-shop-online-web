@@ -1,14 +1,22 @@
+import { Capacitor } from '@capacitor/core'
+
 interface Environment
 {
 	apiBaseUrl: string
 	isProd: boolean
 }
 
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL as string | undefined
+let apiBaseUrl = import.meta.env.VITE_API_BASE_URL as string | undefined
 
 if ( !apiBaseUrl )
 {
 	throw new Error( "[env] VITE_API_BASE_URL is not defined. Add it to your .env file." )
+}
+
+// Map localhost to 10.0.2.2 for Android Emulator
+if ( Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android' )
+{
+	apiBaseUrl = apiBaseUrl.replace( 'localhost', '10.0.2.2' ).replace( '127.0.0.1', '10.0.2.2' )
 }
 
 export const env: Environment = {
