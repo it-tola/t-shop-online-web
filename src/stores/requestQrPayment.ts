@@ -30,3 +30,4 @@ export const useQrPaymentStore = defineStore( "order", () =>
 		generateQrPaymentRequest,
 	};
 } );
+
