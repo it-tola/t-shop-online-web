@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref, onMounted } from 'vue'
-import { Plus, CloudUpload, SquarePen, Trash, Info, BadgeDollarSign } from 'lucide-vue-next'
+import { Plus, CloudUpload, SquarePen, Trash, Info, DollarSign, BadgeDollarSign } from 'lucide-vue-next'
 import type { ProductRequest, ProductResponse, FormErrors } from '../types/Product';
 import { getAllProduct, retrievedProduct, updateProductStatus, createProduct } from '../services/productService';
 import CoreSpinLoader from "../utils/CoreSpinLoader.vue"
@@ -443,7 +443,9 @@ const handleImageChange = ( event: Event ) =>
 									{{ item.availableStock <= 10 ? "ស្តុកតិចជាង" : "ស្តកច្រើនជាង" }}​ {{
 										item.availableStock }}</span>
 							</td>
-							<td>{{ item.salePrice || "NA" }}</td>
+							<td>{{ item.salePrice || "NA" }}
+								<DollarSign class="w-4 h-4 text-gray-600 inline-block" />
+							</td>
 							<td>{{ item.discountPrice || "NA" }}</td>
 							<td>
 								<div class="flex flex-wrap gap-2">

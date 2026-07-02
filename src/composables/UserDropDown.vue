@@ -14,6 +14,23 @@ import { useAuthStore } from "../stores/auth.store"
 const router = useRouter()
 const authStore = useAuthStore()
 
+function navigateTo ( action: string )
+{
+	if ( action === "profile" )
+	{
+		router.push( { name: "profile" } )
+	}
+	else if ( action === "notification" )
+	{
+		router.push( { name: "delivery-setting" } )
+	}
+	else if ( action === "settings" )
+	{
+		router.push( { name: "delivery-setting" } )
+	}
+
+}
+
 const userData = computed( () => ( {
 	firstName: authStore.user?.firstName ?? "",
 	lastName: authStore.user?.lastName ?? "",
@@ -209,7 +226,7 @@ const MENU_SECTIONS: { key: string; items: MenuItem[] }[] = [
 						<div>
 							<button v-for=" ( item, i ) in section.items " :key=" i " type="button"
 								class="w-full flex items-center gap-1.5 p-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
-								@click=" item.action === 'logout' ? handleLogout() : handleAction( item.action )">
+								@click=" item.action === 'logout' ? handleLogout() : navigateTo( item.action )">
 								<span :class=" [ 'text-base leading-none', item.iconClass ?? '' ] ">
 									<component :is=" item.icon " class="w-4 h-4 text-center" />
 								</span>

@@ -158,6 +158,12 @@ const router = createRouter( {
 			meta: { requiresAuth: true, role: 'ROLE_ADMIN' },
 		},
 		{
+			path: '/delivery-setting',
+			name: 'delivery-setting',
+			component: () => import( '../components/SettingDelivery.vue' ),
+			meta: { requiresAuth: true, role: 'ROLE_ADMIN' },
+		},
+		{
 			path: '/403',
 			name: '403',
 			component: () => import( '../utils/PageNotFound.vue' ),
