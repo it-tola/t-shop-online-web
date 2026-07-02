@@ -9,14 +9,18 @@ export const useCartStore = defineStore( "cart", {
 	} ),
 
 	actions: {
-		async fetchCart ()
+		async fetchCart ( userId: string )
 		{
-			const response = await AddToCartService.retrievedData()
-
-			if ( response?.data )
+			try
 			{
-				this.items = response.data
-				this.count = response.data.length
+				const response = await AddToCartService.retrievedData( userId )
+				this.items = response?.data ?? []
+				this.count = this.items.length
+			} catch ( err )
+			{
+				console.error( "Failed to fetch cart:", err )
+				this.items = []
+				this.count = 0
 			}
 		}
 	}

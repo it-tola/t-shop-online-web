@@ -2,7 +2,7 @@
 import { reactive, ref, computed, onMounted } from 'vue'
 import { ShoppingCart, Check } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
-import type { ProductReponse } from '../types/Product'
+import type { ProductResponse } from '../types/Product'
 import { useCartStore } from '../stores/cartStore'
 import { getAllProduct } from '../services/productService'
 import type { AddToCartRequest } from '../types/addToCart'
@@ -10,11 +10,14 @@ import type { AddFavouriteRequest } from '@/types/AddFavourite'
 import * as AddToCartService from "../services/addToCartService"
 import * as AddFavouriteService from "../services/addFavouriteService"
 import type { ErrorResponse } from '../types'
+import type { CategoryResponse } from '../types/category'
+import * as CategoryService from "../services/categoryService"
 import Swal from 'sweetalert2'
 const router = useRouter()
 const addedToCart = ref( new Set() )
-const productResponse = reactive<ProductReponse[]>( [] );
+const productResponse = reactive<ProductResponse[]>( [] );
 const userId = ref<string>( "" )
+const categoryResponse = ref<CategoryResponse[]>( [] );
 const cartStore = useCartStore()
 const errorResponse = reactive<ErrorResponse>( {
 	message: "",
@@ -27,14 +30,28 @@ const favouriteRequest = reactive<AddFavouriteRequest>( {
 } )
 onMounted( async () =>
 {
-	await cartStore.fetchCart()
+	await getCategory();
 	const data = sessionStorage.getItem( "auth_session" )
 
 	if ( data )
 	{
 		userId.value = JSON.parse( data ).user.id
+		await cartStore.fetchCart( userId.value )
 	}
 } )
+
+const getCategory = async () =>
+{
+	try
+	{
+		const response = await CategoryService.getCategory();
+		categoryResponse.value = response.data;
+	} catch ( errorResponse: any )
+	{
+		console.log( errorResponse.message )
+	}
+}
+
 async function addToCart ( id: string )
 {
 	try
@@ -55,7 +72,7 @@ async function addToCart ( id: string )
 			timer: 3000,
 			showConfirmButton: false,
 		} )
-		await cartStore.fetchCart()
+		await cartStore.fetchCart( userId.value )
 		setTimeout( () =>
 		{
 			addedToCart.value.delete( id )
@@ -134,13 +151,12 @@ const getAllProducts = async () =>
 		console.log( error.message )
 	}
 }
-const categories = [ 'Apparel', 'Accessories', 'Footwear', 'Lifestyle' ] as const
 const selectedCategories = ref<string[]>( [ 'Accessories' ] )
 
-function toggleCategory ( cat: string )
+function toggleCategory ( id: string )
 {
-	const idx = selectedCategories.value.indexOf( cat )
-	if ( idx === -1 ) selectedCategories.value.push( cat )
+	const idx = selectedCategories.value.indexOf( id )
+	if ( idx === -1 ) selectedCategories.value.push( id )
 	else selectedCategories.value.splice( idx, 1 )
 }
 
@@ -185,11 +201,11 @@ function goToProductDetail ( id: string )
 			<div>
 				<h3 class="text-xs font-semibold tracking-widest text-stone-500 uppercase mb-4">Categories</h3>
 				<ul class="space-y-3">
-					<li v-for=" cat in categories " :key=" cat " class="flex items-center gap-3">
-						<input :id=" `cat-${ cat }` " type="checkbox"
+					<li v-for=" cat in categoryResponse " :key=" cat.id " class="flex items-center gap-3">
+						<input :id=" `cat-${ cat.name }` " type="checkbox"
 							class="h-4 w-4 rounded-sm border-stone-300 text-blue-700 focus:ring-blue-700"
-							:checked=" selectedCategories.includes( cat ) " @change="toggleCategory( cat )" />
-						<label :for=" `cat-${ cat }` " class="text-sm text-stone-700 cursor-pointer">{{ cat
+							:checked=" selectedCategories.includes( cat.id ) " @change="toggleCategory( cat.id )" />
+						<label :for=" `cat-${ cat.name }` " class="text-sm text-stone-700 cursor-pointer">{{ cat.name
 						}}</label>
 					</li>
 				</ul>

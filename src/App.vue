@@ -7,6 +7,9 @@ import Logo from "../src/assets/LogoStore.png"
 import { Menu, X, ChartColumnIncreasing, ListCheck, Logs, Tag, LayoutGrid, Package, DollarSign, TrendingUp, Bell, Settings, User, Users, Search, ScanBarcode } from 'lucide-vue-next'
 import UserDropdown from "./composables/UserDropDown.vue"
 import type { UserStatus } from "@/types/UserDropDown.ts"
+import { useAuthStore } from "./stores/auth.store.ts"
+
+const authSession = useAuthStore()
 const route = useRoute()
 const isSidebarOpen = ref( false )
 const openMenu = ref( null )
@@ -14,7 +17,13 @@ const addToCartResponse = ref<AddToCartResponse[]>( [] );
 const count = ref( 0 )
 onMounted( async () =>
 {
-  const response = await AddToCartService.retrievedData();
+  const userId = authSession.user?.id
+  if ( !userId )
+  {
+    console.warn( "No userId yet — skipping cart fetch" )
+    return
+  }
+  const response = await AddToCartService.retrievedData( userId );
   addToCartResponse.value = response.data;
   count.value = response.data.length;
 
@@ -54,8 +63,8 @@ const navItems = [
         route: '/products/import'
       },
       {
-        label: 'ការកំណត់តម្លៃផលិតផល',
-        route: '/products'
+        label: 'ការដាក់រូបភាពផលិតផល',
+        route: '/product-images'
       }
     ]
   },

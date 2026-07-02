@@ -2,9 +2,9 @@ import { api } from "./api";
 import type { SingleResponse } from "../types/auth";
 import type { AddToCartResponse, AddToCartRequest } from "../types/addToCart";
 
-export async function retrievedData (): Promise<SingleResponse<AddToCartResponse[]>>
+export async function retrievedData ( userId: string ): Promise<SingleResponse<AddToCartResponse[]>>
 {
-	const response = await api<SingleResponse<AddToCartResponse[]>>( "/addToCart", {
+	const response = await api<SingleResponse<AddToCartResponse[]>>( `/addToCart/${ userId }`, {
 		method: "GET"
 	} )
 	return response;

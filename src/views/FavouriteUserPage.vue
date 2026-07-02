@@ -8,7 +8,6 @@ import { useCartStore } from '../stores/cartStore'
 import type { AddToCartRequest } from '../types/addToCart'
 import * as AddToCartService from "../services/addToCartService"
 import Swal from 'sweetalert2'
-import { errorMessages } from 'vue/compiler-sfc'
 
 const router = useRouter()
 const addedToCart = ref( new Set() )
@@ -22,7 +21,7 @@ const cartRequest = reactive<AddToCartRequest>( {
 } )
 onMounted( () =>
 {
-	cartStore.fetchCart()
+	// cartStore.fetchCart()
 	retrieveAddFavourite();
 	const data = sessionStorage.getItem( "auth_session" )
 
@@ -53,7 +52,7 @@ async function addToCart ( id: string )
 			timer: 3000,
 			showConfirmButton: false,
 		} )
-		await cartStore.fetchCart()
+		// await cartStore.fetchCart()
 		setTimeout( () =>
 		{
 			addedToCart.value.delete( id )

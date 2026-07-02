@@ -97,9 +97,9 @@ const router = createRouter( {
 			meta: { requiresAuth: true },
 		},
 		{
-			path: '/products',
-			name: 'products',
-			component: () => import( '../components/ProductsPage.vue' ),
+			path: '/product-images',
+			name: 'product-images',
+			component: () => import( '../components/ProductImageDetail.vue' ),
 			meta: { requiresAuth: true },
 		}
 		,
@@ -155,6 +155,12 @@ const router = createRouter( {
 			path: '/audit',
 			name: 'audit',
 			component: () => import( '../composables/AuditPage.vue' ),
+			meta: { requiresAuth: true, role: 'ROLE_ADMIN' },
+		},
+		{
+			path: '/delivery-setting',
+			name: 'delivery-setting',
+			component: () => import( '../components/SettingDelivery.vue' ),
 			meta: { requiresAuth: true, role: 'ROLE_ADMIN' },
 		},
 		{

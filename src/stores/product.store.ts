@@ -1,15 +1,15 @@
 import { defineStore } from "pinia";
-import type { ProductReponse } from "../types/Product";
+import type { ProductResponse } from "../types/Product";
 import { getAllProduct } from "../services/productService";
 
 export const useProductStore = defineStore( "product", {
 	state: () => ( {
-		productResponse: [] as ProductReponse[],
+		productResponse: [] as ProductResponse[],
 		loading: false,
 	} ),
 
 	actions: {
-		setProductResponse ( productResponse: ProductReponse[] )
+		setProductResponse ( productResponse: ProductResponse[] )
 		{
 			this.productResponse = [ ...productResponse ];
 		},
