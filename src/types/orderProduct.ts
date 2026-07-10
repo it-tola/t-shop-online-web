@@ -8,9 +8,8 @@ export interface OrderIteamsRequest
 export interface CreateOrderRequest
 {
 	userId: string;
-	orderIteams: OrderIteamsRequest[];
+	orderItems: OrderIteamsRequest[];
 }
-
 
 export interface OrderIteamResponse
 {
@@ -19,7 +18,7 @@ export interface OrderIteamResponse
 	totalPrice: number;
 }
 
-export interface OderResponse
+export interface OrderResponse
 {
 	id: string;
 	createdAt: Date;
@@ -39,4 +38,22 @@ export interface ApiResponse<T>
 	message: string;
 	data: T;
 	timeStamp: string;
+}
+
+export interface ReportOrderProduct
+{
+	orderId: string;
+	orderNumber: string;
+	productId: string;
+	productName: string;
+	imageUrl: string;
+	quantity: number;
+	totalPrice: number;
+	orderStatus: string;
+	paymentStatus: string;
+	paymentMethodId: string;
+	paymentMethodName: string;
+	userId: string;
+	username: string;
+	orderDate: Date;
 }

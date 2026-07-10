@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
-import { Trash, SquarePen, Plus, DollarSign } from 'lucide-vue-next'
+import { Trash, SquarePen, Plus, DollarSign, Rows } from 'lucide-vue-next'
 import { useDeliverySettingStore } from '../stores/deliverySetting.store'
 import type { DeliverySettingResponse } from '../types/deliverySetting'
 import Swal from 'sweetalert2'
@@ -42,23 +42,34 @@ const filteredData = computed( () =>
 	} )
 )
 
-async function toggleActive ( id: string, $event: Event )
+const toggleActive = async ( id: string, event: Event ) =>
 {
-	const checked = ( $event.target as HTMLInputElement ).checked
-	const response = await deliverySetting.updateStatusDeliveryMethodStore( id )
-	if ( response )
+	const checkbox = event.target as HTMLInputElement
+	checkbox.disabled = true
+	try
 	{
+		const res = await deliverySetting.updateStatusDeliveryMethodStore( id )
+		if ( deliverySettingResponse.value )
+		{
+			deliverySettingResponse.value = deliverySettingResponse.value.map( c =>
+				c.id === id ? { ...c, isActive: !c.isActive } : c
+			)
+		}
 		Swal.fire( {
 			toast: true,
 			position: "top-end",
 			icon: "success",
-			title: response.message,
-			timer: 3000,
+			title: res?.message,
+			timer: 2000,
 			showConfirmButton: false,
 		} )
-		await deliverySetting.getDeliveySettingStore()
-		deliverySettingResponse.value = deliverySetting.item
-
+	} catch ( error: any )
+	{
+		console.error( 'Failed to update category status:', error )
+		checkbox.checked = !checkbox.checked
+	} finally
+	{
+		checkbox.disabled = false
 	}
 }
 

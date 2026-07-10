@@ -434,7 +434,8 @@ const handleImageChange = ( event: Event ) =>
 						<tr v-else v-for=" ( item, index ) in productResponse " :key=" item.id ">
 							<td>{{ index + 1 }}</td>
 							<td class="truncate max-w-[100px]">{{ item.name }}</td>
-							<td><img class="w-12 h-12 object-cover" :src=" item.thumbnail " :alt=" item.name "></td>
+							<td><img loading="lazy" class="w-12 h-12 object-cover" :src=" item.thumbnail "
+									:alt=" item.name "></td>
 							<td>{{ item.categoryName }}</td>
 							<td>{{ item.brandName }}</td>
 							<td>

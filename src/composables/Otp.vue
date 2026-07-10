@@ -1,7 +1,7 @@
 <template>
 	<!-- Background -->
 	<div class="absolute inset-0 z-0">
-		<img src="https://media.giphy.com/media/xJT7pzbviKNqTqF1Ps/giphy.gif" alt="Tunnel animation"
+		<img loading="lazy" src="https://media.giphy.com/media/xJT7pzbviKNqTqF1Ps/giphy.gif" alt="Tunnel animation"
 			class="w-full h-full object-cover opacity-60" />
 		<div class="absolute inset-0 bg-linear-to-b from-blue-600/80 via-blue-800/90 to-black/95" />
 	</div>

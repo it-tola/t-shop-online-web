@@ -120,7 +120,7 @@ defineExpose( { openModal } )
 			<!-- TOP BAR -->
 			<div class="relative mt-3">
 				<div class="bg-[#ec2f35] h-14 flex items-center justify-center px-6">
-					<img :src=" khqr " class="h-5 w-auto object-contain logo-white" />
+					<img loading="lazy" :src=" khqr " class="h-5 w-auto object-contain logo-white" />
 				</div>
 				<div class="header-extension"></div>
 			</div>
@@ -154,7 +154,7 @@ defineExpose( { openModal } )
 				<div class="flex justify-center">
 					<div class="relative w-[220px] h-[220px] p-2 border rounded-xl bg-white">
 
-						<img v-if=" qrImage " :src=" qrImage " class="w-full h-full object-contain" />
+						<img loading="lazy" v-if=" qrImage " :src=" qrImage " class="w-full h-full object-contain" />
 
 						<div v-else class="flex items-center justify-center h-full">
 							<div class="animate-spin h-8 w-8 border-4 border-red-500 border-t-transparent rounded-full">

@@ -272,7 +272,7 @@ const pages = computed( () =>
 								<div class="flex items-center gap-2.5">
 									<div class="w-7 h-7 rounded-full flex items-center justify-center text-white text-[10px] font-bold shrink-0 overflow-hidden"
 										:style=" { background: tx.customer.color } ">
-										<img v-if=" tx.customer.avatar " :src=" tx.customer.avatar "
+										<img loading="lazy" v-if=" tx.customer.avatar " :src=" tx.customer.avatar "
 											class="w-full h-full object-cover" :alt=" tx.customer.name " />
 										<span v-else>{{ tx.customer.initials }}</span>
 									</div>

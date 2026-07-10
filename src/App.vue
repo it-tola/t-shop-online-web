@@ -70,7 +70,7 @@ const navItems = [
   },
 
   { icon: ScanBarcode, label: 'ការស្កេនបាកូដនាំចូលផលិតផល', route: '/scan-barcode' },
-  { icon: LayoutGrid, label: 'ការបញ្ជាទិញពីអតិថិជន', route: '/categories' },
+  { icon: LayoutGrid, label: 'ការបញ្ជាទិញពីអតិថិជន', route: '/report-order-prodcut' },
   { icon: DollarSign, label: 'ការទូទាត់ប្រាក់', route: '/pricing' },
   { icon: TrendingUp, label: 'ការរាយការណ៍', route: '/reports' },
   { icon: Logs, label: 'រដ្ឋបាលប្រព័ន្ធ', route: '/audit' }
@@ -99,7 +99,7 @@ function handleStatusChange ( newStatus: string )
       <div class="px-2 py-2 flex items-center justify-between">
         <router-link to="/dashboard" class="flex items-center gap-3 px-4 py-2 border-white/10 hover:cursor-pointer">
           <div class="w-12 h-12 shrink-0 rounded-full overflow-hidden object-cover">
-            <img :src=" Logo " alt="Logo Store" style="width: 50px; height: 50px; object-fit: cover;">
+            <img loading="lazy" :src=" Logo " alt="Logo Store" style="width: 50px; height: 50px; object-fit: cover;">
           </div>
           <div class="overflow-hidden transition-all duration-300">
             <h3 class="text-md truncate font-bold leading-tight animated-heading">

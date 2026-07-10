@@ -14,10 +14,13 @@ import { useDeliverySettingStore } from '../stores/deliverySetting.store'
 import type { DeliverySettingResponse } from '../types/deliverySetting'
 import type { WalletOption } from '../types/wallet.ts'
 import { useCartStore } from '../stores/cartStore'
+import type { CreateOrderRequest } from '../types/orderProduct'
+import { useOrderIteamStore } from '../stores/OrderIteam.store.ts'
 
 const router = useRouter()
 const authSession: AuthSession = JSON.parse(
 	sessionStorage.getItem( "auth_session" ) || "{}" );
+const orderIteamStore = useOrderIteamStore()
 const deliverySetting = useDeliverySettingStore()
 const deliverySettingResponse = ref<DeliverySettingResponse[]>( [] )
 const email = authSession.user.email;
@@ -35,7 +38,17 @@ const qrModalRef = ref<InstanceType<typeof ImagegenerateQrCode> | null>( null )
 let timer: ReturnType<typeof setInterval> | null = null
 const promoCode = ref( '' )
 const promoApplied = ref( false )
-
+const createdOrderId = ref<string | null>( null )
+const createOrderRequest = computed<CreateOrderRequest>( () => ( {
+	userId: id,
+	orderItems: addToCartData.value.map( ( items ) =>
+	{
+		return {
+			productId: items.productId,
+			quantity: items.quantity
+		}
+	} )
+} ) )
 
 useHead( {
 	title: "Checkout | Skin Care Store",
@@ -58,6 +71,7 @@ useHead( {
 		},
 	],
 } )
+
 onMounted( async () =>
 {
 	const userId = authSession.user?.id
@@ -66,7 +80,6 @@ onMounted( async () =>
 	addToCartData.value = cartStore.items
 	await deliverySetting.getDeliveryMethodUserViewerStore()
 	deliverySettingResponse.value = deliverySetting.item
-
 } )
 
 function increment ( item: AddToCartResponse )
@@ -152,7 +165,7 @@ const total = computed( () => subtotal.value + shippingCost.value )
 
 const walletOptions: WalletOption[] = [
 	{
-		id: 'aba',
+		id: 'ABA',
 		name: 'ABA',
 		description: 'Scan to pay with ABA Mobile',
 		logoText: 'ABA',
@@ -187,7 +200,7 @@ const requestQrPaymentRequest = computed<RequestQrPaymentRequest>( () => ( {
 	transactionId: trandScriptNo.value,
 	currency: 'USD',
 	payMethod: selectedWallet.value,
-	orderId: '1b5a7744-0a7c-436a-8f08-7997b479064c',
+	orderId: createdOrderId.value ?? '',
 } ) )
 const qrData = ref<any>( null )
 const requestQrPayment = async () =>
@@ -210,10 +223,43 @@ onBeforeUnmount( () =>
 } )
 const showCheckoutForm = ref( false )
 
-function goToCheckout ()
+const goToCheckout = async () =>
 {
 	if ( addToCartData.value.length === 0 ) return
 	showCheckoutForm.value = true
+	try
+	{
+		const response = await orderIteamStore.checkOutProduct( createOrderRequest.value )
+		createdOrderId.value = response.data.id
+
+		console.log( "Created Order ID:", createdOrderId.value )
+
+		await requestQrPayment()
+		Swal.fire( {
+			toast: true,
+			position: "top-end",
+			icon: "success",
+			title: response.message,
+			timer: 2000,
+			showConfirmButton: false,
+		} )
+		await requestQrPayment()
+	}
+	catch ( error: any )
+	{
+		Swal.fire( {
+			toast: true,
+			position: "top-end",
+			icon: "error",
+			title: error.message,
+			timer: 2000,
+			showConfirmButton: false,
+		} )
+	}
+	finally
+	{
+		isPlacingOrder.value = false
+	}
 }
 </script>
 
@@ -240,7 +286,7 @@ function goToCheckout ()
 						<div v-for=" item in addToCartData " :key=" item.id "
 							class="flex gap-4 items-start rounded-lg border border-slate-100 p-4">
 							<div class="h-20 w-20 rounded-lg overflow-hidden bg-slate-200 shrink-0">
-								<img :src=" item.thumbnail " :alt=" item.productName "
+								<img loading="lazy" :src=" item.thumbnail " :alt=" item.productName "
 									class="w-full h-full object-cover" />
 							</div>
 
@@ -275,8 +321,7 @@ function goToCheckout ()
 					</div>
 
 					<div class="mt-5 flex items-center justify-end gap-3">
-						<button v-if=" !showCheckoutForm " type="button" :disabled=" addToCartData.length === 0 "
-							@click=" goToCheckout "
+						<button type="button" :disabled=" addToCartData.length === 0 " @click=" goToCheckout "
 							class="inline-flex items-center gap-2 rounded-lg bg-success px-5 py-2 text-sm font-semibold text-white hover:bg-success/80 disabled:cursor-not-allowed disabled:opacity-70">
 							<Lock class="h-4 w-4" />
 							Check out

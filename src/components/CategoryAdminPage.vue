@@ -1,5 +1,5 @@
 <template>
-  <div class="p-2 animate-fade-in animation-delay-1700">
+  <div class="p-4 animate-fade-in animation-delay-1700">
 
     <!-- Header -->
     <div class="mb-6 flex flex-col-1 sm:flex-row gap-2 justify-between items-start sm:items-center">
@@ -192,15 +192,35 @@ import type { SingleResponse } from '@/types/auth.ts';
 import type { CategoryResponse } from '../types/category.ts';
 import StatCard from '../components/StatCard.vue'
 import type { StatCard as StatCardType } from '../types'
+
 const isActiveForm = ref( false );
 const retrievedCategory = ref<SingleResponse<CategoryResponse[]> | null>( null );
 const isLoading = ref( false )
-
-const stats: StatCardType[] = [
-  { label: 'Total Sales', value: '41,308', prefix: DollarSign, change: 15, icon: CircleDollarSign, trend: 'up' },
-  { label: 'Total Revenue', value: '15,220', prefix: DollarSign, change: 12, icon: CircleDollarSign, trend: 'up' },
-  { label: 'Total Visitors', value: '27,645', change: -10, icon: Users, trend: 'down' },
-]
+const stats = ref<StatCardType[]>( [
+  {
+    label: 'Total Category',
+    value: 0,
+    prefix: DollarSign,
+    change: 15,
+    icon: CircleDollarSign,
+    trend: 'up'
+  },
+  {
+    label: 'Total NotUse',
+    value: 0,
+    prefix: DollarSign,
+    change: 12,
+    icon: CircleDollarSign,
+    trend: 'up'
+  },
+  {
+    label: 'Total Daily',
+    value: 0,
+    change: -10,
+    icon: Users,
+    trend: 'down'
+  }
+] )
 
 const form = reactive<CategoryRequest>( {
   name: '',
@@ -216,36 +236,49 @@ const errors = reactive<FormErrors>( {
 const loadCategories = async () =>
 {
   const res = await categoryService.getAllCategory();
+
   if ( res?.data )
   {
-    res.data.sort( ( a, b ) => a.id.localeCompare( b.id ) );
+    retrievedCategory.value = res;
+
+    const total = res.data.length;
+    const active = res.data.filter( item => item.isActive ).length;
+    const inactive = res.data.filter( item => !item.isActive ).length;
+
+    stats.value[ 0 ].value = total;
+    stats.value[ 1 ].value = inactive;
+    stats.value[ 2 ].value = active;
   }
-  retrievedCategory.value = res;
 }
+
 const toggleActive = async ( id: string, event: Event ) =>
 {
+  const checkbox = event.target as HTMLInputElement
+  checkbox.disabled = true
   try
   {
     const res = await categoryService.updateCategoryStatus( id )
+    if ( retrievedCategory.value?.data )
+    {
+      retrievedCategory.value.data = retrievedCategory.value.data.map( c =>
+        c.id === id ? { ...c, isActive: !c.isActive } : c
+      )
+    }
     Swal.fire( {
       toast: true,
       position: "top-end",
       icon: "success",
       title: res.message,
-      timer: 3000,
+      timer: 2000,
       showConfirmButton: false,
     } )
-    await loadCategories();
-  } catch ( error )
+  } catch ( error: any )
   {
-    Swal.fire( {
-      toast: true,
-      position: "top-end",
-      icon: "error",
-      title: "Update failed",
-      timer: 3000,
-      showConfirmButton: false,
-    } )
+    console.error( 'Failed to update category status:', error )
+    checkbox.checked = !checkbox.checked
+  } finally
+  {
+    checkbox.disabled = false
   }
 }
 function ModelForm ()

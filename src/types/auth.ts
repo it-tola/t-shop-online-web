@@ -31,6 +31,7 @@ export interface AuthResponse
   lastName: string
   email: string
   phoneNumber: string
+  avatar?: string
   gender: number;
   role: UserRole
   isOtpVerified: boolean

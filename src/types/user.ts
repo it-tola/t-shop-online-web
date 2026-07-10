@@ -4,10 +4,11 @@ export interface User
 {
 	id: string
 	firstName: string
-	lastName: string
-	phoneNumber: string
+	lastName: string | null
+	phoneNumber: string | null
 	email: string
 	gender: number
 	role: UserRole
 	isOtpVerified: boolean
+	avatar?: string | null
 }
