@@ -64,8 +64,8 @@ const navigateTo = ( nav: string ) =>
 
 		<div class="fixed top-0 left-0 right-0 z-50 bg-[#32b624] px-4 py-3.5 md:px-8 shadow-md shadow-emerald-900/5">
 			<div class="max-w-7xl mx-auto flex items-center gap-4">
-				<img :src=" logo " alt="" class="w-14 h-14 object-contain block md:hidden"
-					@click="navigateTo( '/inventory' )" />
+				<!-- <img loading="lazy" :src=" logo " alt="" class="w-14 h-14 object-contain block md:hidden"
+					@click="navigateTo( '/inventory' )" /> -->
 				<div
 					class="hidden lg:flex flex-1 items-center gap-2.5 max-w-[420px] bg-white/10 backdrop-blur-md rounded-xl px-4 py-2 transition-all">
 					<Search class="w-4 h-4 text-emerald-100 group-focus-within:text-slate-400 transition-colors" />

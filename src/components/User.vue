@@ -270,7 +270,7 @@ const deleteUser = ( id: number ) =>
               <div class="flex items-center gap-3">
                 <div class="avatar">
                   <div class="mask mask-squircle w-11 h-11 bg-slate-100">
-                    <img :src=" user.avatar " :alt=" user.name " />
+                    <img loading="lazy" :src=" user.avatar " :alt=" user.name " />
                   </div>
                 </div>
                 <div>

@@ -1,33 +1,47 @@
-import { createOrder } from "../services/orderItemService";
+import { createOrder, reportOrderProduct } from "../services/orderItemService";
 import { defineStore } from "pinia";
-import type { CreateOrderRequest, OderResponse } from "../types/orderProduct.";
+import type { CreateOrderRequest, OrderResponse, ReportOrderProduct } from "../types/orderProduct";
 
 export const useOrderIteamStore = defineStore( "orderIteam", {
 	state: () => ( {
-		oderResponse: {} as OderResponse,
+		orderResponse: {} as OrderResponse,
+		reportOrderProduct: {} as ReportOrderProduct[],
 		loading: false,
 	} ),
 
 	actions: {
-		setOrderResponse ( oderResponse: OderResponse )
+		setOrderResponse ( orderResponse: OrderResponse )
 		{
-			this.oderResponse = { ...oderResponse };
+			this.orderResponse = { ...orderResponse };
 		},
 
-		async createOrder ( createOrderRequest: CreateOrderRequest )
+		async checkOutProduct ( createOrderRequest: CreateOrderRequest )
 		{
 			this.loading = true;
 			try
 			{
 				const response = await createOrder( createOrderRequest );
-				this.setOrderResponse( response.data[ 0 ] );
+				this.setOrderResponse( response.data );
+				return response;
 			} catch ( error )
 			{
 				console.log( error );
+				throw error;
 			} finally
 			{
 				this.loading = false;
 			}
 		},
+		async handleReportOrderProduct ()
+		{
+			try
+			{
+				const response = await reportOrderProduct();
+				this.reportOrderProduct = response?.data;
+			} catch ( error )
+			{
+
+			}
+		}
 	},
 } );

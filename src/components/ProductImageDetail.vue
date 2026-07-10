@@ -60,7 +60,7 @@
               class="flex items-center gap-2 border border-base-300 rounded-lg px-3 py-2 bg-base-100">
               <div
                 class="w-8 h-8 rounded-md overflow-hidden bg-base-200 flex-shrink-0 flex items-center justify-center">
-                <img v-if=" asset.previewUrl " :src=" asset.previewUrl " :alt=" asset.name "
+                <img loading="lazy" v-if=" asset.previewUrl " :src=" asset.previewUrl " :alt=" asset.name "
                   class="w-full h-full object-cover" />
                 <ImageIcon v-else class="w-4 h-4 text-base-content/40" />
               </div>

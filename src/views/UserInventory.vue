@@ -247,7 +247,7 @@ function goToProductDetail ( id: string )
 						<div class="space-y-1 grow">
 
 							<div class="relative h-30 w-full rounded overflow-hidden bg-stone-100">
-								<img :src=" p.thumbnail " :alt=" p.name "
+								<img loading="lazy" :src=" p.thumbnail " :alt=" p.name "
 									class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105" />
 								<span v-if=" p.availableStock <= 0 "
 									class="absolute top-1.5 left-1.5 bg-stone-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">

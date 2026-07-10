@@ -3,7 +3,8 @@ import type { Component } from 'vue'
 export interface StatCard
 {
 	label: string
-	value: string
+	value: number
+	decimals?: number
 	prefix?: Component
 	change: number
 	icon: Component
@@ -38,4 +39,29 @@ export interface ErrorResponse
 	message: string;
 	status: number;
 	error: any;
+}
+
+export interface AuthResponses
+{
+
+	userId: string
+
+	email: string
+
+	phoneNumber: string | null
+
+	firstName: string
+
+	lastName: string | null
+
+	avatar: string | null
+
+	role: string
+
+	status: string
+
+	accessToken: string
+
+	refreshToken: string
+
 }

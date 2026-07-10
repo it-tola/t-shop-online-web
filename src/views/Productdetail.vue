@@ -176,7 +176,7 @@ const formattedPrice = computed( () =>
 		<div class="">
 			<div class="p-thumb images relative aspect-4/5 bg-neutral-200 rounded-lg overflow-hidden group"
 				@mousemove=" handleMouseMove " @mouseleave=" resetZoom ">
-				<img :src=" activeImage === -1 ||
+				<img loading="lazy" :src=" activeImage === -1 ||
 					!productResponse[ 0 ]?.productImages?.length
 					? productResponse[ 0 ]?.thumbnail
 					: productResponse[ 0 ]?.productImages[ activeImage ]?.url
@@ -194,14 +194,14 @@ const formattedPrice = computed( () =>
 			<div class="flex gap-2 mt-4 overflow-x-auto pr-1">
 				<button @click="activeImage = -1" class="w-10 h-10 rounded-md overflow-hidden border-2"
 					:class=" activeImage === -1 ? 'border-primary' : 'border-transparent' ">
-					<img :src=" productResponse[ 0 ]?.thumbnail " class="w-full h-full object-cover">
+					<img loading="lazy" :src=" productResponse[ 0 ]?.thumbnail " class="w-full h-full object-cover">
 				</button>
 
 				<!-- Additional product images -->
 				<button v-for=" ( image, index ) in productResponse[ 0 ]?.productImages " :key=" image.id "
 					@click=" activeImage = index" class="w-10 h-10 rounded-md overflow-hidden border-2"
 					:class=" activeImage === index ? 'border-primary' : 'border-transparent' ">
-					<img :src=" image.url " class="w-full h-full object-cover">
+					<img loading="lazy" :src=" image.url " class="w-full h-full object-cover">
 				</button>
 			</div>
 		</div>

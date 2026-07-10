@@ -27,9 +27,9 @@ import { CircleDollarSign, DollarSign, Users } from 'lucide-vue-next';
 import type { StatCard as StatCardType, CountrySale, Purchase } from '../types'
 
 const stats: StatCardType[] = [
-  { label: 'Total Sales', value: '41,308', prefix: DollarSign, change: 15, icon: CircleDollarSign, trend: 'up' },
-  { label: 'Total Revenue', value: '15,220', prefix: DollarSign, change: 12, icon: CircleDollarSign, trend: 'up' },
-  { label: 'Total Visitors', value: '27,645', change: -10, icon: Users, trend: 'down' },
+  { label: 'Total Sales', value: 41308, prefix: DollarSign, change: 15, icon: CircleDollarSign, trend: 'up' },
+  { label: 'Total Revenue', value: 15220, prefix: DollarSign, change: 12, icon: CircleDollarSign, trend: 'up' },
+  { label: 'Total Visitors', value: 27645, change: -10, icon: Users, trend: 'down' },
 ]
 
 const countries: CountrySale[] = [

@@ -164,6 +164,12 @@ const router = createRouter( {
 			meta: { requiresAuth: true, role: 'ROLE_ADMIN' },
 		},
 		{
+			path: '/report-order-prodcut',
+			name: 'report-order-prodcut',
+			component: () => import( '../components/ReportOrderProducts.vue' ),
+			meta: { requiresAuth: true, role: 'ROLE_ADMIN' },
+		},
+		{
 			path: '/403',
 			name: '403',
 			component: () => import( '../utils/PageNotFound.vue' ),

@@ -8,7 +8,6 @@ import Swal from 'sweetalert2'
 const router = useRouter()
 const authStore = useAuthStore()
 
-
 const navigate = ( route: string ) =>
 {
 	router.push( route );
@@ -130,8 +129,14 @@ const legalItems: ProfileMenuItem[] = [
 				<div class="flex items-center gap-4">
 					<div class="relative">
 						<div
-							class="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center text-2xl font-bold uppercase border-2 border-white/30">
-							{{ userInitials }}
+							class="w-16 h-16 rounded-full overflow-hidden bg-white/20 flex items-center justify-center text-2xl font-bold uppercase border-2 border-white/30 shadow-lg transition-all duration-300 hover:scale-105">
+							<img v-if=" authStore.user?.avatar " :src=" authStore.user.avatar " alt="User Avatar"
+								class="w-full h-full object-cover" />
+
+							<span v-else
+								class="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-500 to-purple-600 text-white">
+								{{ userInitials }}
+							</span>
 						</div>
 						<span
 							class="absolute bottom-0 right-0 w-4.5 h-4.5 bg-emerald-400 border-2 border-emerald-600 rounded-full"></span>

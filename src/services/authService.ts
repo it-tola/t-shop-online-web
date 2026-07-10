@@ -2,7 +2,7 @@ import { useAuthStore } from "../stores/auth.store"
 import { api } from "./api"
 import type { AuthResponse, LoginRequest, RegisterRequest, SingleResponse } from "../types/auth"
 import type { User } from "../types/user"
-
+import type { AuthResponses } from "../types"
 // ─── Login ───────────────────────────────────────────────────────────────────
 
 export async function login ( request: LoginRequest ): Promise<SingleResponse<AuthResponse>>
@@ -115,7 +115,6 @@ export async function verifyOtp ( phoneNumber: string, code: string ): Promise<s
   }
 }
 
-// ─── Typed error ─────────────────────────────────────────────────────────────
 
 export class AuthError extends Error
 {
@@ -127,4 +126,17 @@ export class AuthError extends Error
     this.name = "AuthError"
     this.cause = cause
   }
+}
+
+export async function googleSignIn ( token: string ): Promise<SingleResponse<AuthResponses>>
+{
+  const response = await api<SingleResponse<AuthResponses>>( `/auth/google`,
+    {
+      method: "POST",
+      body: JSON.stringify( { token: token } )
+    }
+  )
+  if ( !response ) throw new Error( "Google login failed" )
+  return response
+
 }

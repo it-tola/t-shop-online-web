@@ -12,7 +12,6 @@ export const useDeliverySettingStore = defineStore( "delivery", {
 			{
 				const response = await DeliverySettingService.getDeliverySettingService();
 				this.item = response?.data
-				console.log( "Response", this.item )
 			} catch ( err )
 			{
 				console.error( "Failed to fetch cart:", err )
@@ -25,7 +24,6 @@ export const useDeliverySettingStore = defineStore( "delivery", {
 			{
 				const response = await DeliverySettingService.getDeliveryMethodUserviewer();
 				this.item = response?.data
-				console.log( "Response", this.item )
 			} catch ( err )
 			{
 				console.error( "Failed to fetch cart:", err )
@@ -38,7 +36,7 @@ export const useDeliverySettingStore = defineStore( "delivery", {
 			{
 				const response = await DeliverySettingService.updateStatusDekiveryMethod( id );
 				this.item = response?.data
-				console.log( "Response", this.item )
+				// console.log( "Response", this.item )
 				return response
 			} catch ( err )
 			{

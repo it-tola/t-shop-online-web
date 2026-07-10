@@ -1,11 +1,12 @@
 import { defineStore } from "pinia"
-import type { User } from "../types/user"
-
+import type { User, UserRole } from "../types/user"
+import * as AuthService from "../services/authService"
 const SESSION_KEY = "auth_session"
 
 export const useAuthStore = defineStore( "auth", {
   state: () => ( {
     user: null as User | null,
+    userAvatar: null as string | null,
     phoneNumber: null as string | null,
     isOtpVerified: false,
     accessToken: null as string | null,
@@ -86,5 +87,25 @@ export const useAuthStore = defineStore( "auth", {
         console.error( "Failed to persist session:", err )
       }
     },
+    async loginWithGoogle ( googleToken: string )
+    {
+      const data = await AuthService.googleSignIn( googleToken )
+
+      const user: User = {
+        id: data.data.userId,
+        firstName: data.data.firstName,
+        lastName: data.data.lastName,
+        phoneNumber: data.data.phoneNumber,
+        email: data.data.email,
+        gender: 0,
+        role: data.data.role as UserRole,
+        isOtpVerified: true,
+        avatar: data.data.avatar
+      }
+
+      this.phoneNumber = data.data.phoneNumber
+      this.setAuth( user, data.data.accessToken, data.data.refreshToken )
+      return data.message
+    }
   },
 } )

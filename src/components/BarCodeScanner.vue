@@ -62,7 +62,7 @@
     <!-- DEBUG: shows exactly what OCR is reading, so crop alignment can be verified on a real device -->
     <div v-if=" debugMode && ocrDebugImage " class="border rounded-lg p-2 bg-gray-50">
       <p class="text-xs text-gray-500 mb-1">OCR crop (what Tesseract sees):</p>
-      <img :src=" ocrDebugImage " class="w-full rounded border" style="image-rendering: pixelated" />
+      <img loading="lazy" :src=" ocrDebugImage " class="w-full rounded border" style="image-rendering: pixelated" />
       <p v-if=" ocrLastRawText " class="text-xs text-gray-400 mt-1 break-all">Raw OCR text: "{{ ocrLastRawText }}"</p>
     </div>
 
