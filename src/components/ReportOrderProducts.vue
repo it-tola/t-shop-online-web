@@ -200,6 +200,5 @@ onMounted( async () =>
 	stats.value[ 0 ].value = Number( totalCount.toFixed( 2 ) );
 	stats.value[ 1 ].value = Number( inactive );
 	stats.value[ 2 ].value = Number( active );
-
 } );
 </script>

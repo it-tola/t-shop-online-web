@@ -212,7 +212,7 @@ import { reactive, ref, onMounted } from 'vue'
 import { Plus, CloudUpload, SquarePen, Trash, Info, Eye } from 'lucide-vue-next'
 import type { ImportProductRequest, ImportProductResponse, FormImportProductErrors } from '@/types/importProduct.ts';
 import { create, deletedImportProduct, getImportProduct, updateImportProduct } from '../services/importProductService.ts';
-import type { ProductReponse } from '@/types/Product.ts';
+import type { ProductResponse } from '@/types/Product.ts';
 import Swal from 'sweetalert2';
 import CoreSpinLoader from "../utils/CoreSpinLoader.vue"
 import * as SupplierService from '../services/supplierService.ts'
@@ -222,7 +222,7 @@ import { retrievedProduct } from '../services/productService.ts';
 const isActiveForm = ref( false );
 const data = reactive<ImportProductResponse[]>( [] )
 const isLoading = ref( false )
-const productResponse = ref<ProductReponse[]>( [] );
+const productResponse = ref<ProductResponse[]>( [] );
 const supplierResponse = ref<SingleResponse<SupplierReponse[]> | null>( null );
 const form = reactive<ImportProductRequest>( {
 	supplierId: '',

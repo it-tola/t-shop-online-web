@@ -9,19 +9,15 @@
     }
   ],
   "compilerOptions": {
-    "ignoreDeprecations": "5.0",
+    "module": "esnext",
     "moduleResolution": "bundler",
     "types": [
       "vite/client",
-      "zxing/browser",
-      "vue-router"
+      "@zxing/browser"
     ],
     "paths": {
       "@/*": [
         "./src/*"
-      ],
-      "vue-router": [
-        "node_modules/vue-router/dist/vue-router.esm-bundler.js"
       ]
     }
   },

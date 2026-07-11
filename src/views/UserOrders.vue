@@ -1,134 +1,265 @@
 <template>
-	<div class="space-y-6 pb-24">
-		<!-- Header/Summary Card -->
-		<div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-			<div>
-				<h2 class="text-lg font-bold text-slate-800">Your Orders</h2>
-				<p class="text-sm text-slate-500 mt-0.5">Track your skincare orders and view purchase history.</p>
-			</div>
-			<div class="flex gap-4">
-				<div class="text-center px-4 py-2 bg-emerald-50 rounded-xl">
-					<p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Active</p>
-					<p class="text-lg font-bold text-emerald-600">2 Orders</p>
-				</div>
-				<div class="text-center px-4 py-2 bg-slate-50 rounded-xl">
-					<p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Completed</p>
-					<p class="text-lg font-bold text-slate-700">14 Total</p>
-				</div>
-			</div>
+	<div class="relative h-[250px] md:h-[280px] w-full overflow-hidden bg-[#eef1f6] md:rounded-b-3xl">
+		<img src="https://imgs.search.brave.com/LjDWQTW31LQPkrCZlMXQzgz5-E1G-IZUxv1cGUnujrg/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/aW1nYWNhZGVteS5j/b20vc2l0ZXMvZGVm/YXVsdC9maWxlcy9p/bWctYWNhZGVteS1h/Y2FkZW1pY3MtdHJh/bnNpdGlvbi5qcGc"
+			alt="" class="absolute inset-0 h-full w-full object-cover opacity-90" @error=" onMapError " />
+		<div v-if=" mapFailed " class="absolute inset-0 bg-linear-to-br from-[#eef1f6] to-[#e3e8f0]" />
+
+		<div class="absolute top-0 inset-x-0 flex items-center justify-between px-4 pt-4 pb-2 z-20 md:px-6 md:pt-6">
+			<button
+				class="h-9 w-9 md:h-10 md:w-10 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm hover:shadow-md active:scale-95 transition"
+				aria-label="Go back">
+				<ChevronLeft class="h-5 w-5 text-slate-700" />
+			</button>
+			<h1 class="text-[15px] md:text-base font-bold tracking-wide text-indigo-700">
+				ORDER #{{ order.id }}
+			</h1>
+			<button
+				class="h-9 w-9 md:h-10 md:w-10 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm hover:shadow-md active:scale-95 transition"
+				aria-label="Help">
+				<HelpCircle class="h-5 w-5 text-slate-700" />
+			</button>
 		</div>
 
-		<!-- Orders List -->
-		<div class="space-y-4">
-			<div v-for="order in orders" :key="order.id"
-				class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden hover:shadow-md transition-all duration-300">
-				
-				<!-- Order Header Row -->
-				<div class="bg-slate-50/70 px-6 py-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-100">
-					<div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-						<span class="text-sm font-bold text-slate-800">Order #{{ order.orderNo }}</span>
-						<span class="text-xs text-slate-400 font-medium">{{ order.date }}</span>
-					</div>
-					<div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
-						<span class="text-sm font-extrabold text-slate-800">${{ order.totalAmount.toFixed(2) }}</span>
-						<span :class="[
-							'badge font-extrabold px-3 py-2 text-xs border-none',
-							order.status === 'Delivered' ? 'bg-emerald-100 text-emerald-700' :
-							order.status === 'Processing' ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-700'
-						]">
-							{{ order.status }}
-						</span>
-					</div>
+		<div class="absolute bottom-3 inset-x-4 z-20 md:inset-x-6">
+			<div class="bg-white/95 backdrop-blur rounded-2xl shadow-lg px-3 py-2.5 flex items-center gap-3">
+				<img :src=" order.courier.avatar " :alt=" order.courier.name "
+					class="h-10 w-10 rounded-full object-cover shrink-0" />
+				<div class="flex-1 min-w-0">
+					<p class="text-[10px] text-slate-500 leading-tight">Your Courier</p>
+					<p class="text-[14px] font-semibold text-indigo-700 truncate leading-tight">
+						{{ order.courier.name }}
+					</p>
 				</div>
+				<button
+					class="h-9 w-9 rounded-full border border-slate-200 flex items-center justify-center shrink-0 hover:bg-slate-50 active:scale-95 transition"
+					aria-label="Call courier">
+					<Phone class="h-4 w-4 text-indigo-600" />
+				</button>
+				<button
+					class="h-9 w-9 rounded-full bg-indigo-600 flex items-center justify-center shrink-0 hover:bg-indigo-700 active:scale-95 transition"
+					aria-label="Message courier">
+					<MessageSquare class="h-4 w-4 text-white" />
+				</button>
+			</div>
+		</div>
+	</div>
 
-				<!-- Order Body Row -->
-				<div class="p-6">
-					<div class="space-y-4">
-						<div v-for="item in order.items" :key="item.name" class="flex gap-4">
-							<!-- Item Emoji/Avatar -->
-							<div class="w-12 h-12 bg-slate-50 border border-slate-100 rounded-xl flex items-center justify-center text-2xl shrink-0">
-								{{ item.emoji }}
-							</div>
-							
-							<!-- Item Details -->
-							<div class="flex-1 min-w-0">
-								<h4 class="text-sm font-bold text-slate-800 truncate">{{ item.name }}</h4>
-								<p class="text-xs text-slate-400 font-medium">Qty: {{ item.quantity }} • ${{ item.price.toFixed(2) }} each</p>
-							</div>
-						</div>
-					</div>
+	<!-- ===================== Content ===================== -->
+	<div class="px-5 pt-5 md:px-8 md:grid md:grid-cols-[1.1fr_1fr] md:gap-8">
 
-					<!-- Actions Footer -->
-					<div class="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-slate-50">
-						<button class="btn btn-ghost btn-sm text-xs font-bold text-slate-500 hover:bg-slate-100 rounded-xl">
-							View Receipt
-						</button>
-						<button :disabled="order.status === 'Delivered'"
-							class="btn btn-primary btn-sm text-xs font-bold shadow-sm rounded-xl">
-							{{ order.status === 'Delivered' ? 'Completed' : 'Track Package' }}
-						</button>
-					</div>
+		<!-- Left column: status + timeline -->
+		<div>
+			<span
+				class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-semibold px-3 py-1">
+				<Truck class="h-3.5 w-3.5" />
+				IN TRANSIT
+			</span>
+
+			<h2 class="mt-3 text-[26px] md:text-3xl font-bold text-slate-900 tracking-tight">
+				{{ order.statusTitle }}
+			</h2>
+			<p class="mt-1.5 text-[14px] text-slate-500 leading-relaxed md:max-w-sm">
+				{{ order.statusDescription }}
+			</p>
+
+			<!-- Timeline -->
+			<ol class="mt-6">
+				<li v-for=" ( step, i ) in order.timeline " :key=" step.label " class="relative pl-9 pb-6 last:pb-0">
+					<span v-if=" i < order.timeline.length - 1 " class="absolute left-[11px] top-6 w-px h-full"
+						:class=" step.done ? 'bg-indigo-600' : 'bg-slate-200' " />
+					<span
+						class="absolute left-0 top-0.5 h-[22px] w-[22px] rounded-full flex items-center justify-center"
+						:class=" step.done ? 'bg-indigo-600' : 'bg-slate-200' ">
+						<Check v-if=" step.done " class="h-3 w-3 text-white" />
+						<span v-else class="h-2 w-2 rounded-full bg-white" />
+					</span>
+
+					<p class="text-[15px] font-semibold leading-tight"
+						:class=" step.done ? 'text-indigo-700' : 'text-slate-400' ">
+						{{ step.label }}
+					</p>
+					<p class="text-[13px] leading-snug mt-0.5"
+						:class=" step.done ? 'text-slate-600' : 'text-slate-400' ">
+						{{ step.description }}
+					</p>
+					<p v-if=" step.timestamp " class="text-[13px] font-medium mt-1"
+						:class=" step.active ? 'text-indigo-600' : 'text-slate-400' ">
+						{{ step.timestamp }}
+					</p>
+				</li>
+			</ol>
+		</div>
+
+		<!-- Right column: parcel + grid of small detail cards -->
+		<div class="mt-2 md:mt-0">
+			<!-- Parcel content, full width feature card -->
+			<button
+				class="w-full bg-white rounded-2xl shadow-sm px-3.5 py-3 flex items-center gap-3.5 text-left hover:shadow-md active:scale-[0.99] transition">
+				<img :src=" order.parcel.image " :alt=" order.parcel.name "
+					class="h-14 w-14 rounded-lg object-cover shrink-0 bg-slate-100" />
+				<div class="flex-1 min-w-0">
+					<p class="text-[11px] font-semibold tracking-wide text-indigo-600">PARCEL CONTENT</p>
+					<p class="text-[14px] font-semibold text-slate-900 leading-tight mt-0.5">
+						{{ order.parcel.name }}
+					</p>
+					<p class="text-[13px] text-slate-500 leading-tight">{{ order.parcel.detail }}</p>
+				</div>
+				<ChevronRight class="h-4 w-4 text-slate-400 shrink-0" />
+			</button>
+
+			<!-- Small detail cards grid: this is the "a lot of small cards" section -->
+			<div class="mt-3 grid grid-cols-2 gap-3">
+				<div v-for=" detail in order.details " :key=" detail.label "
+					class="bg-white rounded-2xl shadow-sm px-3.5 py-3 hover:shadow-md transition">
+					<span class="h-8 w-8 rounded-lg bg-indigo-50 flex items-center justify-center">
+						<component :is=" detail.icon " class="h-4 w-4 text-indigo-600" />
+					</span>
+					<p class="text-[12px] text-slate-500 mt-2 leading-tight">{{ detail.label }}</p>
+					<p class="text-[13.5px] font-semibold text-slate-900 mt-0.5 leading-tight truncate">
+						{{ detail.value }}
+					</p>
 				</div>
 			</div>
 		</div>
 	</div>
+	<!-- </div> -->
+
+	<!-- ===================== Bottom nav (mobile only) ===================== -->
+	<nav
+		class="fixed bottom-0 inset-x-0 max-w-md mx-auto bg-white border-t border-slate-100 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden">
+		<ul class="flex items-stretch justify-between">
+			<li v-for=" tab in tabs " :key=" tab.name " class="flex-1">
+				<button class="w-full flex flex-col items-center gap-1 py-1.5 text-[11px] transition"
+					:class=" tab.active ? 'text-indigo-600' : 'text-slate-400' ">
+					<component :is=" tab.icon " class="h-5 w-5" />
+					{{ tab.name }}
+				</button>
+			</li>
+		</ul>
+	</nav>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import
+{
+	ChevronLeft,
+	HelpCircle,
+	Phone,
+	MessageSquare,
+	Check,
+	ChevronRight,
+	Package,
+	ShieldCheck,
+	Clock,
+	Hash,
+	CreditCard,
+	MapPin,
+	Home,
+	LayoutGrid,
+	ShoppingCart,
+	FileText,
+	User,
+	Truck,
+} from 'lucide-vue-next'
 
-interface OrderItem {
-	name: string
-	quantity: number
-	price: number
-	emoji: string
+interface TimelineStep
+{
+	label: string
+	description: string
+	timestamp?: string
+	done: boolean
+	active?: boolean
 }
 
-interface Order {
-	id: number
-	orderNo: string
-	date: string
-	totalAmount: number
-	status: 'Processing' | 'Shipped' | 'Delivered'
-	items: OrderItem[]
+interface DetailCard
+{
+	label: string
+	value: string
+	icon: unknown
 }
 
-const orders = ref<Order[]>([
-	{
-		id: 1,
-		orderNo: 'SC-98273',
-		date: 'June 14, 2026',
-		totalAmount: 139.00,
-		status: 'Processing',
-		items: [
-			{ name: 'Radiance Vitamin C Serum', quantity: 1, price: 85.00, emoji: '🌿' },
-			{ name: 'Daily Shield SPF 50+', quantity: 1, price: 54.00, emoji: '🌤️' }
-		]
-	},
-	{
-		id: 2,
-		orderNo: 'SC-97621',
-		date: 'June 10, 2026',
-		totalAmount: 136.00,
-		status: 'Shipped',
-		items: [
-			{ name: 'Hyaluronic Cloud Cream', quantity: 2, price: 68.00, emoji: '☁️' }
-		]
-	},
-	{
-		id: 3,
-		orderNo: 'SC-96102',
-		date: 'May 28, 2026',
-		totalAmount: 263.00,
-		status: 'Delivered',
-		items: [
-			{ name: 'Retinol Renewal Serum', quantity: 1, price: 120.00, emoji: '✨' },
-			{ name: 'Barrier Repair Moisturizer', quantity: 1, price: 95.00, emoji: '🌸' },
-			{ name: 'Gentle Milky Cleanser', quantity: 1, price: 42.00, emoji: '🥛' }
-		]
+interface Order
+{
+	id: string
+	etaWindow: string
+	statusTitle: string
+	statusDescription: string
+	courier: {
+		name: string
+		avatar: string
 	}
-])
-</script>
+	timeline: TimelineStep[]
+	parcel: {
+		name: string
+		detail: string
+		image: string
+	}
+	details: DetailCard[]
+}
 
-<style scoped>
-</style>
+const order = ref<Order>( {
+	id: '8842',
+	etaWindow: '2:45 PM - 4:15 PM',
+	statusTitle: 'Out for Delivery',
+	statusDescription:
+		'Your LUXE parcel is just a few blocks away. Get ready for your premium experience.',
+	courier: {
+		name: 'Julian Vance',
+		avatar: 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?w=200&h=200&fit=crop&crop=faces',
+	},
+	timeline: [
+		{
+			label: 'Delivered',
+			description: 'Package signed and received',
+			done: false,
+		},
+		{
+			label: 'Out for Delivery',
+			description: 'Courier is on the way to your location',
+			timestamp: '1:52 PM',
+			done: true,
+			active: true,
+		},
+		{
+			label: 'Shipped',
+			description: 'Left the fulfillment center',
+			timestamp: '08:15 AM',
+			done: true,
+		},
+		{
+			label: 'Order Confirmed',
+			description: "We've received your order",
+			timestamp: 'Yesterday, 10:30 PM',
+			done: true,
+		},
+	],
+	parcel: {
+		name: "L'Essence de Luxe",
+		detail: 'Limited Edition EDP 100ml',
+		image: 'https://images.unsplash.com/photo-1594035910387-fea47794261f?w=200&h=200&fit=crop',
+	},
+	details: [
+		{ label: 'Estimated Arrival', value: '2:45 – 4:15 PM', icon: Clock },
+		{ label: 'Weight', value: '1.2 kg', icon: Package },
+		{ label: 'Security', value: 'Insured', icon: ShieldCheck },
+		{ label: 'Tracking No.', value: 'LX-88420931', icon: Hash },
+		{ label: 'Payment', value: 'Visa •••• 4471', icon: CreditCard },
+		{ label: 'Delivery To', value: '221B Baker Street', icon: MapPin },
+	],
+} )
+
+const mapFailed = ref( false )
+function onMapError ()
+{
+	mapFailed.value = true
+}
+
+const tabs = [
+	{ name: 'Home', icon: Home, active: false },
+	{ name: 'Categories', icon: LayoutGrid, active: false },
+	{ name: 'Cart', icon: ShoppingCart, active: false },
+	{ name: 'Orders', icon: FileText, active: true },
+	{ name: 'Account', icon: User, active: false },
+]
+</script>

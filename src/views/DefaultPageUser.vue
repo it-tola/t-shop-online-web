@@ -103,7 +103,7 @@ const navigateTo = ( nav: string ) =>
 		</div>
 
 		<!-- Main Content Area: Added position relative + isolation to prevent layout jumps -->
-		<main class="relative flex-1 w-full max-w-7xl mx-auto pt-24 pb-24 px-4 md:px-8 overflow-hidden isolation-auto">
+		<main class="relative flex-1 w-full max-w-7xl mx-auto pt-18 pb-24 px-4 md:px-8 overflow-hidden isolation-auto">
 			<router-view v-slot=" { Component } ">
 				<transition name="page-fade" appear>
 					<component :is=" Component " class="w-full" />
