@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "./dev.sh",
     "build": "vue-tsc -b && vite build",
     "preview": "vite preview"
   },
@@ -16,6 +16,7 @@
     "@capacitor/haptics": "^8.0.2",
     "@capacitor/keyboard": "^8.0.5",
     "@capacitor/status-bar": "^8.0.2",
+    "@capacitor/toast": "^8.0.1",
     "@kyvg/vue3-notification": "^3.4.2",
     "@lucide/vue": "^1.17.0",
     "@tailwindcss/vite": "^4.3.0",

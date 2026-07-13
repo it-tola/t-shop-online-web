@@ -1,0 +1,47 @@
+export interface Conversation
+{
+  id: string
+  name: string
+  avatar: string
+  lastMessage: string
+  timestamp: string
+  unread: boolean
+  icon?: 'user' | 'car'
+}
+
+export interface Message
+{
+  id: string
+  sender: 'me' | 'them'
+  text: string
+  timestamp: string
+  status?: 'sent' | 'read'
+}
+
+export interface Seller
+{
+  name: string
+  avatar: string
+  rating: number
+  reviewCount: number
+  verified: boolean
+  email: string
+  phone: string
+  location: string
+  distance: string
+}
+
+export interface Listing
+{
+  title: string
+  price: number
+  thumbnail: string
+}
+
+
+export interface Category
+{
+  id: string
+  label: string
+  icon: 'fashion' | 'tech' | 'home' | 'beauty'
+}

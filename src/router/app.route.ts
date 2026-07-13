@@ -54,6 +54,12 @@ const router = createRouter( {
 					// meta: { requiresAuth: true },
 				},
 				{
+					path: 'chart',
+					name: 'chart',
+					component: () => import( '../utils/MainChart.vue' ),
+					// meta: { requiresAuth: true },
+				},
+				{
 					path: 'product-detail/:id',
 					name: 'product-detail',
 					component: () => import( '../views/Productdetail.vue' ),

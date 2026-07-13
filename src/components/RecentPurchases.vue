@@ -52,7 +52,7 @@ const navigate = ( url: string ) =>
         All</button>
     </div>
 
-    <div class="overflow-x-auto sticky h-34 hidden sm:block">
+    <div class="overflow-x-auto sticky h-40 hidden sm:block">
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b border-slate-100">
@@ -85,7 +85,7 @@ const navigate = ( url: string ) =>
           </tr>
         </thead>
         <tbody>
-          <tr v-for=" row in reportOrderProduct.slice( 0, 2 ) " :key=" row.orderId "
+          <tr v-for=" row in reportOrderProduct.slice( 0, 3 ) " :key=" row.orderId "
             class="border-b border-slate-50 hover:bg-slate-50 transition-colors group">
             <td class="px-6 py-4 text-slate-500 text-xs whitespace-nowrap font-mono">{{ row.orderDate }}</td>
             <td><img loading="lazy" class="w-12 h-12 object-cover" :src=" row.imageUrl " :alt=" row.productName "></td>

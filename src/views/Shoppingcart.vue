@@ -273,62 +273,6 @@ const goToCheckout = async () =>
 
 		<div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_380px]">
 			<div class="space-y-1">
-				<!-- Items -->
-				<section class="rounded-xl border border-slate-200 bg-white p-2 shadow-sm">
-					<h2 class="mb-5 text-base font-semibold text-slate-900">Your items</h2>
-
-					<div v-if=" addToCartData.length === 0 "
-						class="rounded-lg bg-slate-50 p-10 text-center text-sm text-slate-500">
-						Your bag is empty.
-					</div>
-
-					<div class="space-y-4">
-						<div v-for=" item in addToCartData " :key=" item.id "
-							class="flex gap-4 items-start rounded-lg border border-slate-100 p-4">
-							<div class="h-20 w-20 rounded-lg overflow-hidden bg-slate-200 shrink-0">
-								<img loading="lazy" :src=" item.thumbnail " :alt=" item.productName "
-									class="w-full h-full object-cover" />
-							</div>
-
-							<div class="flex-1 min-w-0">
-								<div class="flex items-start justify-between">
-									<h3 class="font-semibold text-sm text-slate-900">{{ item.productName }}</h3>
-									<button class="rounded-md p-1 hover:bg-red-50" aria-label="Remove item"
-										@click="removeItem( item.id )">
-										<Trash class="h-4 w-4 text-red-500" />
-									</button>
-								</div>
-
-								<div class="flex items-end justify-between mt-4">
-									<div class="inline-flex rounded-md border border-slate-200 overflow-hidden">
-										<button class="px-2.5 py-1 text-sm hover:bg-slate-50" @click="decrement( item )"
-											aria-label="Decrease quantity">
-											-
-										</button>
-										<span class="px-3 py-1 text-sm border-x border-slate-200">{{ item.quantity
-										}}</span>
-										<button class="px-2.5 py-1 text-sm hover:bg-slate-50" @click="increment( item )"
-											aria-label="Increase quantity">
-											+
-										</button>
-									</div>
-
-									<p class="text-sm font-semibold text-indigo-600">{{ currency( item.salePrice ) }}
-									</p>
-								</div>
-							</div>
-						</div>
-					</div>
-
-					<div class="mt-5 flex items-center justify-end gap-3">
-						<button type="button" :disabled=" addToCartData.length === 0 " @click=" goToCheckout "
-							class="inline-flex items-center gap-2 rounded-lg bg-success px-5 py-2 text-sm font-semibold text-white hover:bg-success/80 disabled:cursor-not-allowed disabled:opacity-70">
-							<Lock class="h-4 w-4" />
-							Check out
-						</button>
-					</div>
-				</section>
-
 				<!-- Shipping address -->
 				<section v-if=" showCheckoutForm " class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
 					<h2 class="mb-5 flex items-center gap-2 text-base font-semibold text-slate-900">
@@ -387,6 +331,62 @@ const goToCheckout = async () =>
 								<span v-if=" selectedDelivery === method.id "
 									class="h-2 w-2 rounded-full bg-indigo-600" />
 							</span>
+						</button>
+					</div>
+				</section>
+
+				<!-- Items -->
+				<section class="rounded-xl border border-slate-200 bg-white p-2 shadow-sm">
+					<h2 class="mb-5 text-base font-semibold text-slate-900">Your items</h2>
+
+					<div v-if=" addToCartData.length === 0 "
+						class="rounded-lg bg-slate-50 p-10 text-center text-sm text-slate-500">
+						Your bag is empty.
+					</div>
+
+					<div class="space-y-4">
+						<div v-for=" item in addToCartData " :key=" item.id "
+							class="flex gap-4 items-start rounded-lg border border-slate-100 p-4">
+							<div class="h-20 w-20 rounded-lg overflow-hidden bg-slate-200 shrink-0">
+								<img loading="lazy" :src=" item.thumbnail " :alt=" item.productName "
+									class="w-full h-full object-cover" />
+							</div>
+
+							<div class="flex-1 min-w-0">
+								<div class="flex items-start justify-between">
+									<h3 class="font-semibold text-sm text-slate-900">{{ item.productName }}</h3>
+									<button class="rounded-md p-1 hover:bg-red-50" aria-label="Remove item"
+										@click="removeItem( item.id )">
+										<Trash class="h-4 w-4 text-red-500" />
+									</button>
+								</div>
+
+								<div class="flex items-end justify-between mt-4">
+									<div class="inline-flex rounded-md border border-slate-200 overflow-hidden">
+										<button class="px-2.5 py-1 text-sm hover:bg-slate-50" @click="decrement( item )"
+											aria-label="Decrease quantity">
+											-
+										</button>
+										<span class="px-3 py-1 text-sm border-x border-slate-200">{{ item.quantity
+										}}</span>
+										<button class="px-2.5 py-1 text-sm hover:bg-slate-50" @click="increment( item )"
+											aria-label="Increase quantity">
+											+
+										</button>
+									</div>
+
+									<p class="text-sm font-semibold text-indigo-600">{{ currency( item.salePrice ) }}
+									</p>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="mt-5 flex items-center justify-end gap-3">
+						<button type="button" :disabled=" addToCartData.length === 0 " @click=" goToCheckout "
+							class="inline-flex items-center gap-2 rounded-lg bg-success px-5 py-2 text-sm font-semibold text-white hover:bg-success/80 disabled:cursor-not-allowed disabled:opacity-70">
+							<Lock class="h-4 w-4" />
+							Check out
 						</button>
 					</div>
 				</section>

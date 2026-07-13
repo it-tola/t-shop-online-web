@@ -1,7 +1,38 @@
-import { defineConfig } from 'vite'
+import { defineConfig, createLogger } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
-// https://vite.dev/config/
+
+const logger = createLogger()
+
+const originalInfo = logger.info
+
+logger.info = ( msg, options ) =>
+{
+  if ( msg.includes( 'Local:' ) )
+  {
+    originalInfo( '  ➜  Local:   http://localhost:5173/', options )
+    return
+  }
+
+  if ( msg.includes( 'Network:' ) )
+  {
+    return
+  }
+
+  originalInfo( msg, options )
+}
+
 export default defineConfig( {
-  plugins: [ vue(), tailwindcss() ],
+  customLogger: logger,
+
+  plugins: [
+    vue(),
+    tailwindcss(),
+  ],
+
+  server: {
+    host: true,
+    port: 5173,
+    allowedHosts: [ 'localhost' ],
+  },
 } )
