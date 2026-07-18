@@ -24,7 +24,7 @@ const emit = defineEmits<{ select: [ id: string ] }>()
           :class=" c.id === activeId && 'bg-ledger-paper' " @click="emit( 'select', c.id )">
           <div class="avatar placeholder shrink-0">
             <div v-if=" c.avatar " class="w-10 rounded-full ring-1 ring-ledger-line">
-              <img :src=" c.avatar " :alt=" c.name " />
+              <img :src=" c.avatar || '' " :alt=" c.name " />
             </div>
             <div v-else
               class="flex h-10 w-10 items-center justify-center rounded-full bg-ledger-ink/10 text-ledger-ink">
@@ -48,7 +48,8 @@ const emit = defineEmits<{ select: [ id: string ] }>()
               <p class="truncate font-display text-sm font-semibold text-ledger-ink">{{ c.name }}</p>
               <span class="shrink-0 font-mono text-[10px] text-ledger-ink/45">{{ c.timestamp }}</span>
             </div>
-            <p class="mt-0.5 truncate text-sm" :class=" c.unread ? 'font-medium text-ledger-ink' : 'text-ledger-ink/55' ">
+            <p class="mt-0.5 truncate text-sm"
+              :class=" c.unread ? 'font-medium text-ledger-ink' : 'text-ledger-ink/55' ">
               {{ c.lastMessage }}
             </p>
           </div>

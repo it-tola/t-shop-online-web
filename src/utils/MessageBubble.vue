@@ -31,12 +31,8 @@ function formatDate ( date: Date | string ): string
 </script>
 
 <template>
-  <!-- Requester (user) message: left side; admin reply: right side -->
   <div class="flex items-end gap-2" :class=" isAdmin ? 'flex-row-reverse' : 'flex-row' ">
-
-    <!-- Avatar: shown on the sender side -->
     <div v-if=" !isAdmin " class="shrink-0">
-      <!-- Default avatar with initials -->
       <div
         class="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold ring-1 ring-ledger-line select-none"
         style="background: linear-gradient(135deg, #4f8a8b, #2d6a6b); color: #fff;"
@@ -45,9 +41,16 @@ function formatDate ( date: Date | string ): string
       </div>
     </div>
 
-    <!-- Spacer for alignment on the 'me' side -->
-    <div v-else class="w-8 shrink-0" />
 
+    <div v-if=" isAdmin " class="shrink-0">
+      <!-- Default avatar with initials -->
+      <div
+        class="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold ring-1 ring-ledger-line select-none"
+        style="background: linear-gradient(135deg, #4f8a8b, #2d6a6b); color: #fff;"
+        :title=" supportMessageResponse.senderName ">
+        {{ initials }}
+      </div>
+    </div>
     <!-- Bubble + timestamp -->
     <div class="flex max-w-[75%] flex-col" :class=" isAdmin ? 'items-end' : 'items-start' ">
 

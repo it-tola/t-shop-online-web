@@ -51,5 +51,21 @@ export const useProductStore = defineStore( "product", {
 				this.loading = false;
 			}
 		},
+		async fetchProductByCategoryId ( categoryId: string )
+		{
+			this.loading = true;
+			try
+			{
+				const response = await getAllProduct();
+				const filterCategoryId = response.data.filter( product => product.categoryId === categoryId );
+				this.setProductResponse( filterCategoryId );
+			} catch ( error )
+			{
+				console.log( error );
+			} finally
+			{
+				this.loading = false;
+			}
+		}
 	},
 } );

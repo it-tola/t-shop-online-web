@@ -14,35 +14,72 @@
       </div>
     </div>
     <!-- Recent Purchases -->
-    <RecentPurchases :purchases=" purchases " />
+    <RecentPurchases :purchases=" orderItem " />
   </div>
 </template>
 
 <script setup lang="ts">
+import { onMounted, ref, computed } from 'vue'
 import StatCard from '../components/StatCard.vue'
 import SalesChart from '../components/SaleChart.vue'
 import TopCountries from '../components/TopCountries.vue'
 import RecentPurchases from '../components/RecentPurchases.vue'
 import { CircleDollarSign, DollarSign, Users } from 'lucide-vue-next';
 import type { StatCard as StatCardType, CountrySale, Purchase } from '../types'
+import type { ReportOrderProduct } from '../types/orderProduct.ts';
+import { useOrderIteamStore } from '../stores/OrderIteam.store.ts';
 
-const stats: StatCardType[] = [
-  { label: 'Total Sales', value: 41308, prefix: DollarSign, change: 15, icon: CircleDollarSign, trend: 'up' },
-  { label: 'Total Revenue', value: 15220, prefix: DollarSign, change: 12, icon: CircleDollarSign, trend: 'up' },
-  { label: 'Total Visitors', value: 27645, change: -10, icon: Users, trend: 'down' },
-]
+const orderIteamStore = useOrderIteamStore()
+const orderItem = ref<ReportOrderProduct[]>( [] )
 
+const totalSales = ref( 0 )
+const totalRevenue = ref( 0 )
+const totalOrder = ref( 0 )
+
+onMounted( async () =>
+{
+  await orderIteamStore.handleReportOrderProduct()
+
+  orderItem.value = orderIteamStore.reportOrderProduct
+
+  const countAmount = orderItem.value
+    .filter( item => item.paymentStatus?.toUpperCase() === 'PAID' )
+    .reduce( ( acc, item ) => acc + item.totalPrice, 0 )
+
+  totalRevenue.value = countAmount
+  totalOrder.value = orderItem.value.length
+  totalSales.value = orderItem.value.filter( item => item.paymentStatus?.toUpperCase() === 'PAID' ).length
+} )
+
+const stats = computed<StatCardType[]>( () => [
+  {
+    label: 'Total Orders',
+    value: orderItem.value.filter( item => item.paymentStatus?.toUpperCase() === 'PAID' ).length,
+    prefix: DollarSign,
+    change: 15,
+    icon: CircleDollarSign,
+    trend: 'up'
+  },
+  {
+    label: 'Total Amount',
+    value: totalRevenue.value,
+    prefix: DollarSign,
+    change: 12,
+    icon: CircleDollarSign,
+    trend: 'up'
+  },
+  {
+    label: 'Total User Order',
+    value: totalOrder.value,
+    change: -10,
+    icon: Users,
+    trend: 'down'
+  },
+] )
 const countries: CountrySale[] = [
   { country: 'United States', percent: 50, color: 'bg-brand-600' },
   { country: 'United Kingdom', percent: 20, color: 'bg-indigo-400' },
   { country: 'Bangladesh', percent: 10, color: 'bg-sky-400' },
 ]
 
-const purchases: Purchase[] = [
-  { date: '27 Aug 2022 at 3:30 PM', purchaseNo: 'F127G12H12176', product: 'Macbook Pro 16" 28Ram', price: '$12,120', status: 'Paid' },
-  { date: '26 Aug 2022 at 4:30 PM', purchaseNo: 'F127G12H12290', product: 'iPhone 13 Pro 256GB', price: '$10,654', status: 'Paid' },
-  { date: '25 Aug 2022 at 6:30 AM', purchaseNo: 'F127G12H12380', product: 'iMac 27" 16 Ram 520 Ssd', price: '$15,899', status: 'Paid' },
-  { date: '24 Aug 2022 at 1:00 PM', purchaseNo: 'F127G12H12401', product: 'iPad Pro M2 12.9"', price: '$2,340', status: 'Pending' },
-  { date: '23 Aug 2022 at 9:15 AM', purchaseNo: 'F127G12H12415', product: 'AirPods Pro 2nd Gen', price: '$589', status: 'Cancelled' },
-]
 </script>

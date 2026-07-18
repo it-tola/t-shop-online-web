@@ -167,7 +167,6 @@ const legalItems: ProfileMenuItem[] = [
 		</div>
 
 		<div class="px-5 mt-6 max-w-md mx-auto">
-
 			<!-- Quick-action grid -->
 			<div class="grid grid-cols-2 gap-3">
 				<div v-for=" item in menuItems " :key=" item.label " @click="navigate( item.route )"

@@ -1,34 +1,110 @@
 <script setup lang="ts">
-import { ref, reactive } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import ChatSidebar from './ChatSidebar.vue'
 import ChatWindow from './ChatWindow.vue'
 import SellerPanel from './SellerPanel.vue'
-import { conversations, messages as initialMessages, listing, seller } from './../types/mockData'
-import type { Message } from './../types/types'
+import { conversations as mockConversations, listing, seller as mockSeller } from './../types/mockData'
+import { useChatStore } from '../stores/chat.store'
+import { useAuthStore } from '../stores/auth.store'
 
-const activeId = ref( 'sarah' )
-const messages = reactive<Message[]>( [ ...initialMessages ] )
+const chatStore = useChatStore()
+const authStore = useAuthStore()
+
+const activeId = ref( '' )
 
 // mobile view: which pane is showing on small screens
 const mobilePane = ref<'list' | 'chat' | 'info'>( 'chat' )
 
-function handleSend ( text: string )
+const mappedConversations = computed( () =>
 {
-  const now = new Date()
-  messages.push( {
-    id: `m${ messages.length + 1 }`,
-    sender: 'me',
-    text,
-    timestamp: now.toLocaleTimeString( 'en-US', { hour: 'numeric', minute: '2-digit' } ),
-    status: 'sent',
-  } )
-}
+  if ( !authStore.isAdmin )
+  {
+    if ( chatStore.conversation )
+    {
+      const c = chatStore.conversation
+      return [ {
+        id: c.conversationId,
+        name: c.assignedAdminName || 'Store Support',
+        avatar: '',
+        lastMessage: c.lastMessage || 'Start chatting with support...',
+        timestamp: c.lastMessageAt ? new Date( c.lastMessageAt ).toLocaleTimeString( [], { hour: '2-digit', minute: '2-digit' } ) : '',
+        unread: false,
+        icon: 'user' as const
+      } ]
+    }
+    return [ {
+      id: 'support',
+      name: 'Store Support',
+      avatar: '',
+      lastMessage: 'Connecting to support...',
+      timestamp: '',
+      unread: false,
+      icon: 'user' as const
+    } ]
+  }
+  return chatStore.adminConversations.map( c => ( {
+    id: c.conversationId,
+    name: c.requesterName || `Customer #${ c.requesterId.slice( 0, 4 ) }`,
+    avatar: '',
+    lastMessage: c.lastMessage || 'No messages yet',
+    timestamp: c.lastMessageAt ? new Date( c.lastMessageAt ).toLocaleTimeString( [], { hour: '2-digit', minute: '2-digit' } ) : '',
+    unread: c.status === 'OPEN',
+    icon: 'user' as const
+  } ) )
+} )
 
-function selectConversation ( id: string )
+const activeSeller = computed( () =>
+{
+  if ( !authStore.isAdmin )
+  {
+    return mockSeller
+  }
+  const convo = chatStore.conversation
+  return {
+    name: convo?.requesterName || 'Customer',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop',
+    rating: 5.0,
+    reviewCount: 1,
+    verified: true,
+    email: convo?.requesterId ? `customer_${ convo.requesterId.slice( 0, 8 ) }@store.com` : 'customer@store.com',
+    phone: 'N/A',
+    location: 'Cambodia',
+    distance: 'Local'
+  }
+} )
+
+async function selectConversation ( id: string )
 {
   activeId.value = id
   mobilePane.value = 'chat'
+  if ( authStore.isAdmin )
+  {
+    await chatStore.selectConversation( id )
+  }
 }
+
+onMounted( async () =>
+{
+  if ( authStore.isAdmin )
+  {
+    await chatStore.loadAdminConversations()
+    if ( chatStore.adminConversations.length > 0 )
+    {
+      const firstConvoId = chatStore.adminConversations[ 0 ].conversationId
+      await selectConversation( firstConvoId )
+    }
+  } else
+  {
+    await chatStore.loadMyConversation()
+    if ( chatStore.conversation )
+    {
+      activeId.value = chatStore.conversation.conversationId
+    } else
+    {
+      activeId.value = 'support'
+    }
+  }
+} )
 </script>
 
 <template>
@@ -45,15 +121,15 @@ function selectConversation ( id: string )
 
   <div class="flex min-h-0 flex-1">
     <div class="w-[300px] shrink-0" :class=" mobilePane === 'list' ? 'flex' : 'hidden lg:flex' ">
-      <ChatSidebar :conversations=" conversations " :active-id=" activeId " @select=" selectConversation " />
+      <ChatSidebar :conversations=" mappedConversations " :active-id=" activeId " @select=" selectConversation " />
     </div>
 
     <div class="min-w-0 flex-1" :class=" mobilePane === 'chat' ? 'flex' : 'hidden lg:flex' ">
-      <ChatWindow :listing=" listing " :messages=" messages " @send=" handleSend " />
+      <ChatWindow :listing=" listing " />
     </div>
 
     <div :class=" mobilePane === 'info' ? 'flex w-full' : 'hidden lg:flex' ">
-      <SellerPanel :seller=" seller " />
+      <SellerPanel :seller=" activeSeller " />
     </div>
   </div>
   <!-- </div> -->

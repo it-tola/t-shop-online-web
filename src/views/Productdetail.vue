@@ -2,17 +2,22 @@
 import { ref, computed, onMounted, reactive } from 'vue'
 import { storeToRefs } from 'pinia';
 import { useProductStore } from '../stores/product.store';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
+import { Share } from '@capacitor/share';
+import { Capacitor } from '@capacitor/core'
 import Swal from 'sweetalert2';
 import * as AddToCartService from "../services/addToCartService"
 import type { AddToCartRequest } from '../types/addToCart'
 import { useCartStore } from '../stores/cartStore.ts'
 import type { AuthSession } from '../types/auth.ts'
 const router = useRoute();
+const router1 = useRouter();
 const productStore = useProductStore();
 const { productResponse } = storeToRefs( productStore );
 const zoomScale = 2
 const addedToCart = ref( new Set() )
+const loadError = ref<string | null>( null )
+const isLoading = ref( true )
 const cartStore = useCartStore()
 const activeImage = ref( -1 )
 const imgStyle = reactive( {
@@ -43,17 +48,11 @@ interface ColorOption
 	hex: string
 }
 
-interface RelatedProduct
-{
-	id: number
-	name: string
-	price: number
-}
-
-
 onMounted( async () =>
 {
 	await productStore.filterProduct( router.params.id as string );
+	await productStore.fetchProductByCategoryId( productResponse.value[ activeThumbnail.value ]?.categoryId );
+	console.log( "CateProductResonse", productStore.productResponse );
 } )
 
 const rating = 4.8
@@ -124,13 +123,6 @@ const craftBullets = [
 	'Hidden interior pocket',
 ]
 
-const relatedProducts: RelatedProduct[] = [
-	{ id: 1, name: 'Merino wool trousers', price: 180 },
-	{ id: 2, name: 'Silk cashmere roll-neck', price: 220 },
-	{ id: 3, name: 'Nomad Chelsea boots', price: 340 },
-	{ id: 4, name: 'Aviator leather weekender', price: 680 },
-]
-
 const quantity = ref( 1 )
 function increment ()
 {
@@ -165,6 +157,53 @@ const isAdding = ref( false )
 // 	isAdding.value = false
 // }
 
+async function shareProduct ()
+{
+	const product = productResponse.value[ activeThumbnail.value ]
+
+	if ( !product ) return
+
+	const shareData = {
+		title: product.name,
+		text: `${ product.name }\nPrice: $${ product.salePrice }`,
+		url: `${ import.meta.env.VITE_API_URL }/product/${ product.id }`
+	}
+
+	try
+	{
+		if ( Capacitor.isNativePlatform() )
+		{
+			// Android/iOS app
+			await Share.share( {
+				...shareData,
+				dialogTitle: 'Share Product'
+			} )
+		} else if ( navigator.share )
+		{
+			// Mobile browser
+			await navigator.share( shareData )
+		} else
+		{
+			// Desktop fallback
+			await navigator.clipboard.writeText( shareData.url )
+			Swal.fire( {
+				icon: 'success',
+				title: 'Link copied!',
+				toast: true,
+				timer: 2000,
+				position: 'top-end',
+				showConfirmButton: false
+			} )
+		}
+	} catch ( err )
+	{
+		console.log( 'Share cancelled', err )
+	}
+}
+function goToProductDetail ( id: string )
+{
+	router1.push( { name: 'product-detail', params: { id } } )
+}
 const formattedPrice = computed( () =>
 	new Intl.NumberFormat( 'en-US', { style: 'currency', currency: 'USD' } ).format( price )
 )
@@ -268,7 +307,9 @@ const formattedPrice = computed( () =>
 					</svg>
 					{{ isWishlisted ? 'Wishlisted' : 'Wishlist' }}
 				</button>
-				<button class="btn btn-outline btn-sm flex-1">Share</button>
+				<button class="btn btn-outline btn-sm flex-1" @click=" shareProduct ">
+					Share
+				</button>
 			</div>
 
 			<div class="text-xs text-neutral-500 mt-4 space-y-1 bg-gray-100">
@@ -322,12 +363,72 @@ const formattedPrice = computed( () =>
 				<button class="btn btn-sm btn-outline join-item" aria-label="Next">›</button>
 			</div>
 		</div>
+		<div v-if=" loadError "
+			class="mb-4 flex items-center justify-between rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+			<span>{{ loadError }}</span>
+			<button type="button" class="font-medium underline"
+				@click=" productStore.fetchProductByCategoryId( productResponse[ activeThumbnail ]?.categoryId )">Retry</button>
+		</div>
+		<div v-if=" isLoading " class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+			<div v-for=" n in 8 " :key=" n " class="animate-pulse rounded border border-gray-200 bg-white p-2">
+				<div class="aspect-4/3 w-full rounded bg-stone-200" />
+				<div class="mt-2 h-3 w-1/2 rounded bg-stone-200" />
+				<div class="mt-2 h-4 w-3/4 rounded bg-stone-200" />
+			</div>
+		</div>
+		<div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+			<article v-for=" p in productStore.productResponse " :key=" p.id " @click="goToProductDetail( p.id )"
+				class="bg-white rounded shadow p-2 border border-gray-200 text-xs cursor-pointer group">
+				<div class="flex flex-col h-full">
+					<div class="space-y-1 grow">
+						<div class="relative aspect-4/3 w-full rounded overflow-hidden bg-stone-100">
+							<img loading="lazy" :src=" p.thumbnail " :alt=" p.name "
+								class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+							<span v-if=" p.availableStock <= 0 "
+								class="absolute top-1.5 left-1.5 bg-stone-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">
+								Sold out
+							</span>
+							<span v-else
+								class="absolute top-1.5 left-1.5 bg-blue-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">
+								Sale
+							</span>
 
-		<div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
-			<article v-for=" item in relatedProducts " :key=" item.id ">
-				<div class="aspect-4/5 bg-neutral-200 rounded-lg"></div>
-				<p class="text-sm font-medium mt-3">{{ item.name }}</p>
-				<p class="text-sm text-neutral-500">${{ item.price }}</p>
+							<!-- <button type="button"
+								:aria-label=" wishlisted.has( p.id ) ? 'Remove from wishlist' : 'Add to wishlist' "
+								:aria-pressed=" wishlisted.has( p.id ) "
+								class="absolute top-1.5 right-1.5 h-6 w-6 rounded-full bg-white/90 flex items-center justify-center shadow-sm hover:bg-white transition z-10">
+								<Heart :size=" 12 " :fill=" wishlisted.has( p.id ) ? 'currentColor' : 'none' "
+									class="text-stone-900" />
+							</button> -->
+						</div>
+
+						<p class="text-[10px] font-semibold tracking-wide text-stone-500 uppercase truncate">
+							{{ p.categoryName }}
+						</p>
+						<div class="flex items-center justify-between gap-2">
+							<p class="text-sm font-semibold text-stone-900 truncate">{{ p.name }}</p>
+							<span class="font-semibold text-blue-800 shrink-0">${{ p.salePrice }}</span>
+						</div>
+					</div>
+
+					<div class="mt-1">
+						<button v-if=" p.isActive && p.availableStock > 0 " type="button"
+							@click.stop="addToCart( p.id )"
+							class="w-full flex items-center justify-center gap-1 bg-[#2cbe24] text-white text-[10px] font-semibold uppercase px-1 py-1 rounded hover:bg-emerald-700 transition-colors disabled:opacity-60"
+							:disabled=" addedToCart.has( p.id ) ">
+							<template v-if=" addedToCart.has( p.id ) ">
+								<Check :size=" 12 " /> Added
+							</template>
+							<template v-else>
+								<ShoppingCart :size=" 12 " /> Add to cart
+							</template>
+						</button>
+						<button v-else type="button" disabled
+							class="w-full flex items-center justify-center gap-1 bg-stone-200 text-stone-400 text-[10px] font-semibold uppercase px-1 py-1 rounded cursor-not-allowed">
+							Sold out
+						</button>
+					</div>
+				</div>
 			</article>
 		</div>
 	</div>

@@ -32,13 +32,28 @@ function scrollToBottom ()
 
 watch( () => messages.value.length, scrollToBottom )
 
-async function handleUserSenderMessage ()
+async function handleSendMessage ()
 {
   const text = draft.value.trim()
   if ( !text ) return
 
   draft.value = ''
-  await chatStore.sendUserMessage( text )
+  if ( authStore.isAdmin )
+  {
+    if ( chatStore.conversation?.conversationId )
+    {
+      await chatStore.sendAdminReply( {
+        conversationId: chatStore.conversation.conversationId,
+        message: text
+      } )
+    } else
+    {
+      console.warn( "Cannot send admin reply: No active conversation ID set." )
+    }
+  } else
+  {
+    await chatStore.sendUserMessage( text )
+  }
   scrollToBottom()
 }
 
@@ -51,7 +66,11 @@ function connectSocket ()
 
   stompClient.onConnect = () =>
   {
-    stompClient?.subscribe( `/topic/support/user/${ authStore.user?.id }`, ( frame ) =>
+    const topic = authStore.isAdmin
+      ? `/topic/support/admin/${ authStore.user?.id }`
+      : `/topic/support/user/${ authStore.user?.id }`
+
+    stompClient?.subscribe( topic, ( frame ) =>
     {
       chatStore.receiveMessage( JSON.parse( frame.body ) )
       scrollToBottom()
@@ -63,7 +82,10 @@ function connectSocket ()
 
 onMounted( async () =>
 {
-  await chatStore.loadMyConversation()
+  if ( !authStore.isAdmin )
+  {
+    await chatStore.loadMyConversation()
+  }
   scrollToBottom()
   connectSocket()
 } )
@@ -115,13 +137,13 @@ const formattedPrice = new Intl.NumberFormat( 'en-US', {
 
       <MessageBubble v-for=" m in messages " :key=" m.messageId " :support-message-response=" m " />
 
-      <div class="flex justify-center py-1">
+      <!-- <div class="flex justify-center py-1">
         <VerifiedBadge tone="teal" label="Identity Verified by Marketplace Trust" />
-      </div>
+      </div> -->
     </div>
 
     <form class="shrink-0 flex items-center gap-2 border-t border-ledger-line bg-base-100 px-4 py-3"
-      @submit.prevent=" handleUserSenderMessage ">
+      @submit.prevent=" handleSendMessage ">
       <input v-model=" draft " type="text" placeholder="Type a message"
         class="input input-bordered h-11 flex-1 rounded-full border-ledger-line bg-ledger-paper text-sm focus:border-stamp-teal focus:outline-none" />
       <button type="submit" class="btn btn-circle border-none bg-ledger-ink text-ledger-paper hover:bg-ledger-ink/90"
