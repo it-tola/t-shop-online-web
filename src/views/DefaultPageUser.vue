@@ -60,7 +60,7 @@ const navigateTo = ( nav: string ) =>
 </script>
 
 <template>
-	<div class="min-h-screen w-full bg-slate-50/50 flex flex-col font-sans subpixel-antialiased">
+	<div class="h-screen w-full bg-slate-50/50 flex flex-col font-sans subpixel-antialiased">
 
 		<div class="fixed top-0 left-0 right-0 z-50 bg-[#32b624] px-4 py-3.5 md:px-8 shadow-md shadow-emerald-900/5">
 			<div class="max-w-7xl mx-auto flex items-center gap-4">
@@ -103,12 +103,21 @@ const navigateTo = ( nav: string ) =>
 		</div>
 
 		<!-- Main Content Area: Added position relative + isolation to prevent layout jumps -->
-		<main class="relative flex-1 w-full max-w-7xl mx-auto pt-18 pb-24 px-4 md:px-8 overflow-hidden isolation-auto">
+		<!-- <main class="relative flex-1 w-full max-w-7xl mx-auto pt-18 pb-24 px-4 md:px-8 overflow-hidden isolation-auto">
 			<router-view v-slot=" { Component } ">
 				<transition name="page-fade" appear>
 					<component :is=" Component " class="w-full" />
 				</transition>
 			</router-view>
+		</main> -->
+		<main class="relative flex flex-col flex-1 min-h-0 w-full pt-17 pb-20 overflow-y-auto">
+			<div class="w-full max-w-7xl mx-auto px-4 md:px-8 flex flex-col flex-1">
+				<router-view v-slot=" { Component } ">
+					<transition name="page-fade" appear>
+						<component :is=" Component " class="w-full" />
+					</transition>
+				</router-view>
+			</div>
 		</main>
 
 		<!-- Bottom Nav: Borderless glassmorphism layout -->

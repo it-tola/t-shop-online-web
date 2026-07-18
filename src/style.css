@@ -11,6 +11,14 @@
 
 /* Theme variables */
 @theme {
+  --color-stamp-teal: #0f766e;
+  --color-stamp-amber: #b45309;
+
+  /* If your project uses these elsewhere */
+  --color-ledger-ink: #1f2937;
+  --color-ledger-line: #d1d5db;
+  --color-ledger-paper: #faf8f3;
+
   --animate-fade-in: fadeIn 0.5s ease-out forwards;
 
   @keyframes fadeIn {
@@ -35,4 +43,32 @@
 .dark {
   --bg: #0f172a;
   --text: #f8fafc;
+}
+
+.stamp {
+  @apply relative inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-dashed px-2.5 py-1 font-mono text-[11px] uppercase tracking-wide;
+  transform: rotate(-1.5deg);
+}
+
+.stamp-teal {
+  @apply border-stamp-teal text-stamp-teal bg-stamp-teal/5;
+}
+
+.stamp-amber {
+  @apply border-stamp-amber text-stamp-amber bg-stamp-amber/5;
+}
+
+/* subtle paper texture on the base surface, kept quiet on purpose */
+.paper-grain {
+  background-image: radial-gradient(circle at 1px 1px, rgba(27, 42, 74, 0.05) 1px, transparent 0);
+  background-size: 18px 18px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #D8D3C7;
+  border-radius: 999px;
 }

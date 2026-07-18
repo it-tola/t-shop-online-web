@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
-import type { Purchase } from '../types'
 import type { ReportOrderProduct } from '../types/orderProduct';
 import { useOrderIteamStore } from '../stores/OrderIteam.store';
 import { Eye, Trash, SquarePen } from 'lucide-vue-next';
@@ -8,7 +7,7 @@ import { useRouter } from 'vue-router';
 
 const router = useRouter();
 
-defineProps<{ purchases: Purchase[] }>()
+defineProps<{ purchases: ReportOrderProduct[] }>()
 const orderReportProduct = useOrderIteamStore();
 const reportOrderProduct = ref<ReportOrderProduct[]>( [] );
 
@@ -52,7 +51,7 @@ const navigate = ( url: string ) =>
         All</button>
     </div>
 
-    <div class="overflow-x-auto sticky h-34 hidden sm:block">
+    <div class="overflow-x-auto sticky h-45 hidden sm:block">
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b border-slate-100">
@@ -85,7 +84,7 @@ const navigate = ( url: string ) =>
           </tr>
         </thead>
         <tbody>
-          <tr v-for=" row in reportOrderProduct.slice( 0, 2 ) " :key=" row.orderId "
+          <tr v-for=" row in reportOrderProduct.slice( 0, 3 ) " :key=" row.orderId "
             class="border-b border-slate-50 hover:bg-slate-50 transition-colors group">
             <td class="px-6 py-4 text-slate-500 text-xs whitespace-nowrap font-mono">{{ row.orderDate }}</td>
             <td><img loading="lazy" class="w-12 h-12 object-cover" :src=" row.imageUrl " :alt=" row.productName "></td>
@@ -135,20 +134,20 @@ const navigate = ( url: string ) =>
 
     <div class="sm:hidden p-1 mt-5">
       <div class="grid grid-cols-2 gap-2">
-        <div v-for=" ( row ) in purchases " :key=" row.purchaseNo " class=" bg-white rounded shadow p-2 border
+        <div v-for=" ( row ) in purchases " :key=" row.orderId " class=" bg-white rounded shadow p-2 border
         border-gray-200 text-xs">
           <div class="flex flex-col h-full">
             <div class="space-y-0.5 grow">
               <div class="truncate font-medium first-letter:uppercase">
-                {{ row.date }}</div>
-              <div class="text-gray-500 first-letter:uppercase">{{ row?.product }}
-                {{ row?.purchaseNo }}</div>
-              <div class="text-gray-500">{{ row?.price }}</div>
+                {{ row.orderDate }}</div>
+              <div class="text-gray-500 first-letter:uppercase">{{ row?.productName }}
+                {{ row?.orderNumber }}</div>
+              <div class="text-gray-500">{{ row?.totalPrice }}</div>
               <div class="truncate text-gray-500" title="{{ students?.status }}">
                 <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full"
-                  :class=" statusClass( row.status ) ">
-                  <span class="w-1.5 h-1.5 rounded-full" :class=" statusDot( row.status ) "></span>
-                  {{ row.status }}
+                  :class=" statusClass( row.paymentStatus ) ">
+                  <span class="w-1.5 h-1.5 rounded-full" :class=" statusDot( row.paymentStatus ) "></span>
+                  {{ row.paymentStatus }}
                 </span>
               </div>
             </div>

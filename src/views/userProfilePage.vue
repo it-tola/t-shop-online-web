@@ -120,8 +120,7 @@ const legalItems: ProfileMenuItem[] = [
 </script>
 
 <template>
-	<div class="min-h-screen bg-slate-50 pb-10">
-
+	<div class="w-full bg-slate-50 shadow">
 		<div class="relative">
 			<div class="relative h-36 md:h-44 overflow-hidden">
 				<img src="https://imgs.search.brave.com/2SCFl89GKoM12GD3HDWMDNM-y_plsvVXJt66L_k3CKE/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9tZWRp/YS5nZXR0eWltYWdl/cy5jb20vaWQvMTk2/NTA3NDkyOS9waG90/by9saWdodC10aGUt/c3RhcnJ5LXNreS5q/cGc_cz02MTJ4NjEy/Jnc9MCZrPTIwJmM9/UXR3UWJVcGh2VnJk/U05ER0hQTm1ESE9z/Y0NEeFh6YXNUd3N3/U1NMYUxHYz0"
@@ -168,7 +167,6 @@ const legalItems: ProfileMenuItem[] = [
 		</div>
 
 		<div class="px-5 mt-6 max-w-md mx-auto">
-
 			<!-- Quick-action grid -->
 			<div class="grid grid-cols-2 gap-3">
 				<div v-for=" item in menuItems " :key=" item.label " @click="navigate( item.route )"
@@ -205,6 +203,9 @@ const legalItems: ProfileMenuItem[] = [
 				<LogOut class="w-4.5 h-4.5" />
 				Logout
 			</button>
+			<p class="mt-4 mb-2 text-[11px] font-bold tracking-wider uppercase text-slate-400 px-1 text-center">
+				TLK-STORE v.1.0.0
+			</p>
 		</div>
 	</div>
 </template>

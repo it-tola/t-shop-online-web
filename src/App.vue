@@ -1,16 +1,19 @@
 <script setup lang="ts">
-import { ref, onMounted, reactive } from 'vue'
+import { ref, onMounted, reactive, onUnmounted } from 'vue'
 import type { AddToCartResponse } from './types/addToCart.ts'
 import * as AddToCartService from "./services/addToCartService.js"
-import { useRoute } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import Logo from "../src/assets/LogoStore.png"
 import { Menu, X, ChartColumnIncreasing, ListCheck, Logs, Tag, LayoutGrid, Package, DollarSign, TrendingUp, Bell, Settings, User, Users, Search, ScanBarcode } from 'lucide-vue-next'
 import UserDropdown from "./composables/UserDropDown.vue"
 import type { UserStatus } from "@/types/UserDropDown.ts"
 import { useAuthStore } from "./stores/auth.store.ts"
+import { App as CapacitorApp } from "@capacitor/app"
+import { Toast } from "@capacitor/toast"
 
 const authSession = useAuthStore()
 const route = useRoute()
+const router = useRouter()
 const isSidebarOpen = ref( false )
 const openMenu = ref( null )
 const addToCartResponse = ref<AddToCartResponse[]>( [] );
@@ -28,6 +31,43 @@ onMounted( async () =>
   count.value = response.data.length;
 
 } );
+
+let lastBackPress = 0
+let listener: any
+
+onMounted( async () =>
+{
+  listener = await CapacitorApp.addListener( "backButton", async () =>
+  {
+    // Go back if not on the home page
+    if ( route.path !== "/" )
+    {
+      router.back()
+      return
+    }
+
+    const now = Date.now()
+
+    if ( now - lastBackPress < 2000 )
+    {
+      await CapacitorApp.exitApp()
+    } else
+    {
+      lastBackPress = now
+
+      await Toast.show( {
+        text: "Press back again to exit",
+        duration: "short",
+      } )
+    }
+  } )
+} )
+
+onUnmounted( async () =>
+{
+  await listener?.remove()
+} )
+
 
 const toggleMenu = ( label: any ) =>
 {
@@ -85,8 +125,8 @@ function handleStatusChange ( newStatus: string )
 </script>
 
 <template>
-  <div v-if=" route.meta.hideLayout " class="min-h-screen w-full flex items-center justify-center">
-    <router-view></router-view>
+  <div v-if=" route.meta.hideLayout " class="flex h-screen font-sans overflow-hidden">
+    <router-view />
   </div>
 
   <div v-else class="flex h-screen font-sans overflow-hidden">

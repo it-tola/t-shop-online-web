@@ -21,7 +21,7 @@ app.use( router )
 
 await router.isReady()
 app.use( vue3GoogleLogin, {
-	clientId: '731941916866-ddbasncoom4l5s6bl88rl48pe2l7f1cd.apps.googleusercontent.com'
+	clientId: import.meta.env.VITE_GOOGLE_CLIENT_ID
 } )
 
 app.mount( "#app" )
