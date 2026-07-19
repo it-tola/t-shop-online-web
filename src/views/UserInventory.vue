@@ -49,7 +49,6 @@ const categories: Category[] = [
 
 const selectedColor = ref<string | null>( null )
 
-// --- toast helper (was duplicated 4x) --------------------------------
 function notify ( icon: 'success' | 'error', title: string )
 {
 	Swal.fire( {
@@ -62,7 +61,6 @@ function notify ( icon: 'success' | 'error', title: string )
 	} )
 }
 
-// --- data loading ------------------------------------------------------
 async function getCategory ()
 {
 	try
@@ -102,7 +100,6 @@ async function loadAll ()
 			await cartStore.fetchCart( userId.value )
 		} catch
 		{
-			// corrupted/expired session — treat as logged out
 			userId.value = ''
 		}
 	}
@@ -111,7 +108,6 @@ async function loadAll ()
 
 onMounted( loadAll )
 
-// --- derived product list ----------------------------------------------
 const saleProducts = computed( () => productResponse.filter( ( p ) => p.salePrice != null ) )
 
 const filteredProducts = computed( () =>
@@ -124,7 +120,6 @@ const filteredProducts = computed( () =>
 	} ),
 )
 
-// --- filter controls -----------------------------------------------------
 function toggleCategory ( id: string )
 {
 	const idx = selectedCategories.value.indexOf( id )
@@ -139,7 +134,6 @@ function clearFilters ()
 	selectedColor.value = null
 }
 
-// --- cart / wishlist actions ---------------------------------------------
 async function addToCart ( id: string )
 {
 	if ( !userId.value )
@@ -170,7 +164,6 @@ async function handleAddFavourite ( id: string )
 		return
 	}
 	const isFav = wishlisted.value.has( id )
-	// optimistic UI update
 	if ( isFav ) wishlisted.value.delete( id )
 	else wishlisted.value.add( id )
 
@@ -181,7 +174,6 @@ async function handleAddFavourite ( id: string )
 		notify( 'success', response?.message ?? 'Item added to favourites successfully.' )
 	} catch ( err: any )
 	{
-		// roll back optimistic update on failure
 		if ( isFav ) wishlisted.value.add( id )
 		else wishlisted.value.delete( id )
 		notify( 'error', err.message ?? 'Could not update favourites.' )
@@ -195,75 +187,82 @@ function goToProductDetail ( id: string )
 </script>
 
 <template>
-	<div class="mx-auto max-w-7xl lg:flex lg:gap-12">
-		<!-- Mobile filter toggle -->
-		<button type="button"
-			class="sm:hidden mb-4 flex items-center gap-2 rounded-md border border-stone-300 px-3 py-2 text-sm font-medium"
-			@click="filtersOpen = true">
-			<SlidersHorizontal :size=" 16 " /> Filters
-		</button>
+	<div class="mx-auto max-w-7xl lg:flex lg:gap-12 w-full h-full overflow-y-auto px-1 py-4">
+		<!-- Mobile filter toggle button -->
+		<div class="lg:hidden w-full mb-4 flex justify-start shrink-0">
+			<button type="button"
+				class="flex items-center gap-2 rounded-md border border-stone-300 bg-white px-4 py-2.5 text-sm font-medium text-stone-700 active:bg-stone-50"
+				@click="filtersOpen = true">
+				<SlidersHorizontal :size=" 16 " /> Filters
+			</button>
+		</div>
 
-		<!-- Sidebar: static on desktop, drawer on mobile -->
-		<aside class="block w-full lg:w-64 shrink-0 space-y-10 bg-white" :class=" filtersOpen
-			? 'fixed inset-0 z-50 overflow-y-auto p-6 sm:static sm:z-auto sm:p-0'
-			: 'hidden sm:block' ">
-			<div v-if=" filtersOpen " class="flex items-center justify-between sm:hidden">
-				<h2 class="text-sm font-semibold uppercase tracking-widest">Filters</h2>
-				<button type="button" aria-label="Close filters" @click="filtersOpen = false">
-					<X :size=" 20 " />
+		<!-- Sidebar Filter Deck Wrapper -->
+		<aside class="w-full lg:w-64 shrink-0 bg-white space-y-8" :class=" filtersOpen
+			? 'fixed inset-0 z-[100] overflow-y-auto p-6 flex flex-col justify-between'
+			: 'hidden lg:block' ">
+			<div class="space-y-8">
+				<div class="flex items-center justify-between lg:hidden border-b border-stone-100 pb-4">
+					<h2 class="text-sm font-bold uppercase tracking-widest text-stone-800">Filters</h2>
+					<button type="button" aria-label="Close filters" @click="filtersOpen = false"
+						class="p-1 rounded-full hover:bg-stone-100">
+						<X :size=" 20 " />
+					</button>
+				</div>
+
+				<div>
+					<h3 class="text-xs font-semibold tracking-widest text-stone-500 uppercase mb-4">Categories</h3>
+					<ul class="space-y-3">
+						<li v-for=" cat in categoryResponse " :key=" cat.id " class="flex items-center gap-3">
+							<input :id=" `cat-${ cat.id }` " type="checkbox"
+								class="h-4 w-4 rounded-sm border-stone-300 text-blue-700 focus:ring-blue-700"
+								:checked=" selectedCategories.includes( cat.id ) " @change="toggleCategory( cat.id )" />
+							<label :for=" `cat-${ cat.id }` "
+								class="text-sm text-stone-700 cursor-pointer select-none">{{ cat.name }}</label>
+						</li>
+					</ul>
+				</div>
+
+				<div>
+					<h3 class="text-xs font-semibold tracking-widest text-stone-500 uppercase mb-4">Price range</h3>
+					<input type="range" min="0" max="1000" step="10" v-model.number=" priceMax "
+						class="w-full accent-blue-700" />
+					<div class="flex justify-between text-xs text-stone-500 mt-2">
+						<span>$0</span>
+						<span>${{ priceMax >= 1000 ? '1,000+' : priceMax }}</span>
+					</div>
+				</div>
+
+				<div>
+					<h3 class="text-xs font-semibold tracking-widest text-stone-500 uppercase mb-4">Color palette</h3>
+					<div class="flex flex-wrap gap-3">
+						<button v-for=" c in colorPalette " :key=" c.name " type="button" :aria-label=" c.name "
+							:aria-pressed=" selectedColor === c.name "
+							@click="selectedColor = selectedColor === c.name ? null : c.name"
+							class="h-7 w-7 rounded-full border-2 transition"
+							:class=" selectedColor === c.name ? 'border-blue-700 scale-110' : 'border-transparent' "
+							:style=" { backgroundColor: c.hex } " />
+					</div>
+				</div>
+			</div>
+
+			<div class="space-y-3 pt-6 lg:pt-0">
+				<button type="button" @click=" clearFilters "
+					class="w-full border border-stone-300 text-sm font-medium py-2.5 rounded-md hover:bg-stone-50 transition">
+					Clear filters
+				</button>
+
+				<button v-if=" filtersOpen " type="button"
+					class="w-full bg-blue-800 text-white text-sm font-medium py-2.5 rounded-md lg:hidden"
+					@click="filtersOpen = false">
+					Show {{ filteredProducts.length }} results
 				</button>
 			</div>
-
-			<div>
-				<h3 class="text-xs font-semibold tracking-widest text-stone-500 uppercase mb-4">Categories</h3>
-				<ul class="space-y-3">
-					<li v-for=" cat in categoryResponse " :key=" cat.id " class="flex items-center gap-3">
-						<input :id=" `cat-${ cat.id }` " type="checkbox"
-							class="h-4 w-4 rounded-sm border-stone-300 text-blue-700 focus:ring-blue-700"
-							:checked=" selectedCategories.includes( cat.id ) " @change="toggleCategory( cat.id )" />
-						<label :for=" `cat-${ cat.id }` " class="text-sm text-stone-700 cursor-pointer">{{ cat.name
-						}}</label>
-					</li>
-				</ul>
-			</div>
-
-			<div>
-				<h3 class="text-xs font-semibold tracking-widest text-stone-500 uppercase mb-4">Price range</h3>
-				<input type="range" min="0" max="1000" step="10" v-model.number=" priceMax "
-					class="w-full accent-blue-700" />
-				<div class="flex justify-between text-xs text-stone-500 mt-2">
-					<span>$0</span>
-					<span>${{ priceMax >= 1000 ? '1,000+' : priceMax }}</span>
-				</div>
-			</div>
-
-			<div>
-				<h3 class="text-xs font-semibold tracking-widest text-stone-500 uppercase mb-4">Color palette</h3>
-				<div class="flex gap-3">
-					<button v-for=" c in colorPalette " :key=" c.name " type="button" :aria-label=" c.name "
-						:aria-pressed=" selectedColor === c.name "
-						@click="selectedColor = selectedColor === c.name ? null : c.name"
-						class="h-7 w-7 rounded-full border-2 transition"
-						:class=" selectedColor === c.name ? 'border-blue-700' : 'border-transparent' "
-						:style=" { backgroundColor: c.hex } " />
-				</div>
-			</div>
-
-			<button type="button" @click=" clearFilters "
-				class="w-full border border-stone-300 text-sm font-medium py-2.5 rounded-md hover:bg-stone-100 transition">
-				Clear filters
-			</button>
-
-			<button v-if=" filtersOpen " type="button"
-				class="w-full bg-blue-800 text-white text-sm font-medium py-2.5 rounded-md sm:hidden"
-				@click="filtersOpen = false">
-				Show {{ filteredProducts.length }} results
-			</button>
 		</aside>
 
-		<main class="flex-1 mt-2 lg:mt-0">
+		<!-- Products Main Feed Container -->
+		<main class="flex-1 min-w-0">
 			<HeroBanner />
-			<!-- <CategoryList :categories="  " @select=" toggleCategory " @view-all=" () => { } " /> -->
 			<CategoryList :categories=" categories " @select=" () => { } " @view-all=" () => { } " />
 
 			<div v-if=" loadError "
@@ -285,12 +284,12 @@ function goToProductDetail ( id: string )
 					@click=" clearFilters ">Clear filters</button>
 			</p>
 
-			<div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+			<div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 pb-8">
 				<article v-for=" p in filteredProducts " :key=" p.id "
-					class="bg-white rounded shadow p-2 border border-gray-200 text-xs cursor-pointer group"
+					class="bg-white rounded shadow-sm p-2 border border-stone-200 text-xs cursor-pointer group flex flex-col justify-between"
 					@click="goToProductDetail( p.id )">
-					<div class="flex flex-col h-full">
-						<div class="space-y-1 grow">
+					<div class="flex flex-col h-full justify-between">
+						<div class="space-y-1.5 grow">
 							<div class="relative aspect-4/3 w-full rounded overflow-hidden bg-stone-100">
 								<img loading="lazy" :src=" p.thumbnail " :alt=" p.name "
 									class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105" />
@@ -312,19 +311,18 @@ function goToProductDetail ( id: string )
 								</button>
 							</div>
 
-							<p class="text-[10px] font-semibold tracking-wide text-stone-500 uppercase truncate">
-								{{ p.categoryName }}
-							</p>
-							<div class="flex items-center justify-between gap-2">
-								<p class="text-sm font-semibold text-stone-900 truncate">{{ p.name }}</p>
-								<span class="font-semibold text-blue-800 shrink-0">${{ p.salePrice }}</span>
+							<p class="text-[10px] font-semibold tracking-wide text-stone-500 uppercase truncate">{{
+								p.categoryName }}</p>
+							<div class="flex items-start justify-between gap-2">
+								<p class="text-xs font-semibold text-stone-900 truncate flex-1">{{ p.name }}</p>
+								<span class="font-bold text-blue-800 shrink-0">${{ p.salePrice }}</span>
 							</div>
 						</div>
 
-						<div class="mt-1">
+						<div class="mt-2">
 							<button v-if=" p.isActive && p.availableStock > 0 " type="button"
 								@click.stop="addToCart( p.id )"
-								class="w-full flex items-center justify-center gap-1 bg-[#2cbe24] text-white text-[10px] font-semibold uppercase px-1 py-1 rounded hover:bg-emerald-700 transition-colors disabled:opacity-60"
+								class="w-full flex items-center justify-center gap-1 bg-[#2cbe24] text-white text-[10px] font-semibold uppercase px-2 py-1.5 rounded hover:bg-emerald-700 transition-colors disabled:opacity-60"
 								:disabled=" addedToCart.has( p.id ) ">
 								<template v-if=" addedToCart.has( p.id ) ">
 									<Check :size=" 12 " /> Added
@@ -334,7 +332,7 @@ function goToProductDetail ( id: string )
 								</template>
 							</button>
 							<button v-else type="button" disabled
-								class="w-full flex items-center justify-center gap-1 bg-stone-200 text-stone-400 text-[10px] font-semibold uppercase px-1 py-1 rounded cursor-not-allowed">
+								class="w-full flex items-center justify-center gap-1 bg-stone-200 text-stone-400 text-[10px] font-semibold uppercase px-2 py-1.5 rounded cursor-not-allowed">
 								Sold out
 							</button>
 						</div>

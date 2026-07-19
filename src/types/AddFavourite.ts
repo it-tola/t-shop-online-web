@@ -11,7 +11,8 @@ export interface AddFavouriteResponse
 	productDescription: string;
 	message: string;
 	thumbnail: string;
-	isActive: boolean
+	isActive: boolean;
+	categoryName: string;
 }
 
 export interface AddFavouriteRequest

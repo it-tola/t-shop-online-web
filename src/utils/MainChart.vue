@@ -11,8 +11,6 @@ const chatStore = useChatStore()
 const authStore = useAuthStore()
 
 const activeId = ref( '' )
-
-// mobile view: which pane is showing on small screens
 const mobilePane = ref<'list' | 'chat' | 'info'>( 'chat' )
 
 const mappedConversations = computed( () =>
@@ -52,6 +50,7 @@ const mappedConversations = computed( () =>
     icon: 'user' as const
   } ) )
 } )
+
 const activeSeller = computed( () =>
 {
   if ( !authStore.isAdmin )
@@ -104,33 +103,41 @@ onMounted( async () =>
     }
   }
 } )
-
 </script>
 
 <template>
-  <!-- <div class="flex flex-col h-full min-h-0"> -->
-  <!-- Mobile tab switcher -->
-  <div class="flex border-b border-ledger-line bg-base-100 lg:hidden">
-    <button v-for=" tab in ( [ 'list', 'chat', 'info' ] as const ) " :key=" tab "
-      class="flex-1 py-3 font-display text-xs font-semibold uppercase tracking-wide"
-      :class=" mobilePane === tab ? 'border-b-2 border-stamp-teal text-ledger-ink' : 'text-ledger-ink/40' "
-      @click="mobilePane = tab">
-      {{ tab === 'list' ? 'Chats' : tab === 'chat' ? 'Conversation' : 'Seller' }}
-    </button>
+  <!-- Enforce precise child viewport constraint boundaries -->
+  <div class="flex flex-col h-full w-full min-h-0 overflow-hidden bg-ledger-paper flex-1">
+
+    <!-- Mobile Tab Switcher -->
+    <div class="flex border-b border-ledger-line bg-base-100 lg:hidden shrink-0">
+      <button v-for=" tab in ( [ 'list', 'chat', 'info' ] as const ) " :key=" tab "
+        class="flex-1 py-3 font-display text-xs font-semibold uppercase tracking-wide transition-colors"
+        :class=" mobilePane === tab ? 'border-b-2 border-stamp-teal text-ledger-ink' : 'text-ledger-ink/40' "
+        @click="mobilePane = tab">
+        {{ tab === 'list' ? 'Chats' : tab === 'chat' ? 'Conversation' : 'Seller' }}
+      </button>
+    </div>
+
+    <!-- Layout Grid Matrix Blocks -->
+    <div class="flex flex-1 min-h-0 w-full overflow-hidden relative">
+      <!-- Sidebar List Column -->
+      <div class="w-full lg:w-[300px] shrink-0 h-full flex flex-col min-h-0"
+        :class=" mobilePane === 'list' ? 'flex' : 'hidden lg:flex' ">
+        <ChatSidebar :conversations=" mappedConversations " :active-id=" activeId " @select=" selectConversation " />
+      </div>
+
+      <!-- Live Messaging Column Room Window Frame -->
+      <div class="w-full min-w-0 flex-1 h-full flex flex-col min-h-0"
+        :class=" mobilePane === 'chat' ? 'flex' : 'hidden lg:flex' ">
+        <ChatWindow :listing=" listing " />
+      </div>
+
+      <!-- Seller Info Context Panel Layout -->
+      <div class="w-full lg:w-auto h-full flex flex-col min-h-0"
+        :class=" mobilePane === 'info' ? 'flex' : 'hidden lg:flex' ">
+        <SellerPanel :seller=" activeSeller " />
+      </div>
+    </div>
   </div>
-
-  <div class="flex min-h-0 flex-1">
-    <div class="w-[300px] shrink-0" :class=" mobilePane === 'list' ? 'flex' : 'hidden lg:flex' ">
-      <ChatSidebar :conversations=" mappedConversations " :active-id=" activeId " @select=" selectConversation " />
-    </div>
-
-    <div class="min-w-0 flex-1" :class=" mobilePane === 'chat' ? 'flex' : 'hidden lg:flex' ">
-      <ChatWindow :listing=" listing " />
-    </div>
-
-    <div :class=" mobilePane === 'info' ? 'flex w-full' : 'hidden lg:flex' ">
-      <SellerPanel :seller=" activeSeller " />
-    </div>
-  </div>
-  <!-- </div> -->
 </template>

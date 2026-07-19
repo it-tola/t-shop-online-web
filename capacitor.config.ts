@@ -1,4 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
+import { config as loadEnv } from 'dotenv';
+
+loadEnv();
 
 const config: CapacitorConfig = {
   appId: 'com.skin.care.store',
@@ -7,7 +10,7 @@ const config: CapacitorConfig = {
   plugins: {
     GoogleAuth: {
       scopes: [ "profile", "email" ],
-      serverClientId: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+      serverClientId: process.env.VITE_GOOGLE_CLIENT_ID,
       forceCodeForRefreshToken: true,
     },
   },

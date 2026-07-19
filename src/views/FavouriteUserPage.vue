@@ -98,12 +98,14 @@ function toggleWishlist ( id: string )
 	else wishlisted.value.add( id )
 }
 
-function goToProductDetail ( id: string )
+function goToProductDetail ( product: AddFavouriteResponse )
 {
 	router.push( {
 		name: 'product-detail',
 		params: {
-			id,
+			id: product.id,
+			name: product.productName,
+
 		}
 	} )
 }
@@ -111,13 +113,13 @@ function goToProductDetail ( id: string )
 
 <template>
 	<!-- <div class="min-h-screen text-stone-900 font-sans"> -->
-	<div class="mx-auto max-w-7xl  lg:flex lg:gap-12">
+	<div class="mx-auto max-w-7xl lg:flex lg:gap-12">
 		<!-- Main content -->
-		<main class="flex-1 mt-10 lg:mt-0 ">
+		<main class="flex-1 mt-2 lg:mt-0 ">
 			<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
 				<article v-for=" p in addFavouriteresponse " :key=" p.id "
 					class="bg-white rounded shadow p-2 border border-gray-200 text-xs cursor-pointer group"
-					@click="goToProductDetail( p.id )">
+					@click="goToProductDetail( p )">
 					<div class="flex flex-col h-full">
 						<div class="space-y-1 grow">
 							<!-- Image -->
@@ -154,7 +156,7 @@ function goToProductDetail ( id: string )
 
 							<!-- Category -->
 							<div class="text-base font-semibold tracking-wide text-stone-500 uppercase truncate">
-								{{ p.productName }}
+								{{ p.categoryName }}
 							</div>
 
 							<!-- Name + price -->

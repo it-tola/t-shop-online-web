@@ -6,8 +6,7 @@ defineProps<{ seller: Seller }>()
 </script>
 
 <template>
-  <aside
-    class="hidden h-full w-[280px] shrink-0 flex-col overflow-y-auto border-l border-ledger-line bg-base-100 lg:flex">
+  <aside class="flex h-full w-full flex-col overflow-y-auto border-l border-ledger-line bg-base-100 lg:w-[280px]">
     <!-- Profile -->
     <div class="flex flex-col items-center border-b border-ledger-line px-6 py-8 text-center">
       <div class="relative">

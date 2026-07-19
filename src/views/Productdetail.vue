@@ -27,7 +27,6 @@ const activeThumbnail = ref( 0 )
 const rating = 4.8
 const reviewCount = 132
 
-/** The single source of truth for "which product is currently shown". */
 const currentProduct = computed( () => productResponse.value[ activeThumbnail.value ] )
 
 async function loadProduct ()
@@ -131,7 +130,6 @@ function closeFullscreen ()
 {
 	isFullscreenOpen.value = false
 	document.body.style.overflow = ''
-	// keep the main gallery in sync with wherever the lightbox ended up
 	scrollToImage( fullscreenIndex.value )
 }
 
@@ -403,258 +401,246 @@ function goToProductDetail ( id: string )
 </script>
 
 <template>
-	<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-		<!-- Gallery -->
-		<div>
-			<div class="relative group">
-				<div ref="galleryContainerRef"
-					class="no-scrollbar flex overflow-x-auto snap-x snap-mandatory scroll-smooth rounded-lg aspect-square sm:aspect-4/5 w-full max-h-[70vh] sm:max-h-none bg-neutral-500"
-					@scroll=" handleGalleryScroll ">
-					<div v-for=" ( image, index ) in allImages " :key=" image.id ?? index "
-						class="relative w-full h-full shrink-0 snap-center cursor-zoom-in" @click=" openFullscreen ">
-						<img loading="lazy" :src=" image.url " class="absolute inset-0 h-full w-full object-cover" />
+	<div class="w-full h-full overflow-y-auto px-0 pt-0 pb-24 space-y-8 overscroll-contain">
+		<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+			<!-- Gallery -->
+			<div>
+				<div class="relative group">
+					<div ref="galleryContainerRef"
+						class="no-scrollbar flex overflow-x-auto snap-x snap-mandatory scroll-smooth rounded-lg aspect-square sm:aspect-4/5 w-full max-h-[70vh] sm:max-h-none bg-neutral-100"
+						@scroll=" handleGalleryScroll ">
+						<div v-for=" ( image, index ) in allImages " :key=" image.id ?? index "
+							class="relative w-full h-full shrink-0 snap-center cursor-zoom-in"
+							@click=" openFullscreen ">
+							<img loading="lazy" :src=" image.url "
+								class="absolute inset-0 h-full w-full object-cover" />
+						</div>
+					</div>
+
+					<span v-if=" currentProduct?.availableStock === 0 "
+						class="absolute top-1.5 left-1.5 bg-stone-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm z-10">
+						Sold out
+					</span>
+					<span v-else-if=" currentProduct?.availableStock > 0 && currentProduct?.salePrice "
+						class="absolute top-1.5 left-1.5 bg-blue-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm z-10">
+						Sale
+					</span>
+
+					<!-- Desktop Arrows -->
+					<button v-if=" allImages.length > 1 && activeImage > 0 " type="button" @click=" goPrevImage "
+						class="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-white/85 hover:bg-white items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition z-10">
+						‹
+					</button>
+					<button v-if=" allImages.length > 1 && activeImage < allImages.length - 1 " type="button"
+						@click=" goNextImage "
+						class="hidden sm:flex absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-white/85 hover:bg-white items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition z-10">
+						›
+					</button>
+
+					<!-- Dots -->
+					<div v-if=" allImages.length > 1 "
+						class="absolute bottom-1.5 left-1/2 -translate-x-1/2 flex gap-1 z-10">
+						<span v-for=" ( image, index ) in allImages " :key=" 'dot-' + index "
+							class="h-1.5 rounded-full transition-all bg-white"
+							:class=" index === activeImage ? 'w-4 opacity-100' : 'w-1.5 opacity-50' " />
+					</div>
+
+					<button type="button" @click.stop=" openFullscreen "
+						class="absolute bottom-1.5 right-1.5 h-7 w-7 rounded-full bg-white/90 flex items-center justify-center shadow-sm z-10"
+						aria-label="View fullscreen">
+						<svg class="h-4 w-4 text-stone-900" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+							stroke-width="2">
+							<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+						</svg>
+					</button>
+				</div>
+
+				<div class="flex gap-2 mt-4 overflow-x-auto pr-1 no-scrollbar">
+					<button v-for=" ( image, index ) in allImages " :key=" 'thumb-' + ( image.id ?? index ) "
+						@click="scrollToImage( index )" class="w-10 h-10 rounded-md overflow-hidden border-2 shrink-0"
+						:class=" activeImage === index ? 'border-blue-700' : 'border-transparent' ">
+						<img loading="lazy" :src=" image.url " class="w-full h-full object-cover" />
+					</button>
+				</div>
+			</div>
+
+			<!-- Product Details Context Column -->
+			<div>
+				<h1 class="text-2xl font-semibold text-stone-900">{{ currentProduct?.name }}</h1>
+
+				<div class="flex items-center gap-2 mt-2">
+					<div class="rating rating-sm">
+						<input v-for=" n in 5 " :key=" n " type="radio" name="rating"
+							class="mask mask-star-2 bg-amber-400" :checked=" n <= Math.round( rating ) " disabled />
+					</div>
+					<span class="text-xs text-neutral-500">{{ rating }} ({{ reviewCount }})</span>
+				</div>
+
+				<p class="text-2xl font-medium mt-4 text-stone-900">${{ currentProduct?.salePrice }}</p>
+
+				<div class="mt-6" v-if=" currentProduct?.colourDto?.length ">
+					<p class="text-sm font-medium mb-2 text-stone-800">
+						Color:
+						<span class="text-neutral-500">
+							{{ currentProduct.colourDto.find( c => c.id === selectedColorId )?.name ??
+								currentProduct.colourDto[ 0 ]?.name }}
+						</span>
+					</p>
+					<div class="flex gap-3">
+						<button v-for=" color in currentProduct.colourDto " :key=" color.id " :aria-label=" color.name "
+							@click="selectColor( color.id )" class="h-7 w-7 rounded-full border-2 transition"
+							:class=" ( selectedColorId ?? currentProduct.colourDto[ 0 ]?.id ) === color.id ? 'border-blue-700 scale-110' : 'border-stone-200' "
+							:style=" swatchStyle( color ) " />
 					</div>
 				</div>
 
-				<span v-if=" currentProduct?.availableStock === 0 "
-					class="absolute top-1.5 left-1.5 bg-stone-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm z-10">
-					Sold out
-				</span>
-				<span v-else-if=" currentProduct?.availableStock > 0 && currentProduct?.salePrice "
-					class="absolute top-1.5 left-1.5 bg-blue-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm z-10">
-					Sale
-				</span>
-
-				<!-- Desktop prev/next arrows -->
-				<button v-if=" allImages.length > 1 && activeImage > 0 " type="button" @click=" goPrevImage "
-					class="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-white/85 hover:bg-white items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition z-10"
-					aria-label="Previous image">
-					‹
-				</button>
-				<button v-if=" allImages.length > 1 && activeImage < allImages.length - 1 " type="button"
-					@click=" goNextImage "
-					class="hidden sm:flex absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-white/85 hover:bg-white items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition z-10"
-					aria-label="Next image">
-					›
-				</button>
-
-				<!-- Dot indicators -->
-				<div v-if=" allImages.length > 1 "
-					class="absolute bottom-1.5 left-1/2 -translate-x-1/2 flex gap-1 z-10">
-					<span v-for=" ( image, index ) in allImages " :key=" 'dot-' + index "
-						class="h-1.5 rounded-full transition-all bg-white"
-						:class=" index === activeImage ? 'w-4 opacity-100' : 'w-1.5 opacity-50' " />
+				<div class="flex items-center gap-3 mt-6">
+					<div class="join">
+						<button class="btn btn-sm join-item border-stone-200 bg-white text-stone-800"
+							@click=" decrement ">-</button>
+						<span class="btn btn-sm join-item btn-disabled w-10 bg-stone-50 text-stone-800 font-semibold">{{
+							quantity }}</span>
+						<button class="btn btn-sm join-item border-stone-200 bg-white text-stone-800"
+							@click=" increment ">+</button>
+					</div>
+					<button
+						class="btn bg-blue-800 hover:bg-blue-900 border-none text-white flex-1 font-semibold uppercase text-xs"
+						:class=" { loading: isAdding } " :disabled=" isAdding || currentProduct?.availableStock === 0 "
+						@click.stop="addToCart( currentProduct?.id )">
+						{{ isAdding ? '' : 'Add to cart' }}
+					</button>
 				</div>
 
-				<button type="button" @click.stop=" openFullscreen "
-					class="absolute bottom-1.5 right-1.5 h-7 w-7 rounded-full bg-white/90 flex items-center justify-center shadow-sm z-10"
-					aria-label="View fullscreen">
-					<svg class="h-4 w-4 text-stone-900" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-						stroke-width="2">
-						<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-					</svg>
-				</button>
-			</div>
-
-			<div class="flex gap-2 mt-4 overflow-x-auto pr-1">
-				<button v-for=" ( image, index ) in allImages " :key=" 'thumb-' + ( image.id ?? index ) "
-					@click="scrollToImage( index )" class="w-10 h-10 rounded-md overflow-hidden border-2 shrink-0"
-					:class=" activeImage === index ? 'border-primary' : 'border-transparent' ">
-					<img loading="lazy" :src=" image.url " class="w-full h-full object-cover" />
-				</button>
+				<div class="flex gap-3 mt-3">
+					<button
+						class="btn btn-outline btn-sm border-stone-300 text-stone-700 hover:bg-stone-50 flex-1 text-xs"
+						@click=" toggleWishlist ">
+						<svg class="h-4 w-4" :fill=" isWishlisted ? 'currentColor' : 'none' " viewBox="0 0 24 24"
+							stroke="currentColor" stroke-width="1.8">
+							<path
+								d="M12 21s-7.5-4.9-10-9.2C.4 8.6 1.7 5 5.2 4.2 7.6 3.7 9.8 4.8 12 7c2.2-2.2 4.4-3.3 6.8-2.8 3.5.8 4.8 4.4 3.2 7.6C19.5 16.1 12 21 12 21z" />
+						</svg>
+						{{ isWishlisted ? 'Wishlisted' : 'Wishlist' }}
+					</button>
+					<button
+						class="btn btn-outline btn-sm border-stone-300 text-stone-700 hover:bg-stone-50 flex-1 text-xs"
+						@click=" shareProduct ">Share</button>
+				</div>
 			</div>
 		</div>
 
-		<!-- Product info -->
-		<div>
-			<h1 class="text-2xl font-semibold">{{ currentProduct?.name }}</h1>
-
-			<div class="flex items-center gap-2 mt-2">
-				<div class="rating rating-sm">
-					<input v-for=" n in 5 " :key=" n " type="radio" name="rating" class="mask mask-star-2 bg-amber-400"
-						:checked=" n <= Math.round( rating ) " disabled />
-				</div>
-				<span class="text-xs text-neutral-500">{{ rating }} ({{ reviewCount }})</span>
+		<!-- Tabs Description Matrix -->
+		<div class="mt-4">
+			<div class="tabs tabs-bordered border-stone-200">
+				<a v-for=" tab in tabs " :key=" tab " class="tab border-stone-300 text-stone-600 font-medium"
+					:class=" { 'tab-active text-blue-800 !border-blue-800': activeTab === tab } "
+					@click="activeTab = tab">
+					{{ tab }}
+				</a>
 			</div>
 
-			<p class="text-2xl font-medium mt-4">${{ currentProduct?.salePrice }}</p>
-
-			<div class="mt-6" v-if=" currentProduct?.colourDto?.length ">
-				<p class="text-sm font-medium mb-2">
-					Color:
-					<span class="text-neutral-500">
-						{{ currentProduct.colourDto.find( c => c.id === selectedColorId )?.name ??
-							currentProduct.colourDto[ 0 ]?.name }}
-					</span>
-				</p>
-				<div class="flex gap-3">
-					<button v-for=" color in currentProduct.colourDto " :key=" color.id " :aria-label=" color.name "
-						@click="selectColor( color.id )" class="h-7 w-7 rounded-full border-2 transition"
-						:class=" ( selectedColorId ?? currentProduct.colourDto[ 0 ]?.id ) === color.id ? 'border-primary' : 'border-secondary' "
-						:style=" swatchStyle( color ) " />
+			<div v-if=" activeTab === 'Description' " class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4 items-center">
+				<p class="text-sm text-stone-500 leading-relaxed">{{ currentProduct?.description }}</p>
+				<div class="aspect-square bg-stone-100 rounded-lg overflow-hidden max-h-[350px]">
+					<img loading="lazy" :src=" currentProduct?.thumbnail " class="w-full h-full object-cover" />
 				</div>
 			</div>
 
-			<div class="flex items-center gap-3 mt-6">
-				<div class="join">
-					<button class="btn btn-sm join-item" @click=" decrement " aria-label="Decrease quantity">-</button>
-					<span class="btn btn-sm join-item btn-disabled w-10 pointer-events-none">{{ quantity }}</span>
-					<button class="btn btn-sm join-item" @click=" increment " aria-label="Increase quantity">+</button>
-				</div>
-				<button class="btn btn-primary flex-1" :class=" { loading: isAdding } "
-					:disabled=" isAdding || currentProduct?.availableStock === 0 "
-					@click.stop="addToCart( currentProduct?.id )">
-					{{ isAdding ? '' : 'Add to cart' }}
-				</button>
-			</div>
-
-			<div class="flex gap-3 mt-3">
-				<button class="btn btn-outline btn-sm flex-1" @click=" toggleWishlist ">
-					<svg class="h-4 w-4" :fill=" isWishlisted ? 'currentColor' : 'none' " viewBox="0 0 24 24"
-						stroke="currentColor" stroke-width="1.8">
-						<path
-							d="M12 21s-7.5-4.9-10-9.2C.4 8.6 1.7 5 5.2 4.2 7.6 3.7 9.8 4.8 12 7c2.2-2.2 4.4-3.3 6.8-2.8 3.5.8 4.8 4.4 3.2 7.6C19.5 16.1 12 21 12 21z" />
-					</svg>
-					{{ isWishlisted ? 'Wishlisted' : 'Wishlist' }}
-				</button>
-				<button class="btn btn-outline btn-sm flex-1" @click=" shareProduct ">Share</button>
-			</div>
-
-			<!-- <div class="text-xs text-neutral-500 mt-4 space-y-1 bg-gray-100">
-				<p class="text-sm text-neutral-500 leading-relaxed mt-3">{{ currentProduct?.description }}</p>
-			</div> -->
-		</div>
-	</div>
-
-	<!-- Tabs -->
-	<div class="mt-4">
-		<div class="tabs tabs-bordered">
-			<a v-for=" tab in tabs " :key=" tab " class="tab" :class=" { 'tab-active font-medium': activeTab === tab } "
-				@click="activeTab = tab">
-				{{ tab }}
-			</a>
-		</div>
-
-		<div v-if=" activeTab === 'Description' " class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-2 items-center">
-			<p class="text-sm text-neutral-500 leading-relaxed ">{{ currentProduct?.description }}</p>
-			<div class="aspect-square bg-neutral-900 rounded-lg overflow-hidden">
-				<img loading="lazy" :src=" currentProduct?.thumbnail " class="w-full h-full object-cover" />
-			</div>
-		</div>
-
-		<div v-else class="py-8 text-sm text-neutral-500">
-			<div>
-				<h2 class="text-lg font-semibold mb-2">Mastering the elements</h2>
-				<p class="text-sm text-neutral-500 leading-relaxed mb-4">
+			<div v-else class="py-4 text-sm text-stone-500">
+				<h2 class="text-base font-bold text-stone-800 mb-2">Mastering the elements</h2>
+				<p class="text-sm text-stone-500 leading-relaxed mb-4">
 					The Aether Cashmere overcoat is engineered for the discerning traveler. Its unique weaving
-					technique provides natural wind resistance while maintaining the breathable properties of
-					100% pure wool fibers.
+					technique provides natural wind resistance while maintaining breathable properties.
 				</p>
 				<ul class="text-sm space-y-2">
 					<li v-for=" bullet in craftBullets " :key=" bullet " class="flex gap-2">
-						<span class="text-primary">•</span>
-						<span>{{ bullet }}</span>
+						<span class="text-blue-800 font-bold">•</span>
+						<span class="text-stone-600">{{ bullet }}</span>
 					</li>
 				</ul>
 			</div>
-
-		</div>
-	</div>
-
-	<!-- Complete the look -->
-	<div class="mt-4 bg-gray-50">
-		<!-- <h2 class="text-lg font-semibold">Complete the look</h2> -->
-		<!-- <p class="text-sm text-neutral-500 mb-4">Pieces that perfectly complement the Aether silhouette</p> -->
-
-		<div v-if=" loadError "
-			class="mb-4 flex items-center justify-between rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-			<span>{{ loadError }}</span>
-			<button type="button" class="font-medium underline" @click=" loadProduct ">Retry</button>
 		</div>
 
-		<div v-if=" isLoading " class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-			<div v-for=" n in 8 " :key=" n " class="animate-pulse rounded border border-gray-200 bg-white p-2">
-				<div class="aspect-4/3 w-full rounded bg-stone-200" />
-				<div class="mt-2 h-3 w-1/2 rounded bg-stone-200" />
-				<div class="mt-2 h-4 w-3/4 rounded bg-stone-200" />
+		<!-- Cross-sell Grid Deck Frame -->
+		<div class="mt-0 pt-3 border-stone-200">
+			<h3 class="text-base font-bold text-stone-900 mb-4">Complete the look</h3>
+			<div v-if=" loadError "
+				class="mb-4 flex items-center justify-between rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+				<span>{{ loadError }}</span>
+				<button type="button" class="font-medium underline" @click=" loadProduct ">Retry</button>
+			</div>
+
+			<div v-if=" isLoading " class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+				<div v-for=" n in 4 " :key=" n " class="animate-pulse rounded border border-gray-200 bg-white p-2">
+					<div class="aspect-4/3 w-full rounded bg-stone-200" />
+					<div class="mt-2 h-3 w-1/2 rounded bg-stone-200" />
+					<div class="mt-2 h-4 w-3/4 rounded bg-stone-200" />
+				</div>
+			</div>
+
+			<div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+				<article v-for=" p in productResponse " :key=" p.id " @click="goToProductDetail( p.id )"
+					class="bg-white rounded-lg shadow-sm p-2 border border-stone-200 text-xs cursor-pointer group flex flex-col justify-between">
+					<div class="flex flex-col h-full justify-between">
+						<div class="space-y-1.5 grow">
+							<div class="relative aspect-4/3 w-full rounded overflow-hidden bg-stone-50">
+								<img loading="lazy" :src=" p.thumbnail " :alt=" p.name "
+									class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+								<span v-if=" p.availableStock <= 0 "
+									class="absolute top-1.5 left-1.5 bg-stone-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">Sold
+									out</span>
+								<span v-else
+									class="absolute top-1.5 left-1.5 bg-blue-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">Sale</span>
+							</div>
+							<p class="text-[10px] font-semibold text-stone-400 uppercase truncate">{{ p.categoryName }}
+							</p>
+							<div class="flex items-start justify-between gap-2">
+								<p class="text-xs font-semibold text-stone-900 truncate flex-1">{{ p.name }}</p>
+								<span class="font-bold text-blue-800 shrink-0">${{ p.salePrice }}</span>
+							</div>
+						</div>
+
+						<div class="mt-2">
+							<button v-if=" p.isActive && p.availableStock > 0 " type="button"
+								@click.stop="addToCart( p.id )"
+								class="w-full flex items-center justify-center gap-1 bg-[#2cbe24] text-white text-[10px] font-semibold uppercase px-2 py-1.5 rounded hover:bg-emerald-700 transition-colors"
+								:disabled=" addedToCart.has( p.id ) ">
+								<Check v-if=" addedToCart.has( p.id ) " :size=" 12 " />
+								<ShoppingCart v-else :size=" 12 " />
+								{{ addedToCart.has( p.id ) ? 'Added' : 'Add' }}
+							</button>
+							<button v-else type="button" disabled
+								class="w-full bg-stone-100 text-stone-400 text-[10px] font-semibold uppercase px-2 py-1.5 rounded cursor-not-allowed">Sold
+								out</button>
+						</div>
+					</div>
+				</article>
 			</div>
 		</div>
-
-		<div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-			<article v-for=" p in productResponse " :key=" p.id " @click="goToProductDetail( p.id )"
-				class="bg-white rounded shadow p-2 border border-gray-200 text-xs cursor-pointer group">
-				<div class="flex flex-col h-full">
-					<div class="space-y-1 grow">
-						<div class="relative aspect-4/3 w-full rounded overflow-hidden bg-stone-100">
-							<img loading="lazy" :src=" p.thumbnail " :alt=" p.name "
-								class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105" />
-							<span v-if=" p.availableStock <= 0 "
-								class="absolute top-1.5 left-1.5 bg-stone-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">
-								Sold out
-							</span>
-							<span v-else
-								class="absolute top-1.5 left-1.5 bg-blue-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">
-								Sale
-							</span>
-						</div>
-
-						<p class="text-[10px] font-semibold tracking-wide text-stone-500 uppercase truncate">
-							{{ p.categoryName }}
-						</p>
-						<div class="flex items-center justify-between gap-2">
-							<p class="text-sm font-semibold text-stone-900 truncate">{{ p.name }}</p>
-							<span class="font-semibold text-blue-800 shrink-0">${{ p.salePrice }}</span>
-						</div>
-					</div>
-
-					<div class="mt-1">
-						<button v-if=" p.isActive && p.availableStock > 0 " type="button"
-							@click.stop="addToCart( p.id )"
-							class="w-full flex items-center justify-center gap-1 bg-[#2cbe24] text-white text-[10px] font-semibold uppercase px-1 py-1 rounded hover:bg-emerald-700 transition-colors disabled:opacity-60"
-							:disabled=" addedToCart.has( p.id ) ">
-							<template v-if=" addedToCart.has( p.id ) ">
-								<Check :size=" 12 " /> Added
-							</template>
-							<template v-else>
-								<ShoppingCart :size=" 12 " /> Add to cart
-							</template>
-						</button>
-						<button v-else type="button" disabled
-							class="w-full flex items-center justify-center gap-1 bg-stone-200 text-stone-400 text-[10px] font-semibold uppercase px-1 py-1 rounded cursor-not-allowed">
-							Sold out
-						</button>
-					</div>
-				</div>
-			</article>
-		</div>
 	</div>
 
-	<!-- Fullscreen lightbox -->
+	<!-- Fullscreen Lightbox Frame Container Overlay -->
 	<Teleport to="body">
-		<div v-if=" isFullscreenOpen " class="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center"
+		<div v-if=" isFullscreenOpen " class="fixed inset-0 z-[200] bg-black/95 flex items-center justify-center"
 			@click.self=" closeFullscreen ">
 			<button type="button" @click=" closeFullscreen "
-				class="absolute top-4 right-4 z-10 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white"
-				aria-label="Close fullscreen">
+				class="absolute top-4 right-4 z-10 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
 				<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 					<path d="M18 6 6 18M6 6l12 12" />
 				</svg>
 			</button>
-
-			<span v-if=" fullscreenImages.length > 1 " class="absolute top-4 left-4 z-10 text-white/80 text-sm">
-				{{ fullscreenIndex + 1 }} / {{ fullscreenImages.length }}
-			</span>
+			<span v-if=" fullscreenImages.length > 1 "
+				class="absolute top-4 left-4 z-10 text-white/80 text-sm font-mono">{{ fullscreenIndex + 1 }} / {{
+					fullscreenImages.length }}</span>
 
 			<button v-if=" fullscreenImages.length > 1 " type="button" @click.stop=" prevFullscreenImage "
-				class="absolute left-2 sm:left-4 z-10 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white"
-				aria-label="Previous image">
+				class="absolute left-4 z-10 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
 				<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 					<path d="m15 18-6-6 6-6" />
 				</svg>
 			</button>
 			<button v-if=" fullscreenImages.length > 1 " type="button" @click.stop=" nextFullscreenImage "
-				class="absolute right-2 sm:right-4 z-10 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white"
-				aria-label="Next image">
+				class="absolute right-4 z-10 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
 				<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 					<path d="m9 18 6-6-6-6" />
 				</svg>

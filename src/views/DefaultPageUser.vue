@@ -6,15 +6,20 @@ import { useCartStore } from '../stores/cartStore.ts'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../stores/auth.store.ts'
 import logo from "../assets/LogoStore.png"
+
 const router = useRouter()
 const route = useRoute()
 const searchQuery = ref( '' )
 const searchModal = ref<HTMLDialogElement | null>( null )
 
-
 const cartStore = useCartStore()
 const { count } = storeToRefs( cartStore )
 const authStore = useAuthStore()
+
+// Viewport layout tracking reactive attributes
+const isViewportLocked = computed( () => !!route.meta.lockViewport )
+const isProductDetail = computed( () => !!route.meta.isProductDetail )
+
 onMounted( async () =>
 {
 	const userId = authStore.user?.id
@@ -23,9 +28,7 @@ onMounted( async () =>
 		console.warn( "No userId yet — skipping cart fetch" )
 		return
 	}
-
 	cartStore.fetchCart( userId )
-
 } );
 
 const openModal = () =>
@@ -60,25 +63,22 @@ const navigateTo = ( nav: string ) =>
 </script>
 
 <template>
-	<div class="h-screen w-full bg-slate-50/50 flex flex-col font-sans subpixel-antialiased">
+	<div class="h-screen w-full bg-slate-50/50 flex flex-col font-sans subpixel-antialiased overflow-hidden">
 
+		<!-- Fixed Header Layer -->
 		<div class="fixed top-0 left-0 right-0 z-50 bg-[#32b624] px-4 py-3.5 md:px-8 shadow-md shadow-emerald-900/5">
 			<div class="max-w-7xl mx-auto flex items-center gap-4">
-				<!-- <img loading="lazy" :src=" logo " alt="" class="w-14 h-14 object-contain block md:hidden"
-					@click="navigateTo( '/inventory' )" /> -->
 				<div
 					class="hidden lg:flex flex-1 items-center gap-2.5 max-w-[420px] bg-white/10 backdrop-blur-md rounded-xl px-4 py-2 transition-all">
 					<Search class="w-4 h-4 text-emerald-100 group-focus-within:text-slate-400 transition-colors" />
 					<input v-model=" searchQuery " type="text" placeholder="ស្វែងរកផលិតផល..."
-						class="flex-1 border-none outline-none text-sm text-white" />
+						class="flex-1 border-none outline-none text-sm text-white bg-transparent" />
 				</div>
-				<!-- Right Side Actions -->
 				<div class="flex items-center gap-4 ml-auto">
 					<button class="lg:hidden text-white hover:opacity-85 transition p-1.5 hover:bg-white/10 rounded-lg"
 						@click=" openModal ">
 						<Search class="w-6 h-6" />
 					</button>
-
 					<button
 						class="relative text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95"
 						@click="navigateTo( '/add-to-cart' )">
@@ -88,7 +88,6 @@ const navigateTo = ( nav: string ) =>
 							{{ count }}
 						</span>
 					</button>
-
 					<button
 						class="relative text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95">
 						<Bell class="w-6 h-6" />
@@ -98,63 +97,54 @@ const navigateTo = ( nav: string ) =>
 						</span>
 					</button>
 				</div>
-
 			</div>
 		</div>
 
-		<!-- Main Content Area: Added position relative + isolation to prevent layout jumps -->
-		<!-- <main class="relative flex-1 w-full max-w-7xl mx-auto pt-18 pb-24 px-4 md:px-8 overflow-hidden isolation-auto">
-			<router-view v-slot=" { Component } ">
-				<transition name="page-fade" appear>
-					<component :is=" Component " class="w-full" />
-				</transition>
-			</router-view>
-		</main> -->
-		<main class="relative flex flex-col flex-1 min-h-0 w-full pt-17 pb-20 overflow-y-auto">
-			<div class="w-full max-w-7xl mx-auto px-1 md:px-1 flex flex-col flex-1">
+		<!-- Content Frame Matrix Container -->
+		<!-- Change main wrapper height calculations -->
+		<main class="relative flex flex-col w-full min-h-0 flex-1" :class=" [
+			isViewportLocked
+				? 'h-[calc(100dvh-68px-64px)] overflow-hidden mt-[68px] mb-[64px]'
+				: 'min-h-0 pt-17 pb-20 overflow-y-auto'
+		] ">
+			<div class="w-full max-w-7xl mx-auto px-1 flex flex-col flex-1 min-h-0"
+				:class=" [ isViewportLocked ? 'h-full' : '' ] ">
 				<router-view v-slot=" { Component } ">
 					<transition name="page-fade" appear>
-						<component :is=" Component " class="w-full" />
+						<component :is=" Component "
+							:class=" [ isViewportLocked ? 'w-full h-full flex flex-col min-h-0' : 'w-full h-auto' ] " />
 					</transition>
 				</router-view>
 			</div>
 		</main>
 
-		<!-- Bottom Nav: Borderless glassmorphism layout -->
+		<!-- Navigation Panel Dock -->
 		<nav
 			class="bg-white/75 backdrop-blur-xl flex py-2.5 fixed bottom-0 right-0 left-0 z-50 shadow-[0_-8px_30px_rgb(0,0,0,0.04)] justify-around">
 			<button v-for=" nav in navItems " :key=" nav.id " @click="navigateTo( nav.path )"
 				class="flex-1 flex flex-col items-center gap-1.5 py-1 transition-all duration-300 hover:cursor-pointer group relative">
-
-				<span :class=" [ 'w-6 h-6 flex items-center justify-center transition-all duration-500 ease-out raw-svg-container',
-					activeNav === nav.id ? 'text-emerald-600 scale-110' : 'text-slate-400 group-hover:text-slate-600'
-				] " v-html=" nav.icon " />
-
-				<span :class=" [ 'text-[10px] font-bold tracking-wide transition-all duration-500 ease-out',
-					activeNav === nav.id ? 'text-emerald-600' : 'text-slate-400 group-hover:text-slate-600'
-				] ">
+				<span
+					:class=" [ 'w-6 h-6 flex items-center justify-center transition-all duration-500 ease-out raw-svg-container', activeNav === nav.id ? 'text-emerald-600 scale-110' : 'text-slate-400 group-hover:text-slate-600' ] "
+					v-html=" nav.icon " />
+				<span
+					:class=" [ 'text-[10px] font-bold tracking-wide transition-all duration-500 ease-out', activeNav === nav.id ? 'text-emerald-600' : 'text-slate-400 group-hover:text-slate-600' ] ">
 					{{ nav.label }}
 				</span>
-
 				<span v-if=" activeNav === nav.id "
 					class="absolute bottom-0 w-1 h-1 rounded-full bg-emerald-500 shadow-sm shadow-emerald-400 animate-scale-up" />
 			</button>
 		</nav>
 	</div>
 
-	<!-- Mobile Search Dialog: Fluid, borderless, clean popup style -->
+	<!-- Mobile Search Modal Layout -->
 	<dialog ref="searchModal" class="modal modal-top sm:modal-middle">
-		<div class="modal-box w-full md:w-2xl relative">
+		<div class="modal-box w-full md:w-2xl relative bg-white text-slate-800">
 			<form method="dialog">
 				<div class="relative w-full">
 					<Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-
 					<input type="text" placeholder="ស្វែងរកផលិតផល..."
-						class="w-full pl-10 pr-10 py-2 text-sm rounded-lg focus:outline-none border-b border-gray-500" />
-
-					<button class="btn btn-sm btn-circle btn-ghost absolute right-0 top-1/2 -translate-y-1/2">
-						✕
-					</button>
+						class="w-full pl-10 pr-10 py-2 text-sm rounded-lg focus:outline-none border-b border-gray-300 bg-transparent text-slate-800" />
+					<button class="btn btn-sm btn-circle btn-ghost absolute right-0 top-1/2 -translate-y-1/2">✕</button>
 				</div>
 			</form>
 		</div>
@@ -163,13 +153,11 @@ const navigateTo = ( nav: string ) =>
 
 <style>
 .page-fade-enter-active {
-	transition: opacity 0.65s cubic-bezier(0.215, 0.610, 0.355, 1.000),
-		transform 0.65s cubic-bezier(0.175, 0.885, 0.320, 1.100);
+	transition: opacity 0.65s cubic-bezier(0.215, 0.610, 0.355, 1.000), transform 0.65s cubic-bezier(0.175, 0.885, 0.320, 1.100);
 }
 
 .page-fade-leave-active {
-	transition: opacity 0.4s cubic-bezier(0.25, 1, 0.5, 1),
-		transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+	transition: opacity 0.4s cubic-bezier(0.25, 1, 0.5, 1), transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
 	position: absolute;
 	width: 100%;
 }
