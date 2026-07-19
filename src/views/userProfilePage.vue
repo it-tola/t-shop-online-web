@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import type { ProfileMenuItem } from '../types/UserDropDown'
 import { useAuthStore } from '../stores/auth.store'
@@ -8,6 +8,10 @@ import Swal from 'sweetalert2'
 
 const router = useRouter()
 const authStore = useAuthStore()
+
+// State for cover fullscreen view
+const isCoverFullscreenOpen = ref( false )
+const coverImageUrl = 'https://imgs.search.brave.com/uCzn1zNPYv3mBSrI4sSj1LKfcKbd-bsav2rZun6pVPw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9waG90//b3N3ZWVrLmluL3dw/LWNvbnRlbnQvdXBs/b2Fkcy9DdXRlLVdo/YXRzQXBwLUdpcmwt/UGljLTEuanBn'
 
 const navigate = ( route: string ) =>
 {
@@ -38,11 +42,11 @@ const userInitials = computed( () =>
 const handleLogout = () =>
 {
 	Swal.fire( {
-		title: 'តើអ្នកពិតជាចង់ចេញពីគណនីនេះមែនទេ ?',
+		title: 'តើអ្នកពិតជាចង់ចេញពីគណនីនេះមែនទេ?',
 		icon: 'question',
 		showCancelButton: true,
-		confirmButtonColor: '#0f766e',
-		cancelButtonColor: '#ef4444',
+		confirmButtonColor: '#04F404ff',
+		cancelButtonColor: '#ff0000ff',
 		confirmButtonText: 'ចេញពីគណនី',
 		cancelButtonText: 'បោះបង់'
 	} ).then( ( result ) =>
@@ -112,11 +116,13 @@ const legalItems: ProfileMenuItem[] = [
 </script>
 
 <template>
-	<div class="w-full h-full overflow-y-auto pb-12 bg-slate-50/30 generic-scrollbar">
+	<div class="w-full h-full overflow-y-auto pb-12 bg-slate-50/30 generic-scrollbar no-scrollbar">
 		<div class="relative">
-			<div class="relative w-full h-64 overflow-hidden">
-				<img src="https://imgs.search.brave.com/uCzn1zNPYv3mBSrI4sSj1LKfcKbd-bsav2rZun6pVPw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9waG90/b3N3ZWVrLmluL3dw/LWNvbnRlbnQvdXBs/b2Fkcy9DdXRlLVdo/YXRzQXBwLUdpcmwt/UGljLTEuanBn"
-					alt="Cover" class="w-full h-full object-cover" />
+			<!-- Clickable Cover Container -->
+			<div @click="isCoverFullscreenOpen = true"
+				class="relative w-full aspect-video md:aspect-[21/9] overflow-hidden cursor-zoom-in group">
+				<img :src=" coverImageUrl " alt="Cover"
+					class="w-full h-full object-cover transition duration-300 group-hover:scale-[1.02]" />
 
 				<svg class="absolute inset-0 w-full h-full opacity-[0.15] mix-blend-overlay pointer-events-none"
 					preserveAspectRatio="none">
@@ -127,6 +133,15 @@ const legalItems: ProfileMenuItem[] = [
 					</defs>
 					<rect width="100%" height="100%" fill="url(#cover-dots)" />
 				</svg>
+
+				<!-- Subtle Zoom Indicator Badge on Hover -->
+				<div
+					class="absolute bottom-3 right-3 bg-black/50 text-white rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition duration-200 backdrop-blur-xs pointer-events-none">
+					<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+						<path stroke-linecap="round" stroke-linejoin="round"
+							d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
+					</svg>
+				</div>
 			</div>
 
 			<!-- Avatar overlay setup positioning -->
@@ -198,4 +213,32 @@ const legalItems: ProfileMenuItem[] = [
 			</p>
 		</div>
 	</div>
+
+	<Teleport to="body">
+		<div v-if=" isCoverFullscreenOpen "
+			class="fixed inset-0 z-[200] bg-black/95 flex items-center justify-center animate-fade-in"
+			@click="isCoverFullscreenOpen = false">
+			<button type="button" @click="isCoverFullscreenOpen = false"
+				class="absolute top-4 right-4 z-10 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors">
+				<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+					<path d="M18 6 6 18M6 6l12 12" />
+				</svg>
+			</button>
+			<div class="max-w-full max-h-full p-4 flex items-center justify-center select-none">
+				<img :src=" coverImageUrl " alt="Fullscreen Cover View"
+					class="max-w-full max-h-[90vh] object-contain rounded-sm shadow-2xl" />
+			</div>
+		</div>
+	</Teleport>
 </template>
+
+<style scoped>
+.no-scrollbar::-webkit-scrollbar {
+	display: none;
+}
+
+.no-scrollbar {
+	-ms-overflow-style: none;
+	scrollbar-width: none;
+}
+</style>

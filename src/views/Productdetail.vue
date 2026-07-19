@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { Check, ShoppingCart } from 'lucide-vue-next'
 import { Share } from '@capacitor/share'
 import { Capacitor } from '@capacitor/core'
+import { useAuthStore } from '../stores/auth.store'
 import Swal from 'sweetalert2'
 
 import { useProductStore } from '../stores/product.store'
@@ -15,6 +16,7 @@ import type { AuthSession } from '../types/auth'
 
 const route = useRoute()
 const router = useRouter()
+const authStore = useAuthStore()
 const productStore = useProductStore()
 const cartStore = useCartStore()
 const { productResponse } = storeToRefs( productStore )
@@ -357,41 +359,57 @@ async function addToCart ( id?: string )
 	}
 }
 
-async function shareProduct ()
+const isShareOpen = ref( false )
+const selectedProductForShare = ref<any>( null )
+const shareComment = ref( "" )
+const recentFriends = ref( [
+	{ id: 1, name: 'Chhŭn ChhŭnLy', avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&q=80' },
+	{ id: 2, name: 'Hun Seyha', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80' },
+	{ id: 3, name: 'Makara ィ', avatar: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=100&q=80' },
+	{ id: 4, name: 'វង្ស ស្រីនិច', avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=100&q=80' },
+	{ id: 5, name: 'Un Lucky', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80' },
+	{ id: 6, name: 'So Phors', avatar: 'https://images.unsplash.com/photo-1628157582853-a796fa650a6a?auto=format&fit=crop&w=100&q=80' }
+] )
+
+function openShareDialog ( product: any )
 {
-	const product = currentProduct.value
-	if ( !product ) return
+	selectedProductForShare.value = product
+	isShareOpen.value = true
+	document.body.style.overflow = 'hidden'
+}
 
-	const shareData = {
-		title: product.name,
-		text: `${ product.name }\nPrice: $${ product.salePrice }`,
-		url: `${ import.meta.env.VITE_API_BASE_URL }/product/${ product.id }`
-	}
+function closeShareDialog ()
+{
+	isShareOpen.value = false
+	shareComment.value = ""
+	document.body.style.overflow = ''
+}
 
-	try
-	{
-		if ( Capacitor.isNativePlatform() )
-		{
-			await Share.share( { ...shareData, dialogTitle: 'Share Product' } )
-		} else if ( navigator.share )
-		{
-			await navigator.share( shareData )
-		} else
-		{
-			await navigator.clipboard.writeText( shareData.url )
-			Swal.fire( {
-				icon: 'success',
-				title: 'Link copied!',
-				toast: true,
-				timer: 2000,
-				position: 'top-end',
-				showConfirmButton: false
-			} )
-		}
-	} catch ( err )
-	{
-		console.log( 'Share cancelled', err )
-	}
+function handleShareNow ()
+{
+	Swal.fire( {
+		toast: true,
+		position: 'top-end',
+		icon: 'success',
+		title: 'Shared successfully!',
+		showConfirmButton: false,
+		timer: 2000
+	} )
+	closeShareDialog()
+}
+
+function copyLinkToClipboard ()
+{
+	const productUrl = window.location.origin + `/product-detail/${ selectedProductForShare.value?.id }`
+	navigator.clipboard.writeText( productUrl )
+	Swal.fire( {
+		toast: true,
+		position: 'top-end',
+		icon: 'success',
+		title: 'Link copied to clipboard!',
+		showConfirmButton: false,
+		timer: 2000
+	} )
 }
 
 function goToProductDetail ( id: string )
@@ -401,7 +419,7 @@ function goToProductDetail ( id: string )
 </script>
 
 <template>
-	<div class="w-full h-full overflow-y-auto px-0 pt-0 pb-24 space-y-8 overscroll-contain">
+	<div class="w-full h-full overflow-y-auto px-0 pt-0 pb-24 space-y-8 overscroll-contain no-scrollbar">
 		<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 			<!-- Gallery -->
 			<div>
@@ -457,7 +475,7 @@ function goToProductDetail ( id: string )
 
 				<div class="flex gap-2 mt-4 overflow-x-auto pr-1 no-scrollbar">
 					<button v-for=" ( image, index ) in allImages " :key=" 'thumb-' + ( image.id ?? index ) "
-						@click="scrollToImage( index )" class="w-10 h-10 rounded-md overflow-hidden border-2 shrink-0"
+						@click=" scrollToImage( index )" class="w-10 h-10 rounded-md overflow-hidden border-2 shrink-0"
 						:class=" activeImage === index ? 'border-blue-700' : 'border-transparent' ">
 						<img loading="lazy" :src=" image.url " class="w-full h-full object-cover" />
 					</button>
@@ -488,7 +506,7 @@ function goToProductDetail ( id: string )
 					</p>
 					<div class="flex gap-3">
 						<button v-for=" color in currentProduct.colourDto " :key=" color.id " :aria-label=" color.name "
-							@click="selectColor( color.id )" class="h-7 w-7 rounded-full border-2 transition"
+							@click=" selectColor( color.id )" class="h-7 w-7 rounded-full border-2 transition"
 							:class=" ( selectedColorId ?? currentProduct.colourDto[ 0 ]?.id ) === color.id ? 'border-blue-700 scale-110' : 'border-stone-200' "
 							:style=" swatchStyle( color ) " />
 					</div>
@@ -504,9 +522,9 @@ function goToProductDetail ( id: string )
 							@click=" increment ">+</button>
 					</div>
 					<button
-						class="btn bg-blue-800 hover:bg-blue-900 border-none text-white flex-1 font-semibold uppercase text-xs"
+						class="btn bg-blue-800 hover:bg-blue-990 border-none text-white flex-1 font-semibold uppercase text-xs"
 						:class=" { loading: isAdding } " :disabled=" isAdding || currentProduct?.availableStock === 0 "
-						@click.stop="addToCart( currentProduct?.id )">
+						@click.stop=" addToCart( currentProduct?.id )">
 						{{ isAdding ? '' : 'Add to cart' }}
 					</button>
 				</div>
@@ -524,7 +542,7 @@ function goToProductDetail ( id: string )
 					</button>
 					<button
 						class="btn btn-outline btn-sm border-stone-300 text-stone-700 hover:bg-stone-50 flex-1 text-xs"
-						@click=" shareProduct ">Share</button>
+						@click=" openShareDialog( currentProduct )">Share</button>
 				</div>
 			</div>
 		</div>
@@ -534,7 +552,7 @@ function goToProductDetail ( id: string )
 			<div class="tabs tabs-bordered border-stone-200">
 				<a v-for=" tab in tabs " :key=" tab " class="tab border-stone-300 text-stone-600 font-medium"
 					:class=" { 'tab-active text-blue-800 !border-blue-800': activeTab === tab } "
-					@click="activeTab = tab">
+					@click=" activeTab = tab">
 					{{ tab }}
 				</a>
 			</div>
@@ -579,7 +597,7 @@ function goToProductDetail ( id: string )
 			</div>
 
 			<div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-				<article v-for=" p in productResponse " :key=" p.id " @click="goToProductDetail( p.id )"
+				<article v-for=" p in productResponse " :key=" p.id " @click=" goToProductDetail( p.id )"
 					class="bg-white rounded-lg shadow-sm p-2 border border-stone-200 text-xs cursor-pointer group flex flex-col justify-between">
 					<div class="flex flex-col h-full justify-between">
 						<div class="space-y-1.5 grow">
@@ -602,7 +620,7 @@ function goToProductDetail ( id: string )
 
 						<div class="mt-2">
 							<button v-if=" p.isActive && p.availableStock > 0 " type="button"
-								@click.stop="addToCart( p.id )"
+								@click.stop=" addToCart( p.id )"
 								class="w-full flex items-center justify-center gap-1 bg-[#2cbe24] text-white text-[10px] font-semibold uppercase px-2 py-1.5 rounded hover:bg-emerald-700 transition-colors"
 								:disabled=" addedToCart.has( p.id ) ">
 								<Check v-if=" addedToCart.has( p.id ) " :size=" 12 " />
@@ -618,6 +636,160 @@ function goToProductDetail ( id: string )
 			</div>
 		</div>
 	</div>
+
+	<!-- Bottom Sheet Share Panel Canvas Tray -->
+	<Teleport to="body">
+		<div v-if=" isShareOpen " class="fixed inset-0 z-[150] flex items-end justify-center">
+			<!-- Backdrop Blur Dim Overlay -->
+			<div class="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity" @click=" closeShareDialog ">
+			</div>
+
+			<div
+				class="relative w-full max-w-lg bg-[#f3f4f6] rounded-t-3xl px-4 pb-6 pt-3 shadow-xl transform transition-transform duration-300 z-10 max-h-[90vh] overflow-y-auto">
+				<!-- Drag Indicator Decal Strip -->
+				<div class="w-12 h-1 bg-stone-400 rounded-full mx-auto mb-4 cursor-pointer" @click=" closeShareDialog ">
+				</div>
+
+				<!-- 1. Post Editor Context Component Box -->
+				<div class="bg-white rounded-2xl p-3.5 shadow-xs border border-stone-200/50">
+					<div class="flex items-center gap-2.5 mb-2">
+						<img :src=" authSession.user.firstName " alt="User Avatar"
+							class="w-9 h-9 rounded-full object-cover" />
+						<div>
+							<h4 class="font-bold text-stone-900 text-[13px] leading-tight">{{ authSession.user.firstName
+								+
+								' ' + authSession.user.lastName }}</h4>
+							<div class="flex gap-1.5 mt-0.5">
+								<button type="button"
+									class="bg-stone-100 px-2 py-0.5 text-[10px] font-semibold text-stone-700 rounded flex items-center gap-1 border border-stone-200">
+									Feed <span class="text-[7px]">▼</span>
+								</button>
+								<button type="button"
+									class="bg-stone-100 px-2 py-0.5 text-[10px] font-semibold text-stone-700 rounded flex items-center gap-1 border border-stone-200">
+									🌐 Public <span class="text-[7px]">▼</span>
+								</button>
+							</div>
+						</div>
+					</div>
+
+					<!-- Input Editor Segment Textarea -->
+					<textarea v-model=" shareComment " placeholder="Say something..."
+						class="w-full min-h-[50px] text-stone-800 placeholder-stone-400 text-xs resize-none outline-none border-none py-1 focus:ring-0"></textarea>
+
+					<!-- Editor Bottom Control Row Layout -->
+					<div class="flex items-center justify-between mt-2 pt-2 border-t border-stone-100">
+						<div class="flex gap-3 text-stone-500">
+							<button type="button" class="hover:text-stone-900 transition text-base">😀</button>
+							<button type="button" class="hover:text-stone-900 transition">
+								<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+									stroke-width="2">
+									<path stroke-linecap="round" stroke-linejoin="round"
+										d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+								</svg>
+							</button>
+						</div>
+						<button @click=" handleShareNow " type="button"
+							class="bg-[#1877f2] hover:bg-blue-700 text-white font-bold text-xs px-4 py-1.5 rounded-xl transition shadow-xs">
+							Share now
+						</button>
+					</div>
+				</div>
+
+				<!-- 2. Friends Horizon Row Layout Strip Container -->
+				<div class="my-5 overflow-x-auto hide-scrollbar flex gap-4.5 px-1">
+					<div v-for=" friend in recentFriends " :key=" friend.id "
+						class="flex flex-col items-center shrink-0 w-14 cursor-pointer group">
+						<div class="relative w-12 h-12 rounded-full overflow-hidden border border-stone-200 shadow-xs">
+							<img :src=" friend.avatar " :alt=" friend.name "
+								class="w-full h-full object-cover group-hover:scale-105 transition" />
+						</div>
+						<span class="text-[10px] text-stone-700 text-center truncate w-full mt-1.5 font-medium">{{
+							friend.name }}</span>
+					</div>
+				</div>
+
+				<!-- 3. Target External Platform Action Grid -->
+				<div class="grid grid-cols-6 gap-2 text-center pt-2 border-t border-stone-300/40">
+					<!-- Story Target Row -->
+					<button type="button" class="flex flex-col items-center justify-center cursor-pointer group">
+						<div
+							class="w-11 h-11 bg-white rounded-full flex items-center justify-center shadow-xs border border-stone-200 group-hover:bg-stone-50 transition">
+							<svg class="w-5 h-5 text-stone-800" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+								stroke-width="2.5">
+								<path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+							</svg>
+						</div>
+						<span class="text-[10px] text-stone-600 mt-1.5 font-medium truncate w-full">Your story</span>
+					</button>
+
+					<!-- Messenger Native Vector Target -->
+					<button type="button" class="flex flex-col items-center justify-center cursor-pointer group">
+						<div
+							class="w-11 h-11 bg-white rounded-full flex items-center justify-center shadow-xs border border-stone-200 group-hover:bg-stone-50 transition">
+							<svg class="w-5 h-5 text-blue-600 fill-current" viewBox="0 0 24 24">
+								<path
+									d="M12 2C6.477 2 2 6.145 2 11.26c0 2.914 1.46 5.517 3.737 7.213V22l3.352-1.843c.905.25 1.867.387 2.863.387 5.523 0 10-4.146 10-9.26C22 6.146 17.523 2 12 2zm1.186 11.884l-2.583-2.756-5.045 2.756 5.548-5.888 2.583 2.756 5.044-2.756-5.547 5.888z" />
+							</svg>
+						</div>
+						<span class="text-[10px] text-stone-600 mt-1.5 font-medium truncate w-full">Messenger</span>
+					</button>
+
+					<!-- Copy Clipboard Action Dynamic Button -->
+					<button @click=" copyLinkToClipboard " type="button"
+						class="flex flex-col items-center justify-center cursor-pointer group">
+						<div
+							class="w-11 h-11 bg-white rounded-full flex items-center justify-center shadow-xs border border-stone-200 group-hover:bg-stone-50 transition">
+							<svg class="w-5 h-5 text-stone-800" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+								stroke-width="2">
+								<path stroke-linecap="round" stroke-linejoin="round"
+									d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+							</svg>
+						</div>
+						<span class="text-[10px] text-stone-600 mt-1.5 font-medium truncate w-full">Copy link</span>
+					</button>
+
+					<!-- Group Hub Target -->
+					<button type="button" class="flex flex-col items-center justify-center cursor-pointer group">
+						<div
+							class="w-11 h-11 bg-white rounded-full flex items-center justify-center shadow-xs border border-stone-200 group-hover:bg-stone-50 transition">
+							<svg class="w-5 h-5 text-stone-800" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+								stroke-width="2">
+								<path stroke-linecap="round" stroke-linejoin="round"
+									d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+							</svg>
+						</div>
+						<span class="text-[10px] text-stone-600 mt-1.5 font-medium truncate w-full">Group</span>
+					</button>
+
+					<!-- High Contrast SMS Action Row Component -->
+					<button type="button" class="flex flex-col items-center justify-center cursor-pointer group">
+						<div
+							class="w-11 h-11 bg-[#1877f2] rounded-full flex items-center justify-center shadow-md group-hover:bg-blue-600 transition">
+							<svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+								stroke-width="2">
+								<path stroke-linecap="round" stroke-linejoin="round"
+									d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+							</svg>
+						</div>
+						<span class="text-[10px] text-stone-600 mt-1.5 font-medium truncate w-full">Text</span>
+					</button>
+
+					<!-- Page Dynamic Matrix Target -->
+					<button type="button" class="flex flex-col items-center justify-center cursor-pointer group">
+						<div
+							class="w-11 h-11 bg-white rounded-full flex items-center justify-center shadow-xs border border-stone-200 group-hover:bg-stone-50 transition">
+							<svg class="w-5 h-5 text-stone-800" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+								stroke-width="2">
+								<path stroke-linecap="round" stroke-linejoin="round"
+									d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+							</svg>
+						</div>
+						<span class="text-[10px] text-stone-600 mt-1.5 font-medium truncate w-full">Page</span>
+					</button>
+				</div>
+			</div>
+		</div>
+	</Teleport>
 
 	<!-- Fullscreen Lightbox Frame Container Overlay -->
 	<Teleport to="body">
@@ -639,31 +811,42 @@ function goToProductDetail ( id: string )
 					<path d="m15 18-6-6 6-6" />
 				</svg>
 			</button>
+
+			<div class="max-w-full max-h-full overflow-hidden flex items-center justify-center select-none"
+				@wheel=" handleWheelZoom ">
+				<img :src=" fullscreenImages[ fullscreenIndex ] " alt="Fullscreen Product View"
+					:style=" fullscreenImgStyle "
+					class="max-w-full max-h-[90vh] object-contain origin-center transform-gpu"
+					@touchstart=" handleTouchStart " @touchmove=" handleTouchMove " @touchend=" handleTouchEnd "
+					@dblclick=" toggleDoubleTapZoom " />
+			</div>
+
 			<button v-if=" fullscreenImages.length > 1 " type="button" @click.stop=" nextFullscreenImage "
 				class="absolute right-4 z-10 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
 				<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-					<path d="m9 18 6-6-6-6" />
+					<path d="m9 5 6 6-6 6" />
 				</svg>
 			</button>
-
-			<div class="w-full h-full flex items-center justify-center overflow-hidden touch-none"
-				@wheel.prevent=" handleWheelZoom " @dblclick=" toggleDoubleTapZoom " @touchstart=" handleTouchStart "
-				@touchmove.prevent=" handleTouchMove " @touchend=" handleTouchEnd ">
-				<img :src=" fullscreenImages[ fullscreenIndex ] "
-					class="max-w-full max-h-full object-contain select-none" :style=" fullscreenImgStyle "
-					draggable="false" @click.stop />
-			</div>
 		</div>
 	</Teleport>
 </template>
 
 <style scoped>
-.no-scrollbar {
-	scrollbar-width: none;
-	-ms-overflow-style: none;
-}
-
 .no-scrollbar::-webkit-scrollbar {
 	display: none;
+}
+
+.no-scrollbar {
+	-ms-overflow-style: none;
+	scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+	display: none;
+}
+
+.hide-scrollbar {
+	-ms-overflow-style: none;
+	scrollbar-width: none;
 }
 </style>
