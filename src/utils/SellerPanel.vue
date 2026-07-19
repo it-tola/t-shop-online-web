@@ -11,8 +11,13 @@ defineProps<{ seller: Seller }>()
     <!-- Profile -->
     <div class="flex flex-col items-center border-b border-ledger-line px-6 py-8 text-center">
       <div class="relative">
-        <img :src=" seller.avatar " class="h-20 w-20 rounded-full object-cover ring-2 ring-ledger-line"
-          :alt=" seller.name " />
+        <div v-if=" seller.avatar " class="h-20 w-20 rounded-full overflow-hidden bg-ledger-paper">
+          <img :src=" seller.avatar " class="h-full w-full object-cover" :alt=" seller.name " />
+        </div>
+        <div v-else
+          class="flex h-20 w-20 items-center justify-center rounded-full border-2 border-ledger-line bg-ledger-paper text-2xl font-bold text-stamp-bronze uppercase">
+          {{ seller.name.charAt( 0 ) }}
+        </div>
         <span v-if=" seller.verified "
           class="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-stamp-teal text-base-100 ring-2 ring-base-100">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">

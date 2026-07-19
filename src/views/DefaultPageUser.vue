@@ -111,7 +111,7 @@ const navigateTo = ( nav: string ) =>
 			</router-view>
 		</main> -->
 		<main class="relative flex flex-col flex-1 min-h-0 w-full pt-17 pb-20 overflow-y-auto">
-			<div class="w-full max-w-7xl mx-auto px-4 md:px-8 flex flex-col flex-1">
+			<div class="w-full max-w-7xl mx-auto px-1 md:px-1 flex flex-col flex-1">
 				<router-view v-slot=" { Component } ">
 					<transition name="page-fade" appear>
 						<component :is=" Component " class="w-full" />
@@ -130,7 +130,6 @@ const navigateTo = ( nav: string ) =>
 					activeNav === nav.id ? 'text-emerald-600 scale-110' : 'text-slate-400 group-hover:text-slate-600'
 				] " v-html=" nav.icon " />
 
-				<!-- Label -->
 				<span :class=" [ 'text-[10px] font-bold tracking-wide transition-all duration-500 ease-out',
 					activeNav === nav.id ? 'text-emerald-600' : 'text-slate-400 group-hover:text-slate-600'
 				] ">

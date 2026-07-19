@@ -40,29 +40,29 @@ onBeforeUnmount( () =>
 </script>
 
 <template>
-  <div class="px-5">
-    <div class="relative flex h-64 flex-col justify-end overflow-hidden rounded-3xl bg-gray-900 px-5 pb-5">
-      <img :src=" imageUrl " alt="Model wearing winter essentials from the flash sale collection"
-        class="absolute inset-0 h-full w-full object-cover opacity-90" />
-      <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/10" />
+  <!-- <div class="px-5"> -->
+  <div class="relative flex h-56 flex-col justify-end overflow-hidden rounded-3xl bg-gray-900 px-2 pb-6">
+    <img :src=" imageUrl " alt="Model wearing winter essentials from the flash sale collection"
+      class="absolute inset-0 h-full w-full object-cover opacity-90" />
+    <div class="absolute inset-0 bg-linear-to-t from-black/70 via-black/10 to-black/10" />
 
-      <span
-        class="absolute right-5 top-5 rounded-full bg-white/15 px-3 py-1 text-right text-[11px] font-medium leading-tight text-white backdrop-blur-sm">
-        NEW CHAPTER:<br />SPRING COLLECTION
-        <span class="block text-[10px] font-normal text-white/80">LIMITED TIME OFFER</span>
-      </span>
+    <span
+      class="absolute right-5 top-5 rounded-full bg-white/15 px-3 py-1 text-right text-[11px] font-medium leading-tight text-white backdrop-blur-sm">
+      NEW CHAPTER:<br />SPRING COLLECTION
+      <span class="block text-[10px] font-normal text-white/80">LIMITED TIME OFFER</span>
+    </span>
 
-      <span class="relative mb-3 w-fit rounded-md bg-flash px-3 py-1 text-xs font-bold tracking-wide text-white">
-        FLASH SALE
-      </span>
+    <span class="relative mb-3 w-fit rounded-md bg-flash px-3 py-1 text-xs font-bold tracking-wide text-white">
+      FLASH SALE
+    </span>
 
-      <h2 class="relative text-3xl font-extrabold leading-tight text-white">
-        Up to 70% Off<br />Winter Essentials
-      </h2>
+    <h2 class="relative text-3xl font-extrabold leading-tight text-white">
+      Up to 70% Off<br />Winter Essentials
+    </h2>
 
-      <p class="relative mt-2 text-sm text-white/90">
-        Ends in <span class="font-semibold tabular-nums">{{ formatted }}</span>
-      </p>
-    </div>
+    <p class="relative mt-2 text-sm text-white/90">
+      Ends in <span class="font-semibold tabular-nums">{{ formatted }}</span>
+    </p>
   </div>
+  <!-- </div> -->
 </template>

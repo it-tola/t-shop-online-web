@@ -27,7 +27,7 @@ const mappedConversations = computed( () =>
         name: c.assignedAdminName || 'Store Support',
         avatar: '',
         lastMessage: c.lastMessage || 'Start chatting with support...',
-        timestamp: c.lastMessageAt ? new Date( c.lastMessageAt ).toLocaleTimeString( [], { hour: '2-digit', minute: '2-digit' } ) : '',
+        createdAt: c.lastMessageAt ?? '',
         unread: false,
         icon: 'user' as const
       } ]
@@ -37,7 +37,7 @@ const mappedConversations = computed( () =>
       name: 'Store Support',
       avatar: '',
       lastMessage: 'Connecting to support...',
-      timestamp: '',
+      createdAt: '',
       unread: false,
       icon: 'user' as const
     } ]
@@ -47,12 +47,11 @@ const mappedConversations = computed( () =>
     name: c.requesterName || `Customer #${ c.requesterId.slice( 0, 4 ) }`,
     avatar: '',
     lastMessage: c.lastMessage || 'No messages yet',
-    timestamp: c.lastMessageAt ? new Date( c.lastMessageAt ).toLocaleTimeString( [], { hour: '2-digit', minute: '2-digit' } ) : '',
+    createdAt: c.lastMessageAt ?? '',
     unread: c.status === 'OPEN',
     icon: 'user' as const
   } ) )
 } )
-
 const activeSeller = computed( () =>
 {
   if ( !authStore.isAdmin )
@@ -105,6 +104,7 @@ onMounted( async () =>
     }
   }
 } )
+
 </script>
 
 <template>

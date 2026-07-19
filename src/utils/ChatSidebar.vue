@@ -7,6 +7,11 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{ select: [ id: string ] }>()
+function formatTime ( date: string ): string
+{
+  if ( !date ) return ''
+  return new Date( date ).toLocaleTimeString( [], { hour: '2-digit', minute: '2-digit' } )
+}
 </script>
 
 <template>
@@ -46,7 +51,7 @@ const emit = defineEmits<{ select: [ id: string ] }>()
           <div class="min-w-0 flex-1">
             <div class="flex items-baseline justify-between gap-2">
               <p class="truncate font-display text-sm font-semibold text-ledger-ink">{{ c.name }}</p>
-              <span class="shrink-0 font-mono text-[10px] text-ledger-ink/45">{{ c.timestamp }}</span>
+              <span class="shrink-0 font-mono text-[10px] text-ledger-ink/45">{{ formatTime( c.createdAt ) }}</span>
             </div>
             <p class="mt-0.5 truncate text-sm"
               :class=" c.unread ? 'font-medium text-ledger-ink' : 'text-ledger-ink/55' ">

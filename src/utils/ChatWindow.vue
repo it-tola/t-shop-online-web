@@ -59,6 +59,13 @@ async function handleSendMessage ()
 
 function connectSocket ()
 {
+  const conversationId = chatStore.conversation?.conversationId
+  if ( !conversationId )
+  {
+    console.warn( "Cannot subscribe: no conversationId available yet." )
+    return
+  }
+
   stompClient = new Client( {
     webSocketFactory: () => new SockJS( `${ import.meta.env.VITE_API_BASE_URL }/ws` ),
     reconnectDelay: 4000,
@@ -66,11 +73,7 @@ function connectSocket ()
 
   stompClient.onConnect = () =>
   {
-    const topic = authStore.isAdmin
-      ? `/topic/support/admin/${ authStore.user?.id }`
-      : `/topic/support/user/${ authStore.user?.id }`
-
-    stompClient?.subscribe( topic, ( frame ) =>
+    stompClient?.subscribe( `/topic/support/conversation/${ conversationId }`, ( frame ) =>
     {
       chatStore.receiveMessage( JSON.parse( frame.body ) )
       scrollToBottom()
@@ -79,6 +82,21 @@ function connectSocket ()
 
   stompClient.activate()
 }
+
+function reconnectSocket ()
+{
+  stompClient?.deactivate()
+  stompClient = null
+  connectSocket()
+}
+
+watch( () => chatStore.conversation?.conversationId, ( id, oldId ) =>
+{
+  if ( id && id !== oldId )
+  {
+    reconnectSocket()
+  }
+} )
 
 onMounted( async () =>
 {
@@ -103,9 +121,9 @@ const formattedPrice = new Intl.NumberFormat( 'en-US', {
 </script>
 
 <template>
-  <section class="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-ledger-paper paper-grain"
-    style="height: 100%; max-height: 100%;">
-    <header class="flex items-center justify-between gap-4 border-b border-ledger-line bg-base-100 px-6 py-3.5">
+  <section class="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-ledger-paper paper-grain">
+    <header
+      class="flex items-center justify-between gap-4 border-b border-ledger-line bg-base-100 px-6 py-3.5 shrink-0">
       <div class="flex min-w-0 items-center gap-3">
         <img :src=" listing.thumbnail " class="h-11 w-11 shrink-0 rounded-lg object-cover ring-1 ring-ledger-line"
           alt="" />
@@ -136,10 +154,6 @@ const formattedPrice = new Intl.NumberFormat( 'en-US', {
       </div>
 
       <MessageBubble v-for=" m in messages " :key=" m.messageId " :support-message-response=" m " />
-
-      <!-- <div class="flex justify-center py-1">
-        <VerifiedBadge tone="teal" label="Identity Verified by Marketplace Trust" />
-      </div> -->
     </div>
 
     <form class="shrink-0 flex items-center gap-2 border-t border-ledger-line bg-base-100 px-4 py-3"
