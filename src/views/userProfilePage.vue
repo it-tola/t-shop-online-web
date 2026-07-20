@@ -1,20 +1,27 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import type { ProfileMenuItem } from '../types/UserDropDown'
 import { useAuthStore } from '../stores/auth.store'
+import { useLanguageStore } from '../stores/language.store'
 import { LogOut, Wallet, ChevronRight, Heart, Settings, Info, BookCheck, BadgeCheck } from 'lucide-vue-next'
 import Swal from 'sweetalert2'
+import LanguageSwitcher from '../components/LanguageSwitcher.vue'
 
 const router = useRouter()
 const authStore = useAuthStore()
+const languageStore = useLanguageStore()
+const { t, locale } = useI18n()
 
 // State for cover fullscreen view
 const isCoverFullscreenOpen = ref( false )
+const isLanguageSwitcherOpen = ref( false )
 const coverImageUrl = 'https://imgs.search.brave.com/uCzn1zNPYv3mBSrI4sSj1LKfcKbd-bsav2rZun6pVPw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9waG90//b3N3ZWVrLmluL3dw/LWNvbnRlbnQvdXBs/b2Fkcy9DdXRlLVdo/YXRzQXBwLUdpcmwt/UGljLTEuanBn'
 
 const navigate = ( route: string ) =>
 {
+	if ( !route ) return
 	router.push( route );
 }
 
@@ -24,7 +31,7 @@ const fullName = computed( () =>
 	{
 		return `${ authStore.user.firstName } ${ authStore.user.lastName }`
 	}
-	return 'Guest User'
+	return t( 'profile.guestUser' )
 } )
 
 const role = computed( () => authStore.user?.role || 'Guest' )
@@ -42,13 +49,13 @@ const userInitials = computed( () =>
 const handleLogout = () =>
 {
 	Swal.fire( {
-		title: 'តើអ្នកពិតជាចង់ចេញពីគណនីនេះមែនទេ?',
+		title: t( 'profile.logout_confirm.title' ),
 		icon: 'question',
 		showCancelButton: true,
 		confirmButtonColor: '#04F404ff',
 		cancelButtonColor: '#ff0000ff',
-		confirmButtonText: 'ចេញពីគណនី',
-		cancelButtonText: 'បោះបង់'
+		confirmButtonText: t( 'profile.logout_confirm.confirm' ),
+		cancelButtonText: t( 'profile.logout_confirm.cancel' )
 	} ).then( ( result ) =>
 	{
 		if ( result.isConfirmed )
@@ -59,60 +66,71 @@ const handleLogout = () =>
 	} )
 }
 
-const menuItems: ProfileMenuItem[] = [
+// Menu items using computed so they react to locale changes
+const menuItems = computed<ProfileMenuItem[]>( () => [
 	{
-		label: 'About Store',
-		subtitle: 'Our origins, organic philosophy, and vision',
+		label: t( 'profile.menu.aboutStore' ),
+		subtitle: t( 'profile.menu.aboutStoreSubtitle' ),
 		icon: Info,
 		iconBg: 'rgba(16, 185, 129, 0.1)',
 		route: ''
 	},
 	{
-		label: 'Language',
-		subtitle: 'Choose your preferred language / ភាសា',
+		label: t( 'profile.menu.language' ),
+		subtitle: t( 'profile.menu.languageSubtitle' ),
 		icon: Settings,
 		iconBg: 'rgba(59, 130, 246, 0.1)',
-		route: ''
+		route: '__language__'   // special marker
 	},
 	{
-		label: 'Favorites',
-		subtitle: 'Skincare products and routines you saved',
+		label: t( 'profile.menu.favorites' ),
+		subtitle: t( 'profile.menu.favoritesSubtitle' ),
 		icon: Heart,
 		iconBg: 'rgba(244, 63, 94, 0.1)',
 		route: '/favourite'
 	},
 	{
-		label: 'Wallet',
-		subtitle: 'Available funds and transaction history',
+		label: t( 'profile.menu.wallet' ),
+		subtitle: t( 'profile.menu.walletSubtitle' ),
 		icon: Wallet,
 		iconBg: 'rgba(107, 114, 128, 0.1)',
-		route: ''
+		route: 'TopUpWallet'
 	},
-]
+] )
 
-const legalItems: ProfileMenuItem[] = [
+const legalItems = computed<ProfileMenuItem[]>( () => [
 	{
-		label: 'FAQ & Support',
-		subtitle: 'Payments, shipping, and return policies',
+		label: t( 'profile.legal.faq' ),
+		subtitle: t( 'profile.legal.faqSubtitle' ),
 		icon: Info,
 		iconBg: 'rgba(59, 130, 246, 0.1)',
 		route: ''
 	},
 	{
-		label: 'Terms of Use',
-		subtitle: 'Read our store rules and conditions',
+		label: t( 'profile.legal.terms' ),
+		subtitle: t( 'profile.legal.termsSubtitle' ),
 		icon: BookCheck,
 		iconBg: 'rgba(139, 92, 246, 0.1)',
 		route: ''
 	},
 	{
-		label: 'Privacy Policy',
-		subtitle: 'How we protect your account details',
+		label: t( 'profile.legal.privacy' ),
+		subtitle: t( 'profile.legal.privacySubtitle' ),
 		icon: BookCheck,
 		iconBg: 'rgba(20, 184, 166, 0.1)',
 		route: ''
 	},
-]
+] )
+
+function handleMenuClick ( item: ProfileMenuItem )
+{
+	if ( item.route === '__language__' )
+	{
+		isLanguageSwitcherOpen.value = true
+		return
+	}
+	navigate( item.route )
+}
 </script>
 
 <template>
@@ -174,7 +192,7 @@ const legalItems: ProfileMenuItem[] = [
 		<div class="px-1 mt-6 max-w-md mx-auto">
 			<!-- Action Menu Grid -->
 			<div class="grid grid-cols-2 gap-3">
-				<div v-for=" item in menuItems " :key=" item.label " @click="navigate( item.route )"
+				<div v-for=" item in menuItems " :key=" item.label " @click="handleMenuClick( item )"
 					class="bg-white rounded-xl border border-slate-100 shadow-sm p-4 flex flex-col items-center text-center gap-2.5 cursor-pointer hover:shadow-md hover:-translate-y-0.5 transition-all">
 					<div class="w-11 h-11 rounded-xl flex items-center justify-center"
 						:style=" { background: item.iconBg } ">
@@ -185,10 +203,9 @@ const legalItems: ProfileMenuItem[] = [
 			</div>
 
 			<p class="mt-7 mb-2 text-[11px] font-bold tracking-wider uppercase text-slate-400 px-1">
-				Account Settings
+				{{ t( 'profile.accountSettings' ) }}
 			</p>
 
-			<!-- Settings List Menu Panel Layout -->
 			<div class="bg-white rounded border border-slate-100 shadow-sm overflow-hidden">
 				<div v-for=" ( item, index ) in legalItems " :key=" item.label "
 					class="flex items-center justify-between px-5 py-4 hover:bg-slate-50 cursor-pointer transition-colors group"
@@ -205,11 +222,11 @@ const legalItems: ProfileMenuItem[] = [
 			<button @click=" handleLogout "
 				class="mt-4 w-full bg-white rounded-2xl border border-rose-100 shadow-sm px-5 py-4 flex items-center gap-3.5 text-rose-600 font-semibold text-sm hover:bg-rose-50 transition-colors">
 				<LogOut class="w-4.5 h-4.5" />
-				Logout
+				{{ t( 'profile.logout' ) }}
 			</button>
 
 			<p class="mt-6 mb-4 text-[10px] font-bold tracking-wider uppercase text-slate-400 text-center">
-				TLK-STORE v.1.0.0
+				{{ t( 'profile.version' ) }}
 			</p>
 		</div>
 	</div>
@@ -230,6 +247,9 @@ const legalItems: ProfileMenuItem[] = [
 			</div>
 		</div>
 	</Teleport>
+
+	<!-- Language Switcher Modal -->
+	<LanguageSwitcher v-if=" isLanguageSwitcherOpen " @close="isLanguageSwitcherOpen = false" />
 </template>
 
 <style scoped>

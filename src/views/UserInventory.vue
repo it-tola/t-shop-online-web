@@ -199,7 +199,7 @@ function goToProductDetail ( id: string )
 
 		<!-- Sidebar Filter Deck Wrapper -->
 		<aside class="w-full lg:w-64 shrink-0 bg-white space-y-8" :class=" filtersOpen
-			? 'fixed inset-0 z-[100] overflow-y-auto p-6 flex flex-col justify-between'
+			? 'fixed inset-0 z-100 overflow-y-auto p-6 flex flex-col justify-between'
 			: 'hidden lg:block' ">
 			<div class="space-y-8">
 				<div class="flex items-center justify-between lg:hidden border-b border-stone-100 pb-4">

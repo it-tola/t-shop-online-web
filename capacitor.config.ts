@@ -9,7 +9,10 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   plugins: {
     GoogleAuth: {
-      scopes: [ "profile", "email" ],
+      scopes: [ 'profile', 'email' ],
+      // This MUST be the Web OAuth 2.0 Client ID (from Google Cloud Console)
+      // NOT the Android client ID.
+      // The Android client ID is registered in google-services.json automatically.
       serverClientId: process.env.VITE_GOOGLE_CLIENT_ID,
       forceCodeForRefreshToken: true,
     },

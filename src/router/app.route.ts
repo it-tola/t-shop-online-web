@@ -255,6 +255,13 @@ const router = createRouter( {
 					meta: { requiresAuth: true },
 				},
 				{
+					path: 'TopUpWallet',
+					name: 'TopUpWallet',
+					component: () => import( '../views/TopUpWallet.vue' ),
+					meta: { requiresAuth: true },
+
+				},
+				{
 					path: 'favourite',
 					name: 'favourite',
 					component: () => import( '../views/FavouriteUserPage.vue' ),

@@ -5,12 +5,16 @@ import { storeToRefs } from 'pinia'
 import { useCartStore } from '../stores/cartStore.ts'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../stores/auth.store.ts'
+import { useI18n } from 'vue-i18n'
+import { useLanguageStore } from '../stores/language.store'
 import logo from "../assets/LogoStore.png"
 
 const router = useRouter()
 const route = useRoute()
 const searchQuery = ref( '' )
 const searchModal = ref<HTMLDialogElement | null>( null )
+const { t, locale } = useI18n()
+const languageStore = useLanguageStore()
 
 const cartStore = useCartStore()
 const { count } = storeToRefs( cartStore )
@@ -40,21 +44,21 @@ provide( 'searchQuery', searchQuery )
 
 const activeNav = computed( () =>
 {
-	if ( route.path.startsWith( '/inventory' ) ) return 'inventory'
+	if ( route.path.startsWith( '/inventory' ) ) return 'home'
 	if ( route.path.startsWith( '/orders' ) ) return 'orders'
 	if ( route.path.startsWith( '/prices' ) ) return 'prices'
-	if ( route.path.startsWith( '/user-suppliers' ) ) return 'Shipping'
-	if ( route.path.startsWith( '/profile' ) ) return 'Me'
-	return 'inventory'
+	if ( route.path.startsWith( '/user-suppliers' ) ) return 'shipping'
+	if ( route.path.startsWith( '/profile' ) ) return 'me'
+	return 'home'
 } )
 
-const navItems = [
-	{ id: 'inventory', label: 'Inventory', icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`, path: '/inventory' },
-	{ id: 'orders', label: 'Orders', icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>`, path: '/orders' },
-	{ id: 'prices', label: 'Prices', icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>`, path: '/prices' },
-	{ id: 'Shipping', label: 'Shipping', icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 5v3h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`, path: '/user-suppliers' },
-	{ id: 'Me', label: 'Me', icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`, path: '/profile' },
-]
+const navItems = computed( () => [
+	{ id: 'home', label: t( 'nav.home' ), icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`, path: '/inventory' },
+	{ id: 'orders', label: t( 'nav.orders' ), icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>`, path: '/orders' },
+	{ id: 'prices', label: t( 'nav.prices' ), icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>`, path: '/prices' },
+	{ id: 'shipping', label: t( 'nav.shipping' ), icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 5v3h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`, path: '/user-suppliers' },
+	{ id: 'me', label: t( 'nav.me' ), icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`, path: '/profile' },
+] )
 
 const navigateTo = ( nav: string ) =>
 {
@@ -71,7 +75,7 @@ const navigateTo = ( nav: string ) =>
 				<div
 					class="hidden lg:flex flex-1 items-center gap-2.5 max-w-[420px] bg-white/10 backdrop-blur-md rounded-xl px-4 py-2 transition-all">
 					<Search class="w-4 h-4 text-emerald-100 group-focus-within:text-slate-400 transition-colors" />
-					<input v-model=" searchQuery " type="text" placeholder="ស្វែងរកផលិតផល..."
+					<input v-model=" searchQuery " type="text" :placeholder=" t( 'header.searchPlaceholder' ) "
 						class="flex-1 border-none outline-none text-sm text-white bg-transparent" />
 				</div>
 				<div class="flex items-center gap-4 ml-auto">
@@ -142,7 +146,7 @@ const navigateTo = ( nav: string ) =>
 			<form method="dialog">
 				<div class="relative w-full">
 					<Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-					<input type="text" placeholder="ស្វែងរកផលិតផល..."
+					<input type="text" :placeholder=" t( 'header.searchPlaceholder' ) "
 						class="w-full pl-10 pr-10 py-2 text-sm rounded-lg focus:outline-none border-b border-gray-300 bg-transparent text-slate-800" />
 					<button class="btn btn-sm btn-circle btn-ghost absolute right-0 top-1/2 -translate-y-1/2">✕</button>
 				</div>
