@@ -104,7 +104,6 @@ function money ( n: number )
 					</dl>
 				</div>
 
-				<!-- actions -->
 				<div class="mt-8 space-y-3">
 					<button @click=" onContinueShopping "
 						class="btn w-full border-none rounded-2xl text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-md shadow-emerald-600/20 active:scale-[0.99] transition-all">
@@ -118,7 +117,6 @@ function money ( n: number )
 			</div>
 		</div>
 
-		<!-- click outside to close -->
 		<form method="dialog" class="modal-backdrop">
 			<button>close</button>
 		</form>

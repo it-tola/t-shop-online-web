@@ -57,10 +57,8 @@ function money ( n: number )
 </script>
 
 <template>
-	<!-- Changed min-h-screen to h-full w-full overflow-y-auto -->
 	<div class="w-full h-full overflow-y-auto bg-emerald-50/50 flex justify-center pb-0">
 		<div class="w-full max-w-md lg:max-w-4xl px-1 py-5 lg:px-8 lg:py-8 flex flex-col min-h-full">
-			<!-- Top bar -->
 			<header class="flex items-center justify-between mb-5 shrink-0">
 				<button class="btn btn-ghost btn-circle text-emerald-800 hover:bg-emerald-100" aria-label="Go back">
 					<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
@@ -81,9 +79,7 @@ function money ( n: number )
 
 			<!-- Responsive layout -->
 			<div class="lg:grid lg:grid-cols-2 lg:gap-8 lg:items-start flex-1">
-				<!-- Left column -->
 				<div class="space-y-5">
-					<!-- Wallet card -->
 					<div
 						class="rounded-3xl bg-linear-to-br from-emerald-600 via-emerald-700 to-teal-800 p-6 text-white shadow-xl shadow-emerald-900/10 relative overflow-hidden">
 						<div class="flex justify-between items-start">
@@ -111,7 +107,6 @@ function money ( n: number )
 						</div>
 					</div>
 
-					<!-- Amount entry -->
 					<div>
 						<label for="amount" class="block text-sm font-medium text-emerald-950 mb-2">Enter Amount</label>
 						<div
@@ -122,7 +117,6 @@ function money ( n: number )
 						</div>
 					</div>
 
-					<!-- Preset chips -->
 					<div class="flex flex-wrap gap-3">
 						<button v-for=" preset in presetAmounts " :key=" preset " @click="selectPreset( preset )"
 							class="px-5 py-2 rounded-full text-sm font-medium transition-all shadow-sm" :class=" amount === preset
@@ -131,7 +125,6 @@ function money ( n: number )
 							${{ preset }}
 						</button>
 					</div>
-
 					<!-- Rewards banner -->
 					<button
 						class="w-full flex items-center gap-3 rounded-2xl px-4 py-4 text-left bg-gradient-to-r from-emerald-100 to-teal-100 border border-emerald-200/60 hover:from-emerald-200 hover:to-teal-200 transition-colors shadow-sm">
@@ -154,7 +147,6 @@ function money ( n: number )
 					</button>
 				</div>
 
-				<!-- Right column -->
 				<div class="space-y-5 mt-5 lg:mt-0 flex flex-col justify-between">
 					<div class="space-y-5">
 						<!-- Payment methods -->

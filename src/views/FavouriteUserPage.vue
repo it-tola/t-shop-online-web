@@ -114,7 +114,6 @@ function goToProductDetail ( product: AddFavouriteResponse )
 <template>
 	<!-- <div class="min-h-screen text-stone-900 font-sans"> -->
 	<div class="mx-auto max-w-7xl lg:flex lg:gap-12">
-		<!-- Main content -->
 		<main class="flex-1 mt-2 lg:mt-0 ">
 			<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
 				<article v-for=" p in addFavouriteresponse " :key=" p.id "
@@ -122,7 +121,6 @@ function goToProductDetail ( product: AddFavouriteResponse )
 					@click="goToProductDetail( p )">
 					<div class="flex flex-col h-full">
 						<div class="space-y-1 grow">
-							<!-- Image -->
 							<div class="relative h-40 w-full rounded overflow-hidden bg-stone-100">
 								<img loading="lazy" :src=" p.thumbnail " :alt=" p.productName "
 									class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105" />
@@ -137,7 +135,6 @@ function goToProductDetail ( product: AddFavouriteResponse )
 									Sale
 								</span>
 
-								<!-- Wishlist button -->
 								<button @click.stop="toggleWishlist( p.id )"
 									:aria-label=" wishlisted.has( p.id ) ? 'Remove from wishlist' : 'Add to wishlist' "
 									class="absolute top-1.5 right-1.5 h-6 w-6 rounded-full bg-white/90 flex items-center justify-center shadow-sm hover:bg-white transition z-10">
@@ -159,7 +156,6 @@ function goToProductDetail ( product: AddFavouriteResponse )
 								{{ p.categoryName }}
 							</div>
 
-							<!-- Name + price -->
 							<div class="flex items-center justify-between">
 								<div class="truncate font-medium text-stone-900 text-sm">{{ p.productDescription }}
 								</div>
@@ -167,7 +163,6 @@ function goToProductDetail ( product: AddFavouriteResponse )
 							</div>
 						</div>
 
-						<!-- Add to cart -->
 						<div class="mt-1">
 							<button v-if=" !p.isActive " @click.stop="addToCart( p.id )"
 								class="w-full flex items-center justify-center gap-1 bg-[#2cbe24] text-white text-[10px] font-semibold uppercase px-1 py-1 rounded hover:bg-emerald-700 transition-colors">

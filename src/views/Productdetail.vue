@@ -421,7 +421,6 @@ function goToProductDetail ( id: string )
 <template>
 	<div class="w-full h-full overflow-y-auto px-0 pt-0 pb-24 space-y-8 overscroll-contain no-scrollbar">
 		<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-			<!-- Gallery -->
 			<div>
 				<div class="relative group">
 					<div ref="galleryContainerRef"
@@ -444,7 +443,6 @@ function goToProductDetail ( id: string )
 						Sale
 					</span>
 
-					<!-- Desktop Arrows -->
 					<button v-if=" allImages.length > 1 && activeImage > 0 " type="button" @click=" goPrevImage "
 						class="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-white/85 hover:bg-white items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition z-10">
 						‹
@@ -455,7 +453,6 @@ function goToProductDetail ( id: string )
 						›
 					</button>
 
-					<!-- Dots -->
 					<div v-if=" allImages.length > 1 "
 						class="absolute bottom-1.5 left-1/2 -translate-x-1/2 flex gap-1 z-10">
 						<span v-for=" ( image, index ) in allImages " :key=" 'dot-' + index "
@@ -579,7 +576,6 @@ function goToProductDetail ( id: string )
 			</div>
 		</div>
 
-		<!-- Cross-sell Grid Deck Frame -->
 		<div class="mt-0 pt-3 border-stone-200">
 			<h3 class="text-base font-bold text-stone-900 mb-4">Complete the look</h3>
 			<div v-if=" loadError "
@@ -640,17 +636,14 @@ function goToProductDetail ( id: string )
 	<!-- Bottom Sheet Share Panel Canvas Tray -->
 	<Teleport to="body">
 		<div v-if=" isShareOpen " class="fixed inset-0 z-[150] flex items-end justify-center">
-			<!-- Backdrop Blur Dim Overlay -->
 			<div class="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity" @click=" closeShareDialog ">
 			</div>
 
 			<div
 				class="relative w-full max-w-lg bg-[#f3f4f6] rounded-t-3xl px-4 pb-6 pt-3 shadow-xl transform transition-transform duration-300 z-10 max-h-[90vh] overflow-y-auto">
-				<!-- Drag Indicator Decal Strip -->
 				<div class="w-12 h-1 bg-stone-400 rounded-full mx-auto mb-4 cursor-pointer" @click=" closeShareDialog ">
 				</div>
 
-				<!-- 1. Post Editor Context Component Box -->
 				<div class="bg-white rounded-2xl p-3.5 shadow-xs border border-stone-200/50">
 					<div class="flex items-center gap-2.5 mb-2">
 						<img :src=" authSession.user.firstName " alt="User Avatar"
@@ -672,11 +665,8 @@ function goToProductDetail ( id: string )
 						</div>
 					</div>
 
-					<!-- Input Editor Segment Textarea -->
 					<textarea v-model=" shareComment " placeholder="Say something..."
 						class="w-full min-h-[50px] text-stone-800 placeholder-stone-400 text-xs resize-none outline-none border-none py-1 focus:ring-0"></textarea>
-
-					<!-- Editor Bottom Control Row Layout -->
 					<div class="flex items-center justify-between mt-2 pt-2 border-t border-stone-100">
 						<div class="flex gap-3 text-stone-500">
 							<button type="button" class="hover:text-stone-900 transition text-base">😀</button>
@@ -695,7 +685,6 @@ function goToProductDetail ( id: string )
 					</div>
 				</div>
 
-				<!-- 2. Friends Horizon Row Layout Strip Container -->
 				<div class="my-5 overflow-x-auto hide-scrollbar flex gap-4.5 px-1">
 					<div v-for=" friend in recentFriends " :key=" friend.id "
 						class="flex flex-col items-center shrink-0 w-14 cursor-pointer group">
@@ -708,9 +697,7 @@ function goToProductDetail ( id: string )
 					</div>
 				</div>
 
-				<!-- 3. Target External Platform Action Grid -->
 				<div class="grid grid-cols-6 gap-2 text-center pt-2 border-t border-stone-300/40">
-					<!-- Story Target Row -->
 					<button type="button" class="flex flex-col items-center justify-center cursor-pointer group">
 						<div
 							class="w-11 h-11 bg-white rounded-full flex items-center justify-center shadow-xs border border-stone-200 group-hover:bg-stone-50 transition">

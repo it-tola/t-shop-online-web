@@ -14,7 +14,6 @@ const authStore = useAuthStore()
 const languageStore = useLanguageStore()
 const { t, locale } = useI18n()
 
-// State for cover fullscreen view
 const isCoverFullscreenOpen = ref( false )
 const isLanguageSwitcherOpen = ref( false )
 const coverImageUrl = 'https://imgs.search.brave.com/uCzn1zNPYv3mBSrI4sSj1LKfcKbd-bsav2rZun6pVPw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9waG90//b3N3ZWVrLmluL3dw/LWNvbnRlbnQvdXBs/b2Fkcy9DdXRlLVdo/YXRzQXBwLUdpcmwt/UGljLTEuanBn'
@@ -66,7 +65,6 @@ const handleLogout = () =>
 	} )
 }
 
-// Menu items using computed so they react to locale changes
 const menuItems = computed<ProfileMenuItem[]>( () => [
 	{
 		label: t( 'profile.menu.aboutStore' ),

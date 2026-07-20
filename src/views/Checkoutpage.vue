@@ -118,11 +118,6 @@ const total = computed( () => subtotal.value + shippingCost.value + tax.value )
 
 const currency = ( value: number ) =>
 	value.toLocaleString( 'en-US', { style: 'currency', currency: 'USD' } )
-
-/* -------------------------------------------------------------------------- */
-/* Validation                                                                  */
-/* -------------------------------------------------------------------------- */
-
 const formError = ref<string | null>( null )
 
 const validateShipping = (): string | null =>
@@ -168,11 +163,6 @@ const validateOrder = (): string | null =>
 
 	return null
 }
-
-/* -------------------------------------------------------------------------- */
-/* Order placement / QR modal                                                 */
-/* -------------------------------------------------------------------------- */
-
 const isPlacingOrder = ref( false )
 const showQrModal = ref( false )
 const qrModalRef = ref<InstanceType<typeof ImagegenerateQrCode> | null>( null )
@@ -227,7 +217,6 @@ const startTimer = () =>
 		{
 			timeLeft.value = 0
 			stopTimer()
-			// QR code expired before the customer paid — close and let them retry.
 			closeQrModal()
 			formError.value = 'Payment session expired. Please try again.'
 			return
@@ -250,7 +239,6 @@ const openModal = async () =>
 	formError.value = validateOrder()
 	if ( formError.value ) return
 
-	// Card payments don't need the QR flow — submit directly.
 	if ( paymentTab.value === 'card' )
 	{
 		placeOrder()
@@ -278,7 +266,6 @@ onBeforeUnmount( () =>
 <template>
 	<div class="min-h-screen bg-slate-50 py-10 px-4">
 		<div class="mx-auto max-w-5xl">
-			<!-- Page header -->
 			<header class="mb-8">
 				<h1 class="text-2xl font-bold text-slate-900">Checkout</h1>
 				<p class="mt-1 text-sm text-slate-500">
@@ -286,7 +273,6 @@ onBeforeUnmount( () =>
 				</p>
 			</header>
 
-			<!-- Form-level error banner -->
 			<p v-if=" formError "
 				class="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
 				role="alert">
@@ -294,9 +280,7 @@ onBeforeUnmount( () =>
 			</p>
 
 			<div class="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_380px]">
-				<!-- Left column -->
 				<div class="space-y-6">
-					<!-- Shipping address -->
 					<section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
 						<h2 class="mb-5 flex items-center gap-2 text-base font-semibold text-slate-900">
 							<Truck class="h-5 w-5 text-indigo-600" />
@@ -395,7 +379,6 @@ onBeforeUnmount( () =>
 					</section>
 				</div>
 
-				<!-- Right column -->
 				<div class="space-y-6">
 					<section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
 						<h2 class="mb-4 text-base font-semibold text-slate-900">Order summary</h2>
