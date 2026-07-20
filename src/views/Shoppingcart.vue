@@ -264,14 +264,15 @@ const goToCheckout = async () =>
 </script>
 
 <template>
-	<div class="mx-auto max-w-6xl px-4 py-6">
+	<div class="mx-auto max-w-6xl py-6">
 		<p v-if=" formError "
 			class="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
 			role="alert">
 			{{ formError }}
 		</p>
 
-		<div :class=" [ 'grid gap-6', showCheckoutForm ? 'grid-cols-1 lg:grid-cols-[1fr_380px]' : 'max-w-3xl mx-auto w-full' ] ">
+		<div
+			:class=" [ 'grid gap-6', showCheckoutForm ? 'grid-cols-1 lg:grid-cols-[1fr_380px]' : 'max-w-3xl mx-auto w-full' ] ">
 			<div class="space-y-1">
 				<!-- Shipping address -->
 				<section v-if=" showCheckoutForm " class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">

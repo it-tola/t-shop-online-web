@@ -4,7 +4,7 @@ export interface Conversation
   name: string
   avatar: string
   lastMessage: string
-  timestamp: string
+  createdAt: string
   unread: boolean
   icon?: 'user' | 'car'
 }

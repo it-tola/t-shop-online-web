@@ -13,6 +13,7 @@ export interface SupportMessageResponse
 	senderIsAdmin: boolean
 	message: string
 	createdAt: string
+	isRead: boolean
 }
 
 export interface SupportConversationResponse

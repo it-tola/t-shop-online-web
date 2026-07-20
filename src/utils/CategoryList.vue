@@ -14,26 +14,26 @@ const icons: Record<Category[ 'icon' ], string> = {
 </script>
 
 <template>
-  <section class="px-5">
-    <div class="mb-4 flex items-center justify-between">
-      <h2 class="text-lg font-bold text-gray-900">Categories</h2>
-      <button type="button" class="text-sm font-medium text-brand" @click="$emit( 'view-all' )">
-        View All
-      </button>
-    </div>
+  <!-- <section class="px-5"> -->
+  <div class="mb-4 flex items-center justify-between mt-5">
+    <h2 class="text-lg font-bold text-gray-900">Categories</h2>
+    <button type="button" class="text-sm font-medium text-brand" @click="$emit( 'view-all' )">
+      View All
+    </button>
+  </div>
 
-    <div class="grid grid-cols-4 gap-3">
-      <button v-for=" category in categories " :key=" category.id " type="button"
-        class="flex flex-col items-center gap-2 rounded-xl py-1 transition-transform active:scale-95"
-        @click="$emit( 'select', category.id )">
-        <span class="flex h-14 w-14 items-center justify-center rounded-full bg-brand-light text-brand">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-            stroke-linecap="round" stroke-linejoin="round">
-            <path :d=" icons[ category.icon ] " />
-          </svg>
-        </span>
-        <span class="text-sm text-gray-700">{{ category.label }}</span>
-      </button>
-    </div>
-  </section>
+  <div class="grid grid-cols-4 gap-3 px-3">
+    <button v-for=" category in categories " :key=" category.id " type="button"
+      class="flex flex-col items-center gap-2 rounded-xl py-1 transition-transform active:scale-95"
+      @click="$emit( 'select', category.id )">
+      <span class="flex h-14 w-14 items-center justify-center rounded-full bg-brand-light text-brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path :d=" icons[ category.icon ] " />
+        </svg>
+      </span>
+      <span class="text-sm text-gray-700">{{ category.label }}</span>
+    </button>
+  </div>
+  <!-- </section> -->
 </template>

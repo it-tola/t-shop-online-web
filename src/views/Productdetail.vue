@@ -1,80 +1,332 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, reactive } from 'vue'
-import { storeToRefs } from 'pinia';
-import { useProductStore } from '../stores/product.store';
-import { useRoute, useRouter } from 'vue-router';
-import { Share } from '@capacitor/share';
+import { ref, computed, onMounted, watch, nextTick, reactive } from 'vue'
+import { storeToRefs } from 'pinia'
+import { useRoute, useRouter } from 'vue-router'
+import { Check, ShoppingCart } from 'lucide-vue-next'
+import { Share } from '@capacitor/share'
 import { Capacitor } from '@capacitor/core'
-import Swal from 'sweetalert2';
-import * as AddToCartService from "../services/addToCartService"
+import { useAuthStore } from '../stores/auth.store'
+import Swal from 'sweetalert2'
+
+import { useProductStore } from '../stores/product.store'
+import { useCartStore } from '../stores/cartStore'
+import * as AddToCartService from '../services/addToCartService'
 import type { AddToCartRequest } from '../types/addToCart'
-import { useCartStore } from '../stores/cartStore.ts'
-import type { AuthSession } from '../types/auth.ts'
-const router = useRoute();
-const router1 = useRouter();
-const productStore = useProductStore();
-const { productResponse } = storeToRefs( productStore );
-const zoomScale = 2
-const addedToCart = ref( new Set() )
-const loadError = ref<string | null>( null )
-const isLoading = ref( true )
+import type { AuthSession } from '../types/auth'
+
+const route = useRoute()
+const router = useRouter()
+const authStore = useAuthStore()
+const productStore = useProductStore()
 const cartStore = useCartStore()
-const activeImage = ref( -1 )
-const imgStyle = reactive( {
-	transform: 'scale(1)',
-	transformOrigin: 'center center'
-} )
-const authSession: AuthSession = JSON.parse(
-	sessionStorage.getItem( "auth_session" ) || "{}"
-);
-function handleMouseMove ( e: MouseEvent )
-{
-	const rect = ( e.currentTarget as HTMLElement ).getBoundingClientRect()
-	const x = ( ( e.clientX - rect.left ) / rect.width ) * 100
-	const y = ( ( e.clientY - rect.top ) / rect.height ) * 100
+const { productResponse } = storeToRefs( productStore )
 
-	imgStyle.transformOrigin = `${ x }% ${ y }%`
-	imgStyle.transform = `scale(${ zoomScale })`
-}
+const authSession: AuthSession = JSON.parse( sessionStorage.getItem( 'auth_session' ) || '{}' )
 
-function resetZoom ()
-{
-	imgStyle.transform = 'scale(1)'
-	imgStyle.transformOrigin = 'center center'
-}
-interface ColorOption
-{
-	name: string
-	hex: string
-}
-
-onMounted( async () =>
-{
-	await productStore.filterProduct( router.params.id as string );
-	await productStore.fetchProductByCategoryId( productResponse.value[ activeThumbnail.value ]?.categoryId );
-	console.log( "CateProductResonse", productStore.productResponse );
-} )
-
+const isLoading = ref( true )
+const loadError = ref<string | null>( null )
+const activeThumbnail = ref( 0 )
 const rating = 4.8
 const reviewCount = 132
-const price = 1250
 
-const colors: ColorOption[] = [
-	{ name: 'Charcoal', hex: '#3a3a3a' },
-	{ name: 'Stone', hex: '#9b9b9b' },
-	{ name: 'Midnight', hex: '#1f2937' },
-]
-const selectedColor = ref( colors[ 0 ].name )
+const currentProduct = computed( () => productResponse.value[ activeThumbnail.value ] )
 
-// const sizes = [ 'S', 'M', 'L', 'XL' ]
-// const selectedSize = ref( 'M' )
-async function addToCart ( id: string )
+async function loadProduct ()
 {
 	try
 	{
+		isLoading.value = true
+		loadError.value = null
+		await productStore.filterProduct( route.params.id as string )
+		await productStore.fetchProductByCategoryId( currentProduct.value?.categoryId )
+	} catch ( e: any )
+	{
+		loadError.value = e?.message ?? 'Failed to load recommendations'
+	} finally
+	{
+		isLoading.value = false
+	}
+}
+
+onMounted( loadProduct )
+
+const activeImage = ref( 0 )
+const galleryContainerRef = ref<HTMLElement | null>( null )
+let isSyncingScroll = false
+let scrollRaf: number | null = null
+
+const allImages = computed( () =>
+{
+	if ( !currentProduct.value ) return []
+	const gallery = currentProduct.value.productImages?.map( ( img: any ) => ( { id: img.id, url: img.url } ) ) ?? []
+	return [ { id: 'thumbnail', url: currentProduct.value.thumbnail }, ...gallery ]
+} )
+
+function scrollToImage ( index: number )
+{
+	const container = galleryContainerRef.value
+	if ( !container ) return
+	isSyncingScroll = true
+	activeImage.value = index
+	container.scrollTo( { left: index * container.clientWidth, behavior: 'smooth' } )
+	setTimeout( () => { isSyncingScroll = false }, 400 )
+}
+
+function goPrevImage ()
+{
+	if ( activeImage.value > 0 ) scrollToImage( activeImage.value - 1 )
+}
+
+function goNextImage ()
+{
+	if ( activeImage.value < allImages.value.length - 1 ) scrollToImage( activeImage.value + 1 )
+}
+
+function handleGalleryScroll ()
+{
+	if ( isSyncingScroll ) return
+	const container = galleryContainerRef.value
+	if ( !container ) return
+	if ( scrollRaf ) cancelAnimationFrame( scrollRaf )
+	scrollRaf = requestAnimationFrame( () =>
+	{
+		const index = Math.round( container.scrollLeft / container.clientWidth )
+		if ( index !== activeImage.value ) activeImage.value = index
+	} )
+}
+
+watch( currentProduct, () =>
+{
+	activeImage.value = 0
+	quantity.value = 1
+	selectedColorId.value = null
+	nextTick( () =>
+	{
+		galleryContainerRef.value?.scrollTo( { left: 0 } )
+	} )
+} )
+
+const isFullscreenOpen = ref( false )
+const fullscreenIndex = ref( 0 )
+const fullscreenScale = ref( 1 )
+const fullscreenTranslate = reactive( { x: 0, y: 0 } )
+
+const fullscreenImages = computed( () => allImages.value.map( ( img ) => img.url ) )
+
+function resetFullscreenTransform ()
+{
+	fullscreenScale.value = 1
+	fullscreenTranslate.x = 0
+	fullscreenTranslate.y = 0
+}
+
+function openFullscreen ()
+{
+	fullscreenIndex.value = activeImage.value
+	resetFullscreenTransform()
+	isFullscreenOpen.value = true
+	document.body.style.overflow = 'hidden'
+}
+
+function closeFullscreen ()
+{
+	isFullscreenOpen.value = false
+	document.body.style.overflow = ''
+	scrollToImage( fullscreenIndex.value )
+}
+
+function nextFullscreenImage ()
+{
+	resetFullscreenTransform()
+	fullscreenIndex.value = ( fullscreenIndex.value + 1 ) % fullscreenImages.value.length
+}
+
+function prevFullscreenImage ()
+{
+	resetFullscreenTransform()
+	fullscreenIndex.value =
+		( fullscreenIndex.value - 1 + fullscreenImages.value.length ) % fullscreenImages.value.length
+}
+
+function toggleDoubleTapZoom ()
+{
+	if ( fullscreenScale.value > 1 )
+	{
+		resetFullscreenTransform()
+	} else
+	{
+		fullscreenScale.value = 2.5
+	}
+}
+
+function handleWheelZoom ( e: WheelEvent )
+{
+	const delta = e.deltaY > 0 ? -0.15 : 0.15
+	fullscreenScale.value = Math.min( 4, Math.max( 1, fullscreenScale.value + delta ) )
+	if ( fullscreenScale.value === 1 )
+	{
+		fullscreenTranslate.x = 0
+		fullscreenTranslate.y = 0
+	}
+}
+
+const touchState = reactive( {
+	startX: 0,
+	startY: 0,
+	startDistance: 0,
+	startScale: 1,
+	pinching: false,
+	panning: false,
+	panStartX: 0,
+	panStartY: 0
+} )
+
+function getTouchDistance ( touches: TouchList )
+{
+	const [ a, b ] = [ touches[ 0 ], touches[ 1 ] ]
+	return Math.hypot( a.clientX - b.clientX, a.clientY - b.clientY )
+}
+
+function handleTouchStart ( e: TouchEvent )
+{
+	if ( e.touches.length === 2 )
+	{
+		touchState.pinching = true
+		touchState.startDistance = getTouchDistance( e.touches )
+		touchState.startScale = fullscreenScale.value
+	} else if ( e.touches.length === 1 )
+	{
+		touchState.startX = e.touches[ 0 ].clientX
+		touchState.startY = e.touches[ 0 ].clientY
+		if ( fullscreenScale.value > 1 )
+		{
+			touchState.panning = true
+			touchState.panStartX = fullscreenTranslate.x
+			touchState.panStartY = fullscreenTranslate.y
+		}
+	}
+}
+
+function handleTouchMove ( e: TouchEvent )
+{
+	if ( touchState.pinching && e.touches.length === 2 )
+	{
+		const ratio = getTouchDistance( e.touches ) / touchState.startDistance
+		fullscreenScale.value = Math.min( 4, Math.max( 1, touchState.startScale * ratio ) )
+	} else if ( touchState.panning && e.touches.length === 1 )
+	{
+		const dx = e.touches[ 0 ].clientX - touchState.startX
+		const dy = e.touches[ 0 ].clientY - touchState.startY
+		fullscreenTranslate.x = touchState.panStartX + dx / fullscreenScale.value
+		fullscreenTranslate.y = touchState.panStartY + dy / fullscreenScale.value
+	}
+}
+
+function handleTouchEnd ( e: TouchEvent )
+{
+	if ( fullscreenScale.value === 1 && !touchState.pinching && e.changedTouches.length )
+	{
+		const dy = e.changedTouches[ 0 ].clientY - touchState.startY
+		const dx = e.changedTouches[ 0 ].clientX - touchState.startX
+		if ( Math.abs( dy ) > 100 && Math.abs( dy ) > Math.abs( dx ) )
+		{
+			closeFullscreen()
+		} else if ( Math.abs( dx ) > 80 && Math.abs( dx ) > Math.abs( dy ) )
+		{
+			dx < 0 ? nextFullscreenImage() : prevFullscreenImage()
+		}
+	}
+	touchState.pinching = false
+	touchState.panning = false
+	if ( fullscreenScale.value <= 1 ) resetFullscreenTransform()
+}
+
+const fullscreenImgStyle = computed( () => ( {
+	transform: `scale(${ fullscreenScale.value }) translate(${ fullscreenTranslate.x }px, ${ fullscreenTranslate.y }px)`,
+	transition: touchState.pinching || touchState.panning ? 'none' : 'transform 0.2s ease',
+	cursor: fullscreenScale.value > 1 ? 'grab' : 'default'
+} ) )
+
+const selectedColorId = ref<string | null>( null )
+
+function selectColor ( colorId: string )
+{
+	selectedColorId.value = colorId
+}
+
+function swatchStyle ( color: { hex?: string; name: string } )
+{
+	return { backgroundColor: color.hex ?? color.name }
+}
+
+const quantity = ref( 1 )
+
+function increment ()
+{
+	const stock = currentProduct.value?.availableStock ?? 0
+	if ( quantity.value >= stock )
+	{
+		Swal.fire( {
+			toast: true,
+			position: 'top-end',
+			icon: 'warning',
+			title: `Maximum stock reached, you can only buy ${ stock } items`,
+			timer: 3000,
+			showConfirmButton: false
+		} )
+		return
+	}
+	quantity.value += 1
+}
+
+function decrement ()
+{
+	if ( quantity.value > 1 ) quantity.value -= 1
+}
+
+const isWishlisted = ref( false )
+function toggleWishlist ()
+{
+	isWishlisted.value = !isWishlisted.value
+}
+
+const tabs = [ 'Description', 'Reviews (132)' ]
+const activeTab = ref( tabs[ 0 ] )
+
+const craftBullets = [
+	'100% Grade-A Mongolian cashmere',
+	'Italian silk lining, fully breathable',
+	'Horn buttons, sustainably sourced',
+	'Hidden interior pocket'
+]
+
+const addedToCart = ref( new Set<string>() )
+const isAdding = ref( false )
+
+async function addToCart ( id?: string )
+{
+	if ( !id ) return
+
+	if ( !authSession.user?.id )
+	{
+		Swal.fire( {
+			toast: true,
+			position: 'top-end',
+			icon: 'info',
+			title: 'Please log in to add items to your cart',
+			timer: 3000,
+			showConfirmButton: false
+		} )
+		return
+	}
+
+	try
+	{
 		addedToCart.value.add( id )
+		isAdding.value = true
+
 		const payload: AddToCartRequest = {
-			userId: authSession.user?.id,
+			userId: authSession.user.id,
 			productId: id,
 			quantity: 1
 		}
@@ -82,371 +334,506 @@ async function addToCart ( id: string )
 		const response = await AddToCartService.AddToCart( payload )
 		Swal.fire( {
 			toast: true,
-			position: "top-end",
-			icon: "success",
+			position: 'top-end',
+			icon: 'success',
 			title: response.message,
 			timer: 3000,
-			showConfirmButton: false,
+			showConfirmButton: false
 		} )
-		await cartStore.fetchCart( authSession.user?.id )
-		setTimeout( () =>
-		{
-			addedToCart.value.delete( id )
-		}, 1500 )
 
+		await cartStore.fetchCart( authSession.user.id )
+		setTimeout( () => addedToCart.value.delete( id ), 1500 )
 	} catch ( error: any )
 	{
 		Swal.fire( {
 			toast: true,
-			position: "top-end",
-			icon: "error",
+			position: 'top-end',
+			icon: 'error',
 			title: error.message,
 			timer: 3000,
-			showConfirmButton: false,
-		} );
+			showConfirmButton: false
+		} )
+	} finally
+	{
+		isAdding.value = false
 	}
 }
-const activeThumbnail = ref( 0 )
-const isWishlisted = ref( false )
-function toggleWishlist ()
+
+const isShareOpen = ref( false )
+const selectedProductForShare = ref<any>( null )
+const shareComment = ref( "" )
+const recentFriends = ref( [
+	{ id: 1, name: 'Chhŭn ChhŭnLy', avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&q=80' },
+	{ id: 2, name: 'Hun Seyha', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80' },
+	{ id: 3, name: 'Makara ィ', avatar: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=100&q=80' },
+	{ id: 4, name: 'វង្ស ស្រីនិច', avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=100&q=80' },
+	{ id: 5, name: 'Un Lucky', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80' },
+	{ id: 6, name: 'So Phors', avatar: 'https://images.unsplash.com/photo-1628157582853-a796fa650a6a?auto=format&fit=crop&w=100&q=80' }
+] )
+
+function openShareDialog ( product: any )
 {
-	isWishlisted.value = !isWishlisted.value
+	selectedProductForShare.value = product
+	isShareOpen.value = true
+	document.body.style.overflow = 'hidden'
 }
 
-const tabs = [ 'Detailed specs', 'Sustainability', 'Care instructions', 'Reviews (132)' ]
-const activeTab = ref( tabs[ 0 ] )
-
-const craftBullets = [
-	'100% Grade-A Mongolian cashmere',
-	'Italian silk lining, fully breathable',
-	'Horn buttons, sustainably sourced',
-	'Hidden interior pocket',
-]
-
-const quantity = ref( 1 )
-function increment ()
+function closeShareDialog ()
 {
-	if ( quantity.value >= productResponse.value[ activeThumbnail.value ].availableStock )
-	{
-
-		Swal.fire( {
-			toast: true,
-			position: "top-end",
-			icon: "warning",
-			title: `Maximum stock reached, You can only buy ${ productResponse.value[ activeThumbnail.value ].availableStock } items`,
-			timer: 3000,
-			showConfirmButton: false,
-		} );
-	} else
-	{
-		quantity.value += 1
-
-	}
-
-}
-function decrement ()
-{
-	if ( quantity.value > 1 ) quantity.value -= 1
+	isShareOpen.value = false
+	shareComment.value = ""
+	document.body.style.overflow = ''
 }
 
-const isAdding = ref( false )
-// async function addToCart ( id: string )
-// {
-// 	isAdding.value = true
-// 	await new Promise( ( resolve ) => setTimeout( resolve, 600 ) )
-// 	isAdding.value = false
-// }
-
-async function shareProduct ()
+function handleShareNow ()
 {
-	const product = productResponse.value[ activeThumbnail.value ]
-
-	if ( !product ) return
-
-	const shareData = {
-		title: product.name,
-		text: `${ product.name }\nPrice: $${ product.salePrice }`,
-		url: `${ import.meta.env.VITE_API_URL }/product/${ product.id }`
-	}
-
-	try
-	{
-		if ( Capacitor.isNativePlatform() )
-		{
-			// Android/iOS app
-			await Share.share( {
-				...shareData,
-				dialogTitle: 'Share Product'
-			} )
-		} else if ( navigator.share )
-		{
-			// Mobile browser
-			await navigator.share( shareData )
-		} else
-		{
-			// Desktop fallback
-			await navigator.clipboard.writeText( shareData.url )
-			Swal.fire( {
-				icon: 'success',
-				title: 'Link copied!',
-				toast: true,
-				timer: 2000,
-				position: 'top-end',
-				showConfirmButton: false
-			} )
-		}
-	} catch ( err )
-	{
-		console.log( 'Share cancelled', err )
-	}
+	Swal.fire( {
+		toast: true,
+		position: 'top-end',
+		icon: 'success',
+		title: 'Shared successfully!',
+		showConfirmButton: false,
+		timer: 2000
+	} )
+	closeShareDialog()
 }
+
+function copyLinkToClipboard ()
+{
+	const productUrl = window.location.origin + `/product-detail/${ selectedProductForShare.value?.id }`
+	navigator.clipboard.writeText( productUrl )
+	Swal.fire( {
+		toast: true,
+		position: 'top-end',
+		icon: 'success',
+		title: 'Link copied to clipboard!',
+		showConfirmButton: false,
+		timer: 2000
+	} )
+}
+
 function goToProductDetail ( id: string )
 {
-	router1.push( { name: 'product-detail', params: { id } } )
+	router.push( { name: 'product-detail', params: { id } } )
 }
-const formattedPrice = computed( () =>
-	new Intl.NumberFormat( 'en-US', { style: 'currency', currency: 'USD' } ).format( price )
-)
 </script>
 
 <template>
-	<!-- <div class="min-h-screen text-base-content"> -->
-	<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-		<div class="">
-			<div class="p-thumb images relative aspect-4/5 bg-neutral-200 rounded-lg overflow-hidden group"
-				@mousemove=" handleMouseMove " @mouseleave=" resetZoom ">
-				<img loading="lazy" :src=" activeImage === -1 ||
-					!productResponse[ 0 ]?.productImages?.length
-					? productResponse[ 0 ]?.thumbnail
-					: productResponse[ 0 ]?.productImages[ activeImage ]?.url
-					" class="absolute inset-0 h-full w-full object-cover" :style=" imgStyle " />
+	<div class="w-full h-full overflow-y-auto px-0 pt-0 pb-24 space-y-8 overscroll-contain no-scrollbar">
+		<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+			<div>
+				<div class="relative group">
+					<div ref="galleryContainerRef"
+						class="no-scrollbar flex overflow-x-auto snap-x snap-mandatory scroll-smooth rounded-lg aspect-square sm:aspect-4/5 w-full max-h-[70vh] sm:max-h-none bg-neutral-100"
+						@scroll=" handleGalleryScroll ">
+						<div v-for=" ( image, index ) in allImages " :key=" image.id ?? index "
+							class="relative w-full h-full shrink-0 snap-center cursor-zoom-in"
+							@click=" openFullscreen ">
+							<img loading="lazy" :src=" image.url "
+								class="absolute inset-0 h-full w-full object-cover" />
+						</div>
+					</div>
 
-				<span v-if=" productResponse[ 0 ]?.availableStock === 0 "
-					class="absolute top-1.5 left-1.5 bg-stone-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">
-					Sold out
-				</span>
-				<span v-else-if=" productResponse[ 0 ]?.availableStock > 0 && productResponse[ 0 ]?.salePrice "
-					class="absolute top-1.5 left-1.5 bg-blue-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">
-					Sale
-				</span>
-			</div>
-			<div class="flex gap-2 mt-4 overflow-x-auto pr-1">
-				<button @click="activeImage = -1" class="w-10 h-10 rounded-md overflow-hidden border-2"
-					:class=" activeImage === -1 ? 'border-primary' : 'border-transparent' ">
-					<img loading="lazy" :src=" productResponse[ 0 ]?.thumbnail " class="w-full h-full object-cover">
-				</button>
+					<span v-if=" currentProduct?.availableStock === 0 "
+						class="absolute top-1.5 left-1.5 bg-stone-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm z-10">
+						Sold out
+					</span>
+					<span v-else-if=" currentProduct?.availableStock > 0 && currentProduct?.salePrice "
+						class="absolute top-1.5 left-1.5 bg-blue-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm z-10">
+						Sale
+					</span>
 
-				<!-- Additional product images -->
-				<button v-for=" ( image, index ) in productResponse[ 0 ]?.productImages " :key=" image.id "
-					@click=" activeImage = index" class="w-10 h-10 rounded-md overflow-hidden border-2"
-					:class=" activeImage === index ? 'border-primary' : 'border-transparent' ">
-					<img loading="lazy" :src=" image.url " class="w-full h-full object-cover">
-				</button>
-			</div>
-		</div>
+					<button v-if=" allImages.length > 1 && activeImage > 0 " type="button" @click=" goPrevImage "
+						class="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-white/85 hover:bg-white items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition z-10">
+						‹
+					</button>
+					<button v-if=" allImages.length > 1 && activeImage < allImages.length - 1 " type="button"
+						@click=" goNextImage "
+						class="hidden sm:flex absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-white/85 hover:bg-white items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition z-10">
+						›
+					</button>
 
-		<div>
-			<h1 class="text-2xl font-semibold">{{ productResponse[ activeThumbnail ]?.name }}</h1>
-			<div class="flex items-center gap-2 mt-2">
-				<div class="rating rating-sm">
-					<input v-for=" n in 5 " :key=" n " type="radio" name="rating" class="mask mask-star-2 bg-amber-400"
-						:checked=" n <= Math.round( rating ) " disabled />
+					<div v-if=" allImages.length > 1 "
+						class="absolute bottom-1.5 left-1/2 -translate-x-1/2 flex gap-1 z-10">
+						<span v-for=" ( image, index ) in allImages " :key=" 'dot-' + index "
+							class="h-1.5 rounded-full transition-all bg-white"
+							:class=" index === activeImage ? 'w-4 opacity-100' : 'w-1.5 opacity-50' " />
+					</div>
+
+					<button type="button" @click.stop=" openFullscreen "
+						class="absolute bottom-1.5 right-1.5 h-7 w-7 rounded-full bg-white/90 flex items-center justify-center shadow-sm z-10"
+						aria-label="View fullscreen">
+						<svg class="h-4 w-4 text-stone-900" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+							stroke-width="2">
+							<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+						</svg>
+					</button>
 				</div>
-				<span class="text-xs text-neutral-500">{{ rating }} ({{ reviewCount }})</span>
-			</div>
-			<p class="text-2xl font-medium mt-4">${{ productResponse[ activeThumbnail ]?.salePrice }}</p>
-			<!-- Color -->
-			<div class="mt-6">
-				<p class="text-sm font-medium mb-2">Color: <span class="text-neutral-500">{{ selectedColor
-						}}</span></p>
-				<div class="flex gap-3">
-					<button v-for=" color in productResponse[ activeThumbnail ]?.colourDto " :key=" color.id "
-						:aria-label=" color.name " @click="selectedColor = color.name"
-						class="h-7 w-7 rounded-full border-2 transition"
-						:class=" selectedColor === color.name ? 'border-primary' : 'border-secondary' "
-						:style=" { backgroundColor: color.name } ">
+
+				<div class="flex gap-2 mt-4 overflow-x-auto pr-1 no-scrollbar">
+					<button v-for=" ( image, index ) in allImages " :key=" 'thumb-' + ( image.id ?? index ) "
+						@click=" scrollToImage( index )" class="w-10 h-10 rounded-md overflow-hidden border-2 shrink-0"
+						:class=" activeImage === index ? 'border-blue-700' : 'border-transparent' ">
+						<img loading="lazy" :src=" image.url " class="w-full h-full object-cover" />
 					</button>
 				</div>
 			</div>
 
-			<!-- Size -->
-			<!-- <div class="mt-6">
-					<div class="flex items-center justify-between mb-2">
-						<p class="text-sm font-medium">Select size</p>
-						<a href="#" class="text-xs link link-primary">Size guide</a>
-					</div>
-					<div class="flex gap-2">
-						<button v-for=" s in sizes " :key=" s " @click="selectedSize = s" class="btn btn-sm w-12"
-							:class=" selectedSize === s ? 'btn-primary' : 'btn-outline' ">
-							{{ s }}
-						</button>
-					</div>
-				</div> -->
-
-			<!-- Quantity + Add to cart -->
-			<div class="flex items-center gap-3 mt-6">
-				<div class="join">
-					<button class="btn btn-sm join-item" @click=" decrement " aria-label="Decrease quantity">-</button>
-					<span class="btn btn-sm join-item btn-disabled w-10 pointer-events-none">{{ quantity
-					}}</span>
-					<button class="btn btn-sm join-item" @click=" increment " aria-label="Increase quantity">+</button>
-				</div>
-				<button class="btn btn-primary flex-1" :class=" { loading: isAdding } "
-					@click.stop="addToCart( productResponse[ activeThumbnail ]?.id )">
-					{{ isAdding ? '' : 'Add to cart' }}
-				</button>
-			</div>
-
-			<!-- Wishlist + share -->
-			<div class="flex gap-3 mt-3">
-				<button class="btn btn-outline btn-sm flex-1" @click=" toggleWishlist ">
-					<svg class="h-4 w-4" :fill=" isWishlisted ? 'currentColor' : 'none' " viewBox="0 0 24 24"
-						stroke="currentColor" stroke-width="1.8">
-						<path
-							d="M12 21s-7.5-4.9-10-9.2C.4 8.6 1.7 5 5.2 4.2 7.6 3.7 9.8 4.8 12 7c2.2-2.2 4.4-3.3 6.8-2.8 3.5.8 4.8 4.4 3.2 7.6C19.5 16.1 12 21 12 21z" />
-					</svg>
-					{{ isWishlisted ? 'Wishlisted' : 'Wishlist' }}
-				</button>
-				<button class="btn btn-outline btn-sm flex-1" @click=" shareProduct ">
-					Share
-				</button>
-			</div>
-
-			<div class="text-xs text-neutral-500 mt-4 space-y-1 bg-gray-100">
-				<p class="text-sm text-neutral-500 leading-relaxed mt-3">{{
-					productResponse[ activeThumbnail ]?.description }}</p>
-			</div>
-		</div>
-	</div>
-
-	<!-- Tabs section -->
-	<div class="mt-16">
-		<div class="tabs tabs-bordered">
-			<a v-for=" tab in tabs " :key=" tab " class="tab" :class=" { 'tab-active font-medium': activeTab === tab } "
-				@click="activeTab = tab">
-				{{ tab }}
-			</a>
-		</div>
-
-		<div v-if=" activeTab === 'Detailed specs' " class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8 items-center">
+			<!-- Product Details Context Column -->
 			<div>
-				<h2 class="text-lg font-semibold mb-2">Mastering the elements</h2>
-				<p class="text-sm text-neutral-500 leading-relaxed mb-4">
+				<h1 class="text-2xl font-semibold text-stone-900">{{ currentProduct?.name }}</h1>
+
+				<div class="flex items-center gap-2 mt-2">
+					<div class="rating rating-sm">
+						<input v-for=" n in 5 " :key=" n " type="radio" name="rating"
+							class="mask mask-star-2 bg-amber-400" :checked=" n <= Math.round( rating ) " disabled />
+					</div>
+					<span class="text-xs text-neutral-500">{{ rating }} ({{ reviewCount }})</span>
+				</div>
+
+				<p class="text-2xl font-medium mt-4 text-stone-900">${{ currentProduct?.salePrice }}</p>
+
+				<div class="mt-6" v-if=" currentProduct?.colourDto?.length ">
+					<p class="text-sm font-medium mb-2 text-stone-800">
+						Color:
+						<span class="text-neutral-500">
+							{{ currentProduct.colourDto.find( c => c.id === selectedColorId )?.name ??
+								currentProduct.colourDto[ 0 ]?.name }}
+						</span>
+					</p>
+					<div class="flex gap-3">
+						<button v-for=" color in currentProduct.colourDto " :key=" color.id " :aria-label=" color.name "
+							@click=" selectColor( color.id )" class="h-7 w-7 rounded-full border-2 transition"
+							:class=" ( selectedColorId ?? currentProduct.colourDto[ 0 ]?.id ) === color.id ? 'border-blue-700 scale-110' : 'border-stone-200' "
+							:style=" swatchStyle( color ) " />
+					</div>
+				</div>
+
+				<div class="flex items-center gap-3 mt-6">
+					<div class="join">
+						<button class="btn btn-sm join-item border-stone-200 bg-white text-stone-800"
+							@click=" decrement ">-</button>
+						<span class="btn btn-sm join-item btn-disabled w-10 bg-stone-50 text-stone-800 font-semibold">{{
+							quantity }}</span>
+						<button class="btn btn-sm join-item border-stone-200 bg-white text-stone-800"
+							@click=" increment ">+</button>
+					</div>
+					<button
+						class="btn bg-blue-800 hover:bg-blue-990 border-none text-white flex-1 font-semibold uppercase text-xs"
+						:class=" { loading: isAdding } " :disabled=" isAdding || currentProduct?.availableStock === 0 "
+						@click.stop=" addToCart( currentProduct?.id )">
+						{{ isAdding ? '' : 'Add to cart' }}
+					</button>
+				</div>
+
+				<div class="flex gap-3 mt-3">
+					<button
+						class="btn btn-outline btn-sm border-stone-300 text-stone-700 hover:bg-stone-50 flex-1 text-xs"
+						@click=" toggleWishlist ">
+						<svg class="h-4 w-4" :fill=" isWishlisted ? 'currentColor' : 'none' " viewBox="0 0 24 24"
+							stroke="currentColor" stroke-width="1.8">
+							<path
+								d="M12 21s-7.5-4.9-10-9.2C.4 8.6 1.7 5 5.2 4.2 7.6 3.7 9.8 4.8 12 7c2.2-2.2 4.4-3.3 6.8-2.8 3.5.8 4.8 4.4 3.2 7.6C19.5 16.1 12 21 12 21z" />
+						</svg>
+						{{ isWishlisted ? 'Wishlisted' : 'Wishlist' }}
+					</button>
+					<button
+						class="btn btn-outline btn-sm border-stone-300 text-stone-700 hover:bg-stone-50 flex-1 text-xs"
+						@click=" openShareDialog( currentProduct )">Share</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- Tabs Description Matrix -->
+		<div class="mt-4">
+			<div class="tabs tabs-bordered border-stone-200">
+				<a v-for=" tab in tabs " :key=" tab " class="tab border-stone-300 text-stone-600 font-medium"
+					:class=" { 'tab-active text-blue-800 !border-blue-800': activeTab === tab } "
+					@click=" activeTab = tab">
+					{{ tab }}
+				</a>
+			</div>
+
+			<div v-if=" activeTab === 'Description' " class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4 items-center">
+				<p class="text-sm text-stone-500 leading-relaxed">{{ currentProduct?.description }}</p>
+				<div class="aspect-square bg-stone-100 rounded-lg overflow-hidden max-h-[350px]">
+					<img loading="lazy" :src=" currentProduct?.thumbnail " class="w-full h-full object-cover" />
+				</div>
+			</div>
+
+			<div v-else class="py-4 text-sm text-stone-500">
+				<h2 class="text-base font-bold text-stone-800 mb-2">Mastering the elements</h2>
+				<p class="text-sm text-stone-500 leading-relaxed mb-4">
 					The Aether Cashmere overcoat is engineered for the discerning traveler. Its unique weaving
-					technique provides natural wind resistance while maintaining the breathable properties of
-					100% pure wool fibers.
+					technique provides natural wind resistance while maintaining breathable properties.
 				</p>
 				<ul class="text-sm space-y-2">
 					<li v-for=" bullet in craftBullets " :key=" bullet " class="flex gap-2">
-						<span class="text-primary">•</span>
-						<span>{{ bullet }}</span>
+						<span class="text-blue-800 font-bold">•</span>
+						<span class="text-stone-600">{{ bullet }}</span>
 					</li>
 				</ul>
 			</div>
-			<div class="aspect-square bg-neutral-900 rounded-lg"></div>
 		</div>
 
-		<div v-else class="py-8 text-sm text-neutral-500">
-			Content for "{{ activeTab }}" goes here.
+		<div class="mt-0 pt-3 border-stone-200">
+			<h3 class="text-base font-bold text-stone-900 mb-4">Complete the look</h3>
+			<div v-if=" loadError "
+				class="mb-4 flex items-center justify-between rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+				<span>{{ loadError }}</span>
+				<button type="button" class="font-medium underline" @click=" loadProduct ">Retry</button>
+			</div>
+
+			<div v-if=" isLoading " class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+				<div v-for=" n in 4 " :key=" n " class="animate-pulse rounded border border-gray-200 bg-white p-2">
+					<div class="aspect-4/3 w-full rounded bg-stone-200" />
+					<div class="mt-2 h-3 w-1/2 rounded bg-stone-200" />
+					<div class="mt-2 h-4 w-3/4 rounded bg-stone-200" />
+				</div>
+			</div>
+
+			<div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+				<article v-for=" p in productResponse " :key=" p.id " @click=" goToProductDetail( p.id )"
+					class="bg-white rounded-lg shadow-sm p-2 border border-stone-200 text-xs cursor-pointer group flex flex-col justify-between">
+					<div class="flex flex-col h-full justify-between">
+						<div class="space-y-1.5 grow">
+							<div class="relative aspect-4/3 w-full rounded overflow-hidden bg-stone-50">
+								<img loading="lazy" :src=" p.thumbnail " :alt=" p.name "
+									class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+								<span v-if=" p.availableStock <= 0 "
+									class="absolute top-1.5 left-1.5 bg-stone-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">Sold
+									out</span>
+								<span v-else
+									class="absolute top-1.5 left-1.5 bg-blue-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">Sale</span>
+							</div>
+							<p class="text-[10px] font-semibold text-stone-400 uppercase truncate">{{ p.categoryName }}
+							</p>
+							<div class="flex items-start justify-between gap-2">
+								<p class="text-xs font-semibold text-stone-900 truncate flex-1">{{ p.name }}</p>
+								<span class="font-bold text-blue-800 shrink-0">${{ p.salePrice }}</span>
+							</div>
+						</div>
+
+						<div class="mt-2">
+							<button v-if=" p.isActive && p.availableStock > 0 " type="button"
+								@click.stop=" addToCart( p.id )"
+								class="w-full flex items-center justify-center gap-1 bg-[#2cbe24] text-white text-[10px] font-semibold uppercase px-2 py-1.5 rounded hover:bg-emerald-700 transition-colors"
+								:disabled=" addedToCart.has( p.id ) ">
+								<Check v-if=" addedToCart.has( p.id ) " :size=" 12 " />
+								<ShoppingCart v-else :size=" 12 " />
+								{{ addedToCart.has( p.id ) ? 'Added' : 'Add' }}
+							</button>
+							<button v-else type="button" disabled
+								class="w-full bg-stone-100 text-stone-400 text-[10px] font-semibold uppercase px-2 py-1.5 rounded cursor-not-allowed">Sold
+								out</button>
+						</div>
+					</div>
+				</article>
+			</div>
 		</div>
 	</div>
 
-	<!-- Complete the look -->
-	<div class="mt-16">
-		<div class="flex items-center justify-between mb-4">
-			<div>
-				<h2 class="text-lg font-semibold">Complete the look</h2>
-				<p class="text-sm text-neutral-500">Pieces that perfectly complement the Aether silhouette</p>
+	<!-- Bottom Sheet Share Panel Canvas Tray -->
+	<Teleport to="body">
+		<div v-if=" isShareOpen " class="fixed inset-0 z-[150] flex items-end justify-center">
+			<div class="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity" @click=" closeShareDialog ">
 			</div>
-			<div class="join">
-				<button class="btn btn-sm btn-outline join-item" aria-label="Previous">‹</button>
-				<button class="btn btn-sm btn-outline join-item" aria-label="Next">›</button>
-			</div>
-		</div>
-		<div v-if=" loadError "
-			class="mb-4 flex items-center justify-between rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-			<span>{{ loadError }}</span>
-			<button type="button" class="font-medium underline"
-				@click=" productStore.fetchProductByCategoryId( productResponse[ activeThumbnail ]?.categoryId )">Retry</button>
-		</div>
-		<div v-if=" isLoading " class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-			<div v-for=" n in 8 " :key=" n " class="animate-pulse rounded border border-gray-200 bg-white p-2">
-				<div class="aspect-4/3 w-full rounded bg-stone-200" />
-				<div class="mt-2 h-3 w-1/2 rounded bg-stone-200" />
-				<div class="mt-2 h-4 w-3/4 rounded bg-stone-200" />
-			</div>
-		</div>
-		<div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-			<article v-for=" p in productStore.productResponse " :key=" p.id " @click="goToProductDetail( p.id )"
-				class="bg-white rounded shadow p-2 border border-gray-200 text-xs cursor-pointer group">
-				<div class="flex flex-col h-full">
-					<div class="space-y-1 grow">
-						<div class="relative aspect-4/3 w-full rounded overflow-hidden bg-stone-100">
-							<img loading="lazy" :src=" p.thumbnail " :alt=" p.name "
-								class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105" />
-							<span v-if=" p.availableStock <= 0 "
-								class="absolute top-1.5 left-1.5 bg-stone-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">
-								Sold out
-							</span>
-							<span v-else
-								class="absolute top-1.5 left-1.5 bg-blue-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">
-								Sale
-							</span>
 
-							<!-- <button type="button"
-								:aria-label=" wishlisted.has( p.id ) ? 'Remove from wishlist' : 'Add to wishlist' "
-								:aria-pressed=" wishlisted.has( p.id ) "
-								class="absolute top-1.5 right-1.5 h-6 w-6 rounded-full bg-white/90 flex items-center justify-center shadow-sm hover:bg-white transition z-10">
-								<Heart :size=" 12 " :fill=" wishlisted.has( p.id ) ? 'currentColor' : 'none' "
-									class="text-stone-900" />
-							</button> -->
-						</div>
+			<div
+				class="relative w-full max-w-lg bg-[#f3f4f6] rounded-t-3xl px-4 pb-6 pt-3 shadow-xl transform transition-transform duration-300 z-10 max-h-[90vh] overflow-y-auto">
+				<div class="w-12 h-1 bg-stone-400 rounded-full mx-auto mb-4 cursor-pointer" @click=" closeShareDialog ">
+				</div>
 
-						<p class="text-[10px] font-semibold tracking-wide text-stone-500 uppercase truncate">
-							{{ p.categoryName }}
-						</p>
-						<div class="flex items-center justify-between gap-2">
-							<p class="text-sm font-semibold text-stone-900 truncate">{{ p.name }}</p>
-							<span class="font-semibold text-blue-800 shrink-0">${{ p.salePrice }}</span>
+				<div class="bg-white rounded-2xl p-3.5 shadow-xs border border-stone-200/50">
+					<div class="flex items-center gap-2.5 mb-2">
+						<img :src=" authSession.user.firstName " alt="User Avatar"
+							class="w-9 h-9 rounded-full object-cover" />
+						<div>
+							<h4 class="font-bold text-stone-900 text-[13px] leading-tight">{{ authSession.user.firstName
+								+
+								' ' + authSession.user.lastName }}</h4>
+							<div class="flex gap-1.5 mt-0.5">
+								<button type="button"
+									class="bg-stone-100 px-2 py-0.5 text-[10px] font-semibold text-stone-700 rounded flex items-center gap-1 border border-stone-200">
+									Feed <span class="text-[7px]">▼</span>
+								</button>
+								<button type="button"
+									class="bg-stone-100 px-2 py-0.5 text-[10px] font-semibold text-stone-700 rounded flex items-center gap-1 border border-stone-200">
+									🌐 Public <span class="text-[7px]">▼</span>
+								</button>
+							</div>
 						</div>
 					</div>
 
-					<div class="mt-1">
-						<button v-if=" p.isActive && p.availableStock > 0 " type="button"
-							@click.stop="addToCart( p.id )"
-							class="w-full flex items-center justify-center gap-1 bg-[#2cbe24] text-white text-[10px] font-semibold uppercase px-1 py-1 rounded hover:bg-emerald-700 transition-colors disabled:opacity-60"
-							:disabled=" addedToCart.has( p.id ) ">
-							<template v-if=" addedToCart.has( p.id ) ">
-								<Check :size=" 12 " /> Added
-							</template>
-							<template v-else>
-								<ShoppingCart :size=" 12 " /> Add to cart
-							</template>
-						</button>
-						<button v-else type="button" disabled
-							class="w-full flex items-center justify-center gap-1 bg-stone-200 text-stone-400 text-[10px] font-semibold uppercase px-1 py-1 rounded cursor-not-allowed">
-							Sold out
+					<textarea v-model=" shareComment " placeholder="Say something..."
+						class="w-full min-h-[50px] text-stone-800 placeholder-stone-400 text-xs resize-none outline-none border-none py-1 focus:ring-0"></textarea>
+					<div class="flex items-center justify-between mt-2 pt-2 border-t border-stone-100">
+						<div class="flex gap-3 text-stone-500">
+							<button type="button" class="hover:text-stone-900 transition text-base">😀</button>
+							<button type="button" class="hover:text-stone-900 transition">
+								<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+									stroke-width="2">
+									<path stroke-linecap="round" stroke-linejoin="round"
+										d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+								</svg>
+							</button>
+						</div>
+						<button @click=" handleShareNow " type="button"
+							class="bg-[#1877f2] hover:bg-blue-700 text-white font-bold text-xs px-4 py-1.5 rounded-xl transition shadow-xs">
+							Share now
 						</button>
 					</div>
 				</div>
-			</article>
+
+				<div class="my-5 overflow-x-auto hide-scrollbar flex gap-4.5 px-1">
+					<div v-for=" friend in recentFriends " :key=" friend.id "
+						class="flex flex-col items-center shrink-0 w-14 cursor-pointer group">
+						<div class="relative w-12 h-12 rounded-full overflow-hidden border border-stone-200 shadow-xs">
+							<img :src=" friend.avatar " :alt=" friend.name "
+								class="w-full h-full object-cover group-hover:scale-105 transition" />
+						</div>
+						<span class="text-[10px] text-stone-700 text-center truncate w-full mt-1.5 font-medium">{{
+							friend.name }}</span>
+					</div>
+				</div>
+
+				<div class="grid grid-cols-6 gap-2 text-center pt-2 border-t border-stone-300/40">
+					<button type="button" class="flex flex-col items-center justify-center cursor-pointer group">
+						<div
+							class="w-11 h-11 bg-white rounded-full flex items-center justify-center shadow-xs border border-stone-200 group-hover:bg-stone-50 transition">
+							<svg class="w-5 h-5 text-stone-800" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+								stroke-width="2.5">
+								<path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+							</svg>
+						</div>
+						<span class="text-[10px] text-stone-600 mt-1.5 font-medium truncate w-full">Your story</span>
+					</button>
+
+					<!-- Messenger Native Vector Target -->
+					<button type="button" class="flex flex-col items-center justify-center cursor-pointer group">
+						<div
+							class="w-11 h-11 bg-white rounded-full flex items-center justify-center shadow-xs border border-stone-200 group-hover:bg-stone-50 transition">
+							<svg class="w-5 h-5 text-blue-600 fill-current" viewBox="0 0 24 24">
+								<path
+									d="M12 2C6.477 2 2 6.145 2 11.26c0 2.914 1.46 5.517 3.737 7.213V22l3.352-1.843c.905.25 1.867.387 2.863.387 5.523 0 10-4.146 10-9.26C22 6.146 17.523 2 12 2zm1.186 11.884l-2.583-2.756-5.045 2.756 5.548-5.888 2.583 2.756 5.044-2.756-5.547 5.888z" />
+							</svg>
+						</div>
+						<span class="text-[10px] text-stone-600 mt-1.5 font-medium truncate w-full">Messenger</span>
+					</button>
+
+					<!-- Copy Clipboard Action Dynamic Button -->
+					<button @click=" copyLinkToClipboard " type="button"
+						class="flex flex-col items-center justify-center cursor-pointer group">
+						<div
+							class="w-11 h-11 bg-white rounded-full flex items-center justify-center shadow-xs border border-stone-200 group-hover:bg-stone-50 transition">
+							<svg class="w-5 h-5 text-stone-800" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+								stroke-width="2">
+								<path stroke-linecap="round" stroke-linejoin="round"
+									d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+							</svg>
+						</div>
+						<span class="text-[10px] text-stone-600 mt-1.5 font-medium truncate w-full">Copy link</span>
+					</button>
+
+					<!-- Group Hub Target -->
+					<button type="button" class="flex flex-col items-center justify-center cursor-pointer group">
+						<div
+							class="w-11 h-11 bg-white rounded-full flex items-center justify-center shadow-xs border border-stone-200 group-hover:bg-stone-50 transition">
+							<svg class="w-5 h-5 text-stone-800" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+								stroke-width="2">
+								<path stroke-linecap="round" stroke-linejoin="round"
+									d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+							</svg>
+						</div>
+						<span class="text-[10px] text-stone-600 mt-1.5 font-medium truncate w-full">Group</span>
+					</button>
+
+					<!-- High Contrast SMS Action Row Component -->
+					<button type="button" class="flex flex-col items-center justify-center cursor-pointer group">
+						<div
+							class="w-11 h-11 bg-[#1877f2] rounded-full flex items-center justify-center shadow-md group-hover:bg-blue-600 transition">
+							<svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+								stroke-width="2">
+								<path stroke-linecap="round" stroke-linejoin="round"
+									d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+							</svg>
+						</div>
+						<span class="text-[10px] text-stone-600 mt-1.5 font-medium truncate w-full">Text</span>
+					</button>
+
+					<!-- Page Dynamic Matrix Target -->
+					<button type="button" class="flex flex-col items-center justify-center cursor-pointer group">
+						<div
+							class="w-11 h-11 bg-white rounded-full flex items-center justify-center shadow-xs border border-stone-200 group-hover:bg-stone-50 transition">
+							<svg class="w-5 h-5 text-stone-800" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+								stroke-width="2">
+								<path stroke-linecap="round" stroke-linejoin="round"
+									d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+							</svg>
+						</div>
+						<span class="text-[10px] text-stone-600 mt-1.5 font-medium truncate w-full">Page</span>
+					</button>
+				</div>
+			</div>
 		</div>
-	</div>
-	<!-- </div> -->
+	</Teleport>
+
+	<!-- Fullscreen Lightbox Frame Container Overlay -->
+	<Teleport to="body">
+		<div v-if=" isFullscreenOpen " class="fixed inset-0 z-[200] bg-black/95 flex items-center justify-center"
+			@click.self=" closeFullscreen ">
+			<button type="button" @click=" closeFullscreen "
+				class="absolute top-4 right-4 z-10 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+				<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+					<path d="M18 6 6 18M6 6l12 12" />
+				</svg>
+			</button>
+			<span v-if=" fullscreenImages.length > 1 "
+				class="absolute top-4 left-4 z-10 text-white/80 text-sm font-mono">{{ fullscreenIndex + 1 }} / {{
+					fullscreenImages.length }}</span>
+
+			<button v-if=" fullscreenImages.length > 1 " type="button" @click.stop=" prevFullscreenImage "
+				class="absolute left-4 z-10 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+				<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+					<path d="m15 18-6-6 6-6" />
+				</svg>
+			</button>
+
+			<div class="max-w-full max-h-full overflow-hidden flex items-center justify-center select-none"
+				@wheel=" handleWheelZoom ">
+				<img :src=" fullscreenImages[ fullscreenIndex ] " alt="Fullscreen Product View"
+					:style=" fullscreenImgStyle "
+					class="max-w-full max-h-[90vh] object-contain origin-center transform-gpu"
+					@touchstart=" handleTouchStart " @touchmove=" handleTouchMove " @touchend=" handleTouchEnd "
+					@dblclick=" toggleDoubleTapZoom " />
+			</div>
+
+			<button v-if=" fullscreenImages.length > 1 " type="button" @click.stop=" nextFullscreenImage "
+				class="absolute right-4 z-10 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+				<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+					<path d="m9 5 6 6-6 6" />
+				</svg>
+			</button>
+		</div>
+	</Teleport>
 </template>
 
 <style scoped>
-.p-thumb {
-	overflow: hidden;
+.no-scrollbar::-webkit-scrollbar {
+	display: none;
 }
 
-.sp-pr-gallery__img {
-	background-size: cover;
-	background-position: center;
-	transition: transform 0.4s ease;
+.no-scrollbar {
+	-ms-overflow-style: none;
+	scrollbar-width: none;
 }
 
-.p-thumb:hover .sp-pr-gallery__img {
-	transform: scale(1.2);
+.hide-scrollbar::-webkit-scrollbar {
+	display: none;
+}
+
+.hide-scrollbar {
+	-ms-overflow-style: none;
+	scrollbar-width: none;
 }
 </style>

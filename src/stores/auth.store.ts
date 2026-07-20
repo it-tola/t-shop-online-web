@@ -100,7 +100,7 @@ export const useAuthStore = defineStore( "auth", {
         gender: 0,
         role: data.data.role as UserRole,
         isOtpVerified: true,
-        avatar: data.data.avatar
+        avatar: data.data.avatar,
       }
 
       this.phoneNumber = data.data.phoneNumber
