@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, nextTick, onBeforeUnmount } from 'vue'
-import { Trash, Truck, Bike, Lock, ShieldCheck } from 'lucide-vue-next'
+import { Trash, Truck, Bike, Lock, ShieldCheck, CircleOff } from 'lucide-vue-next'
 import image from "../assets/LogoStore.png"
 import { useRouter } from 'vue-router'
 import { useHead } from "@vueuse/head"
@@ -264,7 +264,7 @@ const goToCheckout = async () =>
 </script>
 
 <template>
-	<div class="mx-auto max-w-6xl py-6">
+	<div class="mx-auto max-w-6xl py-1">
 		<p v-if=" formError "
 			class="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
 			role="alert">
@@ -337,14 +337,11 @@ const goToCheckout = async () =>
 				</section>
 
 				<!-- Items -->
-				<section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+				<div v-if=" addToCartData.length === 0 " class="rounded-lg p-10 text-center text-sm text-slate-500">
+					<CircleOff /> Your bag is empty. No items for check out !!
+				</div>
+				<section v-else class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
 					<h2 class="mb-5 text-base font-semibold text-slate-900">Your items</h2>
-
-					<div v-if=" addToCartData.length === 0 "
-						class="rounded-lg bg-slate-50 p-10 text-center text-sm text-slate-500">
-						Your bag is empty.
-					</div>
-
 					<div class="space-y-4">
 						<div v-for=" item in addToCartData " :key=" item.id "
 							class="flex gap-4 items-start rounded-lg border border-slate-100 p-4">
@@ -385,7 +382,7 @@ const goToCheckout = async () =>
 
 					<div class="mt-5 flex items-center justify-end gap-3">
 						<button type="button" :disabled=" addToCartData.length === 0 " @click=" goToCheckout "
-							class="inline-flex items-center gap-2 rounded-lg bg-success px-5 py-2 text-sm font-semibold text-white hover:bg-success/80 disabled:cursor-not-allowed disabled:opacity-70">
+							class="inline-flex items-center gap-2 rounded-lg bg-green-500 px-5 py-2 text-sm font-semibold text-white hover:bg-green-400 disabled:cursor-not-allowed disabled:opacity-70">
 							<Lock class="h-4 w-4" />
 							Check out
 						</button>

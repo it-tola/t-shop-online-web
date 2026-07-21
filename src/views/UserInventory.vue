@@ -187,7 +187,7 @@ function goToProductDetail ( id: string )
 </script>
 
 <template>
-	<div class="mx-auto max-w-7xl lg:flex lg:gap-12 w-full h-full overflow-y-auto px-1 py-4">
+	<div class="mx-auto max-w-7xl lg:flex lg:gap-12 w-full h-full overflow-y-auto px-1 py-2">
 		<!-- Mobile filter toggle button -->
 		<div class="lg:hidden w-full mb-4 flex justify-start shrink-0">
 			<button type="button"

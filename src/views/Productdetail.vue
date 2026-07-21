@@ -1,18 +1,20 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch, nextTick, reactive } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick, reactive } from 'vue'
 import { storeToRefs } from 'pinia'
+import { Truck } from 'lucide-vue-next'
 import { useRoute, useRouter } from 'vue-router'
-import { Check, ShoppingCart } from 'lucide-vue-next'
-import { Share } from '@capacitor/share'
-import { Capacitor } from '@capacitor/core'
-import { useAuthStore } from '../stores/auth.store'
+import { Check, ShoppingCart, Store, MessageCircle, Heart } from 'lucide-vue-next'
+
 import Swal from 'sweetalert2'
 
+import { useAuthStore } from '../stores/auth.store'
 import { useProductStore } from '../stores/product.store'
 import { useCartStore } from '../stores/cartStore'
-import * as AddToCartService from '../services/addToCartService'
-import type { AddToCartRequest } from '../types/addToCart'
+
 import type { AuthSession } from '../types/auth'
+import type { AddToCartRequest } from '../types/addToCart'
+
+import * as AddToCartService from '../services/addToCartService'
 
 const route = useRoute()
 const router = useRouter()
@@ -416,10 +418,42 @@ function goToProductDetail ( id: string )
 {
 	router.push( { name: 'product-detail', params: { id } } )
 }
+const FLASH_SALE_DURATION = 21 * 3600 + 30 * 60 + 41 // 21:30:41
+const countdownSeconds = ref( FLASH_SALE_DURATION )
+let countdownTimer: number | undefined
+
+const countdownDisplay = computed( () =>
+{
+	const h = Math.floor( countdownSeconds.value / 3600 )
+	const m = Math.floor( ( countdownSeconds.value % 3600 ) / 60 )
+	const s = countdownSeconds.value % 60
+	const pad = ( n: number ) => String( n ).padStart( 2, '0' )
+	return `${ pad( h ) }:${ pad( m ) }:${ pad( s ) }`
+} )
+
+// notional discount % for display only — wire to a real "compare-at" price if you have one
+const discountPercent = computed( () => ( currentProduct.value?.salePrice ? 27 : null ) )
+
+onMounted( () =>
+{
+	countdownTimer = window.setInterval( () =>
+	{
+		if ( countdownSeconds.value > 0 ) countdownSeconds.value -= 1
+	}, 1000 )
+} )
+
+onBeforeUnmount( () =>
+{
+	if ( countdownTimer ) clearInterval( countdownTimer )
+} )
+const goBack = () =>
+{
+	router.push( '/inventory' )
+}
 </script>
 
 <template>
-	<div class="w-full h-full overflow-y-auto px-0 pt-0 pb-24 space-y-8 overscroll-contain no-scrollbar">
+	<div class="w-full h-full overflow-y-auto px-0 pt-0 pb-24 lg:pb-8 space-y-8 overscroll-contain no-scrollbar">
 		<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 			<div>
 				<div class="relative group">
@@ -441,6 +475,12 @@ function goToProductDetail ( id: string )
 					<span v-else-if=" currentProduct?.availableStock > 0 && currentProduct?.salePrice "
 						class="absolute top-1.5 left-1.5 bg-blue-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm z-10">
 						Sale
+					</span>
+
+					<!-- mobile-only "1/3" style counter, like the reference screenshot -->
+					<span v-if=" allImages.length > 1 "
+						class="lg:hidden absolute top-1.5 right-1.5 bg-black/50 text-white text-[10px] font-medium px-2 py-0.5 rounded-full z-10">
+						{{ activeImage + 1 }}/{{ allImages.length }}
 					</span>
 
 					<button v-if=" allImages.length > 1 && activeImage > 0 " type="button" @click=" goPrevImage "
@@ -478,12 +518,30 @@ function goToProductDetail ( id: string )
 					</button>
 				</div>
 			</div>
+			<div class="flex flex-col">
+				<div class="order-1 lg:hidden mt-0 rounded-xl overflow-hidden border border-green-600 shadow-sm">
+					<div class="bg-linear-to-r from-green-600 to-green-500 px-3 py-1 flex items-center justify-between">
+						<span class="text-white font-bold text-sm">New User Exclusive</span>
+						<span class="text-white text-xs font-bold">
+							Ends in <span class="font-mono font-bold">{{ countdownDisplay }}</span>
+						</span>
+					</div>
+					<div class="bg-red-50 px-3 py-3 flex items-center gap-2">
+						<span class="text-red-600 text-lg font-bold">$</span>
+						<span class="text-red-600 text-sm font-extrabold leading-none">{{ currentProduct?.salePrice
+						}}</span>
+						<span v-if=" discountPercent "
+							class="ml-1 text-[11px] font-semibold text-orange-600 bg-orange-100 px-1.5 py-0.5 rounded">
+							-{{ discountPercent }}%
+						</span>
+					</div>
+				</div>
+				<!-- <p class="order-2 lg:hidden mt-2 text-xs font-medium text-orange-600">$2.8 off over $3</p> -->
 
-			<!-- Product Details Context Column -->
-			<div>
-				<h1 class="text-2xl font-semibold text-stone-900">{{ currentProduct?.name }}</h1>
+				<h1 class="order-3 lg:order-1 mt-4 lg:mt-0 text-2xl font-semibold text-stone-900">{{
+					currentProduct?.name }}</h1>
 
-				<div class="flex items-center gap-2 mt-2">
+				<div class="order-4 lg:order-2 flex items-center gap-2 mt-2">
 					<div class="rating rating-sm">
 						<input v-for=" n in 5 " :key=" n " type="radio" name="rating"
 							class="mask mask-star-2 bg-amber-400" :checked=" n <= Math.round( rating ) " disabled />
@@ -491,9 +549,33 @@ function goToProductDetail ( id: string )
 					<span class="text-xs text-neutral-500">{{ rating }} ({{ reviewCount }})</span>
 				</div>
 
-				<p class="text-2xl font-medium mt-4 text-stone-900">${{ currentProduct?.salePrice }}</p>
+				<p class="hidden lg:block lg:order-3 text-2xl font-medium mt-4 text-stone-900">${{
+					currentProduct?.salePrice }}</p>
 
-				<div class="mt-6" v-if=" currentProduct?.colourDto?.length ">
+				<div class="order-5 lg:hidden mt-4 flex items-center gap-3 text-xs text-stone-500">
+					<span>2K+ sold</span>
+					<span class="text-stone-300">|</span>
+					<span>891 Added to cart</span>
+					<span class="text-stone-300">|</span>
+					<span>177 Repurchased</span>
+				</div>
+
+				<!-- MOBILE ONLY: shipping banners -->
+				<div
+					class="order-6 lg:hidden mt-3 rounded-md bg-amber-50 border border-amber-200 px-3 py-2 flex items-center gap-2">
+					<span class="text-base">
+						<Truck />
+					</span>
+					<span class="text-xs font-medium text-stone-700">Free shipping over $14 | Local returns</span>
+				</div>
+				<div class="order-6 lg:hidden mt-2 space-y-1">
+					<p class="text-xs font-medium text-orange-600">Up to $4 shipping discount for new user</p>
+					<p class="text-xs text-emerald-600">Shipping out today | 10-13 days after seller ships</p>
+					<p class="text-xs text-stone-500">Standard shipping worldwide</p>
+				</div>
+
+				<!-- Color swatches — same on both breakpoints -->
+				<div class="order-7 lg:order-4 mt-6" v-if=" currentProduct?.colourDto?.length ">
 					<p class="text-sm font-medium mb-2 text-stone-800">
 						Color:
 						<span class="text-neutral-500">
@@ -509,7 +591,8 @@ function goToProductDetail ( id: string )
 					</div>
 				</div>
 
-				<div class="flex items-center gap-3 mt-6">
+				<!-- Quantity + inline Add to cart — desktop shows the button, mobile relies on the sticky bar -->
+				<div class="order-8 lg:order-5 flex items-center gap-3 mt-6">
 					<div class="join">
 						<button class="btn btn-sm join-item border-stone-200 bg-white text-stone-800"
 							@click=" decrement ">-</button>
@@ -519,14 +602,15 @@ function goToProductDetail ( id: string )
 							@click=" increment ">+</button>
 					</div>
 					<button
-						class="btn bg-blue-800 hover:bg-blue-990 border-none text-white flex-1 font-semibold uppercase text-xs"
+						class="hidden lg:flex btn bg-blue-800 hover:bg-blue-990 border-none text-white flex-1 font-semibold uppercase text-xs"
 						:class=" { loading: isAdding } " :disabled=" isAdding || currentProduct?.availableStock === 0 "
 						@click.stop=" addToCart( currentProduct?.id )">
 						{{ isAdding ? '' : 'Add to cart' }}
 					</button>
 				</div>
 
-				<div class="flex gap-3 mt-3">
+				<!-- Wishlist / share — same on both breakpoints -->
+				<div class="order-9 lg:order-6 flex gap-3 mt-3">
 					<button
 						class="btn btn-outline btn-sm border-stone-300 text-stone-700 hover:bg-stone-50 flex-1 text-xs"
 						@click=" toggleWishlist ">
@@ -544,7 +628,7 @@ function goToProductDetail ( id: string )
 			</div>
 		</div>
 
-		<!-- Tabs Description Matrix -->
+		<!-- ============ Tabs — unchanged from your original ============ -->
 		<div class="mt-4">
 			<div class="tabs tabs-bordered border-stone-200">
 				<a v-for=" tab in tabs " :key=" tab " class="tab border-stone-300 text-stone-600 font-medium"
@@ -576,6 +660,7 @@ function goToProductDetail ( id: string )
 			</div>
 		</div>
 
+		<!-- ============ Recommendations — unchanged from your original ============ -->
 		<div class="mt-0 pt-3 border-stone-200">
 			<h3 class="text-base font-bold text-stone-900 mb-4">Complete the look</h3>
 			<div v-if=" loadError "
@@ -633,6 +718,38 @@ function goToProductDetail ( id: string )
 		</div>
 	</div>
 
+	<div
+		class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-stone-200 flex items-stretch h-16 shadow-[0_-2px_10px_rgba(0,0,0,0.06)]">
+		<button type="button" class="flex flex-col items-center justify-center w-14 gap-0.5 text-stone-600">
+			<Store :size=" 18 " />
+			<span class="text-[10px]">Store</span>
+		</button>
+		<button @click="router.push( '/chart' )" type="button"
+			class="flex flex-col items-center justify-center w-14 gap-0.5 text-stone-600">
+			<MessageCircle :size=" 18 " />
+			<span class="text-[10px]">Chat</span>
+		</button>
+		<button type="button" class="flex flex-col items-center justify-center w-14 gap-0.5 text-stone-600">
+			<Heart :size=" 18 " :fill=" isWishlisted ? 'currentColor' : 'none' "
+				:class=" isWishlisted ? 'text-red-600' : '' " />
+			<span class="text-[10px]">Wishlist</span>
+		</button>
+		<button type="button" @click=" addToCart( currentProduct?.id )"
+			class="flex flex-col items-center justify-center w-14 gap-0.5 text-stone-600 relative">
+			<ShoppingCart :size=" 18 " />
+			<span class="text-[10px]"> Cart</span>
+			<span v-if=" addedToCart.size "
+				class="absolute top-1.5 right-2.5 bg-red-600 text-[9px] rounded-full h-4 w-4 flex items-center justify-center">{{
+					addedToCart.size }}</span>
+		</button>
+		<button type="button" @click=" toggleWishlist "
+			class="flex-1 bg-green-600 hover:bg-green-700 text-white flex flex-col items-center justify-center gap-0"
+			:disabled=" isAdding || currentProduct?.availableStock === 0 ">
+			<span class="text-sm font-bold">{{ isAdding ? 'Adding…' : `From $${ currentProduct?.salePrice }` }}</span>
+			<span class="text-[10px] font-medium opacity-90">New Users Exclusive</span>
+		</button>
+	</div>
+
 	<!-- Bottom Sheet Share Panel Canvas Tray -->
 	<Teleport to="body">
 		<div v-if=" isShareOpen " class="fixed inset-0 z-[150] flex items-end justify-center">
@@ -650,8 +767,7 @@ function goToProductDetail ( id: string )
 							class="w-9 h-9 rounded-full object-cover" />
 						<div>
 							<h4 class="font-bold text-stone-900 text-[13px] leading-tight">{{ authSession.user.firstName
-								+
-								' ' + authSession.user.lastName }}</h4>
+								+ ' ' + authSession.user.lastName }}</h4>
 							<div class="flex gap-1.5 mt-0.5">
 								<button type="button"
 									class="bg-stone-100 px-2 py-0.5 text-[10px] font-semibold text-stone-700 rounded flex items-center gap-1 border border-stone-200">
@@ -709,7 +825,6 @@ function goToProductDetail ( id: string )
 						<span class="text-[10px] text-stone-600 mt-1.5 font-medium truncate w-full">Your story</span>
 					</button>
 
-					<!-- Messenger Native Vector Target -->
 					<button type="button" class="flex flex-col items-center justify-center cursor-pointer group">
 						<div
 							class="w-11 h-11 bg-white rounded-full flex items-center justify-center shadow-xs border border-stone-200 group-hover:bg-stone-50 transition">
@@ -721,7 +836,6 @@ function goToProductDetail ( id: string )
 						<span class="text-[10px] text-stone-600 mt-1.5 font-medium truncate w-full">Messenger</span>
 					</button>
 
-					<!-- Copy Clipboard Action Dynamic Button -->
 					<button @click=" copyLinkToClipboard " type="button"
 						class="flex flex-col items-center justify-center cursor-pointer group">
 						<div
@@ -735,7 +849,6 @@ function goToProductDetail ( id: string )
 						<span class="text-[10px] text-stone-600 mt-1.5 font-medium truncate w-full">Copy link</span>
 					</button>
 
-					<!-- Group Hub Target -->
 					<button type="button" class="flex flex-col items-center justify-center cursor-pointer group">
 						<div
 							class="w-11 h-11 bg-white rounded-full flex items-center justify-center shadow-xs border border-stone-200 group-hover:bg-stone-50 transition">
@@ -748,7 +861,6 @@ function goToProductDetail ( id: string )
 						<span class="text-[10px] text-stone-600 mt-1.5 font-medium truncate w-full">Group</span>
 					</button>
 
-					<!-- High Contrast SMS Action Row Component -->
 					<button type="button" class="flex flex-col items-center justify-center cursor-pointer group">
 						<div
 							class="w-11 h-11 bg-[#1877f2] rounded-full flex items-center justify-center shadow-md group-hover:bg-blue-600 transition">
@@ -761,7 +873,6 @@ function goToProductDetail ( id: string )
 						<span class="text-[10px] text-stone-600 mt-1.5 font-medium truncate w-full">Text</span>
 					</button>
 
-					<!-- Page Dynamic Matrix Target -->
 					<button type="button" class="flex flex-col items-center justify-center cursor-pointer group">
 						<div
 							class="w-11 h-11 bg-white rounded-full flex items-center justify-center shadow-xs border border-stone-200 group-hover:bg-stone-50 transition">

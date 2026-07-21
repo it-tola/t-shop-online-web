@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { ref, computed, provide, onMounted } from 'vue'
-import { Bell, Search, ShoppingCart } from 'lucide-vue-next'
+import { ArrowLeft, Share2, ShoppingCart, Bell, Search } from 'lucide-vue-next'
 import { storeToRefs } from 'pinia'
 import { useCartStore } from '../stores/cartStore.ts'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../stores/auth.store.ts'
 import { useI18n } from 'vue-i18n'
 import { useLanguageStore } from '../stores/language.store'
-import logo from "../assets/LogoStore.png"
+import { useProductStore } from '../stores/product.store.ts'
 
 const router = useRouter()
 const route = useRoute()
@@ -15,15 +15,17 @@ const searchQuery = ref( '' )
 const searchModal = ref<HTMLDialogElement | null>( null )
 const { t, locale } = useI18n()
 const languageStore = useLanguageStore()
+const productStore = useProductStore()
 
 const cartStore = useCartStore()
 const { count } = storeToRefs( cartStore )
 const authStore = useAuthStore()
+const { productResponse } = storeToRefs( productStore )
 
 // Viewport layout tracking reactive attributes
 const isViewportLocked = computed( () => !!route.meta.lockViewport )
 const isProductDetail = computed( () => !!route.meta.isProductDetail )
-
+// console.log( route.path )
 onMounted( async () =>
 {
 	const userId = authStore.user?.id
@@ -87,12 +89,25 @@ const navigateTo = ( nav: string ) =>
 {
 	router.push( nav )
 }
+const showBottomNav = computed( () =>
+{
+	return route.name !== 'product-detail' && route.name !== 'chart'
+} )
+const selectedProductForShare = ref<any>( null )
+const isShareOpen = ref( false )
+const currentProduct = computed( () => productResponse.value )
+function openShareDialog ( product: any )
+{
+	selectedProductForShare.value = product
+	isShareOpen.value = true
+	document.body.style.overflow = 'hidden'
+}
 </script>
 
 <template>
 	<div class="h-screen w-full bg-slate-50/50 flex flex-col font-sans subpixel-antialiased overflow-hidden">
 		<div class="fixed top-0 left-0 right-0 z-50 bg-[#32b624] px-4 py-3.5 md:px-8 shadow-md shadow-emerald-900/5">
-			<div class="max-w-7xl mx-auto flex items-center gap-4">
+			<div v-if=" showBottomNav " class="max-w-7xl mx-auto flex items-center gap-4">
 				<div
 					class="hidden lg:flex flex-1 items-center gap-2.5 max-w-[420px] bg-white/10 backdrop-blur-md rounded-xl px-4 py-2 transition-all">
 					<Search class="w-4 h-4 text-emerald-100 group-focus-within:text-slate-400 transition-colors" />
@@ -123,6 +138,29 @@ const navigateTo = ( nav: string ) =>
 					</button>
 				</div>
 			</div>
+			<div v-else class="max-w-7xl mx-auto flex items-center gap-4">
+				<button class="text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95"
+					@click=" router.back()">
+					<ArrowLeft class="w-6 h-6" />
+				</button>
+
+				<div class="flex items-center gap-4 ml-auto">
+					<button @click=" openShareDialog( currentProduct )"
+						class="text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95">
+						<Share2 class="w-6 h-6" />
+					</button>
+
+					<button
+						class="relative text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95"
+						@click="navigateTo( '/add-to-cart' )">
+						<ShoppingCart class="w-6 h-6" />
+						<span
+							class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center bg-rose-500 text-white text-[10px] rounded-full font-bold shadow-sm animate-pulse">
+							{{ count }}
+						</span>
+					</button>
+				</div>
+			</div>
 		</div>
 
 		<!-- Content Frame Matrix Container -->
@@ -144,7 +182,7 @@ const navigateTo = ( nav: string ) =>
 		</main>
 
 		<!-- Navigation Panel Dock -->
-		<nav
+		<nav v-if=" showBottomNav "
 			class="bg-white/75 backdrop-blur-xl flex py-2.5 fixed bottom-0 right-0 left-0 z-50 shadow-[0_-8px_30px_rgb(0,0,0,0.04)] justify-around items-end">
 			<button v-for=" nav in navItems " :key=" nav.id " @click="navigateTo( nav.path )" :class=" [
 				'flex-1 flex flex-col items-center justify-center transition-all duration-300 hover:cursor-pointer group relative',

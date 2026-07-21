@@ -164,7 +164,8 @@ const formattedPrice = new Intl.NumberFormat( 'en-US', {
           {{ new Date().toDateString() }}
         </span>
       </div>
-      <MessageBubble v-for=" m in messages " :key=" m.messageId " :support-message-response=" m " @reply=" handleReply " />
+      <MessageBubble v-for=" m in messages " :key=" m.messageId " :support-message-response=" m "
+        @reply=" handleReply " />
     </div>
 
     <!-- Pinned Typing Controller Deck Bar -->
