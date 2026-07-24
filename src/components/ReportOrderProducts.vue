@@ -18,6 +18,7 @@
 						<th>TotalAmount</th>
 						<th>Quantity</th>
 						<th>CustomerName</th>
+						<th>Action</th>
 					</tr>
 				</thead>
 				<tbody>

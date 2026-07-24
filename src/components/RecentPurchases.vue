@@ -46,12 +46,12 @@ const navigate = ( url: string ) =>
   <div class="card animate-slide-up shadow py-5 px-6 mt-6" style="animation-delay: 500ms">
     <div class="flex items-center justify-between mb-5">
       <h2 class="font-semibold text-slate-800 text-base">Recent Purchase</h2>
-      <button @click="navigate( '/categories' )"
+      <button @click="navigate( '/report-order-prodcut' )"
         class="text-xs text-brand-600 font-semibold hover:text-brand-700 transition-colors hover:cursor-pointer">View
         All</button>
     </div>
 
-    <div class="overflow-x-auto sticky h-45 hidden sm:block">
+    <div class="overflow-x-auto sticky h-50 hidden sm:block">
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b border-slate-100">

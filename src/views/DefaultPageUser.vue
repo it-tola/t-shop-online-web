@@ -49,7 +49,7 @@ const activeNav = computed( () =>
 	if ( route.path.startsWith( '/inventory' ) ) return 'home'
 	if ( route.path.startsWith( '/orders' ) ) return 'orders'
 	if ( route.path.startsWith( '/prices' ) ) return 'prices'
-	if ( route.path.startsWith( '/user-suppliers' ) ) return 'shipping'
+	if ( route.path.startsWith( '/ai' ) ) return 'Ai'
 	if ( route.path.startsWith( '/profile' ) ) return 'me'
 	return 'home'
 } )
@@ -81,7 +81,7 @@ const navItems = computed( () => [
   `,
 		path: '/prices'
 	},
-	{ id: 'shipping', label: t( 'nav.shipping' ), icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 5v3h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`, path: '/user-suppliers' },
+	{ id: 'ai', label: t( 'nav.ai' ), icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 5v3h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`, path: '/ai' },
 	{ id: 'me', label: t( 'nav.me' ), icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`, path: '/profile' },
 ] )
 
@@ -91,7 +91,7 @@ const navigateTo = ( nav: string ) =>
 }
 const showBottomNav = computed( () =>
 {
-	return route.name !== 'product-detail' && route.name !== 'chart'
+	return route.name !== 'product-detail' && route.name !== 'chart' && route.name !=='ai'
 } )
 const selectedProductForShare = ref<any>( null )
 const isShareOpen = ref( false )

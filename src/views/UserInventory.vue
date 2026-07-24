@@ -189,13 +189,13 @@ function goToProductDetail ( id: string )
 <template>
 	<div class="mx-auto max-w-7xl lg:flex lg:gap-12 w-full h-full overflow-y-auto px-1 py-2">
 		<!-- Mobile filter toggle button -->
-		<div class="lg:hidden w-full mb-4 flex justify-start shrink-0">
+		<!-- <div class="lg:hidden w-full mb-4 flex justify-start shrink-0">
 			<button type="button"
 				class="flex items-center gap-2 rounded-md border border-stone-300 bg-white px-4 py-2.5 text-sm font-medium text-stone-700 active:bg-stone-50"
 				@click="filtersOpen = true">
 				<SlidersHorizontal :size=" 16 " /> Filters
 			</button>
-		</div>
+		</div> -->
 
 		<!-- Sidebar Filter Deck Wrapper -->
 		<aside class="w-full lg:w-64 shrink-0 bg-white space-y-8" :class=" filtersOpen

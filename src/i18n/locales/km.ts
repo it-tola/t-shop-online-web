@@ -4,7 +4,7 @@ export default {
     home: "ទំព័រដើម",
     orders: 'បញ្ជាទិញ',
     prices: 'តម្លៃ',
-    shipping: 'ដឹកជញ្ជូន',
+    ai: 'AI',
     me: 'ខ្ញុំ',
   },
 

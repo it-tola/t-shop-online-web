@@ -4,6 +4,7 @@ import type { AddToCartResponse } from './types/addToCart.ts'
 import * as AddToCartService from "./services/addToCartService.js"
 import { useRouter, useRoute } from 'vue-router'
 import Logo from "../src/assets/LogoStore.png"
+import SplashScreen from './utils/SplashScreen.vue'
 import { Menu, X, ChartColumnIncreasing, ListCheck, Logs, Tag, LayoutGrid, Package, DollarSign, TrendingUp, Bell, Settings, User, Users, Search, ScanBarcode } from 'lucide-vue-next'
 import UserDropdown from "./composables/UserDropDown.vue"
 import type { UserStatus } from "@/types/UserDropDown.ts"
@@ -14,63 +15,59 @@ import { Toast } from "@capacitor/toast"
 const authSession = useAuthStore()
 const route = useRoute()
 const router = useRouter()
-const isSidebarOpen = ref( false )
-const openMenu = ref( null )
-const addToCartResponse = ref<AddToCartResponse[]>( [] );
-const count = ref( 0 )
-onMounted( async () =>
-{
+const isSidebarOpen = ref(false)
+const openMenu = ref(null)
+const addToCartResponse = ref<AddToCartResponse[]>([]);
+const count = ref(0)
+const loading = ref(true)
+
+onMounted(() => {
+  setTimeout(() => {
+    loading.value = false
+  }, 1500)
+})
+onMounted(async () => {
   const userId = authSession.user?.id
-  if ( !userId )
-  {
-    console.warn( "No userId yet — skipping cart fetch" )
+  if (!userId) {
+    console.warn("No userId yet — skipping cart fetch")
     return
   }
-  const response = await AddToCartService.retrievedData( userId );
+  const response = await AddToCartService.retrievedData(userId);
   addToCartResponse.value = response.data;
   count.value = response.data.length;
-
-} );
+});
 
 let lastBackPress = 0
 let listener: any
 
-onMounted( async () =>
-{
-  listener = await CapacitorApp.addListener( "backButton", async () =>
-  {
-    // Go back if not on the home page
-    if ( route.path !== "/" )
-    {
+onMounted(async () => {
+  listener = await CapacitorApp.addListener("backButton", async () => {
+    if (route.path !== "/") {
       router.back()
       return
     }
 
     const now = Date.now()
 
-    if ( now - lastBackPress < 2000 )
-    {
+    if (now - lastBackPress < 2000) {
       await CapacitorApp.exitApp()
-    } else
-    {
+    } else {
       lastBackPress = now
 
-      await Toast.show( {
+      await Toast.show({
         text: "Press back again to exit",
         duration: "short",
-      } )
+      })
     }
-  } )
-} )
+  })
+})
 
-onUnmounted( async () =>
-{
+onUnmounted(async () => {
   await listener?.remove()
-} )
+})
 
 
-const toggleMenu = ( label: any ) =>
-{
+const toggleMenu = (label: any) => {
   openMenu.value =
     openMenu.value === label
       ? null
@@ -116,30 +113,30 @@ const navItems = [
   { icon: Logs, label: 'រដ្ឋបាលប្រព័ន្ធ', route: '/audit' }
 
 ]
-const status = ref<UserStatus>( "online" )
+const status = ref<UserStatus>("online")
 
-function handleStatusChange ( newStatus: string )
-{
+function handleStatusChange(newStatus: string) {
   status.value = newStatus as UserStatus
 }
 </script>
 
 <template>
-  <div v-if=" route.meta.hideLayout " class="flex h-screen font-sans overflow-hidden">
+  <SplashScreen v-if="loading" />
+  <div v-else-if="route.meta.hideLayout" class="flex h-screen font-sans overflow-hidden">
     <router-view />
   </div>
 
   <div v-else class="flex h-screen font-sans overflow-hidden">
-    <div v-if=" isSidebarOpen " @click="isSidebarOpen = false"
+    <div v-if="isSidebarOpen" @click="isSidebarOpen = false"
       class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 md:hidden transition-opacity duration-300"></div>
 
     <aside
       class="fixed inset-y-0 left-0 z-50 w-60 bg-[#14A44D] text-success-content flex flex-col shrink-0 transition-transform duration-300 md:static md:translate-x-0"
-      :class=" isSidebarOpen ? 'translate-x-0' : '-translate-x-full' ">
+      :class="isSidebarOpen ? 'translate-x-0' : '-translate-x-full'">
       <div class="px-2 py-2 flex items-center justify-between">
         <router-link to="/dashboard" class="flex items-center gap-3 px-4 py-2 border-white/10 hover:cursor-pointer">
           <div class="w-12 h-12 shrink-0 rounded-full overflow-hidden object-cover">
-            <img loading="lazy" :src=" Logo " alt="Logo Store" style="width: 50px; height: 50px; object-fit: cover;">
+            <img loading="lazy" :src="Logo" alt="Logo Store" style="width: 50px; height: 50px; object-fit: cover;">
           </div>
           <div class="overflow-hidden transition-all duration-300">
             <h3 class="text-md truncate font-bold leading-tight animated-heading">
@@ -155,13 +152,13 @@ function handleStatusChange ( newStatus: string )
       </div>
 
       <nav class="flex-1 py-4 px-3 space-y-1 mt-2">
-        <template v-for=" item in navItems " :key=" item.label ">
+        <template v-for="item in navItems" :key="item.label">
           <!-- Normal menu -->
-          <router-link v-if=" !item.children " :to=" item.route "
-            class="flex items-center gap-3 px-3 py-2 rounded-xl text-base transition" :class=" route.path === item.route
+          <router-link v-if="!item.children" :to="item.route"
+            class="flex items-center gap-3 px-3 py-2 rounded-xl text-base transition" :class="route.path === item.route
               ? 'bg-gray-50 text-[#14A44D] font-medium'
-              : 'text-neutral-50 hover:bg-[#0f8a3f] hover:text-neutral-50' ">
-            <component :is=" item.icon " class="w-4 h-4 shrink-0" />
+              : 'text-neutral-50 hover:bg-[#0f8a3f] hover:text-neutral-50'">
+            <component :is="item.icon" class="w-4 h-4 shrink-0" />
 
             <span class="truncate">
               {{ item.label }}
@@ -169,26 +166,25 @@ function handleStatusChange ( newStatus: string )
           </router-link>
           <!-- Parent menu -->
           <div v-else>
-            <button @click="toggleMenu( item.label )"
+            <button @click="toggleMenu(item.label)"
               class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-base text-neutral-50 transition">
               <span class="flex items-center gap-3">
-                <component :is=" item.icon " class="w-4 h-4 text-neutral-50" />
+                <component :is="item.icon" class="w-4 h-4 text-neutral-50" />
                 {{ item.label }}
               </span>
-              <svg class="w-4 h-4 transition-transform duration-200"
-                :class=" openMenu === item.label ? 'rotate-90' : '' " fill="none" stroke="currentColor"
-                viewBox="0 0 24 24">
+              <svg class="w-4 h-4 transition-transform duration-200" :class="openMenu === item.label ? 'rotate-90' : ''"
+                fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
               </svg>
             </button>
             <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1"
               enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-150"
               leave-from-class="opacity-100" leave-to-class="opacity-0">
-              <div v-if=" openMenu === item.label " class="ml-6 mt-1 space-y-1 border-l border-slate-200 pl-3">
-                <router-link v-for=" child in item.children " :key=" child.route " :to=" child.route "
-                  class="block px-3 py-2 rounded-lg text-sm transition truncate" :class=" route.path === child.route
+              <div v-if="openMenu === item.label" class="ml-6 mt-1 space-y-1 border-l border-slate-200 pl-3">
+                <router-link v-for="child in item.children" :key="child.route" :to="child.route"
+                  class="block px-3 py-2 rounded-lg text-sm transition truncate" :class="route.path === child.route
                     ? 'bg-gray-50 text-green-600 font-medium'
-                    : 'text-white hover:bg-[#0f8a3f] hover:text-white' ">
+                    : 'text-white hover:bg-[#0f8a3f] hover:text-white'">
                   {{ child.label }}
                 </router-link>
               </div>
@@ -228,12 +224,12 @@ function handleStatusChange ( newStatus: string )
         <button class="text-slate-400 hover:text-slate-600 transition-colors cursor-pointer">
           <Settings class="w-5 h-5" />
         </button>
-        <UserDropdown :user=" {
+        <UserDropdown :user="{
           name: 'Ayman Echakar',
           username: '@aymanch-03',
           avatar: Logo,
           status,
-        } " :selected-status=" status " promo-discount="20% off" @status-change=" handleStatusChange " />
+        }" :selected-status="status" promo-discount="20% off" @status-change="handleStatusChange" />
       </header>
 
       <main class="flex-1 overflow-y-auto px-0 md:px-4 lg:px-0 py-6 space-y-6 animate-fade-in">

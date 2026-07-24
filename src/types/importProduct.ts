@@ -14,7 +14,7 @@ export interface ImportProductResponse
 	supplierId: UUID;
 	supplierName: string;
 	supplierGender: number;
-	stockQunatity: number;
+	stockQuantity: number;
 	importPrice: number;
 	productId: UUID;
 	productName: string;
@@ -26,8 +26,8 @@ export interface ImportProductResponse
 
 export interface FormImportProductErrors
 {
-	stockQunatity: number;
-	importPrice: number;
-	supplierId: UUID;
-	productId: UUID;
+	stockQuantity: string;
+	importPrice: string;
+	supplierId: string;
+	productId: string;
 }
