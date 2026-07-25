@@ -1,10 +1,18 @@
-import { api } from "./api";
-import type { IAiChatMessageRequest, IAiChatMessageResponse } from "../types/AiChat";
-import type { SingleResponse } from "../types/auth";
+// services/AiChat.ts
+import { api } from "./api"
+import type { IAiChatMessageRequest, IAiChatMessageResponse, ChatMessageDto } from "../types/AiChat"
 
-export async function sendMeesageToAiChat(iAiMessageRequest:IAiChatMessageRequest):Promise<SingleResponse<IAiChatMessageResponse>>{
-    return  await api<SingleResponse<IAiChatMessageResponse>>("/chat/ai",{
-        method:"POST",
-        body:JSON.stringify(iAiMessageRequest)
-    });
+export async function sendMeesageToAiChat(
+    iAiMessageRequest: IAiChatMessageRequest
+): Promise<IAiChatMessageResponse> {
+    return await api<IAiChatMessageResponse>("/chat/ai", {
+        method: "POST",
+        body: JSON.stringify(iAiMessageRequest)
+    })
+}
+
+export async function getAiChatMessages(sessionId: string): Promise<ChatMessageDto[]> {
+    return await api<ChatMessageDto[]>(`/chat/session/${sessionId}`, {
+        method: "GET"
+    })
 }
