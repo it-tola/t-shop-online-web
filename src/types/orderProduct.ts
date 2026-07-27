@@ -57,3 +57,17 @@ export interface ReportOrderProduct
 	username: string;
 	orderDate: Date;
 }
+
+export type OrderStatus =
+	|"PENDING"|
+	"PAID"|
+	"PROCESSING"|
+	"SHIPPING"|
+	"DELIVERED"|
+	"CANCELLED"|
+	"REFUNDED";
+
+
+export interface UpdateOrderStatusRequest {
+	orderStatus: OrderStatus;
+}

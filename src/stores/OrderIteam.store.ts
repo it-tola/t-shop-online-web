@@ -1,6 +1,6 @@
 import { createOrder, reportOrderProduct, updateStatusOrder } from "../services/orderItemService";
 import { defineStore } from "pinia";
-import type { CreateOrderRequest, OrderResponse, ReportOrderProduct } from "../types/orderProduct";
+import type { CreateOrderRequest, OrderResponse, ReportOrderProduct, UpdateOrderStatusRequest } from "../types/orderProduct";
 import { error } from "console";
 
 export const useOrderIteamStore = defineStore("orderIteam", {
@@ -36,13 +36,16 @@ export const useOrderIteamStore = defineStore("orderIteam", {
 
 			}
 		},
-		async handleUpdateStatusOrderProduct(id: string, orderResponse: OrderResponse) {
-			try {
-				return await updateStatusOrder(id, orderResponse);
-			} catch (error) {
-				console.error(error);
-				throw error;
-			}
-		}
+		async handleUpdateStatusOrderProduct(
+    id: string,
+    request: UpdateOrderStatusRequest
+) {
+    try {
+        return await updateStatusOrder(id, request);
+    } catch (error) {
+        console.error(error);
+        throw error;
+    }
+}
 	},
 });
