@@ -112,6 +112,8 @@
 						<th>Supplier Gender</th>
 						<th>Supplier Name</th>
 						<th>Supplier PhoneNumber</th>
+						<th>Import Price</th>
+						<th>Stock Quantity</th>
 						<th>Status</th>
 						<th>Created At</th>
 						<th>Updated At</th>
@@ -124,17 +126,19 @@
 							<CoreSpinLoader />
 						</td>
 					</tr>
-					<tr v-else-if="data.length === 0">
+					<tr v-else-if="!data || data.length === 0">
 						<td colspan="9" class="text-center py-8 text-base-content/50">
 							No data available
 						</td>
 					</tr>
 					<tr v-else v-for="(item, index) in data" :key="item.id ?? index">
-						<td>{{ index + 1 }}</td>
+						<td>{{ (currentPage - 1) * pageSize + index + 1 }}</td>
 						<td>{{ item.productName }}</td>
 						<td>{{ item.supplierGender == 0 ? "FEMALE" : "MALE" }}</td>
 						<td>{{ item.supplierName }}</td>
 						<td>{{ item.supplierPhoneNumber }}</td>
+						<td> ${{ item.importPrice }}</td>
+						<td>{{ item.stockQuantity }}</td>
 						<td>
 							<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
 								:class="{ 'bg-green-100 text-green-800': item.isActive, 'bg-red-100 text-red-800': !item.isActive }">
@@ -166,6 +170,9 @@
 
 		<!-- Mobile responsive -->
 		<div class="sm:hidden p-1 mt-5">
+			<div v-if="isLoading" class="col-span-2">
+				<AnimatedLoadingSkeleton />
+			</div>
 			<div class="grid grid-cols-2 gap-2">
 				<div v-for="(item, index) in data" :key="item.id ?? index"
 					class="bg-white rounded shadow p-2 border border-gray-200 text-xs">
@@ -203,6 +210,35 @@
 				</div>
 			</div>
 		</div>
+
+		<!-- Pagination -->
+		<div class="flex items-center justify-between px-5 py-3.5 border-t border-slate-100">
+			<p class="text-xs text-slate-400">
+				បង្ហាញ {{ data.length }} ផលិតផល ក្នុង {{ totalElements }} សរុប
+			</p>
+			<div class="flex items-center gap-1">
+				<button
+					class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+					:disabled="currentPage === 1 || isLoading" @click="goToPage(currentPage - 1)">
+					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+					</svg>
+				</button>
+				<button v-for="page in totalPages" :key="page" @click="goToPage(page)" :disabled="isLoading" :class="[
+					'w-8 h-8 rounded-lg text-sm font-medium transition-colors',
+					currentPage === page
+						? 'bg-teal-600 text-white'
+						: 'text-slate-500 hover:bg-slate-100'
+				]">{{ page }}</button>
+				<button
+					class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+					:disabled="currentPage === totalPages || isLoading" @click="goToPage(currentPage + 1)">
+					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+					</svg>
+				</button>
+			</div>
+		</div>
 	</div>
 </template>
 
@@ -213,6 +249,7 @@ import type { ImportProductRequest, ImportProductResponse, FormImportProductErro
 import { create, deletedImportProduct, updateImportProduct } from '../services/importProductService.ts';
 import type { ProductResponse } from '@/types/Product.ts';
 import Swal from 'sweetalert2';
+import AnimatedLoadingSkeleton from '../utils/AnimatedLoadingSkeleton.vue';
 import CoreSpinLoader from "../utils/CoreSpinLoader.vue"
 import * as SupplierService from '../services/supplierService.ts'
 import type { SingleResponse } from '@/types/auth.ts';
@@ -230,36 +267,48 @@ const productResponse = ref<ProductResponse[]>([]);
 const supplierResponse = ref<SingleResponse<SupplierReponse[]> | null>(null);
 const editingId = ref<string | null>(null)
 
+const currentPage = ref(1)
+const pageSize = ref(10)
+const totalPages = ref(1)
+const totalElements = ref(0)
+
 // guard against setting state after the component has unmounted
 const isMounted = ref(true)
 onUnmounted(() => {
 	isMounted.value = false
 })
 
-const stats = computed<StatCardType[]>(() => [
-	{
-		label: 'Total Import Product',
-		value: importProductResponse.importProductResponse.length,
-		prefix: DollarSign, change: 15,
-		icon: CircleDollarSign,
-		trend: 'up'
-	},
-	{
-		label: 'Import Product Active',
-		value: importProductResponse.importProductResponse.filter(item => item.isActive).length,
-		prefix: DollarSign,
-		change: 12,
-		icon: CircleDollarSign,
-		trend: 'up'
-	},
-	{
-		label: 'Import Product Inactive',
-		value: importProductResponse.importProductResponse.filter(item => !item.isActive).length, 
-		change: -10,
-		icon: Users,
-		trend: 'down'
-	},
-])
+const stats = computed<StatCardType[]>(() => {
+	// Fall back to [] in case the store hasn't loaded / failed to load yet.
+	const list = importProductResponse.importProductResponse ?? []
+
+	return [
+		{
+			label: 'Total Import Product',
+			// Use totalElements (server-side total) rather than list.length,
+			// since `data`/`list` only ever holds the CURRENT page's rows.
+			value: totalElements.value,
+			prefix: DollarSign, change: 15,
+			icon: CircleDollarSign,
+			trend: 'up'
+		},
+		{
+			label: 'Import Product Active',
+			value: list.filter((item: ImportProductResponse) => item.isActive).length,
+			prefix: DollarSign,
+			change: 12,
+			icon: CircleDollarSign,
+			trend: 'up'
+		},
+		{
+			label: 'Import Product Inactive',
+			value: list.filter((item: ImportProductResponse) => !item.isActive).length,
+			change: -10,
+			icon: Users,
+			trend: 'down'
+		},
+	]
+})
 
 const initialForm = (): ImportProductRequest => ({
 	supplierId: '',
@@ -345,6 +394,10 @@ const removeItem = async (id: string) => {
 			timer: 3000,
 			showConfirmButton: false,
 		})
+		if (data.value.length === 1 && currentPage.value > 1) {
+			currentPage.value -= 1
+		}
+
 		await getAllImportProduct()
 	} catch (error: any) {
 		console.error(error);
@@ -405,17 +458,49 @@ const handleSubmit = async () => {
 		isActiveForm.value = false
 	} catch (error: any) {
 		fireError(error.message)
-		// intentionally NOT calling resetForm() here — keep the user's input after a failed submit
 	}
 }
 
 const getAllImportProduct = async () => {
 	isLoading.value = true
 	try {
-		await importProductResponse.handleGetAllImportProductresponse();
+		await importProductResponse.handleGetAllImportProductresponse(
+			currentPage.value - 1, 
+			pageSize.value
+		)
 		if (!isMounted.value) return
-		data.value = importProductResponse.importProductResponse
-		const count = importProductResponse.importProductResponse.length
+
+		const raw: any = importProductResponse.importProductResponse
+		if (Array.isArray(raw)) {
+			data.value = raw
+			// No pagination metadata available in this shape — fall back to
+			// treating everything as a single page.
+			totalPages.value = 1
+			totalElements.value = raw.length
+		} else {
+			data.value = raw?.content ?? []
+			totalPages.value = raw?.totalPage ?? 1
+			totalElements.value = raw?.totalElements ?? data.value.length
+			// Keep currentPage in sync with what the server actually returned,
+			// in case it clamps an out-of-range page.
+			if (typeof raw?.number === 'number') {
+				currentPage.value = raw.number + 1
+			}
+		}
+
+		// Guard against being stuck on a page that no longer exists
+		// (e.g. after deleting the last item on the last page).
+		if (currentPage.value > totalPages.value) {
+			currentPage.value = Math.max(1, totalPages.value)
+		}
+	} catch (error: any) {
+		console.error(error)
+		if (isMounted.value) {
+			data.value = []
+			totalPages.value = 1
+			totalElements.value = 0
+			fireError(error?.message ?? 'Failed to load import products.')
+		}
 	} finally {
 		setTimeout(() => {
 			if (isMounted.value) {
@@ -425,11 +510,17 @@ const getAllImportProduct = async () => {
 	}
 }
 
+function goToPage(page: number) {
+	if (page < 1 || page > totalPages.value || page === currentPage.value || isLoading.value) return
+	currentPage.value = page
+	getAllImportProduct()
+}
+
 const getAllProduct = async () => {
 	try {
 		const response: any = await retrievedProduct(0, 100);
 		if (!isMounted.value) return
-		productResponse.value.splice(0, productResponse.value.length, ...response.content);
+		productResponse.value.splice(0, productResponse.value.length, ...(response?.content ?? []));
 	} catch (ErrorResponse: any) {
 		console.error(ErrorResponse.message)
 	}
@@ -438,7 +529,7 @@ const getAllProduct = async () => {
 function resetForm() {
 	editingId.value = null
 	Object.assign(form, initialForm())
-	Object.assign(errors, { supplierId: '', productId: '', stockQunatity: '', importPrice: '' })
+	Object.assign(errors, { supplierId: '', productId: '', stockQuantity: '', importPrice: '' })
 }
 
 function validate(): boolean {

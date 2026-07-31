@@ -22,9 +22,7 @@ export async function updateStatusOrder(
 	request: UpdateOrderStatusRequest
 ): Promise<SingleResponse<OrderResponse>> {
 
-	return await api<SingleResponse<OrderResponse>>(
-		`/order/update-order-status/${id}`,
-		{
+	return await api<SingleResponse<OrderResponse>>(`/order/update-order-status/${id}`,{
 			method: "PUT",
 			body: JSON.stringify(request)
 		}

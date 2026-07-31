@@ -33,19 +33,19 @@ export const useOrderIteamStore = defineStore("orderIteam", {
 				const response = await reportOrderProduct();
 				this.reportOrderProduct = response?.data;
 			} catch (error) {
-
+				console.error(error);
 			}
 		},
 		async handleUpdateStatusOrderProduct(
-    id: string,
-    request: UpdateOrderStatusRequest
-) {
-    try {
-        return await updateStatusOrder(id, request);
-    } catch (error) {
-        console.error(error);
-        throw error;
-    }
-}
+			id: string,
+			request: UpdateOrderStatusRequest
+		) {
+			try {
+				return await updateStatusOrder(id, request);
+			} catch (error) {
+				console.error(error);
+				throw error;
+			}
+		}
 	},
 });

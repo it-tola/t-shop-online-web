@@ -298,7 +298,6 @@ const route = useRoute()
 const userStore = useAuthStore()
 const aiChatStore = useAiChatStore()
 
-// UI State
 const isMobileMenuOpen = ref(false)
 const activeNav = ref('chat')
 const citationEnabled = ref(true)
@@ -306,19 +305,16 @@ const selectedStyle = ref<WritingStyle>('Writing Styles')
 const isLoadingSession = ref(false)
 const errorMessage = ref<string | null>(null)
 
-// Refs
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
 const messagesContainer = ref<HTMLDivElement | null>(null)
 const fileInput = ref<HTMLInputElement | null>(null)
 
-// Chat State
 const messages = ref<Message[]>([])
 const isProcessing = ref(false)
 const attachedFiles = ref<AttachedFile[]>([])
 const currentSessionId = ref<string | null>(null)
 const messageInput = ref('')
 
-// Composables
 const timeOfDay = useTimeOfDay()
 const { scroll: scrollToBottom, handleScroll } = useAutoScroll(messagesContainer)
 const { activeMessageId: typingMessageId, type: typeOutMessage, abort: abortTypewriter } = useTypewriter()

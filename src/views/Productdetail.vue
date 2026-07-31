@@ -21,36 +21,63 @@ const router = useRouter()
 const authStore = useAuthStore()
 const productStore = useProductStore()
 const cartStore = useCartStore()
-const { productResponse } = storeToRefs( productStore )
+
+// productDetail = the single product for this page (from filterProduct)
+// productResponse = recommendation/category list ONLY (from fetchProductByCategoryId)
+const { productDetail, productResponse, loading, loadingDetail } = storeToRefs( productStore )
 
 const authSession: AuthSession = JSON.parse( sessionStorage.getItem( 'auth_session' ) || '{}' )
 
-const isLoading = ref( true )
 const loadError = ref<string | null>( null )
-const activeThumbnail = ref( 0 )
 const rating = 4.8
 const reviewCount = 132
 
-const currentProduct = computed( () => productResponse.value[ activeThumbnail.value ] )
+// Reads straight from productDetail — this fixes the bug where
+// currentProduct was derived from productResponse[0], which got
+// overwritten by fetchProductByCategoryId.
+const currentProduct = computed( () => productDetail.value )
+
+// Recommendations loading state is what the "Complete the look"
+// skeleton should key off of, not the detail product's loading state.
+const isLoading = loading
 
 async function loadProduct ()
 {
 	try
 	{
-		isLoading.value = true
 		loadError.value = null
+
+		// 1. Load the actual detail product first — writes to productDetail.
 		await productStore.filterProduct( route.params.id as string )
-		await productStore.fetchProductByCategoryId( currentProduct.value?.categoryId )
+
+		// 2. Only fetch recommendations once we know the category —
+		//    writes to productResponse, a separate field, so it can
+		//    no longer clobber currentProduct.
+		if ( currentProduct.value?.categoryId )
+		{
+			await productStore.fetchProductByCategoryId( currentProduct.value.categoryId )
+		}
 	} catch ( e: any )
 	{
 		loadError.value = e?.message ?? 'Failed to load recommendations'
-	} finally
-	{
-		isLoading.value = false
 	}
 }
 
 onMounted( loadProduct )
+
+// Re-run when navigating from one product detail to another
+// (e.g. clicking a recommendation card), since currentProduct is
+// no longer a reactive index into a shared array.
+watch(
+	() => route.params.id,
+	() =>
+	{
+		activeImage.value = 0
+		quantity.value = 1
+		selectedColorId.value = null
+		loadProduct()
+	}
+)
 
 const activeImage = ref( 0 )
 const galleryContainerRef = ref<HTMLElement | null>( null )
@@ -97,16 +124,10 @@ function handleGalleryScroll ()
 	} )
 }
 
-watch( currentProduct, () =>
-{
-	activeImage.value = 0
-	quantity.value = 1
-	selectedColorId.value = null
-	nextTick( () =>
-	{
-		galleryContainerRef.value?.scrollTo( { left: 0 } )
-	} )
-} )
+// The old `watch(currentProduct, ...)` reset block is replaced by the
+// route.params.id watcher above — currentProduct now only changes when
+// navigation happens, so watching the route id is the correct trigger
+// and avoids a double-reset.
 
 const isFullscreenOpen = ref( false )
 const fullscreenIndex = ref( 0 )
@@ -418,6 +439,7 @@ function goToProductDetail ( id: string )
 {
 	router.push( { name: 'product-detail', params: { id } } )
 }
+
 const FLASH_SALE_DURATION = 21 * 3600 + 30 * 60 + 41 // 21:30:41
 const countdownSeconds = ref( FLASH_SALE_DURATION )
 let countdownTimer: number | undefined
@@ -431,7 +453,6 @@ const countdownDisplay = computed( () =>
 	return `${ pad( h ) }:${ pad( m ) }:${ pad( s ) }`
 } )
 
-// notional discount % for display only — wire to a real "compare-at" price if you have one
 const discountPercent = computed( () => ( currentProduct.value?.salePrice ? 27 : null ) )
 
 onMounted( () =>
@@ -446,6 +467,7 @@ onBeforeUnmount( () =>
 {
 	if ( countdownTimer ) clearInterval( countdownTimer )
 } )
+
 const goBack = () =>
 {
 	router.push( '/inventory' )
@@ -468,14 +490,14 @@ const goBack = () =>
 						</div>
 					</div>
 
-					<span v-if=" currentProduct?.availableStock === 0 "
-						class="absolute top-1.5 left-1.5 bg-stone-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm z-10">
-						Sold out
-					</span>
-					<span v-else-if=" currentProduct?.availableStock > 0 && currentProduct?.salePrice "
-						class="absolute top-1.5 left-1.5 bg-blue-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm z-10">
-						Sale
-					</span>
+				<span v-if=" currentProduct?.availableStock === 0 "
+	class="absolute top-1.5 left-1.5 bg-stone-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm z-10">
+	Sold out
+</span>
+<span v-else-if=" ( currentProduct?.availableStock ?? 0 ) > 0 && currentProduct?.salePrice "
+	class="absolute top-1.5 left-1.5 bg-blue-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm z-10">
+	Sale
+</span>
 
 					<!-- mobile-only "1/3" style counter, like the reference screenshot -->
 					<span v-if=" allImages.length > 1 "

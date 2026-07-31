@@ -31,3 +31,32 @@ export interface FormImportProductErrors
 	supplierId: string;
 	productId: string;
 }
+
+export interface PagedResponse<T> {
+	success: boolean
+	status: number
+	message: string
+	content: T[]
+	number: number      
+	size: number         
+	totalPage: number
+	totalElements: number
+	hasNext: boolean
+	hasPrevious: boolean
+	timeStamp: string
+}
+ 
+
+export interface IuploadImageProductResponse{
+	id:string;
+	productId:string;
+	url:string;
+	isActive:boolean;
+	createdAt:Date;
+	updatedAt:Date;
+}
+
+export interface IuploadImageProductImageRequest{
+	productId:string;
+	url:string[];
+}
