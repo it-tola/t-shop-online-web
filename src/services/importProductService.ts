@@ -36,10 +36,19 @@ export async function deletedImportProduct ( id: UUID )
 	return request;
 }
 
-export async function handleUpdateimageProductImage(productId:string, imageRequest: IuploadImageProductImageRequest): Promise<SingleResponse<IuploadImageProductResponse>> {
-	const response = await api<SingleResponse<IuploadImageProductResponse>>(`/product/${productId}/uploadImage`, {
-		method: "POST",
-		body: JSON.stringify(imageRequest)
-	});
-	return response;
+export async function uploadProductImages(
+  productId: string,
+  files: File[]
+): Promise<SingleResponse<IuploadImageProductResponse[]>> {
+  const form = new FormData();
+  files.forEach((file) => form.append("files", file));
+
+  const response = await api<SingleResponse<IuploadImageProductResponse[]>>(
+    `/product/${productId}/uploadImage`,
+    {
+      method: "POST",
+      body: form
+    }
+  );
+  return response;
 }

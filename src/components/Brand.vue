@@ -13,7 +13,6 @@
 		<!-- Form Card -->
 		<div class="card bg-base-100 border border-base-200 shadow-sm" :class=" { hidden: !isActiveForm } ">
 			<div class="card-body p-6">
-
 				<div class="flex items-center gap-2 mb-6 pb-4 border-b border-base-200">
 					<div class="w-8 h-8 rounded-lg bg-[#14A44D]/10 text-[#14A44D] flex items-center justify-center">
 						<Info :size=" 16 " />
@@ -47,7 +46,7 @@
 										class="text-error">*</span></span></label>
 							<input v-model=" form.slug " type="text" placeholder="012 345 678"
 								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
-								:class=" { 'input-error': errors.slug } " />
+					 			:class=" { 'input-error': errors.slug } " />
 							<label v-if=" errors.slug " class="label pt-1">
 								<span class="label-text-alt text-error">{{ errors.slug }}</span>
 							</label>
@@ -296,7 +295,7 @@ const handleSubmit = async () =>
 			icon: "error",
 
 			title: error.message
-		} );
+    } );
 
 	}
 	resetForm()
@@ -326,4 +325,4 @@ function resetForm ()
 	} )
 	Object.assign( errors, { supplierName: '', supplierEmail: '', supplierPhone: '' } )
 }
-</script>
+</script> 

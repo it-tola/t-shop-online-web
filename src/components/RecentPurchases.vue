@@ -47,7 +47,7 @@ const navigate = (url: string) => {
         All</button>
     </div>
 
-    <div class="overflow-x-auto sticky h-50 hidden sm:block">
+    <div class="overflow-x-auto sticky h-50 hidden sm:block no-scrollbar">
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b border-slate-100">
@@ -104,27 +104,8 @@ const navigate = (url: string) => {
             <td class="px-4 py-4 font-bold text-slate-800 font-mono">{{ row.totalPrice }}</td>
             <td class="px-4 py-4 font-bold text-slate-800 font-mono">{{ row.quantity }}</td>
             <td class="px-4 py-4 font-bold text-slate-800 font-mono">{{ row.username }}</td>
-            <!-- <td class="px-4 py-4 font-bold text-slate-800 font-mono">
-              <div class="flex items-center gap-2 mt-2">
-                <button type="button"
-                  class="bg-success text-white px-2 py-1.5 rounded text-xs w-full hover:bg-primary/80 transition-colors flex items-center justify-center cursor-pointer"
-                  aria-label="View">
-                  <Eye :size=" 13 " />
-                </button>
-                <button
-                  class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
-                  title="កែប្រែ">
-                  <SquarePen :size=" 13 " />
-                </button>
-                <button
-                  class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
-                  title="លុប">
-                  <Trash :size=" 13 " />
-                </button>
-              </div>
-            </td> -->
           </tr>
-          <tr>
+          <tr v-if="reportOrderProduct.length === 0">
             <td colspan="10" class="text-center py-8 text-base-content/50">
               No data available
             </td>

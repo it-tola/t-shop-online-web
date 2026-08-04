@@ -17,14 +17,17 @@ export async function reportOrderProduct(): Promise<SingleResponse<ReportOrderPr
 	})
 }
 
-export async function updateStatusOrder(
-	id: string,
-	request: UpdateOrderStatusRequest
-): Promise<SingleResponse<OrderResponse>> {
+export async function updateStatusOrder(id: string,request: UpdateOrderStatusRequest): Promise<SingleResponse<OrderResponse>> {
 
-	return await api<SingleResponse<OrderResponse>>(`/order/update-order-status/${id}`,{
-			method: "PUT",
-			body: JSON.stringify(request)
-		}
+	return await api<SingleResponse<OrderResponse>>(`/order/update-order-status/${id}`, {
+		method: "PUT",
+		body: JSON.stringify(request)
+	}
 	);
+}
+
+export async function getReportOrderByUserId(userId: string): Promise<SingleResponse<ReportOrderProduct[]>> {
+	return await api<SingleResponse<ReportOrderProduct[]>>(`/order/report/${ userId }`, {
+		method: "GET"
+	})
 }

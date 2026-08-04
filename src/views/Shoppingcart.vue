@@ -31,7 +31,7 @@ const userName = `${ authSession.user.firstName } ${ authSession.user.lastName }
 const qrPaymentStore = useQrPaymentStore()
 const cartStore = useCartStore()
 const addToCartData = ref<AddToCartResponse[]>( [] )
-const selectedWallet = ref<string>( 'aba' )
+const selectedWallet = ref<string>( 'ABA Pay' )
 const formError = ref<string | null>( null )
 const isPlacingOrder = ref( false )
 const qrModalRef = ref<InstanceType<typeof ImagegenerateQrCode> | null>( null )
@@ -39,6 +39,7 @@ let timer: ReturnType<typeof setInterval> | null = null
 const promoCode = ref( '' )
 const promoApplied = ref( false )
 const createdOrderId = ref<string | null>( null )
+	console.log(createdOrderId.value)
 const createOrderRequest = computed<CreateOrderRequest>( () => ( {
 	userId: id,
 	orderItems: addToCartData.value.map( ( items ) =>
@@ -471,7 +472,7 @@ const goToCheckout = async () =>
 
 					<button type="button" :disabled=" isPlacingOrder || addToCartData.length === 0 "
 						@click=" requestQrPayment "
-						class="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-70">
+						class="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-green-600 py-3 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-70">
 						<Lock class="h-4 w-4" />
 						{{ isPlacingOrder ? 'Processing...' : 'Place order' }}
 					</button>

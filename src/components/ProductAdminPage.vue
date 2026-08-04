@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { reactive, ref, onMounted } from 'vue'
-import { Plus, CloudUpload, SquarePen, Trash, Info, DollarSign, BadgeDollarSign } from 'lucide-vue-next'
+import { reactive, ref, onMounted, computed } from 'vue'
+import { Plus, CloudUpload, SquarePen, Trash, Info, BadgeDollarSign } from 'lucide-vue-next'
 import type { ProductRequest, ProductResponse, FormErrors } from '../types/Product';
 import { getAllProduct, retrievedProduct, updateProductStatus, createProduct } from '../services/productService';
+import StatCard from './StatCard.vue';
+import { CircleDollarSign, DollarSign, Users } from 'lucide-vue-next';
+import type { StatCard as StatCardType, CountrySale, Purchase } from '../types'
 import CoreSpinLoader from "../utils/CoreSpinLoader.vue"
 import { getCategory } from '../services/categoryService.ts';
 import { retrievedData } from '../services/brandService.ts';
@@ -12,137 +15,117 @@ import type { ErrorResponse } from '../types';
 import type { ColourResponse } from '../types/colours.ts';
 import * as ColourService from "../services/colourService.ts"
 import Swal from 'sweetalert2';
+import AnimatedLoadingSkeleton from '../utils/AnimatedLoadingSkeleton.vue';
 
 
-const errormessage = ref<ErrorResponse | null>( null )
+const errormessage = ref<ErrorResponse | null>(null)
 type productRequest = ProductRequest;
-const isActiveForm = ref( false );
-const productResponse = ref<ProductResponse[]>( [] );
-const isLoading = ref( false )
-const categoryResponse = ref<CategoryResponse[]>( [] );
-const brandResponse = ref<BrandResponse[]>( [] );
-const colourResponse = ref<ColourResponse[]>( [] );
+const isActiveForm = ref(false);
+const productResponse = ref<ProductResponse[]>([]);
+const isLoading = ref(false)
+const categoryResponse = ref<CategoryResponse[]>([]);
+const brandResponse = ref<BrandResponse[]>([]);
+const colourResponse = ref<ColourResponse[]>([]);
 
-onMounted( async () =>
-{
+onMounted(async () => {
 	await getBrands();
 	await getCategories();
 	await getColour();
-} )
+})
 
 
-const getColour = async () =>
-{
-	try
-	{
+const getColour = async () => {
+	try {
 		const response = await ColourService.retrievedColour();
 		colourResponse.value = response.data;
 		// console.log( colourResponse.value )
-	} catch ( error: any )
-	{
+	} catch (error: any) {
 		errormessage.value = error.message;
 	}
 }
-const filterBrand = ref( 'ទាំងអស់' )
-const filterType = ref( 'ទាំងអស់' )
-const currentPage = ref( 1 )
+const filterBrand = ref('ទាំងអស់')
+const filterType = ref('ទាំងអស់')
+const currentPage = ref(1)
 const totalPages = 3
 
-const form = reactive<productRequest>( {
+const form = reactive<productRequest>({
 	brandId: '',
 	name: '',
 	categoryId: '',
 	colourIds: [],
 	description: '',
 	image: null
-} )
+})
 
-const errors = reactive<FormErrors>( {
+const errors = reactive<FormErrors>({
 	name: '',
 	brandId: '',
 	categoryId: '',
 	colourIds: '',
 	description: '',
 	image: null
-} )
+})
 
-onMounted( () =>
-{
+onMounted(() => {
 	getCategories();
 	getBrands();
-} )
-const getCategories = async () =>
-{
+})
+const getCategories = async () => {
 	isLoading.value = true;
-	try
-	{
+	try {
 		const response = await getCategory();
 		categoryResponse.value = response.data;
 		// console.log( productResponse )
-	} catch ( error: any )
-	{
+	} catch (error: any) {
 		errormessage.value = error.message;
-	} finally
-	{
-		setTimeout( () =>
-		{
+	} finally {
+		setTimeout(() => {
 			isLoading.value = false
-		}, 1000 )
+		}, 1000)
 	}
 };
 
-const getBrands = async () =>
-{
+const getBrands = async () => {
 	isLoading.value = true;
-	try
-	{
+	try {
 		const response = await retrievedData();
 		brandResponse.value = response.data;
 		// console.log( productResponse )
-	} catch ( error: any )
-	{
+	} catch (error: any) {
 		errormessage.value = error.message;
-	} finally
-	{
-		setTimeout( () =>
-		{
+	} finally {
+		setTimeout(() => {
 			isLoading.value = false
-		}, 1000 )
+		}, 1000)
 	}
 }
 
-const toggleActive = async ( id: string, event: Event ) =>
-{
+const toggleActive = async (id: string, event: Event) => {
 	const checkbox = event.target as HTMLInputElement
 	checkbox.disabled = true
-	try
-	{
-		const res = await updateProductStatus( id )
-		productResponse.value = productResponse.value.map( c =>
+	try {
+		const res = await updateProductStatus(id)
+		productResponse.value = productResponse.value.map(c =>
 			c.id === id ? { ...c, isActive: !c.isActive } : c
 		)
-		Swal.fire( {
+		Swal.fire({
 			toast: true,
 			position: "top-end",
 			icon: "success",
 			title: res.message,
 			timer: 2000,
 			showConfirmButton: false,
-		} )
-	} catch ( error: any )
-	{
-		console.error( 'Failed to update category status:', error )
+		})
+	} catch (error: any) {
+		console.error('Failed to update category status:', error)
 		checkbox.checked = !checkbox.checked
-	} finally
-	{
+	} finally {
 		checkbox.disabled = false
 	}
 }
-const getData = async () =>
-{
+const getData = async () => {
 	isLoading.value = true;
-	try
-	{
+	try {
 		const response = await getAllProduct();
 
 		productResponse.value.splice(
@@ -151,141 +134,148 @@ const getData = async () =>
 			...response.data
 		);
 		// console.log( productResponse )
-	} catch ( error: any )
-	{
+	} catch (error: any) {
 		errormessage.value = error.message;
-		console.log( error.message )
-	} finally
-	{
-		setTimeout( () =>
-		{
+		console.log(error.message)
+	} finally {
+		setTimeout(() => {
 			isLoading.value = false
-		}, 1000 )
+		}, 1000)
 	}
 };
 
 
 getData();
 
-function ModelForm ()
-{
+function ModelForm() {
 	isActiveForm.value = !isActiveForm.value;
 }
 
-function validate (): boolean
-{
+function validate(): boolean {
 	let valid = true
-	if ( !form.name.trim() )
-	{
+	if (!form.name.trim()) {
 		errors.name = 'Name Products is required.'
 		valid = false
-	} else
-	{
+	} else {
 		errors.name = ''
 	}
-	if ( !form.colourIds || form.colourIds.length === 0 )
-	{
+	if (!form.colourIds || form.colourIds.length === 0) {
 		errors.colourIds = 'colour is required.'
 		valid = false
-	} else
-	{
+	} else {
 		errors.colourIds = ''
 	}
-	if ( !form.brandId.trim() )
-	{
+	if (!form.brandId.trim()) {
 		errors.brandId = 'Valid brand is required.'
 		valid = false
-	} else
-	{
+	} else {
 		errors.brandId = ''
 	}
-	if ( !form.categoryId.trim() )
-	{
+	if (!form.categoryId.trim()) {
 		errors.description = 'Valid description is required.'
 		valid = false
-	} else
-	{
+	} else {
 		errors.description = ''
 	}
-	if ( !form.categoryId.trim() )
-	{
+	if (!form.categoryId.trim()) {
 		errors.categoryId = 'Valid category number is required.'
 		valid = false
-	} else
-	{
+	} else {
 		errors.categoryId = ''
 	}
 	return valid
 }
 
-async function handleSubmit ()
-{
-	if ( !validate() ) return
-	console.log( 'Payload:', { ...form } )
-	const response = await createProduct( form );
+async function handleSubmit() {
+	if (!validate()) return
+	console.log('Payload:', { ...form })
+	const response = await createProduct(form);
 
-	if ( response.success )
-	{
-		Swal.fire( {
+	if (response.success) {
+		Swal.fire({
 			toast: true,
 			position: "top-end",
 			icon: "success",
 			title: response.message,
 			timer: 2000,
 			showConfirmButton: false,
-		} )
+		})
 		await getData();
-	} else
-	{
-		Swal.fire( {
+	} else {
+		Swal.fire({
 			toast: true,
 			position: "top-end",
 			icon: "error",
 			title: response.message,
 			timer: 2000,
 			showConfirmButton: false,
-		} )
+		})
 	}
 	resetForm()
 }
 
-function resetForm ()
-{
-	Object.assign( form, {
+function resetForm() {
+	Object.assign(form, {
 		name: '', brandId: '', colourIds: '',
 		description: '', categoryId: ''
-	} )
-	Object.assign( errors, { name: '', brandId: '', colourIds: '', categoryId: '', description: '' } )
+	})
+	Object.assign(errors, { name: '', brandId: '', colourIds: '', categoryId: '', description: '' })
 }
-const handleImageChange = ( event: Event ) =>
-{
+const handleImageChange = (event: Event) => {
 	const target = event.target as HTMLInputElement;
 
-	if ( target.files && target.files.length > 0 )
-	{
-		form.image = target.files[ 0 ];
+	if (target.files && target.files.length > 0) {
+		form.image = target.files[0];
 	}
 };
+const stats = computed<StatCardType[]>(() => [
+	{
+		label: 'Total Orders',
+		value: 0,
+		prefix: DollarSign,
+		change: 15,
+		icon: CircleDollarSign,
+		trend: 'up'
+	},
+	{
+		label: 'Total Amount',
+		value: 1,
+		prefix: DollarSign,
+		change: 12,
+		icon: CircleDollarSign,
+		trend: 'up'
+	},
+	{
+		label: 'Total User Order',
+		value: 3,
+		change: -10,
+		icon: Users,
+		trend: 'down'
+	},
+])
 </script>
 <template>
 	<div class="p-4 animate-fade-in animation-delay-1700">
-
+		<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 px-2 pb-2">
+			<StatCard v-for="(stat, i) in stats" :key="stat.label" :stat="stat" :delay="i * 80" />
+		</div>
 		<!-- Header -->
 		<div class="mb-6 flex flex-col-1 sm:flex-row gap-2 justify-between items-start sm:items-center">
-			<h1 class="text-xl text-base-content">All Products</h1>
+			<p></p>
+			<!-- <h1 class="text-xl text-base-content">All Products</h1> -->
 			<button class="btn bg-[#14A44D] text-white btn-sm gap-2 hover:bg-[#14A44D]/90 cursor-pointer"
-				@click=" ModelForm ">
-				<Plus :size=" 16 " /> Add Products
+				@click="ModelForm">
+				<Plus :size="16" /> Add Products
 			</button>
 		</div>
 
 		<!-- Form Card -->
 		<div class="card bg-base-100 border border-base-200 shadow-sm">
-			<div class="card-body p-6" :class=" { hidden: !isActiveForm } ">
+			<div class="card-body p-6" :class="{ hidden: !isActiveForm }">
 
 				<div class="flex items-center gap-2 mb-6 pb-4 border-b border-base-200">
 					<div class="w-8 h-8 rounded-lg bg-[#14A44D]/10 text-[#14A44D] flex items-center justify-center">
-						<Info :size=" 16 " />
+						<Info :size="16" />
 					</div>
 					<div>
 						<p class="text-sm font-medium text-base-content">Product information</p>
@@ -293,17 +283,17 @@ const handleImageChange = ( event: Event ) =>
 					</div>
 				</div>
 
-				<form @submit.prevent=" handleSubmit " novalidate>
+				<form @submit.prevent="handleSubmit" novalidate>
 					<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-5">
 
 						<!-- Product Name -->
 						<div class="form-control">
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Product name <span
 										class="text-error">*</span></span></label>
-							<input v-model=" form.name " type="text" placeholder="e.g. Air Max 90"
+							<input v-model="form.name" type="text" placeholder="e.g. Air Max 90"
 								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
-								:class=" { 'input-error': errors.name } " />
-							<label v-if=" errors.name " class="label pt-1">
+								:class="{ 'input-error': errors.name }" />
+							<label v-if="errors.name" class="label pt-1">
 								<span class="label-text-alt text-error">{{ errors.name }}</span>
 							</label>
 						</div>
@@ -312,13 +302,13 @@ const handleImageChange = ( event: Event ) =>
 						<div class="form-control">
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Brand <span
 										class="text-error">*</span></span></label>
-							<select v-model=" form.brandId "
+							<select v-model="form.brandId"
 								class="select select-bordered select-sm focus:select-success w-full rounded-2xl"
-								:class=" { 'select-error': errors.brandId } ">
+								:class="{ 'select-error': errors.brandId }">
 								<option value="" disabled>Select brand</option>
-								<option v-for=" b in brandResponse " :key=" b.id " :value=" b.id ">{{ b.name }}</option>
+								<option v-for="b in brandResponse" :key="b.id" :value="b.id">{{ b.name }}</option>
 							</select>
-							<label v-if=" errors.brandId " class="label pt-1">
+							<label v-if="errors.brandId" class="label pt-1">
 								<span class="label-text-alt text-error">{{ errors.brandId }}</span>
 							</label>
 						</div>
@@ -327,14 +317,14 @@ const handleImageChange = ( event: Event ) =>
 						<div class="form-control">
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Category <span
 										class="text-error">*</span></span></label>
-							<select v-model=" form.categoryId "
+							<select v-model="form.categoryId"
 								class="select select-bordered select-sm focus:select-success w-full rounded-2xl"
-								:class=" { 'select-error': errors.categoryId } ">
+								:class="{ 'select-error': errors.categoryId }">
 								<option value="" disabled>Select category</option>
-								<option v-for=" c in categoryResponse " :key=" c.id " :value=" c.id ">{{ c.name
+								<option v-for="c in categoryResponse" :key="c.id" :value="c.id">{{ c.name
 								}}</option>
 							</select>
-							<label v-if=" errors.categoryId " class="label pt-1">
+							<label v-if="errors.categoryId" class="label pt-1">
 								<span class="label-text-alt text-error">{{ errors.categoryId }}</span>
 							</label>
 						</div>
@@ -343,10 +333,10 @@ const handleImageChange = ( event: Event ) =>
 						<div class="form-control">
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Description <span
 										class="text-error">*</span></span></label>
-							<input v-model=" form.description " type="text" placeholder="Short description"
+							<input v-model="form.description" type="text" placeholder="Short description"
 								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
-								:class=" { 'input-error': errors.description } " />
-							<label v-if=" errors.description " class="label pt-1">
+								:class="{ 'input-error': errors.description }" />
+							<label v-if="errors.description" class="label pt-1">
 								<span class="label-text-alt text-error">{{ errors.description }}</span>
 							</label>
 						</div>
@@ -354,10 +344,10 @@ const handleImageChange = ( event: Event ) =>
 						<div class="form-control">
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Thumbnail <span
 										class="text-error">*</span></span></label>
-							<input type="file" accept="image/*" @change=" handleImageChange "
+							<input type="file" accept="image/*" @change="handleImageChange"
 								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
-								:class=" { 'input-error': errors.image } " />
-							<label v-if=" errors.image " class="label pt-1">
+								:class="{ 'input-error': errors.image }" />
+							<label v-if="errors.image" class="label pt-1">
 								<span class="label-text-alt text-error">{{ errors.image }}</span>
 							</label>
 						</div>
@@ -368,29 +358,29 @@ const handleImageChange = ( event: Event ) =>
 						<label class="label pb-1"><span class="label-text text-sm font-medium">Colours <span
 									class="text-error">*</span></span></label>
 						<div class="flex flex-wrap gap-3">
-							<label v-for=" colour in colourResponse " :key=" colour.id "
+							<label v-for="colour in colourResponse" :key="colour.id"
 								class="flex items-center gap-2 px-3 py-1.5 border rounded-full cursor-pointer transition"
-								:class=" form.colourIds.includes( colour.id ) ? 'border-success bg-success/10' : 'border-base-300' ">
-								<input type="checkbox" class="checkbox checkbox-xs" :value=" colour.id "
-									v-model=" form.colourIds " />
+								:class="form.colourIds.includes(colour.id) ? 'border-success bg-success/10' : 'border-base-300'">
+								<input type="checkbox" class="checkbox checkbox-xs" :value="colour.id"
+									v-model="form.colourIds" />
 								<span class="w-3 h-3 rounded-full border"
-									:style=" { backgroundColor: colour.name } "></span>
+									:style="{ backgroundColor: colour.name }"></span>
 								<span class="text-sm">{{ colour.name }}</span>
 							</label>
 						</div>
-						<label v-if=" errors.colourIds " class="label pt-1">
+						<label v-if="errors.colourIds" class="label pt-1">
 							<span class="label-text-alt text-error">{{ errors.colourIds }}</span>
 						</label>
 					</div>
 
 					<!-- Actions -->
 					<div class="flex justify-end gap-2 mt-8 pt-4 border-t border-base-200">
-						<button type="button" class="btn btn-ghost btn-sm text-base-content/60" @click=" resetForm ">
+						<button type="button" class="btn btn-ghost btn-sm text-base-content/60" @click="resetForm">
 							Cancel
 						</button>
 						<button type="submit"
 							class="btn bg-[#14A44D] text-white btn-sm gap-2 hover:bg-[#14A44D]/90 cursor-pointer">
-							<CloudUpload :size=" 14 " /> Save product
+							<CloudUpload :size="14" /> Save product
 						</button>
 					</div>
 				</form>
@@ -420,27 +410,27 @@ const handleImageChange = ( event: Event ) =>
 						</tr>
 					</thead>
 					<tbody>
-						<tr v-if=" isLoading ">
+						<tr v-if="isLoading">
 							<td colspan="6">
 								<CoreSpinLoader />
 							</td>
 						</tr>
-						<tr v-else-if=" productResponse.length === 0 ">
+						<tr v-else-if="productResponse.length === 0">
 							<td colspan="6" class="text-center py-8 text-base-content/50">
 								No data available
 							</td>
 						</tr>
 						<!-- row 1 -->
-						<tr v-else v-for=" ( item, index ) in productResponse " :key=" item.id ">
+						<tr v-else v-for="(item, index) in productResponse" :key="item.id">
 							<td>{{ index + 1 }}</td>
 							<td class="truncate max-w-[100px]">{{ item.name }}</td>
-							<td><img loading="lazy" class="w-12 h-12 object-cover" :src=" item.thumbnail "
-									:alt=" item.name "></td>
+							<td><img loading="lazy" class="w-12 h-12 object-cover" :src="item.thumbnail"
+									:alt="item.name"></td>
 							<td>{{ item.categoryName }}</td>
 							<td>{{ item.brandName }}</td>
 							<td>
 								<span
-									:class=" [ item.availableStock <= 10 ? 'text-red-500 font-semibold' : 'text-green-800' ] ">
+									:class="[item.availableStock <= 10 ? 'text-red-500 font-semibold' : 'text-green-800']">
 									{{ item.availableStock <= 10 ? "ស្តុកតិចជាង" : "ស្តកច្រើនជាង" }}​ {{
 										item.availableStock }}</span>
 							</td>
@@ -450,17 +440,17 @@ const handleImageChange = ( event: Event ) =>
 							<td>{{ item.discountPrice || "NA" }}</td>
 							<td>
 								<div class="flex flex-wrap gap-2">
-									<div v-for=" colour in item.colourDto " :key=" colour.id "
+									<div v-for="colour in item.colourDto" :key="colour.id"
 										class="flex items-center gap-2">
 										<span class="w-5 h-5 rounded-full border border-gray-300"
-											:style=" { backgroundColor: colour.name } "></span>
+											:style="{ backgroundColor: colour.name }"></span>
 									</div>
 								</div>
 							</td>
 							<td class="text-xs max-w-[150px] truncate">{{ item.description }}</td>
 							<td>
 								<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
-									:class=" { 'bg-green-100 text-green-800': item.isActive, 'bg-red-100 text-red-800': !item.isActive } ">
+									:class="{ 'bg-green-100 text-green-800': item.isActive, 'bg-red-100 text-red-800': !item.isActive }">
 									{{ item.isActive ? 'Active' : 'Inactive' }}
 								</span>
 							</td>
@@ -471,78 +461,79 @@ const handleImageChange = ( event: Event ) =>
 									<button
 										class="bg-green-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-green-600 transition-colors flex items-center justify-center cursor-pointer"
 										title="set sale price">
-										<BadgeDollarSign :size=" 13 " />
+										<BadgeDollarSign :size="13" />
 									</button>
 									<button
 										class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
 										title="កែប្រែ">
-										<SquarePen :size=" 13 " />
+										<SquarePen :size="13" />
 									</button>
 									<button
 										class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
 										title="លុប">
-										<Trash :size=" 13 " />
+										<Trash :size="13" />
 									</button>
-									<input type="checkbox" :checked=" !item.isActive "
-										@change="toggleActive( item.id, $event )" class="toggle toggle-primary" />
+									<input type="checkbox" :checked="!item.isActive"
+										@change="toggleActive(item.id, $event)" class="toggle toggle-primary" />
 								</div>
 							</td>
 						</tr>
 					</tbody>
 				</table>
+			</div>
+			<!-- mobile responsive -->
+			<div class="sm:hidden p-0 mt-0 mb-2">
+				<div v-if="isLoading" class="col-span-2">
+					<AnimatedLoadingSkeleton />
+				</div>
+				<div v-else class="grid grid-cols-2 gap-1">
+					<div v-for="product in productResponse" :key="product.id" class="bg-white rounded shadow p-2">
+						<div class="text-gray-500 first-letter:uppercase mt-1 text-sm">
+							ProductName :
+							<span class="text-gray-900">{{ product.name }}</span>
+						</div>
+						<div class="text-gray-500 text-sm first-letter:uppercase flex flex-wrap gap-x-1 mt-1">
+							CategoryName :
+							<span class="text-gray-900">{{ product.categoryName }}</span>
+						</div>
+						<div class="text-gray-500 text-sm first-letter:uppercase flex flex-wrap gap-x-1 mt-1">
+							description :
+							<span class="text-gray-900 break-all truncate">{{ product.description }}</span>
+						</div>
+						<div class="text-gray-500 first-letter:uppercase">
+							<span
+								:class="[product.availableStock <= 10 ? 'text-red-500 font-semibold' : 'text-green-600']">
+								{{ product.availableStock <= 10 ? "ស្តុកតិចជាង" : "ស្តកច្រើនជាង" }}​ {{
+									product.availableStock }}</span>
+						</div>
+						<div class="text-gray-500 first-letter:uppercase">
+							{{ product.salePrice }} $</div>
+						<div class="text-gray-500 first-letter:uppercase flex flex-wrap gap-x-1 mt-1">
+							Status :
+							<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+								:class="{ 'bg-green-100 text-green-800': product.isActive, 'bg-red-100 text-red-800': !product.isActive }">
+								{{ product.isActive ? 'Active' : 'Inactive' }}
+							</span>
+						</div>
 
-				<!-- mobile responsive -->
-				<div class="sm:hidden p-0 mt-0 mb-2">
-					<div class="grid grid-cols-2 gap-1">
-						<div v-for=" product in productResponse " :key=" product.id "
-							class="bg-white rounded shadow p-2">
-							<div class="font-sm first-letter:uppercase mt-1">
-								Productname :
-								<span class="font-bold">{{ product.name }}</span>
-							</div>
-							<div class="text-gray-500 first-letter:uppercase flex flex-wrap gap-x-1 mt-1">
-								CategoryName :
-								<span class="text-gray-900">{{ product.categoryName }}</span>
-							</div>
-							<div class="text-gray-500 first-letter:uppercase flex flex-wrap gap-x-1 mt-1">
-								description :
-								<span class="text-gray-900 break-all">{{ product.description }}</span>
-							</div>
-							<div class="text-gray-500 first-letter:uppercase">
-								<span
-									:class=" [ product.availableStock <= 10 ? 'text-red-500 font-semibold' : 'text-green-600' ] ">
-									{{ product.availableStock <= 10 ? "ស្តុកតិចជាង" : "ស្តកច្រើនជាង" }}​ {{
-										product.availableStock }}</span>
-							</div>
-							<div class="text-gray-500 first-letter:uppercase">
-								{{ product.salePrice }}</div>
-							<div class="text-gray-500 first-letter:uppercase flex flex-wrap gap-x-1 mt-1">
-								Status :
-								<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
-									:class=" { 'bg-green-100 text-green-800': product.isActive, 'bg-red-100 text-red-800': !product.isActive } ">
-									{{ product.isActive ? 'Active' : 'Inactive' }}
-								</span>
-							</div>
-
-							<div class="flex items-center gap-2 mt-2">
-								<button
-									class="bg-green-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-green-600 transition-colors flex items-center justify-center cursor-pointer"
-									title="set sale price">
-									<BadgeDollarSign :size=" 13 " />
-								</button>
-								<button
-									class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
-									title="កែប្រែ">
-									<SquarePen :size=" 13 " />
-								</button>
-								<button
-									class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
-									title="លុប">
-									<Trash :size=" 13 " />
-								</button>
-								<input type="checkbox" :checked=" !product.isActive "
-									@change="toggleActive( product.id, $event )" class="toggle toggle-primary" />
-							</div>
+						<div class="flex items-center gap-2 mt-2">
+							<button
+								class="bg-green-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-green-600 transition-colors flex items-center justify-center cursor-pointer"
+								title="set sale price">
+								<BadgeDollarSign :size="13" />
+							</button>
+							<button
+								class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
+								title="កែប្រែ">
+								<SquarePen :size="13" />
+							</button>
+							<button
+								class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
+								title="លុប">
+								<Trash :size="13" />
+							</button>
+							<input type="checkbox" :checked="!product.isActive"
+								@change="toggleActive(product.id, $event)" class="toggle toggle-primary" />
 						</div>
 					</div>
 				</div>
@@ -553,21 +544,21 @@ const handleImageChange = ( event: Event ) =>
 				<div class="flex items-center gap-1">
 					<button
 						class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center transition-colors"
-						:disabled=" currentPage === 1 " @click="currentPage = Math.max( 1, currentPage - 1 )">
+						:disabled="currentPage === 1" @click="currentPage = Math.max(1, currentPage - 1)">
 						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
 						</svg>
 					</button>
-					<button v-for=" page in totalPages " :key=" page " @click="currentPage = page" :class=" [
+					<button v-for="page in totalPages" :key="page" @click="currentPage = page" :class="[
 						'w-8 h-8 rounded-lg text-sm font-medium transition-colors',
 						currentPage === page
 							? 'bg-teal-600 text-white'
 							: 'text-slate-500 hover:bg-slate-100'
-					] ">{{ page }}</button>
+					]">{{ page }}</button>
 					<button
 						class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center transition-colors"
-						:disabled=" currentPage === totalPages "
-						@click="currentPage = Math.min( totalPages, currentPage + 1 )">
+						:disabled="currentPage === totalPages"
+						@click="currentPage = Math.min(totalPages, currentPage + 1)">
 						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
 						</svg>

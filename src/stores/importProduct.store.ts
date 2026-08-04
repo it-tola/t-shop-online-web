@@ -25,9 +25,9 @@ export const useImportProductResponse = defineStore('importProductResponse', {
 			this.pageSize = response?.size ?? size;
 
 		},
-		async handleUploadImageProductImage(productId:string, imageRequest: any) {
-			const response = await ImportProductresponseService.handleUpdateimageProductImage(productId, imageRequest);
-			return response;
-		}
+	 async handleUploadImageProductImage(productId: string, files: File[]) {
+      const response = await ImportProductresponseService.uploadProductImages(productId, files);
+      return response;
+    }
 	}
 })

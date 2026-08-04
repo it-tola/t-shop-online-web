@@ -81,9 +81,12 @@
 		</div>
 		<!-- mobile responsive -->
 		<div class="sm:hidden p-1 mt-5">
-			<div class="grid grid-cols-2 gap-2">
+			<div v-if="isLoading" class="col-span-2">
+				<AnimatedLoadingSkeleton />
+			</div>
+			<div v-else class="grid grid-cols-2 gap-2">
 				<div v-for="(item, index) in reportOrderProduct" :key="item.orderId" class=" bg-white rounded shadow p-2 border
-        border-gray-200 text-xs">
+        				border-gray-200 text-xs">
 					<div class="flex flex-col h-full">
 						<div class="space-y-0.5 grow">
 							<div class="truncate font-medium first-letter:uppercase">
@@ -139,6 +142,7 @@ import type { CategoryResponse } from '../types/category.ts';
 import { useOrderIteamStore } from '../stores/OrderIteam.store.ts';
 import StatCard from '../components/StatCard.vue'
 import type { StatCard as StatCardType } from '../types'
+import AnimatedLoadingSkeleton from '../utils/AnimatedLoadingSkeleton.vue';
 
 const isActiveForm = ref(false);
 const retrievedCategory = ref<SingleResponse<CategoryResponse[]> | null>(null);
@@ -215,7 +219,7 @@ function statusClass(status: string): string {
 		PAID: 'bg-emerald-50 text-emerald-700',
 		PROCESSING: 'bg-indigo-50 text-indigo-700',
 		SHIPPING: 'bg-cyan-50 text-cyan-700',
-		DELIVERED: 'bg-blue-400 text-primary',
+		DELIVERED: 'bg-blue-300 text-primary',
 		CANCELLED: 'bg-rose-50 text-rose-600',
 		REFUNDED: 'bg-gray-100 text-gray-600'
 	}

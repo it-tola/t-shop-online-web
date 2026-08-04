@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref, computed, onMounted } from 'vue'
-import { ShoppingCart, Check, Heart, SlidersHorizontal, X } from 'lucide-vue-next'
+import { ShoppingCart, Check, Heart, X, Shirt, Laptop, House, Sparkles, Fish } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import type { ProductResponse } from '../types/Product'
 import CategoryList from '../utils/CategoryList.vue'
@@ -41,12 +41,12 @@ const colorPalette = [
 ]
 
 const categories: Category[] = [
-	{ id: 'fashion', label: 'Fashion', icon: 'fashion' },
-	{ id: 'tech', label: 'Tech', icon: 'tech' },
-	{ id: 'home', label: 'Home', icon: 'home' },
-	{ id: 'beauty', label: 'Beauty', icon: 'beauty' },
-]
-
+  { id: 'fashion', label: 'Fashion', icon: Shirt },
+  { id: 'tech', label: 'Tech', icon: Laptop },
+  { id: 'home', label: 'Home', icon: House },
+  { id: 'beauty', label: 'Beauty', icon: Sparkles },
+  { id: 'fishing', label: 'Fishing', icon: Fish },
+];
 const selectedColor = ref<string | null>( null )
 
 function notify ( icon: 'success' | 'error', title: string )
@@ -187,7 +187,7 @@ function goToProductDetail ( id: string )
 </script>
 
 <template>
-	<div class="mx-auto max-w-7xl lg:flex lg:gap-12 w-full h-full overflow-y-auto px-1 py-2">
+	<div class="mx-auto max-w-7xl lg:flex lg:gap-12 w-full h-full overflow-y-auto px-1 py-2 no-scrollbar">
 		<!-- Mobile filter toggle button -->
 		<!-- <div class="lg:hidden w-full mb-4 flex justify-start shrink-0">
 			<button type="button"
@@ -290,7 +290,7 @@ function goToProductDetail ( id: string )
 					@click="goToProductDetail( p.id )">
 					<div class="flex flex-col h-full justify-between">
 						<div class="space-y-1.5 grow">
-							<div class="relative aspect-4/3 w-full rounded overflow-hidden bg-stone-100">
+							<div class="relative aspect-4/3 w-full rounded overflow-hidden bg-stone-100 no-scrollbar">
 								<img loading="lazy" :src=" p.thumbnail " :alt=" p.name "
 									class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105" />
 								<span v-if=" p.availableStock <= 0 "

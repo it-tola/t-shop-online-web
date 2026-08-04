@@ -10,48 +10,41 @@ import router from "./router/app.route"
 import { useAuthStore } from "./stores/auth.store"
 import i18n from "./i18n"
 
-const app = createApp( App )
+const app = createApp(App)
 
 const pinia = createPinia()
 const head = createHead()
 
-app.use( pinia )
-app.use( head )
-app.use( i18n )
+app.use(pinia)
+app.use(head)
+app.use(i18n)
 
-if ( Capacitor.isNativePlatform() )
-{
-	// Native Android — initialize Capacitor Google Auth plugin
-	// This reads serverClientId from capacitor.config.ts (GoogleAuth plugin section)
-	try
-	{
+if (Capacitor.isNativePlatform()) {
+	try {
 		await GoogleAuth.initialize()
+	} catch (err) {
+		console.error('[GoogleAuth] Failed to initialize on Android:', err)
 	}
-	catch ( err )
-	{
-		console.error( '[GoogleAuth] Failed to initialize on Android:', err )
-	}
-}
-else
-{
-	// Web — register GIS (Google Identity Services) plugin
+} else {
 	const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
-	if ( !clientId )
-	{
-		console.error( '[GoogleLogin] VITE_GOOGLE_CLIENT_ID is not set in .env — Google login will not work on web.' )
-	}
-	else
-	{
-		app.use( vue3GoogleLogin, { clientId } )
+	if (!clientId) {
+		console.error('[GoogleLogin] VITE_GOOGLE_CLIENT_ID is not set in .env — Google login will not work on web.')
+	} else {
+		app.use(vue3GoogleLogin, {
+			clientId,
+			idConfiguration: {
+				use_fedcm_for_prompt: false,
+				auto_select: false,
+			},
+		})
 	}
 }
 
-// Restore authentication
 const auth = useAuthStore()
 await auth.initAuth()
 
 // Router
-app.use( router )
+app.use(router)
 await router.isReady()
 
-app.mount( "#app" )
+app.mount("#app")

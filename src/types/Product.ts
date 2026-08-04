@@ -7,33 +7,6 @@ export interface ProductRequest
 	categoryId: string;
 	colourIds: string[];
 }
-// export interface ProductReponse
-// {
-// 	message: string;
-// 	id: string;
-// 	name: string;
-// 	barCode?: string;
-// 	description: string;
-// 	availableStock: number;
-// 	salePrice?: number;
-// 	discountPrice?: number;
-
-// 	brandId: string;
-// 	brandName: string;
-
-// 	colourIds: string[];
-// 	colourNames: string[];
-
-// 	categoryId: string;
-// 	categoryName: string;
-
-// 	isActive: boolean;
-// 	thumbnail?: string;
-
-// 	createdDate: string;
-// 	updatedAt: string;
-// }
-
 export interface ColourDto
 {
 	id: string

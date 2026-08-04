@@ -143,7 +143,10 @@
 
     <!-- mobile responsive -->
     <div class="sm:hidden p-1 mt-5">
-      <div class="grid grid-cols-2 gap-2">
+      		<div v-if="isLoading" class="col-span-2">
+				<AnimatedLoadingSkeleton />
+			</div>
+      <div v-else class="grid grid-cols-2 gap-2">
         <div v-for=" ( supplier, index ) in retrievedSupplier?.data " :key=" supplier.id " class=" bg-white rounded shadow p-2 border
         border-gray-200 text-xs">
           <div class="flex flex-col h-full">
@@ -191,6 +194,7 @@ import type { FormErrors } from '../types/Supplier'
 import * as supplierService from '../services/supplierService'
 import type { SingleResponse } from '../types/auth'
 import Swal from 'sweetalert2'
+import AnimatedLoadingSkeleton from '../utils/AnimatedLoadingSkeleton.vue'
 const isActiveForm = ref( false );
 
 const isLoading = ref( false )

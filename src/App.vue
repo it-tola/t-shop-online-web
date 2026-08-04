@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, reactive, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import type { AddToCartResponse } from './types/addToCart.ts'
 import * as AddToCartService from "./services/addToCartService.js"
 import { useRouter, useRoute } from 'vue-router'
@@ -22,10 +22,18 @@ const count = ref(0)
 const loading = ref(true)
 
 onMounted(() => {
-  setTimeout(() => {
+  const hasLoaded = sessionStorage.getItem("app_loaded")
+  if (!hasLoaded) {
+    loading.value = true
+    setTimeout(() => {
+      loading.value = false
+      sessionStorage.setItem( "app_loaded", "true")
+    }, 1500)
+  } else {
     loading.value = false
-  }, 1500)
+  }
 })
+
 onMounted(async () => {
   const userId = authSession.user?.id
   if (!userId) {
@@ -126,7 +134,7 @@ function handleStatusChange(newStatus: string) {
     <router-view />
   </div>
 
-  <div v-else class="flex h-screen font-sans overflow-hidden">
+  <div v-else class="flex h-screen font-sans overflow-hidden no-scrollbar">
     <div v-if="isSidebarOpen" @click="isSidebarOpen = false"
       class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 md:hidden transition-opacity duration-300"></div>
 
@@ -194,7 +202,7 @@ function handleStatusChange(newStatus: string) {
       </nav>
     </aside>
 
-    <div class="flex-1 flex flex-col overflow-hidden">
+    <div class="flex-1 flex flex-col overflow-hidden no-scrollbar">
 
       <header class="bg-white px-4 md:px-6 py-3 flex items-center gap-4 shrink-0">
         <button @click="isSidebarOpen = true"
@@ -232,7 +240,7 @@ function handleStatusChange(newStatus: string) {
         }" :selected-status="status" promo-discount="20% off" @status-change="handleStatusChange" />
       </header>
 
-      <main class="flex-1 overflow-y-auto px-0 md:px-4 lg:px-0 py-6 space-y-6 animate-fade-in">
+      <main class="flex-1 overflow-y-auto px-0 md:px-4 lg:px-0 py-6 space-y-6 animate-fade-in no-scrollbar">
         <router-view></router-view>
       </main>
     </div>

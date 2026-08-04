@@ -88,30 +88,13 @@ const cards = computed(() => Array.from({ length: config.value.numCards }))
 </script>
 
 <template>
-  <div class="w-full max-w-4xl mx-auto p-6 bg-white rounded-xl shadow-lg animate-frame-in">
-    <div class="relative overflow-hidden rounded-lg bg-gradient-to-br from-gray-50 to-gray-100 p-8">
-      <div
-        class="absolute z-10 pointer-events-none transition-all duration-[2000ms] ease-in-out"
-        :style="{ left: `${iconPos.x}px`, top: `${iconPos.y}px`, transform: `scale(${iconPos.scale})` }"
-      >
-        <div class="bg-blue-500/20 p-3 rounded-full backdrop-blur-sm animate-glow-pulse">
-          <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-            />
-          </svg>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+  <div class="w-full max-w-4xl mx-auto p-1  animate-frame-in">
+      <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div
           v-for="(_, i) in cards"
           :key="i"
           :style="{ animationDelay: `${i * 0.1}s` }"
-          class="bg-white rounded-lg shadow-sm p-4 animate-card-in transition-transform duration-200 hover:scale-[1.02]"
+          class=" shadow-sm p-4 animate-card-in transition-transform duration-200 hover:scale-[1.02]"
         >
           <div class="h-32 bg-gray-200 rounded-md mb-3 animate-shimmer" />
           <div class="h-3 w-3/4 bg-gray-200 rounded mb-2 animate-shimmer" />
@@ -119,7 +102,6 @@ const cards = computed(() => Array.from({ length: config.value.numCards }))
         </div>
       </div>
     </div>
-  </div>
 </template>
 
 <style scoped>

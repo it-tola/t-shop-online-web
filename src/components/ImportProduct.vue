@@ -173,7 +173,7 @@
 			<div v-if="isLoading" class="col-span-2">
 				<AnimatedLoadingSkeleton />
 			</div>
-			<div class="grid grid-cols-2 gap-2">
+			<div v-else class="grid grid-cols-2 gap-2">
 				<div v-for="(item, index) in data" :key="item.id ?? index"
 					class="bg-white rounded shadow p-2 border border-gray-200 text-xs">
 					<div class="flex flex-col h-full">
