@@ -21,17 +21,17 @@ const router = useRouter()
 const cartStore = useCartStore()
 
 // --- state -----------------------------------------------------------
-const addedToCart = ref<Set<string>>( new Set() )
-const wishlisted = ref<Set<string>>( new Set() )
-const productResponse = reactive<ProductResponse[]>( [] )
-const categoryResponse = ref<CategoryResponse[]>( [] )
-const userId = ref<string>( '' )
-const isLoading = ref( true )
-const loadError = ref<string | null>( null )
-const filtersOpen = ref( false )
+const addedToCart = ref<Set<string>>(new Set())
+const wishlisted = ref<Set<string>>(new Set())
+const productResponse = reactive<ProductResponse[]>([])
+const categoryResponse = ref<CategoryResponse[]>([])
+const userId = ref<string>('')
+const isLoading = ref(true)
+const loadError = ref<string | null>(null)
+const filtersOpen = ref(false)
 
-const selectedCategories = ref<string[]>( [] )
-const priceMax = ref( 1000 )
+const selectedCategories = ref<string[]>([])
+const priceMax = ref(1000)
 const colorPalette = [
 	{ name: 'Black', hex: '#1a1a1a' },
 	{ name: 'Charcoal', hex: '#6b6b6b' },
@@ -41,148 +41,125 @@ const colorPalette = [
 ]
 
 const categories: Category[] = [
-  { id: 'fashion', label: 'Fashion', icon: Shirt },
-  { id: 'tech', label: 'Tech', icon: Laptop },
-  { id: 'home', label: 'Home', icon: House },
-  { id: 'beauty', label: 'Beauty', icon: Sparkles },
-  { id: 'fishing', label: 'Fishing', icon: Fish },
+	{ id: 'fashion', label: 'Fashion', icon: Shirt },
+	{ id: 'tech', label: 'Tech', icon: Laptop },
+	{ id: 'home', label: 'Home', icon: House },
+	{ id: 'beauty', label: 'Beauty', icon: Sparkles },
+	{ id: 'fishing', label: 'Fishing', icon: Fish },
 ];
-const selectedColor = ref<string | null>( null )
+const selectedColor = ref<string | null>(null)
 
-function notify ( icon: 'success' | 'error', title: string )
-{
-	Swal.fire( {
+function notify(icon: 'success' | 'error', title: string) {
+	Swal.fire({
 		toast: true,
 		position: 'top-end',
 		icon,
 		title,
 		timer: 3000,
 		showConfirmButton: false,
-	} )
+	})
 }
 
-async function getCategory ()
-{
-	try
-	{
+async function getCategory() {
+	try {
 		const response = await CategoryService.getCategory()
 		categoryResponse.value = response.data
-	} catch ( err: any )
-	{
+	} catch (err: any) {
 		loadError.value = err.message ?? 'Could not load categories.'
 	}
 }
 
-async function getAllProducts ()
-{
-	try
-	{
+async function getAllProducts() {
+	try {
 		const response = await getAllProduct()
-		productResponse.splice( 0, productResponse.length, ...response.data )
-	} catch ( err: any )
-	{
+		productResponse.splice(0, productResponse.length, ...response.data)
+	} catch (err: any) {
 		loadError.value = err.message ?? 'Could not load products.'
 	}
 }
 
-async function loadAll ()
-{
+async function loadAll() {
 	isLoading.value = true
 	loadError.value = null
-	await Promise.all( [ getCategory(), getAllProducts() ] )
+	await Promise.all([getCategory(), getAllProducts()])
 
-	const session = sessionStorage.getItem( 'auth_session' )
-	if ( session )
-	{
-		try
-		{
-			userId.value = JSON.parse( session ).user.id
-			await cartStore.fetchCart( userId.value )
-		} catch
-		{
+	const session = sessionStorage.getItem('auth_session')
+	if (session) {
+		try {
+			userId.value = JSON.parse(session).user.id
+			await cartStore.fetchCart(userId.value)
+		} catch {
 			userId.value = ''
 		}
 	}
 	isLoading.value = false
 }
 
-onMounted( loadAll )
+onMounted(loadAll)
 
-const saleProducts = computed( () => productResponse.filter( ( p ) => p.salePrice != null ) )
+const saleProducts = computed(() => productResponse.filter((p) => p.salePrice != null))
 
-const filteredProducts = computed( () =>
-	saleProducts.value.filter( ( p ) =>
-	{
+const filteredProducts = computed(() =>
+	saleProducts.value.filter((p) => {
 		const matchesCategory =
-			selectedCategories.value.length === 0 || selectedCategories.value.includes( p.categoryId )
-		const matchesPrice = ( p.salePrice ?? 0 ) <= priceMax.value
+			selectedCategories.value.length === 0 || selectedCategories.value.includes(p.categoryId)
+		const matchesPrice = (p.salePrice ?? 0) <= priceMax.value
 		return matchesCategory && matchesPrice
-	} ),
+	}),
 )
 
-function toggleCategory ( id: string )
-{
-	const idx = selectedCategories.value.indexOf( id )
-	if ( idx === -1 ) selectedCategories.value.push( id )
-	else selectedCategories.value.splice( idx, 1 )
+function toggleCategory(id: string) {
+	const idx = selectedCategories.value.indexOf(id)
+	if (idx === -1) selectedCategories.value.push(id)
+	else selectedCategories.value.splice(idx, 1)
 }
 
-function clearFilters ()
-{
+function clearFilters() {
 	selectedCategories.value = []
 	priceMax.value = 1000
 	selectedColor.value = null
 }
 
-async function addToCart ( id: string )
-{
-	if ( !userId.value )
-	{
-		notify( 'error', 'Please sign in to add items to your cart.' )
+async function addToCart(id: string) {
+	if (!userId.value) {
+		notify('error', 'Please sign in to add items to your cart.')
 		return
 	}
-	try
-	{
-		addedToCart.value.add( id )
+	try {
+		addedToCart.value.add(id)
 		const payload: AddToCartRequest = { userId: userId.value, productId: id, quantity: 1 }
-		const response = await AddToCartService.AddToCart( payload )
-		notify( 'success', response?.message ?? 'Item added to cart successfully.' )
-		await cartStore.fetchCart( userId.value )
-		setTimeout( () => addedToCart.value.delete( id ), 1500 )
-	} catch ( err: any )
-	{
-		addedToCart.value.delete( id )
-		notify( 'error', err.message ?? 'Could not add item to cart.' )
+		const response = await AddToCartService.AddToCart(payload)
+		notify('success', response?.message ?? 'Item added to cart successfully.')
+		await cartStore.fetchCart(userId.value)
+		setTimeout(() => addedToCart.value.delete(id), 1500)
+	} catch (err: any) {
+		addedToCart.value.delete(id)
+		notify('error', err.message ?? 'Could not add item to cart.')
 	}
 }
 
-async function handleAddFavourite ( id: string )
-{
-	if ( !userId.value )
-	{
-		notify( 'error', 'Please sign in to save favourites.' )
+async function handleAddFavourite(id: string) {
+	if (!userId.value) {
+		notify('error', 'Please sign in to save favourites.')
 		return
 	}
-	const isFav = wishlisted.value.has( id )
-	if ( isFav ) wishlisted.value.delete( id )
-	else wishlisted.value.add( id )
+	const isFav = wishlisted.value.has(id)
+	if (isFav) wishlisted.value.delete(id)
+	else wishlisted.value.add(id)
 
-	try
-	{
+	try {
 		const payload: AddFavouriteRequest = { userId: userId.value, productId: id }
-		const response = await AddFavouriteService.addFavourite( payload )
-		notify( 'success', response?.message ?? 'Item added to favourites successfully.' )
-	} catch ( err: any )
-	{
-		if ( isFav ) wishlisted.value.add( id )
-		else wishlisted.value.delete( id )
-		notify( 'error', err.message ?? 'Could not update favourites.' )
+		const response = await AddFavouriteService.addFavourite(payload)
+		notify('success', response?.message ?? 'Item added to favourites successfully.')
+	} catch (err: any) {
+		if (isFav) wishlisted.value.add(id)
+		else wishlisted.value.delete(id)
+		notify('error', err.message ?? 'Could not update favourites.')
 	}
 }
 
-function goToProductDetail ( id: string )
-{
-	router.push( { name: 'product-detail', params: { id } } )
+function goToProductDetail(id: string) {
+	router.push({ name: 'product-detail', params: { id } })
 }
 </script>
 
@@ -198,34 +175,34 @@ function goToProductDetail ( id: string )
 		</div> -->
 
 		<!-- Sidebar Filter Deck Wrapper -->
-		<aside class="w-full lg:w-64 shrink-0 bg-white space-y-8" :class=" filtersOpen
+		<aside class="w-full lg:w-64 shrink-0 space-y-8" :class="filtersOpen
 			? 'fixed inset-0 z-100 overflow-y-auto p-6 flex flex-col justify-between'
-			: 'hidden lg:block' ">
+			: 'hidden lg:block'">
 			<div class="space-y-8">
 				<div class="flex items-center justify-between lg:hidden border-b border-stone-100 pb-4">
 					<h2 class="text-sm font-bold uppercase tracking-widest text-stone-800">Filters</h2>
 					<button type="button" aria-label="Close filters" @click="filtersOpen = false"
 						class="p-1 rounded-full hover:bg-stone-100">
-						<X :size=" 20 " />
+						<X :size="20" />
 					</button>
 				</div>
 
 				<div>
 					<h3 class="text-xs font-semibold tracking-widest text-stone-500 uppercase mb-4">Categories</h3>
 					<ul class="space-y-3">
-						<li v-for=" cat in categoryResponse " :key=" cat.id " class="flex items-center gap-3">
-							<input :id=" `cat-${ cat.id }` " type="checkbox"
+						<li v-for="cat in categoryResponse" :key="cat.id" class="flex items-center gap-3">
+							<input :id="`cat-${cat.id}`" type="checkbox"
 								class="h-4 w-4 rounded-sm border-stone-300 text-blue-700 focus:ring-blue-700"
-								:checked=" selectedCategories.includes( cat.id ) " @change="toggleCategory( cat.id )" />
-							<label :for=" `cat-${ cat.id }` "
-								class="text-sm text-stone-700 cursor-pointer select-none">{{ cat.name }}</label>
+								:checked="selectedCategories.includes(cat.id)" @change="toggleCategory(cat.id)" />
+							<label :for="`cat-${cat.id}`" class="text-sm text-stone-700 cursor-pointer select-none">{{
+								cat.name }}</label>
 						</li>
 					</ul>
 				</div>
 
 				<div>
 					<h3 class="text-xs font-semibold tracking-widest text-stone-500 uppercase mb-4">Price range</h3>
-					<input type="range" min="0" max="1000" step="10" v-model.number=" priceMax "
+					<input type="range" min="0" max="1000" step="10" v-model.number="priceMax"
 						class="w-full accent-blue-700" />
 					<div class="flex justify-between text-xs text-stone-500 mt-2">
 						<span>$0</span>
@@ -236,23 +213,23 @@ function goToProductDetail ( id: string )
 				<div>
 					<h3 class="text-xs font-semibold tracking-widest text-stone-500 uppercase mb-4">Color palette</h3>
 					<div class="flex flex-wrap gap-3">
-						<button v-for=" c in colorPalette " :key=" c.name " type="button" :aria-label=" c.name "
-							:aria-pressed=" selectedColor === c.name "
+						<button v-for="c in colorPalette" :key="c.name" type="button" :aria-label="c.name"
+							:aria-pressed="selectedColor === c.name"
 							@click="selectedColor = selectedColor === c.name ? null : c.name"
 							class="h-7 w-7 rounded-full border-2 transition"
-							:class=" selectedColor === c.name ? 'border-blue-700 scale-110' : 'border-transparent' "
-							:style=" { backgroundColor: c.hex } " />
+							:class="selectedColor === c.name ? 'border-blue-700 scale-110' : 'border-transparent'"
+							:style="{ backgroundColor: c.hex }" />
 					</div>
 				</div>
 			</div>
 
 			<div class="space-y-3 pt-6 lg:pt-0">
-				<button type="button" @click=" clearFilters "
+				<button type="button" @click="clearFilters"
 					class="w-full border border-stone-300 text-sm font-medium py-2.5 rounded-md hover:bg-stone-50 transition">
 					Clear filters
 				</button>
 
-				<button v-if=" filtersOpen " type="button"
+				<button v-if="filtersOpen" type="button"
 					class="w-full bg-blue-800 text-white text-sm font-medium py-2.5 rounded-md lg:hidden"
 					@click="filtersOpen = false">
 					Show {{ filteredProducts.length }} results
@@ -261,39 +238,41 @@ function goToProductDetail ( id: string )
 		</aside>
 
 		<!-- Products Main Feed Container -->
-		<main class="flex-1 min-w-0">
-			<HeroBanner />
-			<CategoryList :categories=" categories " @select=" () => { } " @view-all=" () => { } " />
 
-			<div v-if=" loadError "
+		<main class="flex-1 min-w-0">
+			<div class="sticky top-0 z-20  bg-white ">
+				<!-- <HeroBanner /> -->
+				<CategoryList :categories="categories" @select="() => { }" @view-all="() => { }" />
+			</div>
+			<div v-if="loadError"
 				class="mb-4 flex items-center justify-between rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
 				<span>{{ loadError }}</span>
-				<button type="button" class="font-medium underline" @click=" loadAll ">Retry</button>
+				<button type="button" class="font-medium underline" @click="loadAll">Retry</button>
 			</div>
 
-			<div v-if=" isLoading " class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-				<div v-for=" n in 8 " :key=" n " class="animate-pulse rounded border border-gray-200 bg-white p-2">
+			<div v-if="isLoading" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+				<div v-for="n in 8" :key="n" class="animate-pulse rounded border border-gray-200 bg-white p-2">
 					<div class="aspect-4/3 w-full rounded bg-stone-200" />
 					<div class="mt-2 h-3 w-1/2 rounded bg-stone-200" />
 					<div class="mt-2 h-4 w-3/4 rounded bg-stone-200" />
 				</div>
 			</div>
 
-			<p v-else-if=" filteredProducts.length === 0 " class="py-16 text-center text-sm text-stone-500">
+			<p v-else-if="filteredProducts.length === 0" class="py-16 text-center text-sm text-stone-500">
 				No products match your filters. <button type="button" class="underline text-blue-700"
-					@click=" clearFilters ">Clear filters</button>
+					@click="clearFilters">Clear filters</button>
 			</p>
 
-			<div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 pb-8">
-				<article v-for=" p in filteredProducts " :key=" p.id "
+			<div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 pb-8 mt-4">
+				<article v-for="p in filteredProducts" :key="p.id"
 					class="bg-white rounded shadow-sm p-2 border border-stone-200 text-xs cursor-pointer group flex flex-col justify-between"
-					@click="goToProductDetail( p.id )">
+					@click="goToProductDetail(p.id)">
 					<div class="flex flex-col h-full justify-between">
 						<div class="space-y-1.5 grow">
 							<div class="relative aspect-4/3 w-full rounded overflow-hidden bg-stone-100 no-scrollbar">
-								<img loading="lazy" :src=" p.thumbnail " :alt=" p.name "
+								<img loading="lazy" :src="p.thumbnail" :alt="p.name"
 									class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105" />
-								<span v-if=" p.availableStock <= 0 "
+								<span v-if="p.availableStock <= 0"
 									class="absolute top-1.5 left-1.5 bg-stone-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">
 									Sold out
 								</span>
@@ -302,11 +281,11 @@ function goToProductDetail ( id: string )
 									Sale
 								</span>
 
-								<button type="button" @click.stop="handleAddFavourite( p.id )"
-									:aria-label=" wishlisted.has( p.id ) ? 'Remove from wishlist' : 'Add to wishlist' "
-									:aria-pressed=" wishlisted.has( p.id ) "
+								<button type="button" @click.stop="handleAddFavourite(p.id)"
+									:aria-label="wishlisted.has(p.id) ? 'Remove from wishlist' : 'Add to wishlist'"
+									:aria-pressed="wishlisted.has(p.id)"
 									class="absolute top-1.5 right-1.5 h-6 w-6 rounded-full bg-white/90 flex items-center justify-center shadow-sm hover:bg-white transition z-10">
-									<Heart :size=" 12 " :fill=" wishlisted.has( p.id ) ? 'currentColor' : 'none' "
+									<Heart :size="12" :fill="wishlisted.has(p.id) ? 'currentColor' : 'none'"
 										class="text-stone-900" />
 								</button>
 							</div>
@@ -320,15 +299,15 @@ function goToProductDetail ( id: string )
 						</div>
 
 						<div class="mt-2">
-							<button v-if=" p.isActive && p.availableStock > 0 " type="button"
-								@click.stop="addToCart( p.id )"
+							<button v-if="p.isActive && p.availableStock > 0" type="button"
+								@click.stop="addToCart(p.id)"
 								class="w-full flex items-center justify-center gap-1 bg-[#2cbe24] text-white text-[10px] font-semibold uppercase px-2 py-1.5 rounded hover:bg-emerald-700 transition-colors disabled:opacity-60"
-								:disabled=" addedToCart.has( p.id ) ">
-								<template v-if=" addedToCart.has( p.id ) ">
-									<Check :size=" 12 " /> Added
+								:disabled="addedToCart.has(p.id)">
+								<template v-if="addedToCart.has(p.id)">
+									<Check :size="12" /> Added
 								</template>
 								<template v-else>
-									<ShoppingCart :size=" 12 " /> Add to cart
+									<ShoppingCart :size="12" /> Add to cart
 								</template>
 							</button>
 							<button v-else type="button" disabled

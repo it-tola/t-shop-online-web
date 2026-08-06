@@ -164,6 +164,12 @@ const router = createRouter( {
 			meta: { requiresAuth: true },
 		},
 		{
+			path: '/order-history',
+			name: 'order-history',
+			component: () => import( '../components/OrderHistoryPanel.vue' ),
+			meta: { requiresAuth: true },
+		},
+		{
 			path: '/audit',
 			name: 'audit',
 			component: () => import( '../composables/AuditPage.vue' ),

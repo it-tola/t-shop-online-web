@@ -12,7 +12,7 @@ defineEmits<{
 </script>
 
 <template>
-  <div class="mt-5 mb-4 flex items-center justify-between">
+  <!-- <div class="mt-0 mb-4 flex items-center justify-between">
     <h2 class="text-lg font-bold text-gray-900">
       Categories
     </h2>
@@ -24,19 +24,13 @@ defineEmits<{
     >
       View All
     </button>
-  </div>
+  </div> -->
 
   <div class="grid grid-cols-4 gap-3 px-3">
-    <button
-      v-for="category in categories"
-      :key="category.id"
-      type="button"
+    <button v-for="category in categories" :key="category.id" type="button"
       class="flex flex-col items-center gap-2 rounded-xl py-1 transition-transform active:scale-95"
-      @click="$emit('select', category.id)"
-    >
-      <span
-        class="flex h-14 w-14 items-center justify-center rounded-full bg-brand-light text-brand"
-      >
+      @click="$emit('select', category.id)">
+      <span class="flex h-14 w-14 items-center justify-center rounded-full bg-brand-light text-brand">
         <component :is="category.icon" :size="24" />
       </span>
 

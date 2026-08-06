@@ -578,7 +578,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
     </Transition>
 
     <!-- Main Content -->
-    <main class="flex-1 flex flex-col max-w-4xl mx-auto w-full min-h-0 h-full overflow-hidden relative">
+    <main class="flex-1 flex flex-col max-w-4xl mx-auto w-full min-h-0 h-full overflow-hidden relative no-scrollbar">
       <!-- Loading State -->
       <div v-if="isLoadingSession" class="flex-1 flex items-center justify-center" role="status"
         aria-label="Loading chat history">
@@ -591,7 +591,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
 
       <!-- Chat Messages -->
       <div v-else-if="hasMessages" ref="messagesContainer"
-        class="flex-1 overflow-y-auto custom-scrollbar px-1 sm:px-6 md:px-8 py-6 space-y-6 pb-32 md:pb-6"
+        class="flex-1 overflow-y-auto custom-scrollbar px-1 sm:px-6 md:px-8 py-6 space-y-6 pb-32 md:pb-6 no-scrollbar"
         @scroll="handleScroll">
         <TransitionGroup name="message" tag="div" class="space-y-6">
           <div v-for="msg in messages" :key="msg.id" class="flex gap-3 animate-in"
