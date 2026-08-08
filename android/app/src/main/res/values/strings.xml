@@ -1,7 +1,10 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">skin-care-store</string>
     <string name="title_activity_main">skin-care-store</string>
     <string name="package_name">com.skin.care.store</string>
     <string name="custom_url_scheme">com.skin.care.store</string>
+
+    <!-- MUST BE THE WEB CLIENT ID FOR ID TOKEN GENERATION -->
+    <string name="server_client_id">731941916866-ddbasncoom4l5s6bl88rl48pe2l7f1cd.apps.googleusercontent.com</string>
 </resources>

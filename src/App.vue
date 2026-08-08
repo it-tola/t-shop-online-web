@@ -5,7 +5,7 @@ import * as AddToCartService from "./services/addToCartService.js"
 import { useRouter, useRoute } from 'vue-router'
 import Logo from "../src/assets/LogoStore.png"
 import SplashScreen from './utils/SplashScreen.vue'
-import { Menu, X, ChartColumnIncreasing, ListCheck, Logs, Tag, LayoutGrid, Package, DollarSign, TrendingUp, Bell, Settings, User, Users, Search, ScanBarcode } from 'lucide-vue-next'
+import { Menu, X, ChartColumnIncreasing, ListCheck, Logs, Tag, LayoutGrid, Package, DollarSign, TrendingUp, Bell, Settings, User, Users, Search, ScanBarcode, RefreshCw } from 'lucide-vue-next'
 import UserDropdown from "./composables/UserDropDown.vue"
 import type { UserStatus } from "@/types/UserDropDown.ts"
 import { useAuthStore } from "./stores/auth.store.ts"
@@ -21,19 +21,101 @@ const addToCartResponse = ref<AddToCartResponse[]>([]);
 const count = ref(0)
 const loading = ref(true)
 
+// ---------------------------------------------------------
+// Pull-to-refresh state
+// ---------------------------------------------------------
+const mainEl = ref<HTMLElement | null>(null)
+const pullDistance = ref(0)
+const refreshing = ref(false)
+const pulling = ref(false) // reactive so it's visible in devtools / debug overlay
+const threshold = 70 // px the user must pull before release triggers a refresh
+const refreshKey = ref(0) // bumping this forces <router-view> to remount
+
+let startY = 0
+
+function onTouchStart(e: TouchEvent) {
+  // Only start tracking a pull if we're already scrolled to the very top
+  // and not already mid-refresh — otherwise this would hijack normal scrolling.
+  if (mainEl.value && mainEl.value.scrollTop === 0 && !refreshing.value) {
+    startY = e.touches[0].clientY
+    pulling.value = true
+  }
+}
+
+function onTouchMove(e: TouchEvent) {
+  if (!pulling.value) return
+  const delta = e.touches[0].clientY - startY
+  if (delta > 0) {
+    // Damped drag (0.5x) so it feels resistant like native iOS/Android pull-to-refresh
+    pullDistance.value = Math.min(delta * 0.5, 100)
+    // Prevent the page's native overscroll/bounce from fighting our custom pull.
+    // IMPORTANT: this only works because the listener below is registered as
+    // { passive: false }. A @touchmove="" binding in the template is passive
+    // by default in Vue, which silently makes preventDefault() a no-op.
+    if (pullDistance.value > 5 && e.cancelable) e.preventDefault()
+  }
+}
+
+async function onTouchEnd() {
+  if (!pulling.value) return
+  pulling.value = false
+
+  if (pullDistance.value > threshold) {
+    refreshing.value = true
+    pullDistance.value = threshold // hold the indicator in place while loading
+    await refreshCurrentPage()
+    refreshing.value = false
+  }
+  pullDistance.value = 0
+}
+
+async function refreshCurrentPage() {
+  // Re-fetch shared layout data (cart badge, etc.)
+  const userId = authSession.user?.id
+  if (userId) {
+    try {
+      const response = await AddToCartService.retrievedData(userId)
+      addToCartResponse.value = response.data
+      count.value = response.data.length
+    } catch (e) {
+      console.warn('Cart refresh failed', e)
+    }
+  }
+
+  // Force the current route's component to unmount + remount,
+  // which re-triggers whatever fetch logic lives in its own onMounted().
+  refreshKey.value++
+
+  // Small artificial delay so the spinner doesn't just flash and disappear
+  await new Promise((r) => setTimeout(r, 300))
+}
+
+// ---------------------------------------------------------
+// Splash screen on first load
+// ---------------------------------------------------------
 onMounted(() => {
   const hasLoaded = sessionStorage.getItem("app_loaded")
   if (!hasLoaded) {
     loading.value = true
     setTimeout(() => {
       loading.value = false
-      sessionStorage.setItem( "app_loaded", "true")
+      sessionStorage.setItem("app_loaded", "true")
     }, 1500)
   } else {
     loading.value = false
   }
 })
 
+onMounted(() => {
+  mainEl.value?.addEventListener('touchmove', onTouchMove, { passive: false })
+})
+onUnmounted(() => {
+  mainEl.value?.removeEventListener('touchmove', onTouchMove)
+})
+
+// ---------------------------------------------------------
+// Initial cart fetch
+// ---------------------------------------------------------
 onMounted(async () => {
   const userId = authSession.user?.id
   if (!userId) {
@@ -45,6 +127,9 @@ onMounted(async () => {
   count.value = response.data.length;
 });
 
+// ---------------------------------------------------------
+// Capacitor back-button handling
+// ---------------------------------------------------------
 let lastBackPress = 0
 let listener: any
 
@@ -74,13 +159,13 @@ onUnmounted(async () => {
   await listener?.remove()
 })
 
-
 const toggleMenu = (label: any) => {
   openMenu.value =
     openMenu.value === label
       ? null
       : label
 }
+
 const navItems = [
   { icon: ChartColumnIncreasing, label: 'ការគ្រប់គ្រងទូទៅ', route: '/dashboard' },
   { icon: Users, label: 'ការគ្រប់គ្រងអ្នកប្រើប្រាស់', route: '/control-user' },
@@ -240,8 +325,37 @@ function handleStatusChange(newStatus: string) {
         }" :selected-status="status" promo-discount="20% off" @status-change="handleStatusChange" />
       </header>
 
-      <main class="flex-1 overflow-y-auto px-0 md:px-4 lg:px-0 py-6 space-y-6 animate-fade-in no-scrollbar">
-        <router-view></router-view>
+      <!-- Main scroll area with pull-to-refresh -->
+      <!-- touchmove is bound manually in script (onMounted) as { passive: false }
+           so preventDefault() actually blocks native overscroll. Only
+           touchstart/touchend are bound here in the template. -->
+      <main
+        ref="mainEl"
+        class="relative flex-1 overflow-y-auto px-0 md:px-4 lg:px-0 py-6 space-y-6 animate-fade-in no-scrollbar"
+        @touchstart="onTouchStart"
+        @touchend="onTouchEnd"
+      >
+        <!-- Uncomment while debugging on a real device to confirm the gesture is firing:
+        <div class="fixed top-0 left-0 z-[9999] bg-black text-white text-xs p-1">
+          pulling: {{ pulling }} | pullDistance: {{ pullDistance.toFixed(0) }} | refreshing: {{ refreshing }}
+        </div>
+        -->
+
+        <!-- Pull-to-refresh indicator -->
+        <div
+          class="absolute left-0 right-0 top-0 flex justify-center items-center transition-transform pointer-events-none z-10"
+          :style="{ transform: `translateY(${pullDistance - 40}px)` }"
+        >
+          <RefreshCw
+            class="w-5 h-5 text-[#14A44D]"
+            :class="refreshing ? 'animate-spin' : ''"
+            :style="{ transform: refreshing ? '' : `rotate(${pullDistance * 3}deg)` }"
+          />
+        </div>
+
+        <div :style="{ transform: `translateY(${pullDistance}px)` }" class="transition-transform">
+          <router-view :key="refreshKey"></router-view>
+        </div>
       </main>
     </div>
   </div>

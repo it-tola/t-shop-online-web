@@ -244,11 +244,41 @@ function goToProductDetail(id: string) {
 				<!-- <HeroBanner /> -->
 				<CategoryList :categories="categories" @select="() => { }" @view-all="() => { }" />
 			</div>
-			<div v-if="loadError"
+			<!-- <div v-if="loadError"
 				class="mb-4 flex items-center justify-between rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
 				<span>{{ loadError }}</span>
 				<button type="button" class="font-medium underline" @click="loadAll">Retry</button>
-			</div>
+			</div> -->
+
+			<transition name="toast">
+				<div v-if="loadError"
+					class="fixed inset-x-3 z-50 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 shadow-lg"
+					style="top: max(env(safe-area-inset-top), 12px);" role="alert">
+					<!-- icon -->
+					<svg class="mt-0.5 h-5 w-5 flex-shrink-0 text-red-500" viewBox="0 0 20 20" fill="currentColor">
+						<path fill-rule="evenodd"
+							d="M18 10A8 8 0 11 2 10a8 8 0 0116 0zm-7-4a1 1 0 10-2 0v4a1 1 0 002 0V6zm-1 8a1.25 1.25 0 100-2.5A1.25 1.25 0 0010 14z"
+							clip-rule="evenodd" />
+					</svg>
+
+					<div class="flex-1 min-w-0">
+						<p class="text-sm font-medium text-red-800 leading-snug">{{ loadError }}</p>
+						<button type="button" class="mt-1 text-sm font-semibold text-red-700 active:text-red-900"
+							@click="loadAll">
+							Tap to retry
+						</button>
+					</div>
+
+					<!-- close button — mobile users expect a dismiss, not just retry -->
+					<button type="button" class="-mr-1 -mt-1 p-2 text-red-400 active:text-red-600"
+						@click="loadError = null" aria-label="Dismiss">
+						<svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+							<path
+								d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+						</svg>
+					</button>
+				</div>
+			</transition>
 
 			<div v-if="isLoading" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
 				<div v-for="n in 8" :key="n" class="animate-pulse rounded border border-gray-200 bg-white p-2">
@@ -321,3 +351,16 @@ function goToProductDetail(id: string) {
 		</main>
 	</div>
 </template>
+
+<style scoped>
+.toast-enter-active,
+.toast-leave-active {
+	transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.toast-enter-from,
+.toast-leave-to {
+	opacity: 0;
+	transform: translateY(-12px);
+}
+</style>
