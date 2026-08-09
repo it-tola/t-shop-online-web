@@ -5,21 +5,44 @@ import * as AddToCartService from "./services/addToCartService.js"
 import { useRouter, useRoute } from 'vue-router'
 import Logo from "../src/assets/LogoStore.png"
 import SplashScreen from './utils/SplashScreen.vue'
-import { Menu, X, ChartColumnIncreasing, ListCheck, Logs, Tag, LayoutGrid, Package, DollarSign, TrendingUp, Bell, Settings, User, Users, Search, ScanBarcode, RefreshCw } from 'lucide-vue-next'
+import { Menu, X, ChartColumnIncreasing, ListCheck, Logs, Tag, LayoutGrid, Package, DollarSign, TrendingUp, Bell, Settings, User, Users, Search, ScanBarcode, RefreshCw, BadgePercent } from 'lucide-vue-next'
 import UserDropdown from "./composables/UserDropDown.vue"
 import type { UserStatus } from "@/types/UserDropDown.ts"
 import { useAuthStore } from "./stores/auth.store.ts"
 import { App as CapacitorApp } from "@capacitor/app"
 import { Toast } from "@capacitor/toast"
+import type { Product, ProductFilterResponse } from './types/ProductFilter.ts'
+import { useProductStore } from './stores/product.store.ts'
 
 const authSession = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 const isSidebarOpen = ref(false)
+const productStore = useProductStore()
 const openMenu = ref(null)
 const addToCartResponse = ref<AddToCartResponse[]>([]);
-const count = ref(0)
+ const count = ref(0)
 const loading = ref(true)
+const searchQuery = ref('')
+let debounceTimer: ReturnType<typeof setTimeout>
+
+const navigateToSearch = (search: string) => {
+  const keyword = search.trim()
+  if (!keyword) return
+  router.push({ name: 'search-product', query: { search: keyword } })
+}
+
+const onSearchInput = () => {
+  clearTimeout(debounceTimer)
+  debounceTimer = setTimeout(() => {
+    navigateToSearch(searchQuery.value)
+  }, 300) // wait 300ms after user stops typing
+}
+
+const handleSearchSubmit = () => {
+  clearTimeout(debounceTimer)
+  navigateToSearch(searchQuery.value)
+}
 
 // ---------------------------------------------------------
 // Pull-to-refresh state
@@ -27,9 +50,9 @@ const loading = ref(true)
 const mainEl = ref<HTMLElement | null>(null)
 const pullDistance = ref(0)
 const refreshing = ref(false)
-const pulling = ref(false) // reactive so it's visible in devtools / debug overlay
-const threshold = 70 // px the user must pull before release triggers a refresh
-const refreshKey = ref(0) // bumping this forces <router-view> to remount
+const pulling = ref(false)
+const threshold = 70 
+const refreshKey = ref(0) 
 
 let startY = 0
 
@@ -81,12 +104,8 @@ async function refreshCurrentPage() {
       console.warn('Cart refresh failed', e)
     }
   }
-
-  // Force the current route's component to unmount + remount,
-  // which re-triggers whatever fetch logic lives in its own onMounted().
   refreshKey.value++
 
-  // Small artificial delay so the spinner doesn't just flash and disappear
   await new Promise((r) => setTimeout(r, 300))
 }
 
@@ -127,9 +146,6 @@ onMounted(async () => {
   count.value = response.data.length;
 });
 
-// ---------------------------------------------------------
-// Capacitor back-button handling
-// ---------------------------------------------------------
 let lastBackPress = 0
 let listener: any
 
@@ -200,6 +216,7 @@ const navItems = [
   },
 
   { icon: ScanBarcode, label: 'ការស្កេនបាកូដនាំចូលផលិតផល', route: '/scan-barcode' },
+    { icon: BadgePercent, label: 'ការលក់រហ័ស', route: '/scan-barcode' },
   { icon: LayoutGrid, label: 'ការបញ្ជាទិញពីអតិថិជន', route: '/report-order-prodcut' },
   { icon: DollarSign, label: 'ការទូទាត់ប្រាក់', route: '/pricing' },
   { icon: TrendingUp, label: 'ការរាយការណ៍', route: '/reports' },
@@ -295,12 +312,19 @@ function handleStatusChange(newStatus: string) {
           <Menu class="w-5 h-5" />
         </button>
 
+        <!-- Desktop / tablet search: form + submit handles Enter reliably
+             (mobile WebView keyboards often don't fire keydown.enter) -->
         <div class="flex-1 hidden md:block">
-          <div class="relative w-72 max-w-full">
-            <Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input type="text" placeholder="ស្វែងរកផលិតផល..."
-              class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent" />
-          </div>
+          <form @submit.prevent="handleSearchSubmit" class="relative w-72 max-w-full">
+            <Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input v-model="searchQuery" type="search" enterkeyhint="search" placeholder="ស្វែងរកផលិតផល..."
+              @input="onSearchInput"
+              class="w-full pl-10 pr-10 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent" />
+            <button type="submit" aria-label="Search"
+              class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-teal-600 transition-colors">
+              <Search class="w-4 h-4" />
+            </button>
+          </form>
         </div>
 
         <!-- Mobile Search Icon -->
@@ -325,32 +349,14 @@ function handleStatusChange(newStatus: string) {
         }" :selected-status="status" promo-discount="20% off" @status-change="handleStatusChange" />
       </header>
 
-      <!-- Main scroll area with pull-to-refresh -->
-      <!-- touchmove is bound manually in script (onMounted) as { passive: false }
-           so preventDefault() actually blocks native overscroll. Only
-           touchstart/touchend are bound here in the template. -->
-      <main
-        ref="mainEl"
+      <main ref="mainEl"
         class="relative flex-1 overflow-y-auto px-0 md:px-4 lg:px-0 py-6 space-y-6 animate-fade-in no-scrollbar"
-        @touchstart="onTouchStart"
-        @touchend="onTouchEnd"
-      >
-        <!-- Uncomment while debugging on a real device to confirm the gesture is firing:
-        <div class="fixed top-0 left-0 z-[9999] bg-black text-white text-xs p-1">
-          pulling: {{ pulling }} | pullDistance: {{ pullDistance.toFixed(0) }} | refreshing: {{ refreshing }}
-        </div>
-        -->
-
-        <!-- Pull-to-refresh indicator -->
+        @touchstart="onTouchStart" @touchend="onTouchEnd">
         <div
           class="absolute left-0 right-0 top-0 flex justify-center items-center transition-transform pointer-events-none z-10"
-          :style="{ transform: `translateY(${pullDistance - 40}px)` }"
-        >
-          <RefreshCw
-            class="w-5 h-5 text-[#14A44D]"
-            :class="refreshing ? 'animate-spin' : ''"
-            :style="{ transform: refreshing ? '' : `rotate(${pullDistance * 3}deg)` }"
-          />
+          :style="{ transform: `translateY(${pullDistance - 40}px)` }">
+          <RefreshCw class="w-5 h-5 text-[#14A44D]" :class="refreshing ? 'animate-spin' : ''"
+            :style="{ transform: refreshing ? '' : `rotate(${pullDistance * 3}deg)` }" />
         </div>
 
         <div :style="{ transform: `translateY(${pullDistance}px)` }" class="transition-transform">
@@ -361,12 +367,19 @@ function handleStatusChange(newStatus: string) {
   </div>
   <dialog id="my_modal_4" class="modal modal-top sm:modal-middle">
     <div class="modal-box w-full md:w-2xl relative">
-      <form method="dialog">
+      <form @submit.prevent="handleSearchSubmit">
         <div class="relative w-full">
-          <Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input type="text" placeholder="ស្វែងរកផលិតផល..."
-            class="w-full pl-10 pr-4 py-2 text-sm rounded-lg focus:outline-none border-b border-gray-500" />
-          <button class="btn btn-sm btn-circle btn-ghost absolute right-0 top-1/2 -translate-y-1/2">✕</button>
+          <Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input v-model="searchQuery" type="search" enterkeyhint="search" placeholder="ស្វែងរកផលិតផល..."
+            class="w-full pl-10 pr-16 py-2 text-sm rounded-lg focus:outline-none border-b border-gray-500"
+            @input="onSearchInput" />
+          <button type="submit" aria-label="Search"
+            class="btn btn-sm btn-circle btn-ghost absolute right-10 top-1/2 -translate-y-1/2">
+            <Search class="w-4 h-4" />
+          </button>
+          <button type="button" formmethod="dialog" aria-label="Close"
+            class="btn btn-sm btn-circle btn-ghost absolute right-0 top-1/2 -translate-y-1/2"
+            onclick="my_modal_4.close()">✕</button>
         </div>
       </form>
     </div>

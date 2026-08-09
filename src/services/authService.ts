@@ -5,40 +5,62 @@ import type { User } from "../types/user"
 import type { AuthResponses } from "../types"
 // ─── Login ───────────────────────────────────────────────────────────────────
 
-export async function login ( request: LoginRequest ): Promise<SingleResponse<AuthResponse>>
-{
-  let data: SingleResponse<AuthResponse>
+// export async function login ( request: LoginRequest ): Promise<SingleResponse<AuthResponse>>
+// {
+//   let data: SingleResponse<AuthResponse>
+//   try
+//   {
+//     data = await api<SingleResponse<AuthResponse>>( "/auth/login", {
+//       method: "POST",
+//       body: JSON.stringify( request ),
+//     } )
+//   } catch ( err )
+//   {
+//     throw new AuthError( "login failed", err )
+//   }
 
-  try
-  {
-    data = await api<SingleResponse<AuthResponse>>( "/auth/login", {
+//   const auth = useAuthStore()
+
+//   const user: User = {
+//     id: data.data.userId,
+//     firstName: data.data.firstName,
+//     lastName: data.data.lastName,
+//     phoneNumber: data.data.phoneNumber,
+//     email: data.data.email,
+//     gender: data.data.gender,
+//     role: data.data.role,
+//     isOtpVerified: data.data.isOtpVerified,
+//   }
+
+//   auth.setAuth( user, data.data.accessToken, data.data.refreshToken ?? "" )
+
+//   return data
+// }
+
+export async function login(request: LoginRequest): Promise<AuthResponse> {
+  let data: AuthResponse
+  try {
+    data = await api<AuthResponse>("/auth/login", {
       method: "POST",
-      body: JSON.stringify( request ),
-    } )
-  } catch ( err )
-  {
-    throw new AuthError( "Login failed", err )
+      body: JSON.stringify(request),
+    })
+  } catch (err) {
+    throw new AuthError("login failed", err)
   }
-
   const auth = useAuthStore()
-
   const user: User = {
-    id: data.data.userId,
-    firstName: data.data.firstName,
-    lastName: data.data.lastName,
-    phoneNumber: data.data.phoneNumber,
-    email: data.data.email,
-    gender: data.data.gender,
-    role: data.data.role,
-    isOtpVerified: data.data.isOtpVerified,
+    id: data.userId,
+    firstName: data.firstName,
+    lastName: data.lastName,
+    phoneNumber: data.phoneNumber,
+    email: data.email,
+    gender: data.gender,
+    role: data.role,
+    isOtpVerified: data.isOtpVerified,
   }
-
-  auth.setAuth( user, data.data.accessToken, data.data.refreshToken ?? "" )
-
+  auth.setAuth(user, data.accessToken, data.refreshToken ?? "")
   return data
 }
-
-// ─── Register ────────────────────────────────────────────────────────────────
 
 export async function register ( request: RegisterRequest ): Promise<AuthResponse>
 {

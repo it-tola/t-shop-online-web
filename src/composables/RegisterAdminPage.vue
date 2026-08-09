@@ -212,23 +212,20 @@ const loginForm = ref<LoginRequest>({
 
 const router = useRouter()
 const handleLogin = async () => {
-	try {
-		// NOTE: the API response is the flat object itself
-		// (accessToken, role, firstName, ... at the top level),
-		// NOT wrapped in a `.data` property. Do not access data.data.*
-		const data = await login(loginForm.value)
+  try {
+    const data = await login(loginForm.value)
 
-		toast().fire({ icon: "success", title: `Welcome back, ${data.data.firstName}` });
+    toast().fire({ icon: "success", title: `Welcome back, ${data.firstName}` }); // ✅ flat
 
-		if (data.data.role === "ROLE_USER")
-			router.push("/")
-		else
-			router.push("/dashboard")
+    if (data.role === "ROLE_USER")  // ✅ flat
+      router.push("/")
+    else
+      router.push("/dashboard")
 
-	} catch (error: any) {
-		toast().fire({ icon: "error", title: error.message });
-		errorMessage.value = error.message
-		useAuthStore().logout()
-	}
+  } catch (error: any) {
+    toast().fire({ icon: "error", title: error.message });
+    errorMessage.value = error.message
+    useAuthStore().logout()
+  }
 }
 </script>

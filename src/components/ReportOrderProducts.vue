@@ -140,7 +140,7 @@ import CoreSpinLoader from "../utils/CoreSpinLoader.vue"
 import type { SingleResponse } from '@/types/auth.ts';
 import type { CategoryResponse } from '../types/category.ts';
 import { useOrderIteamStore } from '../stores/OrderIteam.store.ts';
-import StatCard from '../components/StatCard.vue'
+import StatCard from './ThreeStatCard.vue'
 import type { StatCard as StatCardType } from '../types'
 import AnimatedLoadingSkeleton from '../utils/AnimatedLoadingSkeleton.vue';
 

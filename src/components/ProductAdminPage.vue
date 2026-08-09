@@ -3,7 +3,7 @@ import { reactive, ref, onMounted, computed } from 'vue'
 import { Plus, CloudUpload, SquarePen, Trash, Info, BadgeDollarSign } from 'lucide-vue-next'
 import type { ProductRequest, ProductResponse, FormErrors } from '../types/Product';
 import { getAllProduct, retrievedProduct, updateProductStatus, createProduct } from '../services/productService';
-import StatCard from './StatCard.vue';
+import StatCard from './ThreeStatCard.vue';
 import { CircleDollarSign, DollarSign, Users } from 'lucide-vue-next';
 import type { StatCard as StatCardType, CountrySale, Purchase } from '../types'
 import CoreSpinLoader from "../utils/CoreSpinLoader.vue"

@@ -256,7 +256,7 @@ import type { SingleResponse } from '@/types/auth.ts';
 import type { SupplierReponse } from '@/types/Supplier.ts';
 import { retrievedProduct } from '../services/productService.ts';
 import type { StatCard as StatCardType } from '../types'
-import StatCard from '../components/StatCard.vue'
+import StatCard from './ThreeStatCard.vue'
 import { useImportProductResponse } from '../stores/importProduct.store.ts';
 
 const isActiveForm = ref(false);

@@ -20,7 +20,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref, computed } from 'vue'
-import StatCard from '../components/StatCard.vue'
+import StatCard from './ThreeStatCard.vue'
 import SalesChart from '../components/SaleChart.vue'
 import TopCountries from '../components/TopCountries.vue'
 import RecentPurchases from '../components/RecentPurchases.vue'

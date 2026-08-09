@@ -28,7 +28,7 @@
 
             <!-- Supplier Name -->
             <div class="form-control">
-              <label class="label pb-1"><span class="label-text text-sm font-medium">Brand name <span
+              <label class="label pb-1"><span class="label-text text-sm font-medium">Category name <span
                     class="text-error">*</span></span></label>
               <input v-model="form.name" type="text" placeholder="e.g. John Smith"
                 class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
@@ -70,7 +70,7 @@
             </button>
             <button type="button" @click="handleSubmit()"
               class="btn bg-[#14A44D] text-white btn-sm gap-2 hover:bg-[#14A44D]/90 cursor-pointer">
-              <CloudUpload :size="14" /> Save Brand
+              <CloudUpload :size="14" /> Save Category
             </button>
           </div>
         </form>
@@ -195,7 +195,7 @@ import Swal from 'sweetalert2';
 import CoreSpinLoader from "../utils/CoreSpinLoader.vue"
 import type { SingleResponse } from '../types/auth.ts';
 import type { CategoryResponse } from '../types/category.ts';
-import StatCard from '../components/StatCard.vue'
+import StatCard from './ThreeStatCard.vue'
 import type { StatCard as StatCardType } from '../types'
 import AnimatedLoadingSkeleton from '../utils/AnimatedLoadingSkeleton.vue';
 

@@ -11,52 +11,48 @@ import { useProductStore } from '../stores/product.store.ts'
 
 const router = useRouter()
 const route = useRoute()
-const searchQuery = ref( '' )
-const searchModal = ref<HTMLDialogElement | null>( null )
+const searchQuery = ref('')
+const searchModal = ref<HTMLDialogElement | null>(null)
 const { t, locale } = useI18n()
 const languageStore = useLanguageStore()
 const productStore = useProductStore()
 
 const cartStore = useCartStore()
-const { count } = storeToRefs( cartStore )
+const { count } = storeToRefs(cartStore)
 const authStore = useAuthStore()
-const { productResponse } = storeToRefs( productStore )
+const { productResponse } = storeToRefs(productStore)
 
 // Viewport layout tracking reactive attributes
-const isViewportLocked = computed( () => !!route.meta.lockViewport )
-const isProductDetail = computed( () => !!route.meta.isProductDetail )
+const isViewportLocked = computed(() => !!route.meta.lockViewport)
+const isProductDetail = computed(() => !!route.meta.isProductDetail)
 // console.log( route.path )
-onMounted( async () =>
-{
+onMounted(async () => {
 	const userId = authStore.user?.id
-	if ( !userId )
-	{
-		console.warn( "No userId yet — skipping cart fetch" )
+	if (!userId) {
+		console.warn("No userId yet — skipping cart fetch")
 		return
 	}
-	cartStore.fetchCart( userId )
-} );
+	cartStore.fetchCart(userId)
+});
 
-const openModal = () =>
-{
+const openModal = () => {
 	searchModal.value?.showModal()
 }
 
-provide( 'searchQuery', searchQuery )
+provide('searchQuery', searchQuery)
 
-const activeNav = computed( () =>
-{
-	if ( route.path.startsWith( '/inventory' ) ) return 'home'
-	if ( route.path.startsWith( '/orders' ) ) return 'orders'
-	if ( route.path.startsWith( '/prices' ) ) return 'prices'
-	if ( route.path.startsWith( '/ai' ) ) return 'Ai'
-	if ( route.path.startsWith( '/profile' ) ) return 'me'
+const activeNav = computed(() => {
+	if (route.path.startsWith('/inventory')) return 'home'
+	if (route.path.startsWith('/orders')) return 'orders'
+	if (route.path.startsWith('/prices')) return 'prices'
+	if (route.path.startsWith('/ai')) return 'Ai'
+	if (route.path.startsWith('/profile')) return 'me'
 	return 'home'
-} )
+})
 
-const navItems = computed( () => [
-	{ id: 'home', label: t( 'nav.home' ), icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`, path: '/inventory' },
-	{ id: 'orders', label: t( 'nav.orders' ), icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>`, path: '/orders' },
+const navItems = computed(() => [
+	{ id: 'home', label: t('nav.home'), icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`, path: '/inventory' },
+	{ id: 'orders', label: t('nav.orders'), icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>`, path: '/orders' },
 	{
 		id: 'scan',
 		label: '',
@@ -81,47 +77,59 @@ const navItems = computed( () => [
   `,
 		path: '/prices'
 	},
-	{ id: 'ai', label: t( 'nav.ai' ), icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.287 1.288L3 12l5.8 1.9a2 2 0 0 1 1.288 1.287L12 21l1.9-5.8a2 2 0 0 1 1.287-1.288L21 12l-5.8-1.9a2 2 0 0 1-1.288-1.287Z"/></svg>`, path: '/ai' },
-	{ id: 'me', label: t( 'nav.me' ), icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`, path: '/profile' },
-] )
+	{ id: 'ai', label: t('nav.ai'), icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.287 1.288L3 12l5.8 1.9a2 2 0 0 1 1.288 1.287L12 21l1.9-5.8a2 2 0 0 1 1.287-1.288L21 12l-5.8-1.9a2 2 0 0 1-1.288-1.287Z"/></svg>`, path: '/ai' },
+	{ id: 'me', label: t('nav.me'), icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`, path: '/profile' },
+])
 
-const navigateTo = ( nav: string ) =>
-{
-	router.push( nav )
+const navigateTo = (nav: string) => {
+	router.push(nav)
 }
-const showBottomNav = computed( () =>
-{
-	return route.name !== 'product-detail' && route.name !== 'chart' && route.name !=='ai'
-} )
-const selectedProductForShare = ref<any>( null )
-const isShareOpen = ref( false )
-const currentProduct = computed( () => productResponse.value )
-function openShareDialog ( product: any )
-{
+const showBottomNav = computed(() => {
+	return route.name !== 'product-detail' && route.name !== 'chart' && route.name !== 'ai'
+})
+const selectedProductForShare = ref<any>(null)
+const isShareOpen = ref(false)
+const currentProduct = computed(() => productResponse.value)
+function openShareDialog(product: any) {
 	selectedProductForShare.value = product
 	isShareOpen.value = true
 	document.body.style.overflow = 'hidden'
 }
+let debounceTimer: ReturnType<typeof setTimeout>
+const onSearchInput = () => {
+	clearTimeout(debounceTimer)
+	debounceTimer = setTimeout(() => {
+		navigateToSearch(searchQuery.value)
+	}, 300) // wait 300ms after user stops typing
+}
+
+const navigateToSearch = (search: string) => {
+	const keyword = search.trim()
+	if (!keyword) return
+	router.push({ name: 'search', query: { search: keyword } })
+}
+
 </script>
 
 <template>
 	<div class="h-screen w-full bg-slate-50/50 flex flex-col font-sans subpixel-antialiased overflow-hidden">
 		<div class="fixed top-0 left-0 right-0 z-50 bg-[#32b624] px-4 py-3.5 md:px-8 shadow-md shadow-emerald-900/5">
-			<div v-if=" showBottomNav " class="max-w-7xl mx-auto flex items-center gap-4">
+			<div v-if="showBottomNav" class="max-w-7xl mx-auto flex items-center gap-4">
 				<div
 					class="hidden lg:flex flex-1 items-center gap-2.5 max-w-[420px] bg-white/10 backdrop-blur-md rounded-xl px-4 py-2 transition-all">
 					<Search class="w-4 h-4 text-emerald-100 group-focus-within:text-slate-400 transition-colors" />
-					<input v-model=" searchQuery " type="text" :placeholder=" t( 'header.searchPlaceholder' ) "
+					<input v-model="searchQuery" type="text" :placeholder="t('header.searchPlaceholder')"
+						@input="onSearchInput"
 						class="flex-1 border-none outline-none text-sm text-white bg-transparent" />
 				</div>
 				<div class="flex items-center gap-4 ml-auto">
 					<button class="lg:hidden text-white hover:opacity-85 transition p-1.5 hover:bg-white/10 rounded-lg"
-						@click=" openModal ">
+						@click="openModal">
 						<Search class="w-6 h-6" />
 					</button>
 					<button
 						class="relative text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95"
-						@click="navigateTo( '/add-to-cart' )">
+						@click="navigateTo('/add-to-cart')">
 						<ShoppingCart class="w-6 h-6" />
 						<span
 							class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center bg-rose-500 text-white text-[10px] rounded-full font-bold shadow-sm animate-pulse">
@@ -145,14 +153,14 @@ function openShareDialog ( product: any )
 				</button>
 
 				<div class="flex items-center gap-4 ml-auto">
-					<button @click=" openShareDialog( currentProduct )"
+					<button @click=" openShareDialog(currentProduct)"
 						class="text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95">
 						<Share2 class="w-6 h-6" />
 					</button>
 
 					<button
 						class="relative text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95"
-						@click="navigateTo( '/add-to-cart' )">
+						@click="navigateTo('/add-to-cart')">
 						<ShoppingCart class="w-6 h-6" />
 						<span
 							class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center bg-rose-500 text-white text-[10px] rounded-full font-bold shadow-sm animate-pulse">
@@ -163,33 +171,31 @@ function openShareDialog ( product: any )
 			</div>
 		</div>
 
-		<!-- Content Frame Matrix Container -->
-		<!-- Change main wrapper height calculations -->
-		<main class="relative flex flex-col w-full min-h-0 flex-1" :class=" [
+		<main class="relative flex flex-col w-full min-h-0 flex-1" :class="[
 			isViewportLocked
 				? 'h-[calc(100dvh-68px-64px)] overflow-hidden mt-[68px] mb-[64px]'
 				: 'min-h-0 pt-17 pb-20 overflow-y-auto'
-		] ">
+		]">
 			<div class="w-full max-w-7xl mx-auto px-1 flex flex-col flex-1 min-h-0"
-				:class=" [ isViewportLocked ? 'h-full' : '' ] ">
-				<router-view v-slot=" { Component } ">
+				:class="[isViewportLocked ? 'h-full' : '']">
+				<router-view v-slot="{ Component }">
 					<transition name="page-fade" appear>
-						<component :is=" Component "
-							:class=" [ isViewportLocked ? 'w-full h-full flex flex-col min-h-0' : 'w-full h-auto' ] " />
+						<component :is="Component"
+							:class="[isViewportLocked ? 'w-full h-full flex flex-col min-h-0' : 'w-full h-auto']" />
 					</transition>
 				</router-view>
 			</div>
 		</main>
 
 		<!-- Navigation Panel Dock -->
-		<nav v-if=" showBottomNav "
+		<nav v-if="showBottomNav"
 			class="bg-white/75 backdrop-blur-xl flex py-2.5 fixed bottom-0 right-0 left-0 z-50 shadow-[0_-8px_30px_rgb(0,0,0,0.04)] justify-around items-end">
-			<button v-for=" nav in navItems " :key=" nav.id " @click="navigateTo( nav.path )" :class=" [
+			<button v-for="nav in navItems" :key="nav.id" @click="navigateTo(nav.path)" :class="[
 				'flex-1 flex flex-col items-center justify-center transition-all duration-300 hover:cursor-pointer group relative',
 				nav.isCenter ? '-translate-y-5' : 'gap-1.5 py-1'
-			] ">
+			]">
 
-				<span :class=" [
+				<span :class="[
 					'flex items-center justify-center transition-all duration-300',
 					nav.isCenter
 						? 'w-13 h-13 rounded-full bg-green-700 text-white  active:scale-95'
@@ -197,17 +203,17 @@ function openShareDialog ( product: any )
 					activeNav === nav.id
 						? nav.isCenter ? 'text-white' : 'text-emerald-600'
 						: nav.isCenter ? 'text-white' : 'text-slate-400'
-				] " v-html=" nav.icon " />
+				]" v-html="nav.icon" />
 
-				<span :class=" [
+				<span :class="[
 					'text-[10px] font-bold tracking-wide transition-all duration-500 ease-out',
 					nav.isCenter ? 'text-emerald-600 mt-1' : '',
 					activeNav === nav.id ? 'text-emerald-600' : 'text-slate-400 group-hover:text-slate-600'
-				] ">
+				]">
 					{{ nav.label }}
 				</span>
 
-				<span v-if=" activeNav === nav.id && !nav.isCenter "
+				<span v-if="activeNav === nav.id && !nav.isCenter"
 					class="absolute -bottom-1 w-1 h-1 rounded-full bg-emerald-500 shadow-sm shadow-emerald-400 animate-scale-up" />
 			</button>
 		</nav>
@@ -219,7 +225,8 @@ function openShareDialog ( product: any )
 			<form method="dialog">
 				<div class="relative w-full">
 					<Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-					<input type="text" :placeholder=" t( 'header.searchPlaceholder' ) "
+					<input type="text" :placeholder="t('header.searchPlaceholder')" @input="onSearchInput"
+						v-model="searchQuery"
 						class="w-full pl-10 pr-10 py-2 text-sm rounded-lg focus:outline-none border-b border-gray-300 bg-transparent text-slate-800" />
 					<button class="btn btn-sm btn-circle btn-ghost absolute right-0 top-1/2 -translate-y-1/2">✕</button>
 				</div>
