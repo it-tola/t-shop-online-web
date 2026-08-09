@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-6 animate-fade-in animation-delay-1400">
+  <div class="space-y-6 animate-fade-in animation-delay-1400 no-scrollbar">
     <!-- Stat Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 px-2 pb-2">
       <StatCard v-for=" ( stat, i ) in stats " :key=" stat.label " :stat=" stat " :delay=" i * 80 " />
@@ -20,7 +20,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref, computed } from 'vue'
-import StatCard from '../components/StatCard.vue'
+import StatCard from './ThreeStatCard.vue'
 import SalesChart from '../components/SaleChart.vue'
 import TopCountries from '../components/TopCountries.vue'
 import RecentPurchases from '../components/RecentPurchases.vue'
@@ -61,7 +61,7 @@ const stats = computed<StatCardType[]>( () => [
     trend: 'up'
   },
   {
-    label: 'Total Amount',
+    label: 'Total Amount',  
     value: totalRevenue.value,
     prefix: DollarSign,
     change: 12,

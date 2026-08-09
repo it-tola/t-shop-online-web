@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref, computed, onMounted } from 'vue'
-import { ShoppingCart, Check } from 'lucide-vue-next'
+import { ShoppingCart, Check, CircleOff } from 'lucide-vue-next'
 import *as AddFavourite from "../services/addFavouriteService"
 import type { AddFavouriteResponse, AddFavouriteRequest } from '../types/AddFavourite'
 import { useRouter } from 'vue-router'
@@ -10,32 +10,28 @@ import * as AddToCartService from "../services/addToCartService"
 import Swal from 'sweetalert2'
 
 const router = useRouter()
-const addedToCart = ref( new Set() )
-const userId = ref<string>( "" )
+const addedToCart = ref(new Set())
+const userId = ref<string>("")
 const cartStore = useCartStore()
-const addFavouriteresponse = reactive<AddFavouriteResponse[]>( [] );
-const cartRequest = reactive<AddToCartRequest>( {
+const addFavouriteresponse = reactive<AddFavouriteResponse[]>([]);
+const cartRequest = reactive<AddToCartRequest>({
 	userId: "",
 	productId: "",
 	quantity: 0
-} )
-onMounted( () =>
-{
+})
+onMounted(() => {
 	// cartStore.fetchCart()
 	retrieveAddFavourite();
-	const data = sessionStorage.getItem( "auth_session" )
+	const data = sessionStorage.getItem("auth_session")
 
-	if ( data )
-	{
-		userId.value = JSON.parse( data ).user.id
+	if (data) {
+		userId.value = JSON.parse(data).user.id
 	}
-} )
+})
 
-async function addToCart ( id: string )
-{
-	try
-	{
-		addedToCart.value.add( id )
+async function addToCart(id: string) {
+	try {
+		addedToCart.value.add(id)
 
 		const payload: AddToCartRequest = {
 			userId: userId.value,
@@ -43,24 +39,22 @@ async function addToCart ( id: string )
 			quantity: 1
 		}
 
-		const response = await AddToCartService.AddToCart( payload )
-		Swal.fire( {
+		const response = await AddToCartService.AddToCart(payload)
+		Swal.fire({
 			toast: true,
 			position: "top-end",
 			icon: "success",
 			title: response.message,
 			timer: 3000,
 			showConfirmButton: false,
-		} )
+		})
 		// await cartStore.fetchCart()
-		setTimeout( () =>
-		{
-			addedToCart.value.delete( id )
-		}, 1500 )
+		setTimeout(() => {
+			addedToCart.value.delete(id)
+		}, 1500)
 
-	} catch ( error )
-	{
-		console.log( error )
+	} catch (error) {
+		console.log(error)
 	}
 }
 
@@ -70,11 +64,9 @@ async function addToCart ( id: string )
 // 	productResponse.filter( p => p.salePrice != null )
 // );
 
-const retrieveAddFavourite = async () =>
-{
-	try
-	{
-		const response = await AddFavourite.viewFavouriteProduct( 0, 10 );
+const retrieveAddFavourite = async () => {
+	try {
+		const response = await AddFavourite.viewFavouriteProduct(0, 10);
 
 		addFavouriteresponse.splice(
 			0,
@@ -82,32 +74,29 @@ const retrieveAddFavourite = async () =>
 			...response.content
 		);
 
-	} catch ( error: any )
-	{
-		Swal.fire( {
+	} catch (error: any) {
+		Swal.fire({
 			icon: "error",
 			title: "Error",
 			text: error.response?.data?.message || "Something went wrong"
-		} );
+		});
 	}
 };
-const wishlisted = ref<Set<string>>( new Set() )
-function toggleWishlist ( id: string )
-{
-	if ( wishlisted.value.has( id ) ) wishlisted.value.delete( id )
-	else wishlisted.value.add( id )
+const wishlisted = ref<Set<string>>(new Set())
+function toggleWishlist(id: string) {
+	if (wishlisted.value.has(id)) wishlisted.value.delete(id)
+	else wishlisted.value.add(id)
 }
 
-function goToProductDetail ( product: AddFavouriteResponse )
-{
-	router.push( {
+function goToProductDetail(product: AddFavouriteResponse) {
+	router.push({
 		name: 'product-detail',
 		params: {
 			id: product.id,
 			name: product.productName,
 
 		}
-	} )
+	})
 }
 </script>
 
@@ -115,31 +104,34 @@ function goToProductDetail ( product: AddFavouriteResponse )
 	<!-- <div class="min-h-screen text-stone-900 font-sans"> -->
 	<div class="mx-auto max-w-7xl lg:flex lg:gap-12">
 		<main class="flex-1 mt-2 lg:mt-0 ">
-			<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-				<article v-for=" p in addFavouriteresponse " :key=" p.id "
+			<div v-if="addFavouriteresponse.length === 0" class="rounded-lg p-10 text-center text-sm text-slate-500">
+				<CircleOff /> Your Favourite product is empty !!
+			</div>
+			<div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+				<article v-for="p in addFavouriteresponse" :key="p.id"
 					class="bg-white rounded shadow p-2 border border-gray-200 text-xs cursor-pointer group"
-					@click="goToProductDetail( p )">
+					@click="goToProductDetail(p)">
 					<div class="flex flex-col h-full">
 						<div class="space-y-1 grow">
 							<div class="relative h-40 w-full rounded overflow-hidden bg-stone-100">
-								<img loading="lazy" :src=" p.thumbnail " :alt=" p.productName "
+								<img loading="lazy" :src="p.thumbnail" :alt="p.productName"
 									class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105" />
 
 								<!-- Status / Sale badge -->
-								<span v-if=" p.availbleStock == 0 "
+								<span v-if="p.availbleStock == 0"
 									class="absolute top-1.5 left-1.5 bg-stone-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">
 									Sold out
 								</span>
-								<span v-else-if=" !p.isActive "
+								<span v-else-if="!p.isActive"
 									class="absolute top-1.5 left-1.5 bg-blue-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">
 									Sale
 								</span>
 
-								<button @click.stop="toggleWishlist( p.id )"
-									:aria-label=" wishlisted.has( p.id ) ? 'Remove from wishlist' : 'Add to wishlist' "
+								<button @click.stop="toggleWishlist(p.id)"
+									:aria-label="wishlisted.has(p.id) ? 'Remove from wishlist' : 'Add to wishlist'"
 									class="absolute top-1.5 right-1.5 h-6 w-6 rounded-full bg-white/90 flex items-center justify-center shadow-sm hover:bg-white transition z-10">
-									<svg v-if=" wishlisted.has( p.id ) " class="h-3 w-3 text-stone-900"
-										viewBox="0 0 24 24" fill="currentColor">
+									<svg v-if="wishlisted.has(p.id)" class="h-3 w-3 text-stone-900" viewBox="0 0 24 24"
+										fill="currentColor">
 										<path
 											d="M12 21s-7.5-4.9-10-9.2C.4 8.6 1.7 5 5.2 4.2 7.6 3.7 9.8 4.8 12 7c2.2-2.2 4.4-3.3 6.8-2.8 3.5.8 4.8 4.4 3.2 7.6C19.5 16.1 12 21 12 21z" />
 									</svg>
@@ -164,13 +156,13 @@ function goToProductDetail ( product: AddFavouriteResponse )
 						</div>
 
 						<div class="mt-1">
-							<button v-if=" !p.isActive " @click.stop="addToCart( p.id )"
+							<button v-if="!p.isActive" @click.stop="addToCart(p.id)"
 								class="w-full flex items-center justify-center gap-1 bg-[#2cbe24] text-white text-[10px] font-semibold uppercase px-1 py-1 rounded hover:bg-emerald-700 transition-colors">
-								<template v-if=" addedToCart.has( p.id ) ">
-									<Check :size=" 12 " /> Added
+								<template v-if="addedToCart.has(p.id)">
+									<Check :size="12" /> Added
 								</template>
 								<template v-else>
-									<ShoppingCart :size=" 12 " /> Add to cart
+									<ShoppingCart :size="12" /> Add to cart
 								</template>
 							</button>
 							<button v-else disabled
@@ -181,6 +173,7 @@ function goToProductDetail ( product: AddFavouriteResponse )
 					</div>
 				</article>
 			</div>
+
 		</main>
 	</div>
 </template>

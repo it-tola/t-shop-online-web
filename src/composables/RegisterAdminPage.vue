@@ -1,83 +1,156 @@
 <template>
-	<div class="container" :class=" { 'sign-up-mode': isSignUp } ">
-		<!-- Forms -->
-		<div class="forms-container">
-			<div class="signin-signup">
-				<!-- Sign In -->
-				<form class="sign-in-form">
-					<h2 class="title">Sign in</h2>
-					<div class="input-field">
-						<i>📧</i>
-						<input v-model=" loginForm.phoneNumber " type="text" placeholder="Phone Number" />
+	<div
+		class="relative w-full max-w-[900px] h-[750px] max-[870px]:h-full max-[870px]:min-h-screen bg-white rounded-[20px] shadow-[0_25px_50px_rgba(0,0,0,0.2)] overflow-x-hidden overflow-y-auto no-scrollbar">
+		<!-- Background circle (Shifted down further on mobile to give room for icons) -->
+		<div class="absolute w-[2000px] h-[2000px] -top-[10%] bg-gradient-to-br from-[#22c55e] to-[#15803d] rounded-full transition-all duration-[1800ms] ease-in-out z-[6]
+				max-[870px]:w-[1500px] max-[870px]:h-[1500px] max-[870px]:top-auto max-[870px]:right-auto max-[870px]:left-[50%] max-[870px]:-translate-x-1/2 max-[870px]:duration-[2000ms]"
+			:class="isSignUp
+				? 'translate-x-full -translate-y-1/2 right-[52%] max-[870px]:translate-y-full max-[870px]:bottom-[18%]'
+				: 'translate-x-0 -translate-y-1/2 right-[48%] max-[870px]:translate-y-0 max-[870px]:bottom-[75%]'" />
+
+		<!-- Forms Container -->
+		<div class="absolute w-full h-full top-0 left-0">
+			<div class="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 grid grid-cols-1 z-[5] transition-all duration-1000 delay-[700ms] ease-in-out
+					w-1/2
+					max-[870px]:w-full max-[870px]:left-1/2 max-[870px]:delay-[800ms]" :class="isSignUp
+						? 'left-[25%] max-[870px]:top-[0%] max-[870px]:translate-y-0'
+						: 'left-[75%] max-[870px]:top-[100%] max-[870px]:-translate-y-full'">
+				<!-- Sign In Form -->
+				<form
+					class="col-start-1 col-end-2 row-start-1 row-end-2 flex flex-col items-center justify-center px-20 max-[570px]:px-6 overflow-hidden transition-all duration-200 delay-[700ms] py-4"
+					:class="isSignUp ? 'opacity-0 z-[1] pointer-events-none' : 'opacity-100 z-[2] pointer-events-auto'">
+					<h2 class="text-[2.2rem] max-[870px]:text-[1.8rem] font-bold text-[#444] mb-2">Sign in</h2>
+
+					<div
+						class="relative flex items-center gap-2 max-w-[380px] w-full bg-[#f0f0f0] my-2 h-[55px] max-[870px]:h-[44px] rounded-full px-5 transition-colors duration-300 focus-within:bg-[#e8e8e8] focus-within:ring-2 focus-within:ring-[#22c55e]">
+						<Phone :size="20" class="text-[#666] shrink-0" />
+						<input v-model="loginForm.phoneNumber" type="text" placeholder="Phone Number"
+							class="bg-transparent outline-none border-none font-medium text-base text-[#333] w-full placeholder:text-[#aaa] placeholder:font-normal" />
 					</div>
-					<div class="input-field">
-						<i>🔒</i>
-						<input v-model=" loginForm.password " type="password" placeholder="Password" />
+
+					<div
+						class="relative flex items-center gap-2 max-w-[380px] w-full bg-[#f0f0f0] my-2 h-[55px] max-[870px]:h-[44px] rounded-full px-5 transition-colors duration-300 focus-within:bg-[#e8e8e8] focus-within:ring-2 focus-within:ring-[#22c55e]">
+						<Lock :size="20" class="text-[#666] shrink-0" />
+						<input v-model="loginForm.password" :type="showLoginPassword ? 'text' : 'password'"
+							placeholder="Password"
+							class="bg-transparent outline-none border-none font-medium text-base text-[#333] w-full placeholder:text-[#aaa] placeholder:font-normal" />
+						<button type="button" @click="showLoginPassword = !showLoginPassword"
+							class="shrink-0 text-[#999] hover:text-[#22c55e] transition-colors">
+							<component :is="showLoginPassword ? EyeOff : Eye" :size="20" />
+						</button>
 					</div>
-					<button type="button" class="btn solid" @click="handleLogin()">Login</button>
-					<p class="social-text">Or sign in with social platforms</p>
-					<div class="social-media">
+
+					<button type="button" @click="handleLogin()"
+						class="w-[150px] h-[45px] max-[870px]:h-[40px] my-2.5 bg-[#22c55e] text-white uppercase font-semibold text-sm rounded-full transition-all duration-500 hover:bg-[#16a34a] hover:-translate-y-0.5 hover:shadow-[0_5px_15px_rgba(34,197,94,0.4)] shrink-0">
+						Login
+					</button>
+
+					<p class="py-1 text-sm text-[#666]">Or sign in with social platforms</p>
+					<div class="flex justify-center gap-4 my-1">
 						<SocialIcons />
 					</div>
-
 				</form>
 
-				<!-- Sign Up -->
-				<form class="sign-up-form">
-					<h2 class="title">Sign up</h2>
-					<div class="input-field">
-						<i>📧</i>
-						<input type="text" v-model=" registerForm.firstName " placeholder="First name" />
-					</div>
-					<div class="input-field">
-						<i>📧</i>
-						<input type="text" v-model=" registerForm.lastName " placeholder="Last name" />
-					</div>
-					<div class="w-full max-w-md">
-						<select id="gender" v-model=" registerForm.gender "
-							class="select w-full h-14 px-5 rounded-full bg-slate-100 border border-transparent focus:outline-none focus:ring-2 focus:ring-[#667eea] focus:bg-white transition">
-							<option value="">Gender</option>
-							<option :value=" 0 ">Male</option>
-							<option :value=" 1 ">Female</option>
-						</select>
-					</div>
-					<div class="input-field">
-						<i>📞</i>
-						<input type="text" v-model=" registerForm.phoneNumber " placeholder="Phone Number" />
-					</div>
-					<div class="input-field">
-						<i>📧</i>
-						<input type="email" v-model=" registerForm.email " placeholder="Email" />
+				<!-- Sign Up Form (Compacted for mobile screens) -->
+				<form
+					class="col-start-1 col-end-2 row-start-1 row-end-2 flex flex-col items-center justify-center px-20 max-[570px]:px-6 transition-all duration-200 delay-[700ms] pt-2 pb-6"
+					:class="isSignUp ? 'opacity-100 z-[2] pointer-events-auto' : 'opacity-0 z-[1] pointer-events-none'">
+					<h2 class="text-[2.2rem] max-[870px]:text-[1.6rem] font-bold text-[#444] mb-1">Sign up</h2>
+
+					<div
+						class="relative flex items-center gap-2 max-w-[380px] w-full bg-[#f0f0f0] my-1 h-[42px] rounded-full px-4 transition-colors duration-300 focus-within:bg-[#e8e8e8] focus-within:ring-2 focus-within:ring-[#22c55e]">
+						<User :size="18" class="text-[#666] shrink-0" />
+						<input type="text" v-model="registerForm.firstName" placeholder="First name"
+							class="bg-transparent outline-none border-none font-medium text-sm text-[#333] w-full placeholder:text-[#aaa] placeholder:font-normal" />
 					</div>
 
-					<div class="input-field">
-						<i>🔒</i>
-						<input type="password" v-model=" registerForm.password " placeholder="Password" />
+					<div
+						class="relative flex items-center gap-2 max-w-[380px] w-full bg-[#f0f0f0] my-1 h-[42px] rounded-full px-4 transition-colors duration-300 focus-within:bg-[#e8e8e8] focus-within:ring-2 focus-within:ring-[#22c55e]">
+						<User :size="18" class="text-[#666] shrink-0" />
+						<input type="text" v-model="registerForm.lastName" placeholder="Last name"
+							class="bg-transparent outline-none border-none font-medium text-sm text-[#333] w-full placeholder:text-[#aaa] placeholder:font-normal" />
 					</div>
-					<input type="submit" @click="handleRegister()" class="btn" />
-					<p class="social-text">Or sign up with social platforms</p>
-					<div class="social-media">
+
+					<div class="w-full max-w-[380px] my-1">
+						<select id="gender" v-model="registerForm.gender"
+							class="w-full h-[42px] px-4 text-sm rounded-full bg-[#f0f0f0] border border-transparent focus:outline-none focus:ring-2 focus:ring-[#22c55e] focus:bg-white transition text-[#333]">
+							<option value="">Gender</option>
+							<option :value="0">Male</option>
+							<option :value="1">Female</option>
+						</select>
+					</div>
+
+					<div
+						class="relative flex items-center gap-2 max-w-[380px] w-full bg-[#f0f0f0] my-1 h-[42px] rounded-full px-4 transition-colors duration-300 focus-within:bg-[#e8e8e8] focus-within:ring-2 focus-within:ring-[#22c55e]">
+						<Phone :size="18" class="text-[#666] shrink-0" />
+						<input type="text" v-model="registerForm.phoneNumber" placeholder="Phone Number"
+							class="bg-transparent outline-none border-none font-medium text-sm text-[#333] w-full placeholder:text-[#aaa] placeholder:font-normal" />
+					</div>
+
+					<div
+						class="relative flex items-center gap-2 max-w-[380px] w-full bg-[#f0f0f0] my-1 h-[42px] rounded-full px-4 transition-colors duration-300 focus-within:bg-[#e8e8e8] focus-within:ring-2 focus-within:ring-[#22c55e]">
+						<Mail :size="18" class="text-[#666] shrink-0" />
+						<input type="email" v-model="registerForm.email" placeholder="Email"
+							class="bg-transparent outline-none border-none font-medium text-sm text-[#333] w-full placeholder:text-[#aaa] placeholder:font-normal" />
+					</div>
+
+					<div
+						class="relative flex items-center gap-2 max-w-[380px] w-full bg-[#f0f0f0] my-1 h-[42px] rounded-full px-4 transition-colors duration-300 focus-within:bg-[#e8e8e8] focus-within:ring-2 focus-within:ring-[#22c55e]">
+						<Lock :size="18" class="text-[#666] shrink-0" />
+						<input :type="showRegisterPassword ? 'text' : 'password'" v-model="registerForm.password"
+							placeholder="Password"
+							class="bg-transparent outline-none border-none font-medium text-sm text-[#333] w-full placeholder:text-[#aaa] placeholder:font-normal" />
+						<button type="button" @click="showRegisterPassword = !showRegisterPassword"
+							class="shrink-0 text-[#999] hover:text-[#22c55e] transition-colors">
+							<component :is="showRegisterPassword ? EyeOff : Eye" :size="18" />
+						</button>
+					</div>
+
+					<button type="button" @click="handleRegister()"
+						class="w-[140px] h-[40px] my-2 bg-[#22c55e] text-white uppercase font-semibold text-xs rounded-full transition-all duration-500 hover:bg-[#16a34a] hover:-translate-y-0.5 hover:shadow-[0_5px_15px_rgba(34,197,94,0.4)] shrink-0 z-10">
+						Submit
+					</button>
+
+					<p class="py-0.5 text-xs text-[#666]">Or sign up with social platforms</p>
+					<div class="flex justify-center gap-4 my-1 z-10">
 						<SocialIcons />
 					</div>
 				</form>
 			</div>
 		</div>
 
-		<!-- Panels -->
-		<div class="panels-container">
-			<div class="panel left-panel">
-				<div class="content">
-					<h3>New here?</h3>
-					<p>Join us today and discover a world of possibilities. Create your account in seconds!</p>
-					<button class="btn transparent" @click="isSignUp = true">Sign up</button>
+		<!-- Bottom Panels -->
+		<div
+			class="absolute h-full w-full top-0 left-0 grid grid-cols-2 max-[870px]:grid-cols-1 max-[870px]:grid-rows-[auto_1fr_auto] pointer-events-none">
+			<div class="flex flex-col items-end justify-around text-center z-[6] py-12 pr-[17%] pl-[12%]
+					max-[870px]:flex-row max-[870px]:items-center max-[870px]:justify-around max-[870px]:px-[5%] max-[870px]:py-4 max-[870px]:col-start-1 max-[870px]:row-start-1 max-[870px]:row-end-2"
+				:class="isSignUp ? 'pointer-events-none' : 'pointer-events-auto'">
+				<div class="text-white transition-transform duration-[900ms] ease-in-out delay-[600ms] max-[870px]:delay-[800ms]"
+					:class="isSignUp ? '-translate-x-[800px] max-[870px]:-translate-y-[300px]' : ''">
+					<h3 class="font-semibold leading-none text-2xl max-[870px]:text-base mb-1">New here?</h3>
+					<p class="text-[0.95rem] max-[870px]:text-xs py-1 max-w-[280px]">Join us today and discover a world
+						of possibilities!</p>
+					<button @click="isSignUp = true"
+						class="border-2 border-white text-white bg-transparent w-[130px] h-[41px] max-[870px]:w-[95px] max-[870px]:h-[30px] font-semibold text-[0.8rem] max-[870px]:text-[0.68rem] rounded-full transition-all duration-500 hover:bg-white/10 hover:-translate-y-0.5">
+						Sign up
+					</button>
 				</div>
 			</div>
 
-			<div class="panel right-panel">
-				<div class="content">
-					<h3>One of us?</h3>
-					<p>Welcome back! Sign in to continue your journey with us.</p>
-					<button class="btn transparent" @click="isSignUp = false">Sign in</button>
+			<div class="flex flex-col items-end justify-around text-center z-[6] py-12 pl-[17%] pr-[12%]
+					max-[870px]:flex-row max-[870px]:items-center max-[870px]:justify-around max-[870px]:px-[5%] max-[870px]:py-4 max-[870px]:col-start-1 max-[870px]:row-start-3 max-[870px]:row-end-4"
+				:class="isSignUp ? 'pointer-events-auto' : 'pointer-events-none'">
+				<div class="text-white transition-transform duration-[900ms] ease-in-out delay-[600ms] max-[870px]:translate-x-0 max-[870px]:delay-[800ms]"
+					:class="isSignUp
+						? 'translate-x-0 max-[870px]:translate-y-0'
+						: 'translate-x-[800px] max-[870px]:translate-y-[300px]'">
+					<h3 class="font-semibold leading-none text-2xl max-[870px]:text-base mb-1">One of us?</h3>
+					<p class="text-[0.95rem] max-[870px]:text-xs py-1 max-w-[280px]">Welcome back! Sign in to continue
+						your journey.</p>
+					<button @click="isSignUp = false"
+						class="border-2 border-white text-white bg-transparent w-[130px] h-[41px] max-[870px]:w-[95px] max-[870px]:h-[30px] font-semibold text-[0.8rem] max-[870px]:text-[0.68rem] rounded-full transition-all duration-500 hover:bg-white/10 hover:-translate-y-0.5">
+						Sign in
+					</button>
 				</div>
 			</div>
 		</div>
@@ -86,6 +159,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { Mail, Lock, Phone, User, Eye, EyeOff } from 'lucide-vue-next'
 import SocialIcons from './SocialIcons.vue';
 import Swal from 'sweetalert2';
 import { useRouter } from 'vue-router';
@@ -93,9 +167,13 @@ import { useAuthStore } from '../stores/auth.store';
 import { login, register } from '../services/authService'
 import type { LoginRequest } from '../types/auth.ts';
 import type { RegisterRequest } from '../types/auth.ts';
-const isSignUp = ref<boolean>( false )
-const errorMessage = ref<string | null>( null )
-const registerForm = ref<RegisterRequest>( {
+
+const isSignUp = ref<boolean>(false)
+const errorMessage = ref<string | null>(null)
+const showLoginPassword = ref<boolean>(false)
+const showRegisterPassword = ref<boolean>(false)
+
+const registerForm = ref<RegisterRequest>({
 	firstName: "",
 	lastName: "",
 	gender: 0,
@@ -103,568 +181,51 @@ const registerForm = ref<RegisterRequest>( {
 	email: "",
 	password: "",
 	role: ""
-}
-)
+})
 
-const handleRegister = async () =>
-{
-	try
-	{
-		await register( registerForm.value )
+const toast = () => Swal.mixin({
+	toast: true,
+	position: "top-end",
+	showConfirmButton: false,
+	timer: 3000,
+	timerProgressBar: true,
+	didOpen: (t) => {
+		t.onmouseenter = Swal.stopTimer;
+		t.onmouseleave = Swal.resumeTimer;
+	}
+})
 
-	} catch ( error: any )
-	{
-		Swal.mixin( {
-
-			toast: true,
-
-			position: "top-end",
-
-			showConfirmButton: false,
-
-			timer: 3000,
-
-			timerProgressBar: true,
-
-			didOpen: ( toast ) =>
-			{
-
-				toast.onmouseenter = Swal.stopTimer;
-
-				toast.onmouseleave = Swal.resumeTimer;
-
-			}
-
-		} ).fire( {
-
-			icon: "error",
-
-			title: error.message
-
-		} );
+const handleRegister = async () => {
+	try {
+		await register(registerForm.value)
+	} catch (error: any) {
+		toast().fire({ icon: "error", title: error.message });
 		errorMessage.value = error.message
 		useAuthStore().logout()
 	}
 }
 
-const loginForm = ref<LoginRequest>( {
+const loginForm = ref<LoginRequest>({
 	phoneNumber: "",
 	password: ""
-} )
+})
 
 const router = useRouter()
-const handleLogin = async () =>
-{
-	try
-	{
-		const data = await login( loginForm.value )
-		{
-			Swal.mixin( {
+const handleLogin = async () => {
+  try {
+    const data = await login(loginForm.value)
 
-				toast: true,
+    toast().fire({ icon: "success", title: `Welcome back, ${data.firstName}` }); // ✅ flat
 
-				position: "top-end",
+    if (data.role === "ROLE_USER")  // ✅ flat
+      router.push("/")
+    else
+      router.push("/dashboard")
 
-				showConfirmButton: false,
-
-				timer: 3000,
-
-				timerProgressBar: true,
-
-				didOpen: ( toast ) =>
-				{
-
-					toast.onmouseenter = Swal.stopTimer;
-
-					toast.onmouseleave = Swal.resumeTimer;
-
-				}
-
-			} ).fire( {
-
-				icon: "success",
-
-				title: data.message
-			} );
-
-			if ( data.data.role === "ROLE_USER" )
-				router.push( "/" )
-			else
-				router.push( "/dashboard" )
-		}
-	} catch ( error: any )
-	{
-		Swal.mixin( {
-
-			toast: true,
-
-			position: "top-end",
-
-			showConfirmButton: false,
-
-			timer: 3000,
-
-			timerProgressBar: true,
-
-			didOpen: ( toast ) =>
-			{
-
-				toast.onmouseenter = Swal.stopTimer;
-
-				toast.onmouseleave = Swal.resumeTimer;
-
-			}
-
-		} ).fire( {
-
-			icon: "error",
-
-			title: error.message
-
-		} );
-		errorMessage.value = error.message
-		useAuthStore().logout()
-	}
+  } catch (error: any) {
+    toast().fire({ icon: "error", title: error.message });
+    errorMessage.value = error.message
+    useAuthStore().logout()
+  }
 }
 </script>
-
-<style scoped>
-.container {
-	position: relative;
-	width: 100%;
-	max-width: 900px;
-	height: 750px;
-	background: white;
-	border-radius: 20px;
-	box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
-	overflow: hidden;
-}
-
-.forms-container {
-	position: absolute;
-	width: 100%;
-	height: 100%;
-	top: 0;
-	left: 0;
-}
-
-.signin-signup {
-	position: absolute;
-	top: 50%;
-	transform: translate(-50%, -50%);
-	left: 75%;
-	width: 50%;
-	transition: 1s 0.7s ease-in-out;
-	display: grid;
-	grid-template-columns: 1fr;
-	z-index: 5;
-}
-
-form {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	flex-direction: column;
-	padding: 0 5rem;
-	transition: all 0.2s 0.7s;
-	overflow: hidden;
-	grid-column: 1 / 2;
-	grid-row: 1 / 2;
-}
-
-form.sign-up-form {
-	opacity: 0;
-	z-index: 1;
-}
-
-form.sign-in-form {
-	z-index: 2;
-}
-
-.title {
-	font-size: 2.2rem;
-	color: #444;
-	margin-bottom: 10px;
-	font-weight: 700;
-}
-
-.input-field {
-	max-width: 380px;
-	width: 100%;
-	background-color: #f0f0f0;
-	margin: 10px 0;
-	height: 55px;
-	border-radius: 55px;
-	display: grid;
-	grid-template-columns: 15% 85%;
-	padding: 0 0.4rem;
-	position: relative;
-	transition: 0.3s;
-}
-
-.no-border {
-	border: none;
-	outline: none;
-	background: transparent;
-	width: 100%;
-	font-size: 1rem;
-	color: #333;
-	appearance: none;
-	/* removes default browser style */
-}
-
-.no-border:focus {
-	outline: none;
-}
-
-.input-field:focus-within {
-	background-color: #e8e8e8;
-	box-shadow: 0 0 0 2px #667eea;
-}
-
-.input-field i {
-	text-align: center;
-	line-height: 55px;
-	color: #666;
-	transition: 0.5s;
-	font-size: 1.1rem;
-}
-
-.input-field input {
-	background: none;
-	outline: none;
-	border: none;
-	line-height: 1;
-	font-weight: 500;
-	font-size: 1rem;
-	color: #333;
-	width: 100%;
-}
-
-.input-field input::placeholder {
-	color: #aaa;
-	font-weight: 400;
-}
-
-.btn {
-	width: 150px;
-	background-color: #667eea;
-	border: none;
-	outline: none;
-	height: 49px;
-	border-radius: 49px;
-	color: #fff;
-	text-transform: uppercase;
-	font-weight: 600;
-	margin: 10px 0;
-	cursor: pointer;
-	transition: 0.5s;
-	font-size: 0.9rem;
-}
-
-.btn:hover {
-	background-color: #5568d3;
-	transform: translateY(-2px);
-	box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-}
-
-.panels-container {
-	position: absolute;
-	height: 100%;
-	width: 100%;
-	top: 0;
-	left: 0;
-	display: grid;
-	grid-template-columns: repeat(2, 1fr);
-}
-
-.panel {
-	display: flex;
-	flex-direction: column;
-	align-items: flex-end;
-	justify-content: space-around;
-	text-align: center;
-	z-index: 6;
-}
-
-.left-panel {
-	pointer-events: all;
-	padding: 3rem 17% 2rem 12%;
-}
-
-.right-panel {
-	pointer-events: none;
-	padding: 3rem 12% 2rem 17%;
-}
-
-.panel .content {
-	color: #fff;
-	transition: transform 0.9s ease-in-out;
-	transition-delay: 0.6s;
-}
-
-.panel h3 {
-	font-weight: 600;
-	line-height: 1;
-	font-size: 1.5rem;
-	margin-bottom: 10px;
-}
-
-.panel p {
-	font-size: 0.95rem;
-	padding: 0.7rem 0;
-}
-
-.btn.transparent {
-	margin: 0;
-	background: none;
-	border: 2px solid #fff;
-	width: 130px;
-	height: 41px;
-	font-weight: 600;
-	font-size: 0.8rem;
-}
-
-.btn.transparent:hover {
-	background: rgba(255, 255, 255, 0.1);
-	transform: translateY(-2px);
-}
-
-.right-panel .content {
-	transform: translateX(800px);
-}
-
-.container::before {
-	content: '';
-	position: absolute;
-	height: 2000px;
-	width: 2000px;
-	top: -10%;
-	right: 48%;
-	transform: translateY(-50%);
-	background: linear-gradient(-45deg, #667eea 0%, #764ba2 100%);
-	transition: 1.8s ease-in-out;
-	border-radius: 50%;
-	z-index: 6;
-}
-
-.social-text {
-	padding: 0.7rem 0;
-	font-size: 1rem;
-	color: #666;
-}
-
-.social-media {
-	display: flex;
-	justify-content: center;
-	gap: 15px;
-}
-
-.social-icon {
-	height: 46px;
-	width: 46px;
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	border: 1px solid #ddd;
-	border-radius: 50%;
-	color: #667eea;
-	font-size: 1.2rem;
-	transition: 0.3s;
-	cursor: pointer;
-	text-decoration: none;
-}
-
-.social-icon:hover {
-	border-color: #764ba2;
-	transform: translateY(-3px);
-	box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-}
-
-/* Sign-up mode transitions */
-.container.sign-up-mode::before {
-	transform: translate(100%, -50%);
-	right: 52%;
-}
-
-.container.sign-up-mode .left-panel .content {
-	transform: translateX(-800px);
-}
-
-.container.sign-up-mode .signin-signup {
-	left: 25%;
-}
-
-.container.sign-up-mode form.sign-up-form {
-	opacity: 1;
-	z-index: 2;
-}
-
-.container.sign-up-mode form.sign-in-form {
-	opacity: 0;
-	z-index: 1;
-}
-
-.container.sign-up-mode .right-panel .content {
-	transform: translateX(0%);
-}
-
-.container.sign-up-mode .left-panel {
-	pointer-events: none;
-}
-
-.container.sign-up-mode .right-panel {
-	pointer-events: all;
-}
-
-@media (max-width: 870px) {
-	.container {
-		min-height: 800px;
-		height: 100vh;
-	}
-
-	.signin-signup {
-		width: 100%;
-		top: 95%;
-		transform: translate(-50%, -100%);
-		transition: 1s 0.8s ease-in-out;
-	}
-
-	.signin-signup,
-	.container.sign-up-mode .signin-signup {
-		left: 50%;
-	}
-
-	.panels-container {
-		grid-template-columns: 1fr;
-		grid-template-rows: 1fr 2fr 1fr;
-	}
-
-	.panel {
-		flex-direction: row;
-		justify-content: space-around;
-		align-items: center;
-		padding: 2.5rem 8%;
-		grid-column: 1 / 2;
-	}
-
-	.right-panel {
-		grid-row: 3 / 4;
-	}
-
-	.left-panel {
-		grid-row: 1 / 2;
-	}
-
-	.panel .content {
-		padding-right: 15%;
-		transition: transform 0.9s ease-in-out;
-		transition-delay: 0.8s;
-	}
-
-	.panel h3 {
-		font-size: 1.2rem;
-	}
-
-	.panel p {
-		font-size: 0.7rem;
-		padding: 0.5rem 0;
-	}
-
-	.btn.transparent {
-		width: 110px;
-		height: 35px;
-		font-size: 0.7rem;
-	}
-
-	.no-border {
-		border: none;
-		outline: none;
-		/* Removes the focus outline */
-		background: transparent;
-		/* Optional */
-	}
-
-	.container::before {
-		width: 1500px;
-		height: 1500px;
-		transform: translateX(-50%);
-		left: 30%;
-		bottom: 68%;
-		right: initial;
-		top: initial;
-		transition: 2s ease-in-out;
-	}
-
-	.container.sign-up-mode::before {
-		transform: translate(-50%, 100%);
-		bottom: 32%;
-		right: initial;
-	}
-
-	.container.sign-up-mode .left-panel .content {
-		transform: translateY(-300px);
-	}
-
-	.container.sign-up-mode .right-panel .content {
-		transform: translateY(0px);
-	}
-
-	.right-panel .content {
-		transform: translateY(300px);
-	}
-
-	.container.sign-up-mode .signin-signup {
-		top: 5%;
-		transform: translate(-50%, 0);
-	}
-}
-
-@media (max-width: 570px) {
-	form {
-		padding: 0 1.5rem;
-	}
-
-	.panel .content {
-		padding: 0.5rem 1rem;
-	}
-}
-
-.page-fade-enter-active {
-	transition: opacity 0.65s cubic-bezier(0.215, 0.610, 0.355, 1.000),
-		transform 0.65s cubic-bezier(0.175, 0.885, 0.320, 1.100);
-}
-
-.page-fade-leave-active {
-	transition: opacity 0.4s cubic-bezier(0.25, 1, 0.5, 1),
-		transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
-	position: absolute;
-	width: 100%;
-}
-
-.page-fade-enter-from {
-	opacity: 0;
-	transform: translateY(24px) scale(0.97);
-}
-
-.page-fade-leave-to {
-	opacity: 0;
-	transform: translateY(-8px) scale(0.99);
-}
-
-@keyframes scaleUp {
-	from {
-		transform: scale(0);
-		opacity: 0;
-	}
-
-	to {
-		transform: scale(1);
-		opacity: 1;
-	}
-}
-
-.animate-scale-up {
-	animation: scaleUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-}
-</style>

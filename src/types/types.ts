@@ -1,3 +1,4 @@
+import type { LucideIcon } from 'lucide-vue-next'
 export interface Conversation
 {
   id: string
@@ -39,9 +40,8 @@ export interface Listing
 }
 
 
-export interface Category
-{
+export interface Category {
   id: string
   label: string
-  icon: 'fashion' | 'tech' | 'home' | 'beauty'
+  icon: LucideIcon
 }

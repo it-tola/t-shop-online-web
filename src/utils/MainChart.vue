@@ -128,7 +128,7 @@ onMounted( async () =>
       </div>
 
       <!-- Live Messaging Column Room Window Frame -->
-      <div class="w-full min-w-0 flex-1 h-full flex flex-col min-h-0"
+      <div class="w-full min-w-0 flex-1 h-full flex flex-col min-h-0 no-scrollbar"
         :class=" mobilePane === 'chat' ? 'flex' : 'hidden lg:flex' ">
         <ChatWindow :listing=" listing " />
       </div>

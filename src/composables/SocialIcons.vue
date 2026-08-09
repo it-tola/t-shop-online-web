@@ -1,11 +1,120 @@
-<template>
-	<!-- Web: GIS one-tap button -->
-	<GoogleLogin v-if=" !isNative " :callback=" googleCallback "
-		:idConfiguration=" { use_fedcm_for_prompt: false, auto_select: false } " />
+<script setup lang="ts">
+import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { useAuthStore } from '../stores/auth.store'
+import type { GoogleCredentialResponse } from '../types/google.ts'
+import { useRouter } from 'vue-router'
+import Swal from 'sweetalert2'
+import { Capacitor } from '@capacitor/core'
+import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth'
 
-	<!-- Android: Native Capacitor button -->
-	<button v-else class="google-btn" :disabled=" isLoading " @click=" nativeGoogleSignIn ">
-		<span v-if=" isLoading " class="google-btn__spinner" />
+const router = useRouter()
+const authStore = useAuthStore()
+
+// Check if platform is android or ios (ensures GIS web script never renders on mobile)
+const platform = Capacitor.getPlatform()
+const isNative = ref(platform === 'android' || platform === 'ios' || Capacitor.isNativePlatform())
+
+onMounted(() => {
+    // Re-verify after Capacitor bridge fully binds
+    if (Capacitor.isNativePlatform()) {
+        isNative.value = true
+    }
+})
+
+const isLoading = ref(false)
+
+let mounted = true
+onBeforeUnmount(() => {
+    mounted = false
+    window.google?.accounts?.id?.cancel?.()
+})
+
+// ─── Shared toast mixin ───────────────────────────────────────────────────────
+const toast = Swal.mixin({
+    toast: true,
+    position: 'top-end',
+    showConfirmButton: false,
+    timer: 3500,
+    timerProgressBar: true,
+    didOpen: (el) => {
+        el.onmouseenter = Swal.stopTimer
+        el.onmouseleave = Swal.resumeTimer
+    },
+})
+
+// ─── Shared: send idToken to backend & navigate ───────────────────────────────
+const finishLogin = async (idToken: string) => {
+    isLoading.value = true
+    try {
+        const message = await authStore.loginWithGoogle(idToken)
+
+        if (!mounted) return
+
+        toast.fire({
+            icon: 'success',
+            title: message || 'Signed in with Google!',
+        })
+
+        if (authStore.isAdmin) await router.push('/dashboard')
+        else await router.push('/inventory')
+    } catch (error) {
+        if (!mounted) return
+        toast.fire({
+            icon: 'error',
+            title: error instanceof Error ? error.message : 'Google login failed',
+        })
+    } finally {
+        if (mounted) isLoading.value = false
+    }
+}
+
+// ─── Web flow: GIS one-tap callback ──────────────────────────────────────────
+const googleCallback = async (response: GoogleCredentialResponse) => {
+    if (!mounted) return
+
+    if (!response?.credential) {
+        toast.fire({ icon: 'error', title: 'No credential received from Google' })
+        return
+    }
+    await finishLogin(response.credential)
+}
+
+// ─── Android flow: Capacitor Google Auth ─────────────────────────────────────
+const nativeGoogleSignIn = async () => {
+    if (isLoading.value) return
+
+    try {
+        const googleUser = await GoogleAuth.signIn()
+        if (!mounted) return
+
+        const idToken = googleUser?.authentication?.idToken
+        if (!idToken) {
+            toast.fire({ icon: 'error', title: 'Google did not return an ID token' })
+            return
+        }
+
+        await finishLogin(idToken)
+    } catch (error: unknown) {
+        if (!mounted) return
+        const msg = error instanceof Error ? error.message : String(error)
+        const isCancelled = msg.toLowerCase().includes('cancel')
+            || msg.toLowerCase().includes('12501')
+            || msg.toLowerCase().includes('sign_in_cancelled')
+
+        if (!isCancelled) {
+            toast.fire({
+                icon: 'error',
+                title: msg || 'Google sign-in failed',
+            })
+        }
+    }
+}
+</script>
+
+<template>
+	<GoogleLogin v-if="!isNative" ref="googleLoginRef" :callback="googleCallback" />
+	<button v-else class="google-btn" :disabled="isLoading" @click="nativeGoogleSignIn">
+		<span v-if="isLoading" class="google-btn__spinner" />
 		<svg v-else class="google-btn__icon" viewBox="0 0 24 24">
 			<path fill="#4285F4"
 				d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -19,116 +128,6 @@
 		<span>{{ isLoading ? 'Signing in…' : 'Sign in with Google' }}</span>
 	</button>
 </template>
-
-<script setup lang="ts">
-import { ref } from 'vue'
-import { useAuthStore } from '../stores/auth.store'
-import type { GoogleCredentialResponse } from '../types/google.ts'
-import { useRouter } from 'vue-router'
-import Swal from 'sweetalert2'
-import { Capacitor } from '@capacitor/core'
-import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth'
-
-const router = useRouter()
-const authStore = useAuthStore()
-
-const isNative = Capacitor.isNativePlatform()
-const isLoading = ref( false )
-
-// ─── Shared toast mixin ───────────────────────────────────────────────────────
-const toast = Swal.mixin( {
-	toast: true,
-	position: 'top-end',
-	showConfirmButton: false,
-	timer: 3500,
-	timerProgressBar: true,
-	didOpen: ( el ) =>
-	{
-		el.onmouseenter = Swal.stopTimer
-		el.onmouseleave = Swal.resumeTimer
-	},
-} )
-
-// ─── Shared: send idToken to backend & navigate ───────────────────────────────
-const finishLogin = async ( idToken: string ) =>
-{
-	isLoading.value = true
-	try
-	{
-		const message = await authStore.loginWithGoogle( idToken )
-
-		toast.fire( {
-			icon: 'success',
-			title: message || 'Signed in with Google!',
-		} )
-
-		// Route based on role
-		if ( authStore.isAdmin )
-			await router.push( '/dashboard' )
-		else
-			await router.push( '/inventory' )
-
-	}
-	catch ( error )
-	{
-		toast.fire( {
-			icon: 'error',
-			title: error instanceof Error ? error.message : 'Google login failed',
-		} )
-	}
-	finally
-	{
-		isLoading.value = false
-	}
-}
-
-// ─── Web flow: GIS one-tap callback ──────────────────────────────────────────
-const googleCallback = async ( response: GoogleCredentialResponse ) =>
-{
-	if ( !response?.credential )
-	{
-		toast.fire( { icon: 'error', title: 'No credential received from Google' } )
-		return
-	}
-	await finishLogin( response.credential )
-}
-
-// ─── Android flow: Capacitor Google Auth ─────────────────────────────────────
-const nativeGoogleSignIn = async () =>
-{
-	if ( isLoading.value ) return   // prevent double-tap
-
-	try
-	{
-		const googleUser = await GoogleAuth.signIn()
-
-		const idToken = googleUser?.authentication?.idToken
-		if ( !idToken )
-		{
-			toast.fire( { icon: 'error', title: 'Google did not return an ID token' } )
-			return
-		}
-
-		await finishLogin( idToken )
-	}
-	catch ( error: unknown )
-	{
-		// User cancelled (they pressed back) — show a soft message
-		const msg = error instanceof Error ? error.message : String( error )
-		const isCancelled = msg.toLowerCase().includes( 'cancel' )
-			|| msg.toLowerCase().includes( '12501' )   // Google sign-in cancelled code
-			|| msg.toLowerCase().includes( 'sign_in_cancelled' )
-
-		if ( !isCancelled )
-		{
-			toast.fire( {
-				icon: 'error',
-				title: msg || 'Google sign-in failed',
-			} )
-		}
-	}
-}
-</script>
 
 <style scoped>
 .google-btn {

@@ -65,3 +65,14 @@ export interface AuthResponses
 	refreshToken: string
 
 }
+
+export type ProfileTab = 'Order History' | 'Wishlist' | 'Reviews' | 'Activity Log'
+
+export type OrderStatus = 'Shipped' | 'Delivered' | 'Processing' | 'Cancelled'
+
+export interface Order {
+  id: string
+  date: string
+  status: OrderStatus
+  total: number
+}

@@ -14,7 +14,7 @@ export interface ImportProductResponse
 	supplierId: UUID;
 	supplierName: string;
 	supplierGender: number;
-	stockQunatity: number;
+	stockQuantity: number;
 	importPrice: number;
 	productId: UUID;
 	productName: string;
@@ -26,8 +26,37 @@ export interface ImportProductResponse
 
 export interface FormImportProductErrors
 {
-	stockQunatity: number;
-	importPrice: number;
-	supplierId: UUID;
-	productId: UUID;
+	stockQuantity: string;
+	importPrice: string;
+	supplierId: string;
+	productId: string;
+}
+
+export interface PagedResponse<T> {
+	success: boolean
+	status: number
+	message: string
+	content: T[]
+	number: number      
+	size: number         
+	totalPage: number
+	totalElements: number
+	hasNext: boolean
+	hasPrevious: boolean
+	timeStamp: string
+}
+ 
+
+export interface IuploadImageProductResponse{
+	id:string;
+	productId:string;
+	url:string;
+	isActive:boolean;
+	createdAt:Date;
+	updatedAt:Date;
+}
+
+export interface IuploadImageProductImageRequest{
+	productId:string;
+	url:string[];
 }

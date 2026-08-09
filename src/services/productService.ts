@@ -1,6 +1,7 @@
 import { api } from "./api";
 import type { SingleResponse, MultipleResponse } from "../types/auth";
 import type { ProductRequest, ProductResponse, PageResponse } from "@/types/Product";
+import type { ProductFilterResponse } from "../types/ProductFilter";
 
 export async function retrievedProduct ( page: number, size: number )
 {
@@ -65,4 +66,10 @@ export async function updateProductStatus ( id: string )
 		method: "PATCH",
 	} )
 	return data;
+}
+
+export async function filterProducts(search: string): Promise<ProductFilterResponse> {
+  return api<ProductFilterResponse>(`/product/search?search=${encodeURIComponent(search)}`, {
+    method: "GET",
+  })
 }

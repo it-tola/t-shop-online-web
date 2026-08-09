@@ -32,7 +32,6 @@ export const useAuthStore = defineStore( "auth", {
       this._persistSession()
     },
 
-    // ✅ Synchronous — sessionStorage is sync, no async/await needed
     initAuth ()
     {
       if ( this.authReady ) return

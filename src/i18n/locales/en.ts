@@ -4,7 +4,7 @@ export default {
     "home": "Home",
     orders: 'Orders',
     prices: 'Prices',
-    shipping: 'Shipping',
+    ai: 'AI',
     me: 'Me',
   },
 
