@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick, reactive } from 'vue'
 import { storeToRefs } from 'pinia'
-import { Truck } from 'lucide-vue-next'
+import { Send, Truck } from 'lucide-vue-next'
 import { useRoute, useRouter } from 'vue-router'
 import { Check, ShoppingCart, Store, MessageCircle, Heart } from 'lucide-vue-next'
 
@@ -10,20 +10,22 @@ import Swal from 'sweetalert2'
 import { useAuthStore } from '../stores/auth.store'
 import { useProductStore } from '../stores/product.store'
 import { useCartStore } from '../stores/cartStore'
+import { useProductReviewStore } from '../stores/ProductReview.store'
 
 import type { AuthSession } from '../types/auth'
 import type { AddToCartRequest } from '../types/addToCart'
+import type { ProductReviewPage, ReviewCreateRequest } from '../types/ProductReview'
 
 import * as AddToCartService from '../services/addToCartService'
+import ProductCommentAndReview from '../utils/ProductCommentAndReview.vue'
 
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const productStore = useProductStore()
 const cartStore = useCartStore()
+const productReviewStore = useProductReviewStore()
 
-// productDetail = the single product for this page (from filterProduct)
-// productResponse = recommendation/category list ONLY (from fetchProductByCategoryId)
 const { productDetail, productResponse, loading, loadingDetail } = storeToRefs(productStore)
 
 const authSession: AuthSession = JSON.parse(sessionStorage.getItem('auth_session') || '{}')
@@ -31,26 +33,23 @@ const authSession: AuthSession = JSON.parse(sessionStorage.getItem('auth_session
 const loadError = ref<string | null>(null)
 const rating = 4.8
 const reviewCount = 132
-
-// Reads straight from productDetail — this fixes the bug where
-// currentProduct was derived from productResponse[0], which got
-// overwritten by fetchProductByCategoryId.
+const productReviewPage = ref<ProductReviewPage | null>(null)
 const currentProduct = computed(() => productDetail.value)
 
-// Recommendations loading state is what the "Complete the look"
-// skeleton should key off of, not the detail product's loading state.
 const isLoading = loading
+
+const reviewCreateRequest = ref<ReviewCreateRequest>({
+	productId: route.params.id as string,
+	rating: 0,
+	comment: ''
+})
 
 async function loadProduct() {
 	try {
 		loadError.value = null
 
-		// 1. Load the actual detail product first — writes to productDetail.
 		await productStore.filterProduct(route.params.id as string)
 
-		// 2. Only fetch recommendations once we know the category —
-		//    writes to productResponse, a separate field, so it can
-		//    no longer clobber currentProduct.
 		if (currentProduct.value?.categoryId) {
 			await productStore.fetchProductByCategoryId(currentProduct.value.categoryId)
 		}
@@ -61,9 +60,15 @@ async function loadProduct() {
 
 onMounted(loadProduct)
 
-// Re-run when navigating from one product detail to another
-// (e.g. clicking a recommendation card), since currentProduct is
-// no longer a reactive index into a shared array.
+onMounted(async () => {
+	if (route.params.id) {
+		reviewCreateRequest.value.productId = route.params.id as string
+		await productReviewStore.getMessageProductReviews(route.params.id as string)
+		productReviewPage.value = productReviewStore.productReviewPage
+		console.log('productReviewPage.value', productReviewPage.value)
+	}
+})
+
 watch(
 	() => route.params.id,
 	() => {
@@ -112,11 +117,6 @@ function handleGalleryScroll() {
 		if (index !== activeImage.value) activeImage.value = index
 	})
 }
-
-// The old `watch(currentProduct, ...)` reset block is replaced by the
-// route.params.id watcher above — currentProduct now only changes when
-// navigation happens, so watching the route id is the correct trigger
-// and avoids a double-reset.
 
 const isFullscreenOpen = ref(false)
 const fullscreenIndex = ref(0)
@@ -274,7 +274,7 @@ function toggleWishlist() {
 	isWishlisted.value = !isWishlisted.value
 }
 
-const tabs = ['Description', 'Reviews (132)']
+const tabs = ['Description', 'Reviews']
 const activeTab = ref(tabs[0])
 
 const craftBullets = [
@@ -418,6 +418,53 @@ onBeforeUnmount(() => {
 const goBack = () => {
 	router.push('/inventory')
 }
+const selectedRating = ref(0)
+const comment = ref('')
+
+function selectRating(n: number) {
+	selectedRating.value = n
+	reviewCreateRequest.value.rating = n
+}
+
+function submitReview() {
+	emit('submit', {
+		rating: selectedRating.value,
+		comment: comment.value
+	})
+}
+
+const handleCreateMessageReview = async () => {
+	try {
+		const productId = route.params.id as string
+
+		if (!reviewCreateRequest.value.rating || !productId) {
+			return
+		}
+
+		const response = await productReviewStore.createReview(
+			productId,
+			reviewCreateRequest.value,
+		)
+
+		reviewCreateRequest.value.rating = 0
+		reviewCreateRequest.value.comment = ''
+	} catch (error) {
+		console.error('Failed to submit review:', error)
+	}
+}
+
+async function loadMoreReviews() {
+	if (!productReviewPage.value?.hasNext) return
+
+	try {
+		await productReviewStore.getMessageProductReviews(route.params.id as string)
+		productReviewPage.value = productReviewStore.productReviewPage
+	} catch (error) {
+		console.error('Failed to load more reviews:', error)
+	}
+}
+
+const emit = defineEmits(['submit'])
 </script>
 
 <template>
@@ -429,10 +476,8 @@ const goBack = () => {
 						class="no-scrollbar flex overflow-x-auto snap-x snap-mandatory scroll-smooth rounded-lg aspect-square sm:aspect-4/5 w-full max-h-[70vh] sm:max-h-none bg-neutral-100"
 						@scroll="handleGalleryScroll">
 						<div v-for="(image, index) in allImages" :key="image.id ?? index"
-							class="relative w-full h-full shrink-0 snap-center cursor-zoom-in"
-							@click="openFullscreen">
-							<img loading="lazy" :src="image.url"
-								class="absolute inset-0 h-full w-full object-cover" />
+							class="relative w-full h-full shrink-0 snap-center cursor-zoom-in" @click="openFullscreen">
+							<img loading="lazy" :src="image.url" class="absolute inset-0 h-full w-full object-cover" />
 						</div>
 					</div>
 
@@ -511,8 +556,8 @@ const goBack = () => {
 
 				<div class="order-4 lg:order-2 flex items-center gap-2 mt-2">
 					<div class="rating rating-sm">
-						<input v-for="n in 5" :key="n" type="radio" name="rating"
-							class="mask mask-star-2 bg-amber-400" :checked="n <= Math.round(rating)" disabled />
+						<input v-for="n in 5" :key="n" type="radio" name="rating" class="mask mask-star-2 bg-amber-400"
+							:checked="n <= Math.round(rating)" disabled />
 					</div>
 					<span class="text-xs text-neutral-500">{{ rating }} ({{ reviewCount }})</span>
 				</div>
@@ -596,16 +641,16 @@ const goBack = () => {
 			</div>
 		</div>
 
-		<!-- ============ Tabs — unchanged from your original ============ -->
 		<div class="mt-4">
 			<div class="tabs tabs-bordered border-stone-200">
-				<a v-for="tab in tabs" :key="tab" class="tab border-stone-300 text-stone-600 font-medium"
-					:class="{ 'tab-active text-blue-800 !border-blue-800': activeTab === tab }"
-					@click=" activeTab = tab">
+				<a v-for="tab in tabs" :key="tab" class="tab border-stone-300 text-stone-600 transition-all" :class="{
+					'tab-active font-bold text-blue-800 !border-blue-800': activeTab === tab,
+					'font-normal': activeTab !== tab
+				}" @click="activeTab = tab">
 					{{ tab }}
 				</a>
 			</div>
-
+			reviewCreateRequest.comment
 			<div v-if="activeTab === 'Description'" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4 items-center">
 				<p class="text-sm text-stone-500 leading-relaxed">{{ currentProduct?.description }}</p>
 				<div class="aspect-square bg-stone-100 rounded-lg overflow-hidden max-h-[350px]">
@@ -613,22 +658,42 @@ const goBack = () => {
 				</div>
 			</div>
 
-			<div v-else class="py-4 text-sm text-stone-500">
-				<h2 class="text-base font-bold text-stone-800 mb-2">Mastering the elements</h2>
-				<p class="text-sm text-stone-500 leading-relaxed mb-4">
-					The Aether Cashmere overcoat is engineered for the discerning traveler. Its unique weaving
-					technique provides natural wind resistance while maintaining breathable properties.
-				</p>
-				<ul class="text-sm space-y-2">
-					<li v-for="bullet in craftBullets" :key="bullet" class="flex gap-2">
-						<span class="text-blue-800 font-bold">•</span>
-						<span class="text-stone-600">{{ bullet }}</span>
-					</li>
-				</ul>
+			<div v-else class="py-4 text-sm text-zinc-500">
+				<h2 class="text-base font-bold text-zinc-800 mb-2">Mastering the elements</h2>
+				<div class="order-4 lg:order-2 flex items-center gap-2 mt-2">
+					<div class="rating rating-sm">
+						<input v-for="n in 5" :key="n" type="radio" name="rating"
+							class="mask mask-star-2 bg-emerald-500" :checked="n === selectedRating"
+							@click="selectRating(n)" />
+					</div>
+					<span v-if="selectedRating" class="text-xs text-zinc-500">
+						{{ selectedRating }} / 5
+					</span>
+				</div>
+				<div v-if="selectedRating" class="mt-3">
+					<label class="block text-xs font-medium text-zinc-700 mb-1">
+						Tell us more (optional)
+					</label>
+					<div class="relative flex items-center">
+						<input type="text" v-model="reviewCreateRequest.comment" maxlength="2000"
+							placeholder="What did you like or dislike?"
+							class="w-full rounded-md border border-zinc-300 py-2 pl-3 pr-10 text-sm text-zinc-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+
+						<button type="button"
+							class="absolute right-1.5 flex items-center justify-center rounded-md p-1.5 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700 transition-colors"
+							@click="handleCreateMessageReview()" title="Submit review">
+							<Send class="h-4 w-4" />
+						</button>
+					</div>
+				</div>
+				<!-- <div v-else class="mt-2 p-2"> -->
+				<ProductCommentAndReview :reviews="productReviewPage?.content ?? []"
+					:total="productReviewPage?.totalElements ?? 0" :has-next="productReviewPage?.hasNext ?? false"
+					@load-more="loadMoreReviews" />
+				<!-- </div> -->
 			</div>
 		</div>
 
-		<!-- ============ Recommendations — unchanged from your original ============ -->
 		<div class="mt-0 pt-3 border-stone-200">
 			<h3 class="text-base font-bold text-stone-900 mb-4">Complete the look</h3>
 			<div v-if="loadError"
@@ -723,7 +788,6 @@ const goBack = () => {
 		<div v-if="isShareOpen" class="fixed inset-0 z-[150] flex items-end justify-center">
 			<div class="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity" @click="closeShareDialog">
 			</div>
-
 			<div
 				class="relative w-full max-w-lg bg-[#f3f4f6] rounded-t-3xl px-4 pb-6 pt-3 shadow-xl transform transition-transform duration-300 z-10 max-h-[90vh] overflow-y-auto">
 				<div class="w-12 h-1 bg-stone-400 rounded-full mx-auto mb-4 cursor-pointer" @click="closeShareDialog">
@@ -880,8 +944,7 @@ const goBack = () => {
 
 			<div class="max-w-full max-h-full overflow-hidden flex items-center justify-center select-none"
 				@wheel="handleWheelZoom">
-				<img :src="fullscreenImages[fullscreenIndex]" alt="Fullscreen Product View"
-					:style="fullscreenImgStyle"
+				<img :src="fullscreenImages[fullscreenIndex]" alt="Fullscreen Product View" :style="fullscreenImgStyle"
 					class="max-w-full max-h-[90vh] object-contain origin-center transform-gpu"
 					@touchstart="handleTouchStart" @touchmove="handleTouchMove" @touchend="handleTouchEnd"
 					@dblclick="toggleDoubleTapZoom" />

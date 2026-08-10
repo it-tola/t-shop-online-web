@@ -22,16 +22,13 @@ const { count } = storeToRefs(cartStore)
 const authStore = useAuthStore()
 const { productResponse } = storeToRefs(productStore)
 
-// Viewport layout tracking reactive attributes
 const isViewportLocked = computed(() => !!route.meta.lockViewport)
 const isProductDetail = computed(() => !!route.meta.isProductDetail)
-// console.log( route.path )
 onMounted(async () => {
 	const userId = authStore.user?.id
-	if (!userId) {
-		console.warn("No userId yet — skipping cart fetch")
+	if (!userId)
 		return
-	}
+
 	cartStore.fetchCart(userId)
 });
 
