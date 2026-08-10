@@ -5,7 +5,6 @@ import type { ProductFilterResponse } from "../types/ProductFilter";
 
 export const useProductStore = defineStore("product", {
 	state: () => ({
-		// The single product shown on the detail page
 		productDetail: null as ProductResponse | null,
 		productResponse: [] as ProductResponse[],
 		loading: false,
