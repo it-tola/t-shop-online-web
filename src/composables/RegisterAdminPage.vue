@@ -214,10 +214,9 @@ const router = useRouter()
 const handleLogin = async () => {
   try {
     const data = await login(loginForm.value)
+    toast().fire({ icon: "success", title: `Welcome back, ${data.firstName}` }); 
 
-    toast().fire({ icon: "success", title: `Welcome back, ${data.firstName}` }); // ✅ flat
-
-    if (data.role === "ROLE_USER")  // ✅ flat
+    if (data.role === "ROLE_USER") 
       router.push("/")
     else
       router.push("/dashboard")
