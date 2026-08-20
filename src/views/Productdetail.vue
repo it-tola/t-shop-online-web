@@ -35,7 +35,7 @@ const rating = 4.8
 const reviewCount = 132
 const productReviewPage = ref<ProductReviewPage | null>(null)
 const currentProduct = computed(() => productDetail.value)
-
+const isExpanded = ref(false)
 const isLoading = loading
 
 const reviewCreateRequest = ref<ReviewCreateRequest>({
@@ -553,14 +553,14 @@ const emit = defineEmits(['submit'])
 
 				<h1 class="order-3 lg:order-1 mt-4 lg:mt-0 text-2xl font-semibold text-stone-900">{{
 					currentProduct?.name }}</h1>
-
+<!-- 
 				<div class="order-4 lg:order-2 flex items-center gap-2 mt-2">
 					<div class="rating rating-sm">
 						<input v-for="n in 5" :key="n" type="radio" name="rating" class="mask mask-star-2 bg-amber-400"
 							:checked="n <= Math.round(rating)" disabled />
 					</div>
 					<span class="text-xs text-neutral-500">{{ rating }} ({{ reviewCount }})</span>
-				</div>
+				</div> -->
 
 				<p class="hidden lg:block lg:order-3 text-2xl font-medium mt-4 text-stone-900">${{
 					currentProduct?.salePrice }}</p>
@@ -650,13 +650,30 @@ const emit = defineEmits(['submit'])
 					{{ tab }}
 				</a>
 			</div>
-			reviewCreateRequest.comment
-			<div v-if="activeTab === 'Description'" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4 items-center">
-				<p class="text-sm text-stone-500 leading-relaxed">{{ currentProduct?.description }}</p>
+			<div v-if="activeTab === 'Description'" class="grid grid-cols-1 lg:grid-cols-2 gap-2 mt-0 items-center">
+				<div>
+					<p @click="isExpanded = !isExpanded" :class="[
+						'text-sm text-stone-500 leading-relaxed cursor-pointer transition-all duration-300',
+						!isExpanded ? 'line-clamp-3' : ''
+					]" :title="isExpanded ? 'Click to collapse' : 'Click to read more'">
+						{{ currentProduct?.description }}
+					</p>
+					<button @click="isExpanded = !isExpanded"
+						class="mt-1 text-xs font-semibold text-stone-700 hover:underline focus:outline-none">
+						{{ isExpanded ? 'Show less' : 'Read more' }}
+					</button>
+				</div>
+
 				<div class="aspect-square bg-stone-100 rounded-lg overflow-hidden max-h-[350px]">
 					<img loading="lazy" :src="currentProduct?.thumbnail" class="w-full h-full object-cover" />
 				</div>
 			</div>
+			<!-- <div v-if="activeTab === 'Description'" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4 items-center">
+				<p class="text-sm text-stone-500 leading-relaxed">{{ currentProduct?.description }}</p>
+				<div class="aspect-square bg-stone-100 rounded-lg overflow-hidden max-h-[350px]">
+					<img loading="lazy" :src="currentProduct?.thumbnail" class="w-full h-full object-cover" />
+				</div>
+			</div> -->
 
 			<div v-else class="py-4 text-sm text-zinc-500">
 				<h2 class="text-base font-bold text-zinc-800 mb-2">Mastering the elements</h2>
