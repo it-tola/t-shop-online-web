@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, computed } from 'vue'
 import type { AddToCartResponse } from './types/addToCart.ts'
 import * as AddToCartService from "./services/addToCartService.js"
 import { useRouter, useRoute } from 'vue-router'
@@ -12,6 +12,7 @@ import { useAuthStore } from "./stores/auth.store.ts"
 import { App as CapacitorApp } from "@capacitor/app"
 import { Toast } from "@capacitor/toast"
 import type { Product, ProductFilterResponse } from './types/ProductFilter.ts'
+import type { NavItem } from './types/types.ts'
 import { useProductStore } from './stores/product.store.ts'
 
 const authSession = useAuthStore()
@@ -44,9 +45,6 @@ const handleSearchSubmit = () => {
   navigateToSearch(searchQuery.value)
 }
 
-// ---------------------------------------------------------
-// Pull-to-refresh state
-// ---------------------------------------------------------
 const mainEl = ref<HTMLElement | null>(null)
 const pullDistance = ref(0)
 const refreshing = ref(false)
@@ -57,8 +55,6 @@ const refreshKey = ref(0)
 let startY = 0
 
 function onTouchStart(e: TouchEvent) {
-  // Only start tracking a pull if we're already scrolled to the very top
-  // and not already mid-refresh — otherwise this would hijack normal scrolling.
   if (mainEl.value && mainEl.value.scrollTop === 0 && !refreshing.value) {
     startY = e.touches[0].clientY
     pulling.value = true
@@ -69,12 +65,7 @@ function onTouchMove(e: TouchEvent) {
   if (!pulling.value) return
   const delta = e.touches[0].clientY - startY
   if (delta > 0) {
-    // Damped drag (0.5x) so it feels resistant like native iOS/Android pull-to-refresh
     pullDistance.value = Math.min(delta * 0.5, 100)
-    // Prevent the page's native overscroll/bounce from fighting our custom pull.
-    // IMPORTANT: this only works because the listener below is registered as
-    // { passive: false }. A @touchmove="" binding in the template is passive
-    // by default in Vue, which silently makes preventDefault() a no-op.
     if (pullDistance.value > 5 && e.cancelable) e.preventDefault()
   }
 }
@@ -93,7 +84,6 @@ async function onTouchEnd() {
 }
 
 async function refreshCurrentPage() {
-  // Re-fetch shared layout data (cart badge, etc.)
   const userId = authSession.user?.id
   if (userId) {
     try {
@@ -109,9 +99,6 @@ async function refreshCurrentPage() {
   await new Promise((r) => setTimeout(r, 300))
 }
 
-// ---------------------------------------------------------
-// Splash screen on first load
-// ---------------------------------------------------------
 onMounted(() => {
   const hasLoaded = sessionStorage.getItem("app_loaded")
   if (!hasLoaded) {
@@ -132,9 +119,6 @@ onUnmounted(() => {
   mainEl.value?.removeEventListener('touchmove', onTouchMove)
 })
 
-// ---------------------------------------------------------
-// Initial cart fetch
-// ---------------------------------------------------------
 onMounted(async () => {
   const userId = authSession.user?.id
   if (!userId) {
@@ -182,7 +166,9 @@ const toggleMenu = (label: any) => {
       : label
 }
 
-const navItems = [
+
+
+const navItems: NavItem[] = [
   { icon: ChartColumnIncreasing, label: 'ការគ្រប់គ្រងទូទៅ', route: '/dashboard' },
   { icon: Users, label: 'ការគ្រប់គ្រងអ្នកប្រើប្រាស់', route: '/control-user' },
   { icon: User, label: 'ការគ្រប់គ្រងអ្នកផ្គត់ផ្គង់', route: '/suppliers' },
@@ -192,37 +178,41 @@ const navItems = [
     icon: Package,
     label: 'ការគ្រប់គ្រងផលិតផល',
     children: [
-      {
-        label: 'ការគ្រប់គ្រងប្រភេទផលិតផល',
-        route: '/categories'
-      },
-      {
-        label: 'ការបង្កើតពណ័ផលិតផល',
-        route: '/colours'
-      },
-      {
-        label: 'ការគ្រប់គ្រងផលិតផល',
-        route: '/products/create'
-      },
-      {
-        label: 'ការនាំចូលផលិតផល',
-        route: '/products/import'
-      },
-      {
-        label: 'ការដាក់រូបភាពផលិតផល',
-        route: '/product-images'
-      }
+      {  label: 'ការគ្រប់គ្រងប្រភេទផលិតផល', route: '/categories'   },
+      {   label: 'ការបង្កើតពណ័ផលិតផល',  route: '/colours'   },
+      {  label: 'ការគ្រប់គ្រងផលិតផល', route: '/products/create' },
+      {  label: 'ការនាំចូលផលិតផល',   route: '/products/import' },
+      { label: 'ការដាក់រូបភាពផលិតផល',   route: '/product-images' }
     ]
   },
-
   { icon: ScanBarcode, label: 'ការស្កេនបាកូដនាំចូលផលិតផល', route: '/scan-barcode' },
-    { icon: BadgePercent, label: 'ការលក់រហ័ស', route: '/scan-barcode' },
+  { icon: BadgePercent, label: 'ការលក់រហ័ស', route: '/scan-barcode',roles:['ROLE_SALE','ROLE_ADMIN'] },
   { icon: LayoutGrid, label: 'ការបញ្ជាទិញពីអតិថិជន', route: '/report-order-prodcut' },
   { icon: DollarSign, label: 'ការទូទាត់ប្រាក់', route: '/pricing' },
   { icon: TrendingUp, label: 'ការរាយការណ៍', route: '/reports' },
   { icon: Logs, label: 'រដ្ឋបាលប្រព័ន្ធ', route: '/audit' }
 
 ]
+const userRole = computed(() => authSession.user?.role   ?? 'STAFF')
+function canView(item: { roles?: string[] }) {
+  if (!item.roles?.length) return true
+  const role = String(userRole.value).toUpperCase()
+  return role === 'ROLE_ADMIN' || item.roles.includes(role)
+}
+
+const filteredNavItems = computed(() => {
+  return navItems
+    .filter(canView)
+    .map(item => {
+      if (!item.children) return item
+      const children = item.children.filter(canView)
+      return {
+        ...item,
+        children
+      }
+    })
+    .filter(item => !item.children || item.children.length > 0)
+})
 const status = ref<UserStatus>("online")
 
 function handleStatusChange(newStatus: string) {
@@ -262,9 +252,8 @@ function handleStatusChange(newStatus: string) {
       </div>
 
       <nav class="flex-1 py-4 px-3 space-y-1 mt-2">
-        <template v-for="item in navItems" :key="item.label">
-          <!-- Normal menu -->
-          <router-link v-if="!item.children" :to="item.route"
+        <template v-for="item in filteredNavItems" :key="item.label">
+          <router-link v-if="!item.children" :to="item.route ?? '#'"
             class="flex items-center gap-3 px-3 py-2 rounded-xl text-base transition" :class="route.path === item.route
               ? 'bg-gray-50 text-[#14A44D] font-medium'
               : 'text-neutral-50 hover:bg-[#0f8a3f] hover:text-neutral-50'">
@@ -291,7 +280,7 @@ function handleStatusChange(newStatus: string) {
               enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-150"
               leave-from-class="opacity-100" leave-to-class="opacity-0">
               <div v-if="openMenu === item.label" class="ml-6 mt-1 space-y-1 border-l border-slate-200 pl-3">
-                <router-link v-for="child in item.children" :key="child.route" :to="child.route"
+                <router-link v-for="child in item.children" :key="child.route" :to="child.route ?? '/'"
                   class="block px-3 py-2 rounded-lg text-sm transition truncate" :class="route.path === child.route
                     ? 'bg-gray-50 text-green-600 font-medium'
                     : 'text-white hover:bg-[#0f8a3f] hover:text-white'">
