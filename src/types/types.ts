@@ -45,3 +45,11 @@ export interface Category {
   label: string
   icon: LucideIcon
 }
+
+export interface NavItem {
+  icon?: any
+  label: string
+  route?: string
+  roles?: string[]
+  children?: NavItem[]
+}
