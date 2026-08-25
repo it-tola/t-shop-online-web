@@ -16,12 +16,11 @@ const authStore = useAuthStore()
 
 function navigateTo ( action: string )
 {
-	open.value = false
 	if ( action === "profile" )
 	{
 		router.push( { name: "profile" } )
 	}
-	else if ( action === "notification" || action === "notifications" )
+	else if ( action === "notification" )
 	{
 		router.push( { name: "delivery-setting" } )
 	}
@@ -29,10 +28,7 @@ function navigateTo ( action: string )
 	{
 		router.push( { name: "delivery-setting" } )
 	}
-	else if ( action === "switch" )
-	{
-		router.push( { name: "register" } )
-	}
+
 }
 
 const userData = computed( () => ( {
