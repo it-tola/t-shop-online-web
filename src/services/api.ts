@@ -20,36 +20,45 @@ export async function api<T> (
     headers.Authorization = `Bearer ${ auth.token }`
   }
 
-  const res = await fetch( env.apiBaseUrl + url, {
-    ...options,
-    headers,
-  } )
+  const targetUrl = env.apiBaseUrl + url
 
-  if ( res.ok )
-  {
-    return res.json() as Promise<T>
-  }
+  try {
+    console.log(`[API Request] ${ options.method || 'GET' } -> ${ targetUrl }`)
 
-  if ( res.status === 401 )
-  {
-    const wasLoggedIn = auth.isLoggedIn
-    auth.logout()
-    if ( wasLoggedIn )
+    const res = await fetch( targetUrl, {
+      ...options,
+      headers,
+    } )
+
+    if ( res.ok )
     {
-      router.push( { name: "register" } )
+      return res.json() as Promise<T>
     }
-    throw new Error( "Session expired." )
-  }
 
-  let errorMessage = `API error ${ res.status } on ${ url }`
-  try
-  {
-    const body = await res.json()
-    errorMessage = body?.message ?? errorMessage
-  } catch
-  {
-    console.log( "error" );
-  }
+    if ( res.status === 401 )
+    {
+      const wasLoggedIn = auth.isLoggedIn
+      auth.logout()
+      if ( wasLoggedIn )
+      {
+        router.push( { name: "register" } )
+      }
+      throw new Error( "Session expired." )
+    }
 
-  throw new Error( errorMessage )
+    let errorMessage = `API error ${ res.status } on ${ url }`
+    try
+    {
+      const body = await res.json()
+      errorMessage = body?.message ?? errorMessage
+    } catch
+    {
+      console.log( "error parsing error body" );
+    }
+
+    throw new Error( errorMessage )
+  } catch ( err: any ) {
+    console.error( `[API Error] ${ options.method || 'GET' } ${ targetUrl }:`, err )
+    throw err
+  }
 }

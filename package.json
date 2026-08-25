@@ -1,4 +1,4 @@
-{
+  {
   "name": "skin-care-store",
   "private": true,
   "version": "0.0.0",
@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "./dev.sh",
     "build": "vue-tsc -b && vite build",
+    "build:android": "vue-tsc -b && vite build && npx cap sync android",
+    "android": "npm run build:android && npx cap run android",
     "preview": "vite preview"
   },
   "dependencies": {

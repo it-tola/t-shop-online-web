@@ -39,10 +39,10 @@ const openModal = () => {
 provide('searchQuery', searchQuery)
 
 const activeNav = computed(() => {
-	if (route.path.startsWith('/inventory')) return 'home'
+	if (route.path.startsWith('/inventory') || route.path === '/') return 'home'
 	if (route.path.startsWith('/orders')) return 'orders'
-	if (route.path.startsWith('/prices')) return 'prices'
-	if (route.path.startsWith('/ai')) return 'Ai'
+	if (route.path.startsWith('/prices')) return 'scan'
+	if (route.path.startsWith('/ai')) return 'ai'
 	if (route.path.startsWith('/profile')) return 'me'
 	return 'home'
 })
@@ -186,16 +186,17 @@ const navigateToSearch = (search: string) => {
 
 		<!-- Navigation Panel Dock -->
 		<nav v-if="showBottomNav"
-			class="bg-white/75 backdrop-blur-xl flex py-2.5 fixed bottom-0 right-0 left-0 z-50 shadow-[0_-8px_30px_rgb(0,0,0,0.04)] justify-around items-end">
-			<button v-for="nav in navItems" :key="nav.id" @click="navigateTo(nav.path)" :class="[
-				'flex-1 flex flex-col items-center justify-center transition-all duration-300 hover:cursor-pointer group relative',
+			class="bg-white/95 backdrop-blur-xl flex py-2.5 fixed bottom-0 right-0 left-0 z-50 shadow-[0_-8px_30px_rgb(0,0,0,0.06)] justify-around items-end select-none touch-manipulation"
+			style="padding-bottom: max(env(safe-area-inset-bottom), 8px);">
+			<button v-for="nav in navItems" :key="nav.id" type="button" @click="navigateTo(nav.path)" :class="[
+				'flex-1 flex flex-col items-center justify-center transition-all duration-300 hover:cursor-pointer group relative touch-manipulation',
 				nav.isCenter ? '-translate-y-5' : 'gap-1.5 py-1'
 			]">
 
 				<span :class="[
 					'flex items-center justify-center transition-all duration-300',
 					nav.isCenter
-						? 'w-13 h-13 rounded-full bg-green-700 text-white  active:scale-95'
+						? 'w-13 h-13 rounded-full bg-green-700 text-white active:scale-95 shadow-md shadow-green-700/30'
 						: 'w-6 h-6',
 					activeNav === nav.id
 						? nav.isCenter ? 'text-white' : 'text-emerald-600'
@@ -219,13 +220,13 @@ const navigateToSearch = (search: string) => {
 	<!-- Mobile Search Modal Layout -->
 	<dialog ref="searchModal" class="modal modal-top sm:modal-middle">
 		<div class="modal-box w-full md:w-2xl relative bg-white text-slate-800">
-			<form method="dialog">
+			<form method="dialog" @submit.prevent="navigateToSearch(searchQuery); searchModal?.close()">
 				<div class="relative w-full">
 					<Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
 					<input type="text" :placeholder="t('header.searchPlaceholder')" @input="onSearchInput"
 						v-model="searchQuery"
 						class="w-full pl-10 pr-10 py-2 text-sm rounded-lg focus:outline-none border-b border-gray-300 bg-transparent text-slate-800" />
-					<button class="btn btn-sm btn-circle btn-ghost absolute right-0 top-1/2 -translate-y-1/2">✕</button>
+					<button type="button" aria-label="Close" class="btn btn-sm btn-circle btn-ghost absolute right-0 top-1/2 -translate-y-1/2" @click="searchModal?.close()">✕</button>
 				</div>
 			</form>
 		</div>

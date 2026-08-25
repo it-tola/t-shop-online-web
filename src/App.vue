@@ -22,14 +22,24 @@ const isSidebarOpen = ref(false)
 const productStore = useProductStore()
 const openMenu = ref(null)
 const addToCartResponse = ref<AddToCartResponse[]>([]);
- const count = ref(0)
+const count = ref(0)
 const loading = ref(true)
 const searchQuery = ref('')
+const adminSearchModal = ref<HTMLDialogElement | null>(null)
 let debounceTimer: ReturnType<typeof setTimeout>
+
+const openAdminSearch = () => {
+  adminSearchModal.value?.showModal()
+}
+
+const closeAdminSearch = () => {
+  adminSearchModal.value?.close()
+}
 
 const navigateToSearch = (search: string) => {
   const keyword = search.trim()
   if (!keyword) return
+  closeAdminSearch()
   router.push({ name: 'search-product', query: { search: keyword } })
 }
 
@@ -193,7 +203,7 @@ const navItems: NavItem[] = [
   { icon: Logs, label: 'រដ្ឋបាលប្រព័ន្ធ', route: '/audit' }
 
 ]
-const userRole = computed(() => authSession.user?.role   ?? 'STAFF')
+const userRole = computed(() => authSession.user?.role   ?? 'ROE_USER')
 function canView(item: { roles?: string[] }) {
   if (!item.roles?.length) return true
   const role = String(userRole.value).toUpperCase()
@@ -234,7 +244,7 @@ function handleStatusChange(newStatus: string) {
       class="fixed inset-y-0 left-0 z-50 w-60 bg-[#14A44D] text-success-content flex flex-col shrink-0 transition-transform duration-300 md:static md:translate-x-0"
       :class="isSidebarOpen ? 'translate-x-0' : '-translate-x-full'">
       <div class="px-2 py-2 flex items-center justify-between">
-        <router-link to="/dashboard" class="flex items-center gap-3 px-4 py-2 border-white/10 hover:cursor-pointer">
+        <router-link to="/dashboard" @click="isSidebarOpen = false" class="flex items-center gap-3 px-4 py-2 border-white/10 hover:cursor-pointer">
           <div class="w-12 h-12 shrink-0 rounded-full overflow-hidden object-cover">
             <img loading="lazy" :src="Logo" alt="Logo Store" style="width: 50px; height: 50px; object-fit: cover;">
           </div>
@@ -253,7 +263,7 @@ function handleStatusChange(newStatus: string) {
 
       <nav class="flex-1 py-4 px-3 space-y-1 mt-2">
         <template v-for="item in filteredNavItems" :key="item.label">
-          <router-link v-if="!item.children" :to="item.route ?? '#'"
+          <router-link v-if="!item.children" :to="item.route ?? '#'" @click="isSidebarOpen = false"
             class="flex items-center gap-3 px-3 py-2 rounded-xl text-base transition" :class="route.path === item.route
               ? 'bg-gray-50 text-[#14A44D] font-medium'
               : 'text-neutral-50 hover:bg-[#0f8a3f] hover:text-neutral-50'">
@@ -280,7 +290,7 @@ function handleStatusChange(newStatus: string) {
               enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-150"
               leave-from-class="opacity-100" leave-to-class="opacity-0">
               <div v-if="openMenu === item.label" class="ml-6 mt-1 space-y-1 border-l border-slate-200 pl-3">
-                <router-link v-for="child in item.children" :key="child.route" :to="child.route ?? '/'"
+                <router-link v-for="child in item.children" :key="child.route" :to="child.route ?? '/'" @click="isSidebarOpen = false"
                   class="block px-3 py-2 rounded-lg text-sm transition truncate" :class="route.path === child.route
                     ? 'bg-gray-50 text-green-600 font-medium'
                     : 'text-white hover:bg-[#0f8a3f] hover:text-white'">
@@ -295,14 +305,11 @@ function handleStatusChange(newStatus: string) {
 
     <div class="flex-1 flex flex-col overflow-hidden no-scrollbar">
 
-      <header class="bg-white px-4 md:px-6 py-3 flex items-center gap-4 shrink-0">
+      <header class="bg-white px-4 md:px-6 py-3 flex items-center gap-4 shrink-0 shadow-sm z-30">
         <button @click="isSidebarOpen = true"
           class="md:hidden p-1.5 -ml-2 text-slate-500 hover:text-teal-600 hover:bg-slate-50 rounded-lg focus:outline-none transition-colors">
           <Menu class="w-5 h-5" />
         </button>
-
-        <!-- Desktop / tablet search: form + submit handles Enter reliably
-             (mobile WebView keyboards often don't fire keydown.enter) -->
         <div class="flex-1 hidden md:block">
           <form @submit.prevent="handleSearchSubmit" class="relative w-72 max-w-full">
             <Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -316,18 +323,17 @@ function handleStatusChange(newStatus: string) {
           </form>
         </div>
 
-        <!-- Mobile Search Icon -->
         <div class="flex-1 flex justify-end">
-          <button class="md:hidden text-slate-400 hover:text-slate-600 transition-colors"
-            onclick="my_modal_4.showModal()">
+          <button class="md:hidden text-slate-400 hover:text-slate-600 transition-colors p-1"
+            @click="openAdminSearch">
             <Search class="w-5 h-5" />
           </button>
         </div>
-        <button class="relative text-slate-400 hover:text-slate-600 transition-colors cursor-pointer">
+        <button @click="router.push('/reports')" class="relative text-slate-400 hover:text-slate-600 transition-colors cursor-pointer p-1">
           <Bell class="w-5 h-5" />
-          <span class="absolute -top-0.5 -right-1 w-2 h-2 bg-teal-500 rounded-full"></span>
+          <span class="absolute top-0 right-0 w-2 h-2 bg-teal-500 rounded-full"></span>
         </button>
-        <button class="text-slate-400 hover:text-slate-600 transition-colors cursor-pointer">
+        <button @click="router.push('/delivery-setting')" class="text-slate-400 hover:text-slate-600 transition-colors cursor-pointer p-1">
           <Settings class="w-5 h-5" />
         </button>
         <UserDropdown :user="{
@@ -354,21 +360,21 @@ function handleStatusChange(newStatus: string) {
       </main>
     </div>
   </div>
-  <dialog id="my_modal_4" class="modal modal-top sm:modal-middle">
-    <div class="modal-box w-full md:w-2xl relative">
+  <dialog ref="adminSearchModal" class="modal modal-top sm:modal-middle">
+    <div class="modal-box w-full md:w-2xl relative bg-white">
       <form @submit.prevent="handleSearchSubmit">
         <div class="relative w-full">
           <Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input v-model="searchQuery" type="search" enterkeyhint="search" placeholder="ស្វែងរកផលិតផល..."
-            class="w-full pl-10 pr-16 py-2 text-sm rounded-lg focus:outline-none border-b border-gray-500"
+            class="w-full pl-10 pr-16 py-2 text-sm rounded-lg focus:outline-none border-b border-gray-500 text-slate-800 bg-transparent"
             @input="onSearchInput" />
           <button type="submit" aria-label="Search"
             class="btn btn-sm btn-circle btn-ghost absolute right-10 top-1/2 -translate-y-1/2">
             <Search class="w-4 h-4" />
           </button>
-          <button type="button" formmethod="dialog" aria-label="Close"
+          <button type="button" aria-label="Close"
             class="btn btn-sm btn-circle btn-ghost absolute right-0 top-1/2 -translate-y-1/2"
-            onclick="my_modal_4.close()">✕</button>
+            @click="closeAdminSearch">✕</button>
         </div>
       </form>
     </div>

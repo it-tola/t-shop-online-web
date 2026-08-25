@@ -18,16 +18,17 @@ import type { CreateOrderRequest } from '../types/orderProduct'
 import { useOrderIteamStore } from '../stores/OrderIteam.store.ts'
 
 const router = useRouter()
-const authSession: AuthSession = JSON.parse(
-	sessionStorage.getItem( "auth_session" ) || "{}" );
+const authStore = useAuthStore()
+const authSession: Partial<AuthSession> = JSON.parse(
+	localStorage.getItem( "auth_session" ) || sessionStorage.getItem( "auth_session" ) || "{}" );
 const orderIteamStore = useOrderIteamStore()
 const deliverySetting = useDeliverySettingStore()
 const deliverySettingResponse = ref<DeliverySettingResponse[]>( [] )
-const email = authSession.user.email;
-const id = authSession.user.id;
-const firstName = authSession.user.firstName;
-const lastName = authSession.user.lastName;
-const userName = `${ authSession.user.firstName } ${ authSession.user.lastName }`;
+const email = computed(() => authStore.user?.email || authSession.user?.email || '');
+const id = computed(() => authStore.user?.id || authSession.user?.id || '');
+const firstName = computed(() => authStore.user?.firstName || authSession.user?.firstName || '');
+const lastName = computed(() => authStore.user?.lastName || authSession.user?.lastName || '');
+const userName = computed(() => `${ firstName.value } ${ lastName.value }`.trim());
 const qrPaymentStore = useQrPaymentStore()
 const cartStore = useCartStore()
 const addToCartData = ref<AddToCartResponse[]>( [] )
@@ -41,7 +42,7 @@ const promoApplied = ref( false )
 const createdOrderId = ref<string | null>( null )
 	console.log(createdOrderId.value)
 const createOrderRequest = computed<CreateOrderRequest>( () => ( {
-	userId: id,
+	userId: id.value,
 	orderItems: addToCartData.value.map( ( items ) =>
 	{
 		return {
@@ -195,8 +196,8 @@ const stopTimer = () =>
 
 
 const requestQrPaymentRequest = computed<RequestQrPaymentRequest>( () => ( {
-	email: email,
-	userName: userName,
+	email: email.value,
+	userName: userName.value,
 	amount: total.value,
 	transactionId: trandScriptNo.value,
 	currency: 'USD',

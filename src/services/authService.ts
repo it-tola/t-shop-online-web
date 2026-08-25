@@ -32,100 +32,89 @@ export async function login(request: LoginRequest): Promise<AuthResponse> {
 
     return data
 
-  } catch (err) {
-    throw new AuthError("login failed", err)
-  }
-}
-export async function register ( request: RegisterRequest ): Promise<AuthResponse>
-{
-  try
-  {
-    return await api<AuthResponse>( "/auth/register", {
-      method: "POST",
-      body: JSON.stringify( request ),
-    } )
-  } catch ( err )
-  {
-    throw new AuthError( "Registration failed", err )
+  } catch (err: any) {
+    const message =
+      err?.response?.data?.message ||
+      err?.message ||
+      "Login failed. Please try again."
+
+    throw new AuthError(message, err)
   }
 }
 
-export async function fetchMe (): Promise<User>
-{
-  try
-  {
-    const data = await api<SingleResponse<User>>( "/auth/me" )
+export async function register(request: RegisterRequest): Promise<AuthResponse> {
+  try {
+    return await api<AuthResponse>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify(request),
+    })
+  } catch (err) {
+    throw new AuthError("Registration failed", err)
+  }
+}
+
+export async function fetchMe(): Promise<User> {
+  try {
+    const data = await api<SingleResponse<User>>("/auth/me")
     const auth = useAuthStore()
 
-    if ( auth.user )
-    {
+    if (auth.user) {
       auth.user = { ...auth.user, ...data.data }
       auth._persistSession()
     }
 
     return data.data
-  } catch ( err )
-  {
-    throw new AuthError( "Failed to fetch user profile", err )
+  } catch (err) {
+    throw new AuthError("Failed to fetch user profile", err)
   }
 }
 
-export async function logout (): Promise<void>
-{
+export async function logout(): Promise<void> {
   useAuthStore().logout()
 }
 
-export async function sendOtp ( phoneNumber: string ): Promise<SingleResponse<any>>
-{
-  try
-  {
-    return await api<SingleResponse<any>>( "/auth/send-otp", {
+export async function sendOtp(phoneNumber: string): Promise<SingleResponse<any>> {
+  try {
+    return await api<SingleResponse<any>>("/auth/send-otp", {
       method: "POST",
-      body: JSON.stringify( { phoneNumber } ),
-    } )
-  } catch ( err )
-  {
-    throw new AuthError( "Failed to send OTP", err )
+      body: JSON.stringify({ phoneNumber }),
+    })
+  } catch (err) {
+    throw new AuthError("Failed to send OTP", err)
   }
 }
 
-export async function verifyOtp ( phoneNumber: string, code: string ): Promise<string>
-{
-  try
-  {
-    const response = await api<SingleResponse<any>>( "/auth/verify-otp", {
+export async function verifyOtp(phoneNumber: string, code: string): Promise<string> {
+  try {
+    const response = await api<SingleResponse<any>>("/auth/verify-otp", {
       method: "POST",
-      body: JSON.stringify( { phoneNumber, code } ),
-    } )
+      body: JSON.stringify({ phoneNumber, code }),
+    })
     return response.message || "OTP verified successfully"
-  } catch ( err )
-  {
-    throw new AuthError( "Failed to verify OTP", err )
+  } catch (err) {
+    throw new AuthError("Failed to verify OTP", err)
   }
 }
 
 
-export class AuthError extends Error
-{
+export class AuthError extends Error {
   cause: unknown
 
-  constructor( message: string, cause?: unknown )
-  {
-    super( message )
+  constructor(message: string, cause?: unknown) {
+    super(message)
     this.name = "AuthError"
     this.cause = cause
   }
 }
 
-export async function googleSignIn ( token: string ): Promise<SingleResponse<AuthResponses>>
-{
-  const response = await api<SingleResponse<AuthResponses>>( `/auth/google`,
+export async function googleSignIn(token: string): Promise<SingleResponse<AuthResponses>> {
+  const response = await api<SingleResponse<AuthResponses>>(`/auth/google`,
     {
       method: "POST",
-      body: JSON.stringify( { token: token } )
+      body: JSON.stringify({ token: token })
     }
   )
-  if ( !response ) throw new Error( "Google login failed" )
+  if (!response) throw new Error("Google login failed")
   return response
 
 }
