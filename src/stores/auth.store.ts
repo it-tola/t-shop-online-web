@@ -38,7 +38,7 @@ export const useAuthStore = defineStore( "auth", {
 
       try
       {
-        const raw = sessionStorage.getItem( SESSION_KEY )
+        const raw = localStorage.getItem( SESSION_KEY ) || sessionStorage.getItem( SESSION_KEY )
         if ( raw )
         {
           const session = JSON.parse( raw )
@@ -51,6 +51,7 @@ export const useAuthStore = defineStore( "auth", {
       } catch
       {
         // Corrupted data — wipe and force re-login
+        localStorage.removeItem( SESSION_KEY )
         sessionStorage.removeItem( SESSION_KEY )
       } finally
       {
@@ -66,6 +67,7 @@ export const useAuthStore = defineStore( "auth", {
       this.accessToken = null
       this.refreshToken = null
       this.authReady = false
+      localStorage.removeItem( SESSION_KEY )
       sessionStorage.removeItem( SESSION_KEY )
     },
 
@@ -80,6 +82,7 @@ export const useAuthStore = defineStore( "auth", {
           isOtpVerified: this.isOtpVerified,
           phoneNumber: this.phoneNumber,
         } )
+        localStorage.setItem( SESSION_KEY, payload )
         sessionStorage.setItem( SESSION_KEY, payload )
       } catch ( err )
       {

@@ -28,7 +28,7 @@ const productReviewStore = useProductReviewStore()
 
 const { productDetail, productResponse, loading, loadingDetail } = storeToRefs(productStore)
 
-const authSession: AuthSession = JSON.parse(sessionStorage.getItem('auth_session') || '{}')
+const authSession: Partial<AuthSession> = JSON.parse(localStorage.getItem('auth_session') || sessionStorage.getItem('auth_session') || '{}')
 
 const loadError = ref<string | null>(null)
 const rating = 4.8
@@ -812,11 +812,11 @@ const emit = defineEmits(['submit'])
 
 				<div class="bg-white rounded-2xl p-3.5 shadow-xs border border-stone-200/50">
 					<div class="flex items-center gap-2.5 mb-2">
-						<img :src="authSession.user.firstName" alt="User Avatar"
+						<img :src="authStore.user?.avatar || authSession.user?.firstName || ''" alt="User Avatar"
 							class="w-9 h-9 rounded-full object-cover" />
 						<div>
-							<h4 class="font-bold text-stone-900 text-[13px] leading-tight">{{ authSession.user.firstName
-								+ ' ' + authSession.user.lastName }}</h4>
+							<h4 class="font-bold text-stone-900 text-[13px] leading-tight">{{ (authStore.user?.firstName || authSession.user?.firstName || 'User')
+								+ ' ' + (authStore.user?.lastName || authSession.user?.lastName || '') }}</h4>
 							<div class="flex gap-1.5 mt-0.5">
 								<button type="button"
 									class="bg-stone-100 px-2 py-0.5 text-[10px] font-semibold text-stone-700 rounded flex items-center gap-1 border border-stone-200">

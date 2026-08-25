@@ -8,6 +8,7 @@ import { useChatStore } from '../stores/chat.store'
 import { useAuthStore } from '../stores/auth.store'
 import { Client } from "@stomp/stompjs";
 import SockJS from 'sockjs-client'
+import { env } from '../environments/environment'
 
 const chatStore = useChatStore()
 const authStore = useAuthStore()
@@ -68,7 +69,7 @@ function connectSocket ()
   }
 
   stompClient = new Client( {
-    webSocketFactory: () => new SockJS( `${ import.meta.env.VITE_API_BASE_URL }/ws` ),
+    webSocketFactory: () => new SockJS( `${ env.apiBaseUrl }/ws` ),
     reconnectDelay: 4000,
   } )
 
