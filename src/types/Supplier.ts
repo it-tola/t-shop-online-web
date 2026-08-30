@@ -1,5 +1,4 @@
-export interface SupplierForm
-{
+export interface SupplierForm {
 	supplierName: string
 	supplierGender: String
 	supplierPhone: string
@@ -11,8 +10,7 @@ export interface SupplierForm
 	supplierStatus: 'active' | 'inactive'
 }
 
-export interface SupplierReponse
-{
+export interface SupplierReponse {
 	id: string;
 	supplierName: string;
 	supplierGender: number;
@@ -22,15 +20,13 @@ export interface SupplierReponse
 	updatedAt: Date;
 }
 
-export interface SupplierRequest
-{
-	supplierName: string;
-	supplierGender: number;
-	supplierPhoneNumber: string;
+export interface SupplierRequest {
+	supplierName: string
+	supplierGender: 0 | 1
+	supplierPhoneNumber: string
 }
 
-export interface FormErrors
-{
+export interface FormErrors {
 	supplierName: string
 	supplierGender: string
 	supplierPhone: string

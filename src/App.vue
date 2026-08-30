@@ -110,12 +110,12 @@ async function refreshCurrentPage() {
 }
 
 onMounted(() => {
-  const hasLoaded = sessionStorage.getItem("app_loaded")
+  const hasLoaded = localStorage.getItem("app_loaded")
   if (!hasLoaded) {
     loading.value = true
     setTimeout(() => {
       loading.value = false
-      sessionStorage.setItem("app_loaded", "true")
+      localStorage.setItem("app_loaded", "true")
     }, 1500)
   } else {
     loading.value = false

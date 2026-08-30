@@ -16,7 +16,7 @@ import type { WalletOption } from '../types/wallet.ts'
 import { useCartStore } from '../stores/cartStore'
 import type { CreateOrderRequest } from '../types/orderProduct'
 import { useOrderIteamStore } from '../stores/OrderIteam.store.ts'
-import { useAuthStore } from '@/stores/auth.store.ts'
+import { useAuthStore } from '../stores/auth.store.ts'
 
 const router = useRouter()
 const authStore = useAuthStore()

@@ -24,11 +24,10 @@ const { productResponse } = storeToRefs(productStore)
 
 const isViewportLocked = computed(() => !!route.meta.lockViewport)
 const isProductDetail = computed(() => !!route.meta.isProductDetail)
+
 onMounted(async () => {
 	const userId = authStore.user?.id
-	if (!userId)
-		return
-
+	if (!userId) return
 	cartStore.fetchCart(userId)
 });
 
@@ -39,10 +38,10 @@ const openModal = () => {
 provide('searchQuery', searchQuery)
 
 const activeNav = computed(() => {
-	if (route.path.startsWith('/inventory')) return 'home'
+	if (route.path.startsWith('/inventory') || route.path === '/') return 'home'
 	if (route.path.startsWith('/orders')) return 'orders'
-	if (route.path.startsWith('/prices')) return 'prices'
-	if (route.path.startsWith('/ai')) return 'Ai'
+	if (route.path.startsWith('/prices')) return 'scan'
+	if (route.path.startsWith('/ai')) return 'ai'
 	if (route.path.startsWith('/profile')) return 'me'
 	return 'home'
 })
@@ -54,55 +53,55 @@ const navItems = computed(() => [
 		id: 'scan',
 		label: '',
 		isCenter: true,
-		icon: `
-    <svg
-      width="28"
-      height="28"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2.2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <path d="M4 8V5a1 1 0 0 1 1-1h3"/>
-      <path d="M20 8V5a1 1 0 0 0-1-1h-3"/>
-      <path d="M4 16v3a1 1 0 0 0 1 1h3"/>
-      <path d="M20 16v3a1 1 0 0 1-1 1h-3"/>
-      <path d="M6 12h12"/>
-    </svg>
-  `,
+		icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M20 8V5a1 1 0 0 0-1-1h-3"/><path d="M4 16v3a1 1 0 0 0 1 1h3"/><path d="M20 16v3a1 1 0 0 1-1 1h-3"/><path d="M6 12h12"/></svg>`,
 		path: '/prices'
 	},
 	{ id: 'ai', label: t('nav.ai'), icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.287 1.288L3 12l5.8 1.9a2 2 0 0 1 1.288 1.287L12 21l1.9-5.8a2 2 0 0 1 1.287-1.288L21 12l-5.8-1.9a2 2 0 0 1-1.288-1.287Z"/></svg>`, path: '/ai' },
 	{ id: 'me', label: t('nav.me'), icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`, path: '/profile' },
 ])
 
-const navigateTo = (nav: string) => {
-	router.push(nav)
+const navigateTo = (path: string) => {
+	router.push(path)
 }
+
+// Only hide bottom nav on product-detail and chart — keep it visible on AI
 const showBottomNav = computed(() => {
-	return route.name !== 'product-detail' && route.name !== 'chart' && route.name !== 'ai'
+	return route.name !== 'product-detail' && route.name !== 'chart'
 })
+
+// Show the normal top header (with search/cart/bell) unless on product-detail
+const showMainHeader = computed(() => {
+	return route.name !== 'product-detail'
+})
+
 const selectedProductForShare = ref<any>(null)
 const isShareOpen = ref(false)
 const currentProduct = computed(() => productResponse.value)
+
 function openShareDialog(product: any) {
 	selectedProductForShare.value = product
 	isShareOpen.value = true
 	document.body.style.overflow = 'hidden'
 }
+
 let debounceTimer: ReturnType<typeof setTimeout>
+
 const onSearchInput = () => {
 	clearTimeout(debounceTimer)
 	debounceTimer = setTimeout(() => {
 		navigateToSearch(searchQuery.value)
-	}, 300) // wait 300ms after user stops typing
+	}, 300)
+}
+
+const handleSearchSubmit = () => {
+	clearTimeout(debounceTimer)
+	navigateToSearch(searchQuery.value)
 }
 
 const navigateToSearch = (search: string) => {
 	const keyword = search.trim()
 	if (!keyword) return
+	searchModal.value?.close()
 	router.push({ name: 'search', query: { search: keyword } })
 }
 
@@ -111,7 +110,8 @@ const navigateToSearch = (search: string) => {
 <template>
 	<div class="h-screen w-full bg-slate-50/50 flex flex-col font-sans subpixel-antialiased overflow-hidden">
 		<div class="fixed top-0 left-0 right-0 z-50 bg-[#32b624] px-4 py-3.5 md:px-8 shadow-md shadow-emerald-900/5">
-			<div v-if="showBottomNav" class="max-w-7xl mx-auto flex items-center gap-4">
+			<!-- Normal header: inventory/orders/prices/ai/profile/me pages -->
+			<div v-if="showMainHeader" class="max-w-7xl mx-auto flex items-center gap-4">
 				<div
 					class="hidden lg:flex flex-1 items-center gap-2.5 max-w-[420px] bg-white/10 backdrop-blur-md rounded-xl px-4 py-2 transition-all">
 					<Search class="w-4 h-4 text-emerald-100 group-focus-within:text-slate-400 transition-colors" />
@@ -120,12 +120,13 @@ const navigateToSearch = (search: string) => {
 						class="flex-1 border-none outline-none text-sm text-white bg-transparent" />
 				</div>
 				<div class="flex items-center gap-4 ml-auto">
-					<button class="lg:hidden text-white hover:opacity-85 transition p-1.5 hover:bg-white/10 rounded-lg"
+					<!-- Mobile search button — type=button prevents accidental form submit on Android -->
+					<button type="button" class="lg:hidden text-white hover:opacity-85 transition p-1.5 hover:bg-white/10 rounded-lg touch-manipulation"
 						@click="openModal">
 						<Search class="w-6 h-6" />
 					</button>
-					<button
-						class="relative text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95"
+					<button type="button"
+						class="relative text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95 touch-manipulation"
 						@click="navigateTo('/add-to-cart')">
 						<ShoppingCart class="w-6 h-6" />
 						<span
@@ -133,8 +134,8 @@ const navigateToSearch = (search: string) => {
 							{{ count }}
 						</span>
 					</button>
-					<button
-						class="relative text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95">
+					<button type="button"
+						class="relative text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95 touch-manipulation">
 						<Bell class="w-6 h-6" />
 						<span
 							class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center bg-rose-500 text-white text-[10px] rounded-full font-bold shadow-sm">
@@ -143,20 +144,21 @@ const navigateToSearch = (search: string) => {
 					</button>
 				</div>
 			</div>
+			<!-- Product detail header: back + share + cart -->
 			<div v-else class="max-w-7xl mx-auto flex items-center gap-4">
-				<button class="text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95"
-					@click=" router.back()">
+				<button type="button" class="text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95 touch-manipulation"
+					@click="router.back()">
 					<ArrowLeft class="w-6 h-6" />
 				</button>
 
 				<div class="flex items-center gap-4 ml-auto">
-					<button @click=" openShareDialog(currentProduct)"
-						class="text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95">
+					<button type="button" @click="openShareDialog(currentProduct)"
+						class="text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95 touch-manipulation">
 						<Share2 class="w-6 h-6" />
 					</button>
 
-					<button
-						class="relative text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95"
+					<button type="button"
+						class="relative text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95 touch-manipulation"
 						@click="navigateTo('/add-to-cart')">
 						<ShoppingCart class="w-6 h-6" />
 						<span
@@ -186,16 +188,17 @@ const navigateToSearch = (search: string) => {
 
 		<!-- Navigation Panel Dock -->
 		<nav v-if="showBottomNav"
-			class="bg-white/75 backdrop-blur-xl flex py-2.5 fixed bottom-0 right-0 left-0 z-50 shadow-[0_-8px_30px_rgb(0,0,0,0.04)] justify-around items-end">
-			<button v-for="nav in navItems" :key="nav.id" @click="navigateTo(nav.path)" :class="[
-				'flex-1 flex flex-col items-center justify-center transition-all duration-300 hover:cursor-pointer group relative',
+			class="bg-white/95 backdrop-blur-xl flex py-2.5 fixed bottom-0 right-0 left-0 z-50 shadow-[0_-8px_30px_rgb(0,0,0,0.06)] justify-around items-end select-none"
+			style="padding-bottom: max(env(safe-area-inset-bottom), 8px);">
+			<button v-for="nav in navItems" :key="nav.id" type="button" @click="navigateTo(nav.path)" :class="[
+				'flex-1 flex flex-col items-center justify-center transition-all duration-300 cursor-pointer group relative touch-manipulation',
 				nav.isCenter ? '-translate-y-5' : 'gap-1.5 py-1'
 			]">
 
 				<span :class="[
 					'flex items-center justify-center transition-all duration-300',
 					nav.isCenter
-						? 'w-13 h-13 rounded-full bg-green-700 text-white  active:scale-95'
+						? 'w-13 h-13 rounded-full bg-green-700 text-white active:scale-95 shadow-md shadow-green-700/30'
 						: 'w-6 h-6',
 					activeNav === nav.id
 						? nav.isCenter ? 'text-white' : 'text-emerald-600'
@@ -216,16 +219,16 @@ const navigateToSearch = (search: string) => {
 		</nav>
 	</div>
 
-	<!-- Mobile Search Modal Layout -->
+	<!-- Mobile Search Modal — placed outside main wrapper so dialog API works correctly -->
 	<dialog ref="searchModal" class="modal modal-top sm:modal-middle">
 		<div class="modal-box w-full md:w-2xl relative bg-white text-slate-800">
-			<form method="dialog">
+			<form @submit.prevent="handleSearchSubmit">
 				<div class="relative w-full">
-					<Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-					<input type="text" :placeholder="t('header.searchPlaceholder')" @input="onSearchInput"
+					<Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+					<input type="search" enterkeyhint="search" :placeholder="t('header.searchPlaceholder')" @input="onSearchInput"
 						v-model="searchQuery"
 						class="w-full pl-10 pr-10 py-2 text-sm rounded-lg focus:outline-none border-b border-gray-300 bg-transparent text-slate-800" />
-					<button class="btn btn-sm btn-circle btn-ghost absolute right-0 top-1/2 -translate-y-1/2">✕</button>
+					<button type="button" aria-label="Close" @click="searchModal?.close()" class="btn btn-sm btn-circle btn-ghost absolute right-0 top-1/2 -translate-y-1/2 touch-manipulation">✕</button>
 				</div>
 			</form>
 		</div>

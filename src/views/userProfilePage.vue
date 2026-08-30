@@ -51,8 +51,8 @@ const handleLogout = () =>
 		title: t( 'profile.logout_confirm.title' ),
 		icon: 'question',
 		showCancelButton: true,
-		confirmButtonColor: '#04F404ff',
-		cancelButtonColor: '#ff0000ff',
+		confirmButtonColor: '#2cbe24',
+		cancelButtonColor: ' #e11d48',
 		confirmButtonText: t( 'profile.logout_confirm.confirm' ),
 		cancelButtonText: t( 'profile.logout_confirm.cancel' )
 	} ).then( ( result ) =>

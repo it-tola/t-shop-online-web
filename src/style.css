@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-/* DaisyUI plugin MUST come after imports */
 @plugin "daisyui" {
   themes: light --default, dark, cupcake;
 }
