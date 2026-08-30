@@ -38,7 +38,6 @@ const getColour = async () => {
 	try {
 		const response = await ColourService.retrievedColour();
 		colourResponse.value = response.data;
-		// console.log( colourResponse.value )
 	} catch (error: any) {
 		errormessage.value = error.message;
 	}
@@ -127,7 +126,6 @@ const getData = async () => {
 	isLoading.value = true;
 	try {
 		const response = await getAllProduct();
-
 		productResponse.value.splice(
 			0,
 			productResponse.value.length,
@@ -230,7 +228,7 @@ const handleImageChange = (event: Event) => {
 };
 const stats = computed<StatCardType[]>(() => [
 	{
-		label: 'Total Orders',
+		label: 'Total Products',
 		value: 0,
 		prefix: DollarSign,
 		change: 15,
@@ -238,7 +236,7 @@ const stats = computed<StatCardType[]>(() => [
 		trend: 'up'
 	},
 	{
-		label: 'Total Amount',
+		label: 'Total Product Active',
 		value: 1,
 		prefix: DollarSign,
 		change: 12,
@@ -246,7 +244,7 @@ const stats = computed<StatCardType[]>(() => [
 		trend: 'up'
 	},
 	{
-		label: 'Total User Order',
+		label: 'Total Product Inactive',
 		value: 3,
 		change: -10,
 		icon: Users,

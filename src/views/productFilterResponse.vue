@@ -14,11 +14,6 @@ const isLoading = ref(false)
 const hasSearched = ref(false)
 const currentKeyword = ref((route.query.search as string) ?? '')
 
-// ---------------------------------------------------------
-// This page OWNS the actual API call. It reacts to route.query.search
-// so it works whether the user navigated here from the header search,
-// the mobile search modal, a shared link, or a page refresh.
-// ---------------------------------------------------------
 const runSearch = async (keyword: string) => {
   currentKeyword.value = keyword
 
@@ -32,8 +27,6 @@ const runSearch = async (keyword: string) => {
   hasSearched.value = true
 
   try {
-    // this is the actual API call — productStore.handleFilterProducts
-    // -> filterProducts(search) -> GET /product/search?search=...
     const response = await productStore.handleFilterProducts(keyword) as ProductFilterResponse
     productFilterResponse.value = response?.content ?? []
   } catch (error) {
@@ -44,13 +37,10 @@ const runSearch = async (keyword: string) => {
   }
 }
 
-// Fire the API call as soon as this page mounts (covers direct nav / refresh)
 onMounted(() => {
   runSearch((route.query.search as string) ?? '')
 })
 
-// Fire the API call again any time the search query in the URL changes
-// (covers typing a new search while already on this page)
 watch(
   () => route.query.search,
   (newSearch) => {
