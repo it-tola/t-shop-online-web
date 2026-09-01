@@ -1,3 +1,485 @@
+<script setup lang="ts">
+import { ref, computed, onMounted } from 'vue'
+import {
+	ChevronLeft, HelpCircle, Phone, MessageSquare, Check, ChevronRight, Package, ShieldCheck,
+	Clock, Hash, CreditCard, MapPin, Home, LayoutGrid, ShoppingCart, FileText, User, Truck,
+	AlertTriangle, RotateCcw, Ban, DollarSign, Box, Navigation, Loader2,
+} from 'lucide-vue-next'
+import { useRouter, useRoute } from 'vue-router'
+import { useOrderIteamStore } from '../stores/OrderIteam.store'
+import { useAuthStore } from '../stores/auth.store'
+
+/* ------------------------------------------------------------------ */
+/*  Router & Stores                                                    */
+/* ------------------------------------------------------------------ */
+
+const router = useRouter()
+const route = useRoute()
+const navigate = (path: string) => router.push(path)
+
+const orderItemStore = useOrderIteamStore()
+const session = useAuthStore()
+
+/* ------------------------------------------------------------------ */
+/*  Types — matches the real "Order report retrieved successfully" API   */
+/* ------------------------------------------------------------------ */
+
+type OrderStatus = 'PENDING' | 'PAID' | 'PROCESSING' | 'SHIPPING' | 'DELIVERED' | 'CANCELLED' | 'REFUNDED'
+
+interface ReportOrderProduct {
+	orderId: string
+	orderNumber: string
+	orderStatus: OrderStatus
+	productId: string
+	productName: string
+	imageUrl: string
+	quantity: number
+	totalPrice: number
+	paymentStatus: string | null
+	paymentMethodId: string | null
+	paymentMethodName: string | null
+	userId: string
+	username: string
+	orderDate: string
+}
+
+interface TimelineStep {
+	label: string
+	description: string
+	timestamp?: string
+	done: boolean
+	active?: boolean
+}
+
+interface DetailCard {
+	label: string
+	value: string
+	icon: unknown
+}
+
+interface OrderItem {
+	productId: string
+	productName: string
+	imageUrl: string
+	totalPrice: number
+	quantity: number
+	initials: string
+}
+
+interface OrderView {
+	id: string
+	statusTitle: string
+	statusDescription: string
+	timeline: TimelineStep[]
+	items: OrderItem[]
+	details: DetailCard[]
+}
+
+/* ------------------------------------------------------------------ */
+/*  Reactive State                                                     */
+/* ------------------------------------------------------------------ */
+
+const allRows = ref<ReportOrderProduct[]>([])
+const mapFailed = ref(false)
+const isLoading = ref(false)
+const imageFailed = ref<Record<string, boolean>>({})
+
+/* ------------------------------------------------------------------ */
+/*  Image Error Handlers                                               */
+
+function onMapError() {
+	mapFailed.value = true
+}
+
+function onThumbnailError(productId: string) {
+	imageFailed.value[productId] = true
+}
+
+function onCourierImageError(e: Event) {
+	const target = e.target as HTMLImageElement
+	target.style.display = 'none'
+}
+
+/* ------------------------------------------------------------------ */
+/*  Helpers                                                            */
+/* ------------------------------------------------------------------ */
+
+function money(val: unknown): string {
+	const n = Number(val)
+	return (Number.isFinite(n) ? n : 0).toFixed(2)
+}
+
+function getInitials(name: string): string {
+	return name
+		.split(' ')
+		.map((w) => w[0])
+		.filter(Boolean)
+		.join('')
+		.toUpperCase()
+		.slice(0, 2)
+}
+
+function formatDate(iso?: string): string {
+	if (!iso) return '—'
+	const d = new Date(iso)
+	if (Number.isNaN(d.getTime())) return '—'
+	return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+}
+
+// Safe timestamp: invalid/missing dates sort as "oldest" (-Infinity) instead
+// of silently breaking the "most recent" comparison.
+function safeTime(iso?: string): number {
+	if (!iso) return -Infinity
+	const t = new Date(iso).getTime()
+	return Number.isNaN(t) ? -Infinity : t
+}
+
+// Pulls the trailing digits out of an order number like "TLK000043" -> 43,
+// used as a deterministic tiebreaker when dates are equal/invalid.
+function orderNumberSortKey(orderNumber?: string): number {
+	if (!orderNumber) return -Infinity
+	const match = orderNumber.match(/(\d+)\s*$/)
+	return match ? Number(match[1]) : -Infinity
+}
+
+/* ------------------------------------------------------------------ */
+/*  Order Selection                                                    */
+/*  The API returns every order row for the user. Pick one by route    */
+/*  param, otherwise the most recent order.                            */
+/* ------------------------------------------------------------------ */
+
+const requestedOrderKey = computed(() => {
+	const p = route.params.orderId ?? route.params.orderNumber
+	return typeof p === 'string' ? p : Array.isArray(p) ? p[0] : undefined
+})
+
+const ordersById = computed(() => {
+	const map = new Map<string, ReportOrderProduct[]>()
+	for (const row of allRows.value) {
+		if (!map.has(row.orderId)) map.set(row.orderId, [])
+		map.get(row.orderId)!.push(row)
+	}
+	return map
+})
+
+// FIXED: previously used `new Date(row.orderDate).getTime() > new Date(latest.orderDate).getTime()`.
+// If orderDate was missing/malformed, that comparison is NaN > NaN (always false),
+// so `latest` never advanced past the FIRST row in allRows — meaning "most recent order"
+// was actually just "whichever order happened to load first" (TLK000043 in this case),
+// not the true most recent one. Now uses safe timestamps + a numeric orderNumber tiebreaker.
+const mostRecentOrderId = computed(() => {
+	let latest: ReportOrderProduct | undefined
+	for (const row of allRows.value) {
+		if (!latest) {
+			latest = row
+			continue
+		}
+		const rowTime = safeTime(row.orderDate)
+		const latestTime = safeTime(latest.orderDate)
+		if (
+			rowTime > latestTime ||
+			(rowTime === latestTime && orderNumberSortKey(row.orderNumber) > orderNumberSortKey(latest.orderNumber))
+		) {
+			latest = row
+		}
+	}
+	return latest?.orderId
+})
+
+const selectedOrderRows = computed<ReportOrderProduct[]>(() => {
+	if (!allRows.value.length) return []
+
+	if (requestedOrderKey.value) {
+		const byId = ordersById.value.get(requestedOrderKey.value)
+		if (byId?.length) return byId
+		const byNumber = allRows.value.filter((r) => r.orderNumber === requestedOrderKey.value)
+		if (byNumber.length) return byNumber
+	}
+
+	const fallbackId = mostRecentOrderId.value
+	return fallbackId ? ordersById.value.get(fallbackId) ?? [] : []
+})
+
+const firstRow = computed(() => selectedOrderRows.value[0])
+
+/* ------------------------------------------------------------------ */
+/*  Derived Customer / Order Info                                      */
+/* ------------------------------------------------------------------ */
+
+const customerName = computed(() => firstRow.value?.username ?? 'Guest')
+const customerInitials = computed(() => getInitials(customerName.value) || 'GU')
+const orderNumber = computed(() => firstRow.value?.orderNumber)
+const orderStatus = computed<OrderStatus | null>(() => firstRow.value?.orderStatus ?? null)
+const paymentStatus = computed(() => firstRow.value?.paymentStatus ?? null)
+const paymentMethodName = computed(() => firstRow.value?.paymentMethodName ?? null)
+const orderDate = computed(() => firstRow.value?.orderDate)
+
+const orderTotal = computed(() =>
+	allRows.value.reduce((sum, r) => sum + (Number(r.totalPrice) || 0), 0)
+)
+const itemCount = computed(() =>
+	allRows.value.reduce((sum, r) => sum + (Number(r.quantity) || 0), 0)
+)
+
+
+/*  Order Label                                                        */
+
+const orderLabel = computed(() => {
+	if (orderNumber.value) return `ORDER #${orderNumber.value}`
+	return 'ORDER DETAIL'
+})
+
+/*  Delivery Data (mock when API lacks it)                           */
+
+const showCourier = computed(() => {
+	const s = orderStatus.value
+	return s === 'SHIPPING' || s === 'DELIVERED'
+})
+
+const showDeliveryInfo = computed(() => showCourier.value)
+
+const courier = computed(() => {
+	if (!showCourier.value) return { name: '', avatar: '', phone: '' }
+	return {
+		name: 'Julian Vance',
+		avatar: 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?w=200&h=200&fit=crop&crop=faces',
+		phone: '+1 (555) 014-2371',
+	}
+})
+
+const deliveryAddress = computed(() => {
+	if (!showCourier.value) return ''
+	return '221B Baker Street, London NW1 6XE'
+})
+
+/* ------------------------------------------------------------------ */
+/*  Status Config                                                      */
+/* ------------------------------------------------------------------ */
+
+const statusMeta = computed(() => {
+	switch (orderStatus.value) {
+		case 'PENDING':
+			return { badgeText: 'Pending', badgeClasses: 'bg-amber-50 text-amber-700', badgeIcon: Clock }
+		case 'PAID':
+			return { badgeText: 'Paid', badgeClasses: 'bg-blue-50 text-blue-700', badgeIcon: DollarSign }
+		case 'PROCESSING':
+			return { badgeText: 'Processing', badgeClasses: 'bg-indigo-50 text-indigo-700', badgeIcon: Box }
+		case 'SHIPPING':
+			return { badgeText: 'In Transit', badgeClasses: 'bg-emerald-50 text-emerald-700', badgeIcon: Truck }
+		case 'DELIVERED':
+			return { badgeText: 'Delivered', badgeClasses: 'bg-green-50 text-green-700', badgeIcon: Check }
+		case 'CANCELLED':
+			return { badgeText: 'Cancelled', badgeClasses: 'bg-red-50 text-red-700', badgeIcon: Ban }
+		case 'REFUNDED':
+			return { badgeText: 'Refunded', badgeClasses: 'bg-purple-50 text-purple-700', badgeIcon: RotateCcw }
+		default:
+			return { badgeText: 'Unknown', badgeClasses: 'bg-slate-100 text-slate-600', badgeIcon: AlertTriangle }
+	}
+})
+
+/* ------------------------------------------------------------------ */
+/*  Timeline Builder                                                   */
+/* ------------------------------------------------------------------ */
+
+function buildTimeline(status: OrderStatus | null): TimelineStep[] {
+	if (!status || status === 'PENDING') {
+		return [
+			{ label: 'Delivered', description: 'Package signed and received', done: false },
+			{ label: 'Out for Delivery', description: 'Courier is on the way to your location', done: false },
+			{ label: 'Shipped', description: 'Left the fulfillment center', done: false },
+			{ label: 'Order Confirmed', description: "We've received your order", timestamp: 'Pending', done: true, active: true },
+		]
+	}
+
+	if (status === 'PAID') {
+		return [
+			{ label: 'Delivered', description: 'Package signed and received', done: false },
+			{ label: 'Out for Delivery', description: 'Courier is on the way to your location', done: false },
+			{ label: 'Shipped', description: 'Left the fulfillment center', done: false },
+			{ label: 'Payment Confirmed', description: 'Your payment was received', timestamp: 'Completed', done: true, active: true },
+			{ label: 'Order Confirmed', description: "We've received your order", done: true },
+		]
+	}
+
+	if (status === 'PROCESSING') {
+		return [
+			{ label: 'Delivered', description: 'Package signed and received', done: false },
+			{ label: 'Out for Delivery', description: 'Courier is on the way to your location', done: false },
+			{ label: 'Shipped', description: 'Left the fulfillment center', done: false },
+			{ label: 'Processing', description: 'Being prepared at our fulfillment center', timestamp: 'In progress', done: true, active: true },
+			{ label: 'Order Confirmed', description: "We've received your order", done: true },
+		]
+	}
+
+	if (status === 'SHIPPING') {
+		return [
+			{ label: 'Delivered', description: 'Package signed and received', done: false },
+			{ label: 'Out for Delivery', description: 'Courier is on the way to your location', timestamp: 'In transit', done: false, active: true },
+			{ label: 'Shipped', description: 'Left the fulfillment center', timestamp: 'Earlier today', done: true },
+			{ label: 'Order Confirmed', description: "We've received your order", done: true },
+		]
+	}
+
+	if (status === 'DELIVERED') {
+		return [
+			{ label: 'Delivered', description: 'Package signed and received', timestamp: 'Today, 2:30 PM', done: true, active: true },
+			{ label: 'Out for Delivery', description: 'Courier was on the way to your location', done: true },
+			{ label: 'Shipped', description: 'Left the fulfillment center', done: true },
+			{ label: 'Order Confirmed', description: "We've received your order", done: true },
+		]
+	}
+
+	if (status === 'CANCELLED') {
+		return [
+			{ label: 'Cancelled', description: 'This order has been cancelled', timestamp: 'See details', done: false, active: true },
+			{ label: 'Order Confirmed', description: "We've received your order", done: true },
+		]
+	}
+
+	if (status === 'REFUNDED') {
+		return [
+			{ label: 'Refunded', description: 'Refund processed to original payment method', timestamp: 'Completed', done: false, active: true },
+			{ label: 'Returned', description: 'Item returned to sender', done: false },
+			{ label: 'Delivered', description: 'Package was delivered', done: true },
+			{ label: 'Shipped', description: 'Left the fulfillment center', done: true },
+			{ label: 'Order Confirmed', description: "We've received your order", done: true },
+		]
+	}
+
+	return []
+}
+
+/* ------------------------------------------------------------------ */
+/*  Status Title & Description                                         */
+/* ------------------------------------------------------------------ */
+
+function getStatusTitle(status: OrderStatus | null): string {
+	switch (status) {
+		case 'PENDING': return 'Order Pending'
+		case 'PAID': return 'Payment Confirmed'
+		case 'PROCESSING': return 'Processing Order'
+		case 'SHIPPING': return 'Out for Delivery'
+		case 'DELIVERED': return 'Delivered'
+		case 'CANCELLED': return 'Order Cancelled'
+		case 'REFUNDED': return 'Order Refunded'
+		default: return 'Order Details'
+	}
+}
+
+function getStatusDescription(status: OrderStatus | null): string {
+	switch (status) {
+		case 'PENDING': return 'Your order is awaiting confirmation. We will notify you once it is approved.'
+		case 'PAID': return 'Your payment has been received. We are preparing your items for shipment.'
+		case 'PROCESSING': return 'Your order is being processed at our fulfillment center. Hang tight!'
+		case 'SHIPPING': return 'Your package is on the move. Track its journey in real-time below.'
+		case 'DELIVERED': return 'Your package has been delivered. Thank you for shopping with us!'
+		case 'CANCELLED': return 'This order was cancelled. Contact support if you need assistance.'
+		case 'REFUNDED': return 'A refund has been issued to your original payment method.'
+		default: return 'View your order status and tracking information below.'
+	}
+}
+
+/* ------------------------------------------------------------------ */
+/*  Main Order Computed Object                                         */
+/* ------------------------------------------------------------------ */
+
+const order = computed<OrderView>(() => {
+	const status = orderStatus.value
+
+	const items: OrderItem[] = allRows.value.map((row) => ({
+		productId: row.productId,
+		productName: row.productName,
+		imageUrl: row.imageUrl,
+		totalPrice: row.totalPrice,
+		quantity: row.quantity,
+		initials: getInitials(row.productName),
+	}))
+
+	
+
+	const details: DetailCard[] = [
+		{ label: 'Total Amount', value: `$${money(orderTotal.value)}`, icon: CreditCard },
+		{ label: 'Items', value: `${itemCount.value} product${itemCount.value !== 1 ? 's' : ''}`, icon: Package },
+		{ label: 'Order Status', value: status ?? 'Unknown', icon: ShieldCheck },
+		{ label: 'Order No.', value: orderNumber.value ?? '—', icon: Hash },
+		{ label: 'Order Date', value: formatDate(orderDate.value), icon: Clock },
+		{
+			label: 'Payment',
+			value: paymentMethodName.value
+				? `${paymentMethodName.value}${paymentStatus.value ? ` · ${paymentStatus.value}` : ''}`
+				: 'Not selected',
+			icon: DollarSign,
+		},
+	]
+
+	if (showCourier.value) {
+		details.push(
+			{ label: 'Tracking No.', value: 'LX-88420931', icon: Navigation },
+			{ label: 'Estimated Arrival', value: '2:45 – 4:15 PM', icon: Clock },
+			{ label: 'Delivery To', value: deliveryAddress.value, icon: MapPin },
+			{ label: 'Courier', value: courier.value.name, icon: User }
+		)
+	} else {
+		details.push({ label: 'Customer', value: customerName.value, icon: User })
+	}
+
+	return {
+		id: orderNumber.value ?? '—',
+		statusTitle: getStatusTitle(status),
+		statusDescription: getStatusDescription(status),
+		timeline: buildTimeline(status),
+		items,
+		details,
+	}
+})
+
+/* ------------------------------------------------------------------ */
+/*  Step Dot Class Helper                                              */
+/* ------------------------------------------------------------------ */
+
+function stepDotClass(step: TimelineStep): string {
+	if (step.done) return 'bg-green-600'
+	if (step.active) return 'bg-amber-500'
+	return 'bg-slate-200'
+}
+
+/* ------------------------------------------------------------------ */
+/*  Bottom Tabs                                                        */
+/* ------------------------------------------------------------------ */
+
+const tabs = [
+	{ name: 'Home', icon: Home, active: false },
+	{ name: 'Categories', icon: LayoutGrid, active: false },
+	{ name: 'Cart', icon: ShoppingCart, active: false },
+	{ name: 'Orders', icon: FileText, active: true },
+	{ name: 'Account', icon: User, active: false },
+]
+
+/* ------------------------------------------------------------------ */
+/*  Lifecycle                                                          */
+/* ------------------------------------------------------------------ */
+
+onMounted(async () => {
+	const userId = session.user?.id
+	if (!userId) return
+	isLoading.value = true
+	try {
+		const result = await orderItemStore.handleGetReportOrderByuserId(userId)
+		const rows = result?.data
+		// console.log("Fetched order report rows:", rows)
+		if (Array.isArray(rows)) {
+			allRows.value = rows as unknown as ReportOrderProduct[]
+		} else {
+			allRows.value = []
+		}
+	} catch (err) {
+		console.error("Failed to load order report:", err)
+	} finally {
+		isLoading.value = false
+	}
+})
+</script>
+
 <template>
 	<div class="w-full h-full flex flex-col overflow-hidden bg-slate-50/40 relative no-scrollbar">
 		<!-- Sticky Map/Courier Header Panel Deck -->
@@ -123,7 +605,7 @@
 			<!-- Package Details Grid Container Frame Block -->
 			<div class="space-y-3">
 				<!-- Product Cards -->
-				<button v-for="item in allRows" :key="item.productId"
+				<button v-for="item in order.items" :key="item.productId"
 					class="w-full bg-white rounded-xl border border-slate-100 shadow-xs px-3 py-2.5 flex items-center gap-3 text-left hover:shadow-sm transition">
 					<!-- Thumbnail with fallback placeholder -->
 					<div class="relative h-12 w-12 shrink-0">
@@ -192,456 +674,3 @@
 		</nav>
 	</div>
 </template>
-
-<script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-import {ChevronLeft,	HelpCircle,	Phone,MessageSquare,Check,ChevronRight,Package,ShieldCheck,
-	Clock,	Hash,	CreditCard,	MapPin,	Home,	LayoutGrid,	ShoppingCart,	FileText,User,	Truck,
-	AlertTriangle,	RotateCcw,	Ban,	DollarSign,	Box,	Navigation,	Loader2,} from 'lucide-vue-next'
-import { useRouter, useRoute } from 'vue-router'
-import { useOrderIteamStore } from '../stores/OrderIteam.store'
-import { useAuthStore } from '../stores/auth.store'
-
-/* ------------------------------------------------------------------ */
-/*  Router & Stores                                                    */
-/* ------------------------------------------------------------------ */
-
-const router = useRouter()
-const route = useRoute()
-const navigate = (path: string) => router.push(path)
-
-const orderItemStore = useOrderIteamStore()
-const session = useAuthStore()
-
-/* ------------------------------------------------------------------ */
-/*  Types — matches the real "Order report retrieved successfully" API   */
-/* ------------------------------------------------------------------ */
-
-type OrderStatus = 'PENDING' | 'PAID' | 'PROCESSING' | 'SHIPPING' | 'DELIVERED' | 'CANCELLED' | 'REFUNDED'
-
-interface ReportOrderProduct {
-	orderId: string
-	orderNumber: string
-	orderStatus: OrderStatus
-	productId: string
-	productName: string
-	imageUrl: string
-	quantity: number
-	totalPrice: number
-	paymentStatus: string | null
-	paymentMethodId: string | null
-	paymentMethodName: string | null
-	userId: string
-	username: string
-	orderDate: string
-}
-
-interface TimelineStep {
-	label: string
-	description: string
-	timestamp?: string
-	done: boolean
-	active?: boolean
-}
-
-interface DetailCard {
-	label: string
-	value: string
-	icon: unknown
-}
-
-interface OrderItem {
-	productId: string
-	productName: string
-	imageUrl: string
-	totalPrice: number
-	quantity: number
-	initials: string
-}
-
-interface OrderView {
-	id: string
-	statusTitle: string
-	statusDescription: string
-	timeline: TimelineStep[]
-	items: OrderItem[]
-	details: DetailCard[]
-}
-
-/* ------------------------------------------------------------------ */
-/*  Reactive State                                                     */
-/* ------------------------------------------------------------------ */
-
-// Raw flat rows from the API (the array inside response.data)
-const allRows = ref<ReportOrderProduct[]>([])
-const mapFailed = ref(false)
-const isLoading = ref(false)
-const imageFailed = ref<Record<string, boolean>>({})
-
-/* ------------------------------------------------------------------ */
-/*  Image Error Handlers                                               */
-/* ------------------------------------------------------------------ */
-
-function onMapError() {
-	mapFailed.value = true
-}
-
-function onThumbnailError(productId: string) {
-	imageFailed.value[productId] = true
-}
-
-function onCourierImageError(e: Event) {
-	const target = e.target as HTMLImageElement
-	target.style.display = 'none'
-}
-
-/* ------------------------------------------------------------------ */
-/*  Helpers                                                            */
-/* ------------------------------------------------------------------ */
-
-function money(val: unknown): string {
-	const n = Number(val)
-	return (Number.isFinite(n) ? n : 0).toFixed(2)
-}
-
-function getInitials(name: string): string {
-	return name
-		.split(' ')
-		.map((w) => w[0])
-		.filter(Boolean)
-		.join('')
-		.toUpperCase()
-		.slice(0, 2)
-}
-
-function formatDate(iso?: string): string {
-	if (!iso) return '—'
-	return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
-}
-
-/* ------------------------------------------------------------------ */
-/*  Order Selection                                                    */
-/*  The API returns every order row for the user. Pick one by route    */
-/*  param, otherwise the most recent order.                            */
-/* ------------------------------------------------------------------ */
-
-const requestedOrderKey = computed(() => {
-	const p = route.params.orderId ?? route.params.orderNumber
-	return typeof p === 'string' ? p : Array.isArray(p) ? p[0] : undefined
-})
-
-const ordersById = computed(() => {
-	const map = new Map<string, ReportOrderProduct[]>()
-	for (const row of allRows.value) {
-		if (!map.has(row.orderId)) map.set(row.orderId, [])
-		map.get(row.orderId)!.push(row)
-	}
-	return map
-})
-
-const mostRecentOrderId = computed(() => {
-	let latest: ReportOrderProduct | undefined
-	for (const row of allRows.value) {
-		if (!latest || new Date(row.orderDate).getTime() > new Date(latest.orderDate).getTime()) {
-			latest = row
-		}
-	}
-	return latest?.orderId
-})
-
-const selectedOrderRows = computed<ReportOrderProduct[]>(() => {
-	if (!allRows.value.length) return []
-
-	if (requestedOrderKey.value) {
-		const byId = ordersById.value.get(requestedOrderKey.value)
-		if (byId?.length) return byId
-		const byNumber = allRows.value.filter((r) => r.orderNumber === requestedOrderKey.value)
-		if (byNumber.length) return byNumber
-	}
-
-	const fallbackId = mostRecentOrderId.value
-	return fallbackId ? ordersById.value.get(fallbackId) ?? [] : []
-})
-
-const firstRow = computed(() => selectedOrderRows.value[0])
-
-/* ------------------------------------------------------------------ */
-/*  Derived Customer / Order Info                                      */
-/* ------------------------------------------------------------------ */
-
-const customerName = computed(() => firstRow.value?.username ?? 'Guest')
-const customerInitials = computed(() => getInitials(customerName.value) || 'GU')
-const orderNumber = computed(() => firstRow.value?.orderNumber)
-const orderStatus = computed<OrderStatus | null>(() => firstRow.value?.orderStatus ?? null)
-const paymentStatus = computed(() => firstRow.value?.paymentStatus ?? null)
-const paymentMethodName = computed(() => firstRow.value?.paymentMethodName ?? null)
-const orderDate = computed(() => firstRow.value?.orderDate)
-
-const orderTotal = computed(() =>
-	selectedOrderRows.value.reduce((sum, r) => sum + (Number(r.totalPrice) || 0), 0)
-)
-
-const itemCount = computed(() =>
-	selectedOrderRows.value.reduce((sum, r) => sum + (Number(r.quantity) || 0), 0)
-)
-
-/* ------------------------------------------------------------------ */
-/*  Order Label                                                        */
-/* ------------------------------------------------------------------ */
-
-const orderLabel = computed(() => {
-	if (orderNumber.value) return `ORDER #${orderNumber.value}`
-	return 'ORDER DETAIL'
-})
-
-/* ------------------------------------------------------------------ */
-/*  Delivery Data (mock when API lacks it)                           */
-/* ------------------------------------------------------------------ */
-
-const showCourier = computed(() => {
-	const s = orderStatus.value
-	return s === 'SHIPPING' || s === 'DELIVERED'
-})
-
-const showDeliveryInfo = computed(() => showCourier.value)
-
-const courier = computed(() => {
-	if (!showCourier.value) return { name: '', avatar: '', phone: '' }
-	return {
-		name: 'Julian Vance',
-		avatar: 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?w=200&h=200&fit=crop&crop=faces',
-		phone: '+1 (555) 014-2371',
-	}
-})
-
-const deliveryAddress = computed(() => {
-	if (!showCourier.value) return ''
-	return '221B Baker Street, London NW1 6XE'
-})
-
-/* ------------------------------------------------------------------ */
-/*  Status Config                                                      */
-/* ------------------------------------------------------------------ */
-
-const statusMeta = computed(() => {
-	switch (orderStatus.value) {
-		case 'PENDING':
-			return { badgeText: 'Pending', badgeClasses: 'bg-amber-50 text-amber-700', badgeIcon: Clock }
-		case 'PAID':
-			return { badgeText: 'Paid', badgeClasses: 'bg-blue-50 text-blue-700', badgeIcon: DollarSign }
-		case 'PROCESSING':
-			return { badgeText: 'Processing', badgeClasses: 'bg-indigo-50 text-indigo-700', badgeIcon: Box }
-		case 'SHIPPING':
-			return { badgeText: 'In Transit', badgeClasses: 'bg-emerald-50 text-emerald-700', badgeIcon: Truck }
-		case 'DELIVERED':
-			return { badgeText: 'Delivered', badgeClasses: 'bg-green-50 text-green-700', badgeIcon: Check }
-		case 'CANCELLED':
-			return { badgeText: 'Cancelled', badgeClasses: 'bg-red-50 text-red-700', badgeIcon: Ban }
-		case 'REFUNDED':
-			return { badgeText: 'Refunded', badgeClasses: 'bg-purple-50 text-purple-700', badgeIcon: RotateCcw }
-		default:
-			return { badgeText: 'Unknown', badgeClasses: 'bg-slate-100 text-slate-600', badgeIcon: AlertTriangle }
-	}
-})
-
-/* ------------------------------------------------------------------ */
-/*  Timeline Builder                                                   */
-/* ------------------------------------------------------------------ */
-
-function buildTimeline(status: OrderStatus | null): TimelineStep[] {
-	if (!status || status === 'PENDING') {
-		return [
-			{ label: 'Delivered', description: 'Package signed and received', done: false },
-			{ label: 'Out for Delivery', description: 'Courier is on the way to your location', done: false },
-			{ label: 'Shipped', description: 'Left the fulfillment center', done: false },
-			{ label: 'Order Confirmed', description: "We've received your order", timestamp: 'Pending', done: true, active: true },
-		]
-	}
-
-	if (status === 'PAID') {
-		return [
-			{ label: 'Delivered', description: 'Package signed and received', done: false },
-			{ label: 'Out for Delivery', description: 'Courier is on the way to your location', done: false },
-			{ label: 'Shipped', description: 'Left the fulfillment center', done: false },
-			{ label: 'Payment Confirmed', description: 'Your payment was received', timestamp: 'Completed', done: true, active: true },
-			{ label: 'Order Confirmed', description: "We've received your order", done: true },
-		]
-	}
-
-	if (!status || status === 'PROCESSING') {
-		return [
-			{ label: 'Delivered', description: 'Package signed and received', done: false },
-			{ label: 'Out for Delivery', description: 'Courier is on the way to your location', done: false },
-			{ label: 'Shipped', description: 'Left the fulfillment center', done: false },
-			{ label: 'Processing', description: 'Being prepared at our fulfillment center', timestamp: 'In progress', done: true, active: true },
-			{ label: 'Order Confirmed', description: "We've received your order", done: true },
-		]
-	}
-
-	if (!status || status === 'SHIPPING') {
-		return [
-			{ label: 'Delivered', description: 'Package signed and received', done: false },
-			{ label: 'Out for Delivery', description: 'Courier is on the way to your location', timestamp: 'In transit', done: false, active: true },
-			{ label: 'Shipped', description: 'Left the fulfillment center', timestamp: 'Earlier today', done: true },
-			{ label: 'Order Confirmed', description: "We've received your order", done: true },
-		]
-	}
-
-	if (!status || status === 'DELIVERED') {
-		return [
-			{ label: 'Delivered', description: 'Package signed and received', timestamp: 'Today, 2:30 PM', done: true, active: true },
-			{ label: 'Out for Delivery', description: 'Courier was on the way to your location', done: true },
-			{ label: 'Shipped', description: 'Left the fulfillment center', done: true },
-			{ label: 'Order Confirmed', description: "We've received your order", done: true },
-		]
-	}
-
-	if (!status || status === 'CANCELLED') {
-		return [
-			{ label: 'Cancelled', description: 'This order has been cancelled', timestamp: 'See details', done: false, active: true },
-			{ label: 'Order Confirmed', description: "We've received your order", done: true },
-		]
-	}
-
-	if (!status || status === 'REFUNDED') {
-		return [
-			{ label: 'Refunded', description: 'Refund processed to original payment method', timestamp: 'Completed', done: false, active: true },
-			{ label: 'Returned', description: 'Item returned to sender', done: false },
-			{ label: 'Delivered', description: 'Package was delivered', done: true },
-			{ label: 'Shipped', description: 'Left the fulfillment center', done: true },
-			{ label: 'Order Confirmed', description: "We've received your order", done: true },
-		]
-	}
-
-	return []
-}
-
-/* ------------------------------------------------------------------ */
-/*  Status Title & Description                                         */
-/* ------------------------------------------------------------------ */
-
-function getStatusTitle(status: OrderStatus | null): string {
-	switch (status) {
-		case 'PENDING': return 'Order Pending'
-		case 'PAID': return 'Payment Confirmed'
-		case 'PROCESSING': return 'Processing Order'
-		case 'SHIPPING': return 'Out for Delivery'
-		case 'DELIVERED': return 'Delivered'
-		case 'CANCELLED': return 'Order Cancelled'
-		case 'REFUNDED': return 'Order Refunded'
-		default: return 'Order Details'
-	}
-}
-
-function getStatusDescription(status: OrderStatus | null): string {
-	switch (status) {
-		case 'PENDING': return 'Your order is awaiting confirmation. We will notify you once it is approved.'
-		case 'PAID': return 'Your payment has been received. We are preparing your items for shipment.'
-		case 'PROCESSING': return 'Your order is being processed at our fulfillment center. Hang tight!'
-		case 'SHIPPING': return 'Your package is on the move. Track its journey in real-time below.'
-		case 'DELIVERED': return 'Your package has been delivered. Thank you for shopping with us!'
-		case 'CANCELLED': return 'This order was cancelled. Contact support if you need assistance.'
-		case 'REFUNDED': return 'A refund has been issued to your original payment method.'
-		default: return 'View your order status and tracking information below.'
-	}
-}
-
-/* ------------------------------------------------------------------ */
-/*  Main Order Computed Object                                         */
-/* ------------------------------------------------------------------ */
-
-const order = computed<OrderView>(() => {
-	const status = orderStatus.value
-
-	const items: OrderItem[] = selectedOrderRows.value.map((row) => ({
-		productId: row.productId,
-		productName: row.productName,
-		imageUrl: row.imageUrl,
-		totalPrice: row.totalPrice,
-		quantity: row.quantity,
-		initials: getInitials(row.productName),
-	}))
-
-	const details: DetailCard[] = [
-		{ label: 'Total Amount', value: `$${money(orderTotal.value)}`, icon: CreditCard },
-		{ label: 'Items', value: `${itemCount.value} product${itemCount.value !== 1 ? 's' : ''}`, icon: Package },
-		{ label: 'Order Status', value: status ?? 'Unknown', icon: ShieldCheck },
-		{ label: 'Order No.', value: orderNumber.value ?? '—', icon: Hash },
-		{ label: 'Order Date', value: formatDate(orderDate.value), icon: Clock },
-		{
-			label: 'Payment',
-			value: paymentMethodName.value
-				? `${paymentMethodName.value}${paymentStatus.value ? ` · ${paymentStatus.value}` : ''}`
-				: 'Not selected',
-			icon: DollarSign,
-		},
-	]
-
-	if (showCourier.value) {
-		details.push(
-			{ label: 'Tracking No.', value: 'LX-88420931', icon: Navigation },
-			{ label: 'Estimated Arrival', value: '2:45 – 4:15 PM', icon: Clock },
-			{ label: 'Delivery To', value: deliveryAddress.value, icon: MapPin },
-			{ label: 'Courier', value: courier.value.name, icon: User }
-		)
-	} else {
-		details.push({ label: 'Customer', value: customerName.value, icon: User })
-	}
-
-	return {
-		id: orderNumber.value ?? '—',
-		statusTitle: getStatusTitle(status),
-		statusDescription: getStatusDescription(status),
-		timeline: buildTimeline(status),
-		items,
-		details,
-	}
-})
-
-/* ------------------------------------------------------------------ */
-/*  Step Dot Class Helper                                              */
-/* ------------------------------------------------------------------ */
-
-function stepDotClass(step: TimelineStep): string {
-	if (step.done) return 'bg-green-600'
-	if (step.active) return 'bg-amber-500'
-	return 'bg-slate-200'
-}
-
-/* ------------------------------------------------------------------ */
-/*  Bottom Tabs                                                        */
-/* ------------------------------------------------------------------ */
-
-const tabs = [
-	{ name: 'Home', icon: Home, active: false },
-	{ name: 'Categories', icon: LayoutGrid, active: false },
-	{ name: 'Cart', icon: ShoppingCart, active: false },
-	{ name: 'Orders', icon: FileText, active: true },
-	{ name: 'Account', icon: User, active: false },
-]
-
-/* ------------------------------------------------------------------ */
-/*  Lifecycle — FIXED: unwrap result.data                              */
-/* ------------------------------------------------------------------ */
-
-onMounted(async () => {
-	const userId = session.user?.id
-	if (!userId) return
-	isLoading.value = true
-	try {
-		const result = await orderItemStore.handleGetReportOrderByuserId(userId)
-		const rows = result?.data
-		console.log("rows:", rows)
-		if (Array.isArray(rows)) {
-			allRows.value =  rows as unknown as ReportOrderProduct[]
-		} else {
-			console.warn("Unexpected API shape:", result)
-			allRows.value = []
-		}
-	} catch (err) {
-		console.error("Failed to load order report:",	err)
-	} finally {
-		isLoading.value = false
-	}
-})
-</script>

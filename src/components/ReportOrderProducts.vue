@@ -18,6 +18,7 @@
 						<th>TotalAmount</th>
 						<th>Quantity</th>
 						<th>CustomerName</th>
+						<th>OrderDate</th>
 						<th>Action</th>
 					</tr>
 				</thead>
@@ -34,7 +35,11 @@
 					</tr>
 					<tr v-else v-for="(od, index) in reportOrderProduct" :key="od.orderId">
 						<td>{{ index + 1 }}</td>
-						<td>{{ od.orderDate }}</td>
+						<td>
+							{{ new Date(od.orderDate).toLocaleDateString('en-US', {
+								year: 'numeric', month: 'short',
+								day: 'numeric'}) }}
+						</td>
 						<td>{{ od.orderNumber }}</td>
 						<td><img loading="lazy" class="w-12 h-12 object-cover" :src="od.imageUrl" :alt="od.productName">
 						</td>
@@ -59,6 +64,7 @@
 						<td>{{ od.totalPrice }}</td>
 						<td>{{ od.quantity }}</td>
 						<td>{{ od.username }}</td>
+						<td>{{ new Date(od.orderDate).toLocaleDateString("en-CA").replaceAll("-", "/") }}</td>
 						<td>
 							<div class="flex items-center gap-2 mt-2">
 								<select :value="od.orderStatus"
@@ -84,49 +90,71 @@
 			<div v-if="isLoading" class="col-span-2">
 				<AnimatedLoadingSkeleton />
 			</div>
-			<div v-else class="grid grid-cols-2 gap-2">
-				<div v-for="(item, index) in reportOrderProduct" :key="item.orderId" class=" bg-white rounded shadow p-2 border
-        				border-gray-200 text-xs">
-					<div class="flex flex-col h-full">
-						<div class="space-y-0.5 grow">
-							<div class="truncate font-medium first-letter:uppercase">
-								{{ item.orderDate }} </div>
-							<div class="text-gray-500 first-letter:uppercase"> OrderNumber:
-								{{ item.orderNumber }}</div>
-							<div class="text-gray-500">productName: {{ item.productName }}</div>
-							<div class="truncate text-gray-500">
-								<span
-									class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full"
-									:class="statusClass(item.orderStatus)">
-									<span class="w-1.5 h-1.5 rounded-full" :class="statusDot(item.orderStatus)"></span>
-									{{ item.orderStatus }}
-								</span>
-							</div>
-							<div class="text-gray-500">payment method: {{ item.paymentMethodName }}</div>
-							<div class="text-gray-500"> <span
-									class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full"
-									:class="statusClass(item.paymentStatus)">
-									<span class="w-1.5 h-1.5 rounded-full"
-										:class="statusDot(item.paymentStatus)"></span>
-									{{ item.paymentStatus }}
-								</span></div>
+			<div v-else class="grid grid-cols-2 gap-3 sm:gap-4">
+				<!-- Filtered v-for loop directly on the grid item -->
+				<template v-for="item in reportOrderProduct" :key="item.orderId">
+					<div v-if="item.orderStatus === 'Delivered' || item.orderStatus === 'PAID' || item.orderStatus === 'PROCESSING'"
+						class="bg-white rounded-lg shadow-sm hover:shadow border border-gray-200 text-xs overflow-hidden flex flex-col justify-between transition">
+						<!-- Image Wrapper -->
+						<div class="relative w-full h-32 sm:h-40 overflow-hidden bg-gray-100 group shrink-0">
+							<img loading="lazy" :src="item.imageUrl" :alt="item.productName"
+								class="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
 						</div>
-						<div class="flex items-center gap-2 mt-2">
-							<select :value="item.orderStatus"
-								@change="updateStatus(item, ($event.target as HTMLSelectElement).value as UpdateOrderStatusRequest['orderStatus'])"
-								class="select select-xs text-xs w-full cursor-pointer" title="Update Status">
-								<option v-for="opt in orderStatusOptions" :key="opt" :value="opt">
-									{{ opt }}
-								</option>
-							</select>
-							<!-- <button
-								class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
-								title="លុប">
-								<Trash :size="13" />
-							</button> -->
+
+						<!-- Card Content -->
+						<div class="p-2.5 flex flex-col justify-between grow space-y-2">
+							<div class="space-y-1">
+								<!-- Date & Order Number -->
+								<div class="flex items-center justify-between font-semibold text-gray-800">
+									<span class="first-letter:uppercase truncate">{{ item.orderDate }}</span>
+									<span class="text-gray-400 font-mono text-[11px] shrink-0">#{{ item.orderNumber
+									}}</span>
+								</div>
+
+								<!-- Product Name -->
+								<div class="font-medium text-gray-900 truncate" :title="item.productName">
+									{{ item.productName }}
+								</div>
+
+								<!-- Status Badges -->
+								<div class="flex flex-wrap items-center gap-1 pt-1">
+									<span
+										class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full"
+										:class="statusClass(item.orderStatus)">
+										<span class="w-1.5 h-1.5 rounded-full"
+											:class="statusDot(item.orderStatus)"></span>
+										{{ item.orderStatus }}
+									</span>
+
+									<span
+										class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full"
+										:class="statusClass(item.paymentStatus)">
+										<span class="w-1.5 h-1.5 rounded-full"
+											:class="statusDot(item.paymentStatus)"></span>
+										{{ item.paymentStatus }}
+									</span>
+								</div>
+
+								<!-- Payment Method -->
+								<div class="text-[11px] text-gray-500 pt-0.5">
+									Payment: <span class="font-medium text-gray-700">{{ item.paymentMethodName }}</span>
+								</div>
+							</div>
+
+							<!-- Action Select Dropdown -->
+							<div class="pt-1.5 border-t border-gray-100">
+								<select :value="item.orderStatus"
+									@change="updateStatus(item, ($event.target as HTMLSelectElement).value as UpdateOrderStatusRequest['orderStatus'])"
+									class="select select-xs text-[11px] w-full cursor-pointer bg-gray-50 border-gray-200 rounded px-1.5 py-1"
+									title="Update Status">
+									<option v-for="opt in orderStatusOptions" :key="opt" :value="opt">
+										{{ opt }}
+									</option>
+								</select>
+							</div>
 						</div>
 					</div>
-				</div>
+				</template>
 			</div>
 		</div>
 	</div>
