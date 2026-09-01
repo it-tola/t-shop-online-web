@@ -1,24 +1,3 @@
-/**
- * Hybrid encryption for request payloads.
- *
- * NOTE: consider whether you need this at all. HTTPS already encrypts
- * the entire request in transit — this layer only adds value against a
- * TLS-terminating proxy you don't trust, request logging that captures
- * bodies, or a specific compliance requirement. If none of those apply,
- * deleting this file and sending plain JSON removes an entire class of
- * bugs (see the debugging history that led here).
- *
- * If you do need it — how it works:
- *   1. Server exposes its RSA-OAEP PUBLIC key via GET /security/public-key.
- *   2. Client generates a fresh AES-256-GCM key for THIS request only,
- *      encrypts the payload with it.
- *   3. Client wraps (encrypts) that one-time AES key with the server's
- *      RSA public key.
- *   4. Client sends { key, iv, data }.
- *   5. Server decrypts `key` with its RSA PRIVATE key to recover the AES
- *      key, then decrypts `data` with it.
- */
-
 import { api } from "../services/api"
 
 let cachedPublicKey: CryptoKey | null = null

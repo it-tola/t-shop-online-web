@@ -79,7 +79,7 @@ const router = createRouter({
 					meta: { requiresAuth: true }
 				},
 				{
-					path: '/search',
+					path: 'search',
 					name: 'search',
 					component: () => import('../views/productFilterResponse.vue'),
 					meta: { requiresAuth: true }
@@ -202,6 +202,12 @@ const router = createRouter({
 		{
 			path: '/403',
 			name: '403',
+			component: () => import('../utils/Forbidden.vue'),
+			meta: { hideLayout: true },
+		},
+		{
+			path: '/:pathMatch(.*)*',
+			name: 'not-found',
 			component: () => import('../utils/PageNotFound.vue'),
 			meta: { hideLayout: true },
 		},
@@ -225,7 +231,7 @@ router.beforeEach((to) => {
 	}
 
 	if (to.meta.role && auth.role !== to.meta.role) {
-		return { path: '/403' }
+		return { name: '403' }
 	}
 })
 

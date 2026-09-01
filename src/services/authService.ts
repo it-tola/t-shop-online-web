@@ -3,12 +3,14 @@ import { api } from "./api"
 import type { AuthResponse, LoginRequest, RegisterRequest, SingleResponse } from "../types/auth"
 import type { User } from "../types/user"
 import type { AuthResponses } from "../types"
+import { encryptData } from "../utils/decryptData"
 
 export async function login(request: LoginRequest): Promise<AuthResponse> {
+  const encryptedPayload = await encryptData(JSON.stringify(request))
   try {
     const response = await api<any>("/auth/login", {
       method: "POST",
-      body: JSON.stringify(request),
+      body: JSON.stringify({ payload: encryptedPayload }),
     })
 
     const data: AuthResponse = response.data
