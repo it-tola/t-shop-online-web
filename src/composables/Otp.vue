@@ -39,14 +39,14 @@
 		<!-- Resend -->
 		<div class="text-center mb-8">
 			<span class="text-white/60 text-sm">Didn't get the code? </span>
-			<button @click=" handleResend "
+			<button @click=" handleResend " aria-label="resend code"
 				class="text-white/80 hover:text-white text-sm font-medium transition-colors duration-200">
 				Resend
 			</button>
 		</div>
 
 		<!-- Verify Button -->
-		<button @click=" handleVerify " :disabled=" isLoading || otp.join( '' ).length !== 6 "
+		<button @click=" handleVerify " :disabled=" isLoading || otp.join( '' ).length !== 6 " aria-label="verify code"
 			class="w-full py-3 rounded-2xl bg-white text-blue-900 font-semibold text-sm transition-all duration-200 hover:bg-white/90 disabled:opacity-40 disabled:cursor-not-allowed mb-6">
 			<span v-if=" isLoading " class="flex items-center justify-center gap-2">
 				<svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -62,10 +62,12 @@
 		<div class="text-center">
 			<p class="text-white/50 text-xs leading-relaxed">
 				By continuing, you agree to our
-				<button class="text-white/70 hover:text-white underline transition-colors">Terms of
+				<button class="text-white/70 hover:text-white underline transition-colors" aria-label="view terms of service">
+					Terms of
 					Service</button>
 				&amp;
-				<button class="text-white/70 hover:text-white underline transition-colors">Privacy
+				<button class="text-white/70 hover:text-white underline transition-colors" aria-label="view privacy policy">
+					Privacy
 					Policy</button>
 			</p>
 		</div>

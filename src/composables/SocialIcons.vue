@@ -113,7 +113,7 @@ const nativeGoogleSignIn = async () => {
 
 <template>
 	<GoogleLogin v-if="!isNative" ref="googleLoginRef" :callback="googleCallback" />
-	<button v-else class="google-btn" :disabled="isLoading" @click="nativeGoogleSignIn">
+	<button v-else  class="google-btn" :disabled="isLoading" @click="nativeGoogleSignIn" aria-label="sign in with Google">
 		<span v-if="isLoading" class="google-btn__spinner" />
 		<svg v-else class="google-btn__icon" viewBox="0 0 24 24">
 			<path fill="#4285F4"

@@ -4,7 +4,7 @@
     <!-- Header -->
     <div class="mb-6 flex flex-col-1 sm:flex-row gap-2 justify-between items-start sm:items-center">
       <h1 class="font-semibold text-xl text-base-content">All Category</h1>
-      <button class="btn bg-[#14A44D] text-white btn-sm gap-2 hover:bg-[#14A44D]/90 cursor-pointer"
+      <button aria-label="modelForm" class="btn bg-[#14A44D] text-white btn-sm gap-2 hover:bg-[#14A44D]/90 cursor-pointer"
         @click="ModelForm">
         <Plus :size="16" /> Add Category
       </button>
@@ -65,10 +65,11 @@
 
           <!-- Actions -->
           <div class="flex justify-end gap-2 mt-8 pt-4 border-t border-base-200">
-            <button type="button" class="btn btn-ghost btn-sm text-base-content/60" @click="resetForm">
+            <button type="button" aria-label="cancel" aria-describedby="cancel-button"
+              class="btn btn-ghost btn-sm text-base-content/60" @click="resetForm">
               Cancel
             </button>
-            <button type="button" @click="handleSubmit()"
+            <button type="button" aria-label="save" aria-describedby="save-button" @click="handleSubmit()"
               class="btn bg-[#14A44D] text-white btn-sm gap-2 hover:bg-[#14A44D]/90 cursor-pointer">
               <CloudUpload :size="14" /> Save Category
             </button>
@@ -122,6 +123,7 @@
               <div class="flex items-center gap-2 mt-2">
                 <button
                   class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
+                  aria-label="Edit"
                   title="កែប្រែ">
                   <SquarePen :size="13" />
                 </button>

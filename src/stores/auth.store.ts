@@ -18,7 +18,12 @@ export const useAuthStore = defineStore( "auth", {
     isLoggedIn: ( state ) => !!state.accessToken,
     token: ( state ) => state.accessToken,
     role: ( state ) => state.user?.role,
-    isAdmin: ( state ) => state.user?.role === "ROLE_ADMIN",
+    isAdmin: ( state ) => {
+      const role = state.user?.role
+      if ( !role ) return false
+      // compare against allowed admin roles
+      return ["ROLE_ADMIN", "ROLE_SUPER_ADMIN", "ROLE_MANAGER", "ROLE_SALES"].includes(role as any)
+    },
     isUser: ( state ) => state.user?.role === "ROLE_USER",
   },
 

@@ -1,7 +1,6 @@
 import { api } from "./api";
 import type { SingleResponse } from "../types/auth";
 import type { CreateOrderRequest, OrderResponse, ReportOrderProduct, UpdateOrderStatusRequest } from "../types/orderProduct";
-import { json } from "stream/consumers";
 
 export async function createOrder(createOrderRequest: CreateOrderRequest): Promise<SingleResponse<OrderResponse>> {
 	const response = await api<SingleResponse<OrderResponse>>("/order", {
