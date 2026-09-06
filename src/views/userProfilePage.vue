@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import type { ProfileMenuItem } from '../types/UserDropDown'
 import { useAuthStore } from '../stores/auth.store'
 import { useLanguageStore } from '../stores/language.store'
-import { LogOut, Wallet, ChevronRight, Heart, Settings, Info, BookCheck, BadgeCheck } from 'lucide-vue-next'
+import { LogOut, Wallet, ChevronRight, Heart, Settings, Info, BookCheck, BadgeCheck, Camera } from 'lucide-vue-next'
 import Swal from 'sweetalert2'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
 
@@ -174,7 +174,7 @@ function handleMenuClick ( item: ProfileMenuItem )
 					</div>
 					<span
 						class="absolute bottom-1 right-1 w-8 h-8 rounded-full bg-emerald-600 border-4 border-white flex items-center justify-center">
-						<BadgeCheck class="w-4 h-4 text-white" />
+						<Camera class="w-4 h-4 text-white" />
 					</span>
 				</div>
 
@@ -217,7 +217,7 @@ function handleMenuClick ( item: ProfileMenuItem )
 			</div>
 
 			<!-- Logout Button Control element -->
-			<button @click=" handleLogout "
+			<button @click=" handleLogout " aria-label="logout"
 				class="mt-4 w-full bg-white rounded-2xl border border-rose-100 shadow-sm px-5 py-4 flex items-center gap-3.5 text-rose-600 font-semibold text-sm hover:bg-rose-50 transition-colors">
 				<LogOut class="w-4.5 h-4.5" />
 				{{ t( 'profile.logout' ) }}
@@ -233,7 +233,7 @@ function handleMenuClick ( item: ProfileMenuItem )
 		<div v-if=" isCoverFullscreenOpen "
 			class="fixed inset-0 z-[200] bg-black/95 flex items-center justify-center animate-fade-in"
 			@click="isCoverFullscreenOpen = false">
-			<button type="button" @click="isCoverFullscreenOpen = false"
+			<button type="button" @click="isCoverFullscreenOpen = false" aria-label="Close fullscreen cover"
 				class="absolute top-4 right-4 z-10 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors">
 				<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 					<path d="M18 6 6 18M6 6l12 12" />

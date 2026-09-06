@@ -75,11 +75,11 @@
 
     <!-- BUTTONS -->
     <div class="flex gap-2">
-      <button @click=" startCamera " :disabled=" isRunning "
+      <button @click=" startCamera " :disabled=" isRunning " aria-label="Start Camera"
         class="flex-1 bg-green-600 disabled:bg-gray-400 text-white py-2 rounded transition-colors">
         {{ scanFailed ? "Try Again" : "Start Camera" }}
       </button>
-      <button @click=" stopCamera " :disabled=" !isRunning "
+      <button @click=" stopCamera " :disabled=" !isRunning " aria-label="Stop Camera" aria-describedby="stop-camera-button"
         class="flex-1 bg-red-600 disabled:bg-gray-400 text-white py-2 rounded transition-colors">
         Stop Camera
       </button>

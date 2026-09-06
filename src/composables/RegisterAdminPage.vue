@@ -34,13 +34,13 @@
 						<input v-model="loginForm.password" :type="showLoginPassword ? 'text' : 'password'"
 							placeholder="Password"
 							class="bg-transparent outline-none border-none font-medium text-base text-[#333] w-full placeholder:text-[#aaa] placeholder:font-normal" />
-						<button type="button" @click="showLoginPassword = !showLoginPassword"
+						<button type="button" @click="showLoginPassword = !showLoginPassword" aria-label="toggle password visibility"
 							class="shrink-0 text-[#999] hover:text-[#22c55e] transition-colors">
 							<component :is="showLoginPassword ? EyeOff : Eye" :size="20" />
 						</button>
 					</div>
 
-					<button type="button" @click="handleLogin()"
+					<button type="button" @click="handleLogin()" aria-label="login"
 						class="w-[150px] h-[45px] max-[870px]:h-[40px] my-2.5 bg-[#22c55e] text-white uppercase font-semibold text-sm rounded-full transition-all duration-500 hover:bg-[#16a34a] hover:-translate-y-0.5 hover:shadow-[0_5px_15px_rgba(34,197,94,0.4)] shrink-0">
 						Login
 					</button>
@@ -100,13 +100,13 @@
 						<input :type="showRegisterPassword ? 'text' : 'password'" v-model="registerForm.password"
 							placeholder="Password"
 							class="bg-transparent outline-none border-none font-medium text-sm text-[#333] w-full placeholder:text-[#aaa] placeholder:font-normal" />
-						<button type="button" @click="showRegisterPassword = !showRegisterPassword"
+						<button type="button" @click="showRegisterPassword = !showRegisterPassword" aria-label="toggle password visibility"
 							class="shrink-0 text-[#999] hover:text-[#22c55e] transition-colors">
 							<component :is="showRegisterPassword ? EyeOff : Eye" :size="18" />
 						</button>
 					</div>
 
-					<button type="button" @click="handleRegister()"
+					<button type="button" @click="handleRegister()" aria-label="submit registration"
 						class="w-[140px] h-[40px] my-2 bg-[#22c55e] text-white uppercase font-semibold text-xs rounded-full transition-all duration-500 hover:bg-[#16a34a] hover:-translate-y-0.5 hover:shadow-[0_5px_15px_rgba(34,197,94,0.4)] shrink-0 z-10">
 						Submit
 					</button>

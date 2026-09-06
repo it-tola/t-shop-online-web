@@ -40,7 +40,7 @@ defineEmits<{
           <td class="whitespace-nowrap px-4 py-3 text-slate-600">{{ entry.entityId }}</td>
           <td class="whitespace-nowrap px-4 py-3 text-slate-600">{{ entry.actor }}</td>
           <td class="whitespace-nowrap px-4 py-3 text-right">
-            <button
+            <button aria-label="view"
               @click="$emit('view', entry.id)"
               class="text-sm font-medium text-emerald-600 hover:text-emerald-700"
             >

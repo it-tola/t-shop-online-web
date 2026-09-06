@@ -5,7 +5,7 @@ import * as AddToCartService from "./services/addToCartService.js"
 import { useRouter, useRoute } from 'vue-router'
 import Logo from "../src/assets/LogoStore.png"
 import SplashScreen from './utils/SplashScreen.vue'
-import { Menu, X, ChartColumnIncreasing, ListCheck, Logs, Tag, LayoutGrid, Package, DollarSign, TrendingUp, Bell, Settings, User, Users, Search, ScanBarcode, RefreshCw, BadgePercent } from 'lucide-vue-next'
+import { Menu, X, ChartColumnIncreasing, ListCheck, Logs, Tag, LayoutGrid, Package, DollarSign, TrendingUp, Bell, Settings, User, Users, Search, ScanBarcode, RefreshCw, BadgePercent, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
 import UserDropdown from "./composables/UserDropDown.vue"
 import type { UserStatus } from "@/types/UserDropDown.ts"
 import { useAuthStore } from "./stores/auth.store.ts"
@@ -14,6 +14,11 @@ import { Toast } from "@capacitor/toast"
 import type { Product, ProductFilterResponse } from './types/ProductFilter.ts'
 import type { NavItem } from './types/types.ts'
 import { useProductStore } from './stores/product.store.ts'
+
+const isDesktopCollapsed = ref(true) // collapsed (icon-only) by default on md+ (iPad and desktop)
+function toggleDesktopCollapse() {
+  isDesktopCollapsed.value = !isDesktopCollapsed.value
+}
 
 const authSession = useAuthStore()
 const route = useRoute()
@@ -59,8 +64,8 @@ const mainEl = ref<HTMLElement | null>(null)
 const pullDistance = ref(0)
 const refreshing = ref(false)
 const pulling = ref(false)
-const threshold = 70 
-const refreshKey = ref(0) 
+const threshold = 70
+const refreshKey = ref(0)
 
 let startY = 0
 
@@ -188,22 +193,22 @@ const navItems: NavItem[] = [
     icon: Package,
     label: 'ការគ្រប់គ្រងផលិតផល',
     children: [
-      {  label: 'ការគ្រប់គ្រងប្រភេទផលិតផល', route: '/categories'   },
-      {   label: 'ការបង្កើតពណ័ផលិតផល',  route: '/colours'   },
-      {  label: 'ការគ្រប់គ្រងផលិតផល', route: '/products/create' },
-      {  label: 'ការនាំចូលផលិតផល',   route: '/products/import' },
-      { label: 'ការដាក់រូបភាពផលិតផល',   route: '/product-images' }
+      { label: 'ការគ្រប់គ្រងប្រភេទផលិតផល', route: '/categories' },
+      { label: 'ការបង្កើតពណ័ផលិតផល', route: '/colours' },
+      { label: 'ការគ្រប់គ្រងផលិតផល', route: '/products/create' },
+      { label: 'ការនាំចូលផលិតផល', route: '/products/import' },
+      { label: 'ការដាក់រូបភាពផលិតផល', route: '/product-images' }
     ]
   },
   { icon: ScanBarcode, label: 'ការស្កេនបាកូដនាំចូលផលិតផល', route: '/scan-barcode' },
-  { icon: BadgePercent, label: 'ការលក់រហ័ស', route: '/scan-barcode',roles:['ROLE_SALE','ROLE_ADMIN'] },
+  { icon: BadgePercent, label: 'ការលក់រហ័ស', route: '/sales', roles: ['ROLE_SALE', 'ROLE_ADMIN'] },
   { icon: LayoutGrid, label: 'ការបញ្ជាទិញពីអតិថិជន', route: '/report-order-prodcut' },
   { icon: DollarSign, label: 'ការទូទាត់ប្រាក់', route: '/pricing' },
   { icon: TrendingUp, label: 'ការរាយការណ៍', route: '/reports' },
   { icon: Logs, label: 'រដ្ឋបាលប្រព័ន្ធ', route: '/audit' }
 
 ]
-const userRole = computed(() => authSession.user?.role   ?? 'ROE_USER')
+const userRole = computed(() => authSession.user?.role ?? 'ROE_USER')
 function canView(item: { roles?: string[] }) {
   if (!item.roles?.length) return true
   const role = String(userRole.value).toUpperCase()
@@ -241,59 +246,107 @@ function handleStatusChange(newStatus: string) {
       class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 md:hidden transition-opacity duration-300"></div>
 
     <aside
-      class="fixed inset-y-0 left-0 z-50 w-60 bg-[#14A44D] text-success-content flex flex-col shrink-0 transition-transform duration-300 md:static md:translate-x-0"
-      :class="isSidebarOpen ? 'translate-x-0' : '-translate-x-full'">
-      <div class="px-2 py-2 flex items-center justify-between">
-        <router-link to="/dashboard" @click="isSidebarOpen = false" class="flex items-center gap-3 px-4 py-2 border-white/10 hover:cursor-pointer">
-          <div class="w-12 h-12 shrink-0 rounded-full overflow-hidden object-cover">
-            <img loading="lazy" :src="Logo" alt="Logo Store" style="width: 50px; height: 50px; object-fit: cover;">
+      class="fixed inset-y-0 left-0 z-50 bg-[#14A44D] text-success-content flex flex-col shrink-0 transition-all duration-300 md:static"
+      :class="[
+        isSidebarOpen ? 'translate-x-0 w-64' : '-translate-x-full md:translate-x-0',
+        isDesktopCollapsed ? 'md:w-20' : 'md:w-64'
+      ]">
+      <div class="px-3 py-3 flex items-center" :class="isDesktopCollapsed ? 'justify-center' : 'justify-between'">
+        <router-link to="/dashboard" @click="isSidebarOpen = false"
+          class="flex items-center gap-3 border-white/10 hover:cursor-pointer transition-all"
+          :title="'TLK Beauty Store'">
+          <div class="w-11 h-11 shrink-0 rounded-full overflow-hidden object-cover border-2 border-white/20 shadow-sm flex items-center justify-center bg-white">
+            <img loading="lazy" :src="Logo" alt="Logo Store" class="w-full h-full object-cover">
           </div>
-          <div class="overflow-hidden transition-all duration-300">
+          <div v-if="!isDesktopCollapsed" class="overflow-hidden transition-all duration-300">
             <h3 class="text-md truncate font-bold leading-tight animated-heading">
               ធីអិលខេប៊ីយូធីស្ទ័រ
             </h3>
-            <h3 class="text-sm truncate text-neutral-50 font-bold leading-tight">TLK Beauty Store</h3>
+            <h3 class="text-xs truncate text-neutral-100 font-medium leading-tight">TLK Beauty Store</h3>
           </div>
         </router-link>
-        <button @click="isSidebarOpen = false"
-          class="md:hidden p-1 text-neutral-50 hover:text-neutral-50 rounded-lg hover:bg-success/80 focus:outline-none transition-colors">
+
+        <!-- Close button on mobile drawer -->
+        <button @click="isSidebarOpen = false" aria-label="sidebar"
+          class="md:hidden p-1.5 text-neutral-50 hover:text-white rounded-lg hover:bg-black/10 focus:outline-none transition-colors">
           <X class="w-5 h-5" />
+        </button>
+
+        <!-- Collapse toggle button on desktop/iPad (when expanded) -->
+        <button v-if="!isDesktopCollapsed" @click="toggleDesktopCollapse" aria-label="toggle-sidebar"
+          title="Collapse sidebar"
+          class="hidden md:flex p-1.5 text-neutral-50 hover:bg-[#0f8a3f] rounded-lg focus:outline-none transition-colors cursor-pointer">
+          <ChevronsLeft class="w-5 h-5" />
         </button>
       </div>
 
-      <nav class="flex-1 py-4 px-3 space-y-1 mt-2">
-        <template v-for="item in filteredNavItems" :key="item.label">
-          <router-link v-if="!item.children" :to="item.route ?? '#'" @click="isSidebarOpen = false"
-            class="flex items-center gap-3 px-3 py-2 rounded-xl text-base transition" :class="route.path === item.route
-              ? 'bg-gray-50 text-[#14A44D] font-medium'
-              : 'text-neutral-50 hover:bg-[#0f8a3f] hover:text-neutral-50'">
-            <component :is="item.icon" class="w-4 h-4 shrink-0" />
+      <!-- Expand toggle button on desktop/iPad (when collapsed) -->
+      <div v-if="isDesktopCollapsed" class="hidden md:flex justify-center pb-2 border-b border-white/10">
+        <button @click="toggleDesktopCollapse" aria-label="expand-sidebar"
+          title="Expand sidebar"
+          class="p-2 text-neutral-100 hover:text-white hover:bg-[#0f8a3f] rounded-xl transition-colors cursor-pointer">
+          <ChevronsRight class="w-5 h-5" />
+        </button>
+      </div>
 
-            <span class="truncate">
+      <nav class="flex-1 py-4 px-2 space-y-1.5 overflow-y-auto no-scrollbar">
+        <template v-for="item in filteredNavItems" :key="item.label">
+          <!-- Single navigation item -->
+          <router-link v-if="!item.children" :to="item.route ?? '#'" @click="isSidebarOpen = false"
+            :title="item.label"
+            class="flex items-center gap-3 py-2.5 rounded-xl text-sm font-medium transition-all group relative"
+            :class="[
+              isDesktopCollapsed ? 'justify-center px-0' : 'px-3',
+              route.path === item.route
+                ? 'bg-white text-[#14A44D] shadow-sm font-semibold'
+                : 'text-neutral-50 hover:bg-[#0f8a3f] hover:text-white'
+            ]">
+            <component :is="item.icon" class="w-5 h-5 shrink-0" />
+
+            <span v-if="!isDesktopCollapsed" class="truncate">
               {{ item.label }}
             </span>
+
+            <!-- Tooltip on collapsed desktop hover -->
+            <div v-if="isDesktopCollapsed"
+              class="hidden md:group-hover:block absolute left-full ml-3 px-3 py-1.5 bg-slate-800 text-white text-xs font-medium rounded-lg whitespace-nowrap shadow-lg z-50 pointer-events-none">
+              {{ item.label }}
+            </div>
           </router-link>
-          <!-- Parent menu -->
-          <div v-else>
-            <button @click="toggleMenu(item.label)"
-              class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-base text-neutral-50 transition">
+
+          <!-- Parent menu with dropdown children -->
+          <div v-else class="relative group">
+            <button @click="isDesktopCollapsed ? toggleDesktopCollapse() : toggleMenu(item.label)" aria-label="toggleMenu"
+              :title="item.label"
+              class="w-full flex items-center gap-3 py-2.5 rounded-xl text-sm font-medium text-neutral-50 hover:bg-[#0f8a3f] hover:text-white transition-all cursor-pointer"
+              :class="isDesktopCollapsed ? 'justify-center px-0' : 'justify-between px-3'">
               <span class="flex items-center gap-3">
-                <component :is="item.icon" class="w-4 h-4 text-neutral-50" />
-                {{ item.label }}
+                <component :is="item.icon" class="w-5 h-5 shrink-0 text-neutral-50" />
+                <span v-if="!isDesktopCollapsed" class="truncate">{{ item.label }}</span>
               </span>
-              <svg class="w-4 h-4 transition-transform duration-200" :class="openMenu === item.label ? 'rotate-90' : ''"
+              <svg v-if="!isDesktopCollapsed" class="w-4 h-4 transition-transform duration-200 shrink-0"
+                :class="openMenu === item.label ? 'rotate-90' : ''"
                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
               </svg>
+
+              <!-- Tooltip on collapsed desktop hover -->
+              <div v-if="isDesktopCollapsed"
+                class="hidden md:group-hover:block absolute left-full ml-3 px-3 py-1.5 bg-slate-800 text-white text-xs font-medium rounded-lg whitespace-nowrap shadow-lg z-50 pointer-events-none">
+                {{ item.label }}
+              </div>
             </button>
+
+            <!-- Expanded sub-menu -->
             <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1"
               enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-150"
               leave-from-class="opacity-100" leave-to-class="opacity-0">
-              <div v-if="openMenu === item.label" class="ml-6 mt-1 space-y-1 border-l border-slate-200 pl-3">
-                <router-link v-for="child in item.children" :key="child.route" :to="child.route ?? '/'" @click="isSidebarOpen = false"
-                  class="block px-3 py-2 rounded-lg text-sm transition truncate" :class="route.path === child.route
-                    ? 'bg-gray-50 text-green-600 font-medium'
-                    : 'text-white hover:bg-[#0f8a3f] hover:text-white'">
+              <div v-if="openMenu === item.label && !isDesktopCollapsed" class="ml-6 mt-1 space-y-1 border-l border-white/20 pl-3">
+                <router-link v-for="child in item.children" :key="child.route" :to="child.route ?? '/'"
+                  @click="isSidebarOpen = false" class="block px-3 py-2 rounded-lg text-xs transition truncate"
+                  :class="route.path === child.route
+                    ? 'bg-white text-[#14A44D] font-bold'
+                    : 'text-neutral-100 hover:bg-[#0f8a3f] hover:text-white'">
                   {{ child.label }}
                 </router-link>
               </div>
@@ -306,7 +359,7 @@ function handleStatusChange(newStatus: string) {
     <div class="flex-1 flex flex-col overflow-hidden no-scrollbar">
 
       <header class="bg-white px-4 md:px-6 py-3 flex items-center gap-4 shrink-0 shadow-sm z-30">
-        <button @click="isSidebarOpen = true"
+        <button @click="isSidebarOpen = true" aria-label="sidebar"
           class="md:hidden p-1.5 -ml-2 text-slate-500 hover:text-teal-600 hover:bg-slate-50 rounded-lg focus:outline-none transition-colors">
           <Menu class="w-5 h-5" />
         </button>
@@ -316,7 +369,7 @@ function handleStatusChange(newStatus: string) {
             <input v-model="searchQuery" type="search" enterkeyhint="search" placeholder="ស្វែងរកផលិតផល..."
               @input="onSearchInput"
               class="w-full pl-10 pr-10 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent" />
-            <button type="submit" aria-label="Search"
+            <button type="submit" aria-label="Search" aria-describedby="search-button"
               class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-teal-600 transition-colors">
               <Search class="w-4 h-4" />
             </button>
@@ -324,16 +377,19 @@ function handleStatusChange(newStatus: string) {
         </div>
 
         <div class="flex-1 flex justify-end">
-          <button class="md:hidden text-slate-400 hover:text-slate-600 transition-colors p-1"
-            @click="openAdminSearch">
+          <button class="md:hidden text-slate-400 hover:text-slate-600 transition-colors p-1" aria-label="Search"
+            aria-describedby="search-button" @click="openAdminSearch">
             <Search class="w-5 h-5" />
           </button>
         </div>
-        <button @click="router.push('/reports')" class="relative text-slate-400 hover:text-slate-600 transition-colors cursor-pointer p-1">
+        <button @click="router.push('/reports')" aria-label="router"
+          class="relative text-slate-400 hover:text-slate-600 transition-colors cursor-pointer p-1">
           <Bell class="w-5 h-5" />
           <span class="absolute top-0 right-0 w-2 h-2 bg-teal-500 rounded-full"></span>
         </button>
-        <button @click="router.push('/delivery-setting')" class="text-slate-400 hover:text-slate-600 transition-colors cursor-pointer p-1">
+        <button @click="router.push('/delivery-setting')"
+          class="text-slate-400 hover:text-slate-600 transition-colors cursor-pointer p-1"
+          aria-label="delivery-setting">
           <Settings class="w-5 h-5" />
         </button>
         <UserDropdown :user="{
@@ -368,7 +424,7 @@ function handleStatusChange(newStatus: string) {
           <input v-model="searchQuery" type="search" enterkeyhint="search" placeholder="ស្វែងរកផលិតផល..."
             class="w-full pl-10 pr-16 py-2 text-sm rounded-lg focus:outline-none border-b border-gray-500 text-slate-800 bg-transparent"
             @input="onSearchInput" />
-          <button type="submit" aria-label="Search"
+          <button type="submit" aria-label="Search" aria-describedby="search-button"
             class="btn btn-sm btn-circle btn-ghost absolute right-10 top-1/2 -translate-y-1/2">
             <Search class="w-4 h-4" />
           </button>

@@ -61,12 +61,11 @@ const WRITING_STYLES = [
 type WritingStyle = (typeof WRITING_STYLES)[number]
 
 const EXAMPLE_PROMPTS = [
-  'Write a to-do list for a personal project',
-  'Generate an email to reply to a job offer',
-  'Summarize this article in one paragraph',
-  'How does AI work in a technical capacity',
+  'Recommend a moisturizer for dry, sensitive skin',
+  'What products are best for reducing dark spots?',
+  'Where is my order #1234?',
+  'Compare two products and their key ingredients',
 ] as const
-
 /* ------------------------------------------------------------------ */
 /*  Icon builder (static, so we define outside setup when possible)  */
 /* ------------------------------------------------------------------ */

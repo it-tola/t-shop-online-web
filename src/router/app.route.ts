@@ -158,6 +158,12 @@ const router = createRouter({
 			meta: { requiresAuth: true },
 		},
 		{
+			path: '/sales',
+			name: 'sales',
+			component: () => import('../components/SaleProductAdmin.vue'),
+			meta: { requiresAuth: true },
+		},
+		{
 			path: '/products/create',
 			name: 'product-create',
 			component: () => import('../components/ProductAdminPage.vue'),
@@ -222,16 +228,23 @@ const router = createRouter({
 
 router.beforeEach((to) => {
 	const auth = useAuthStore()
+
+	// Make sure auth is initialized (reads from localStorage/sessionStorage)
+	if (!auth.authReady) {
+		auth.initAuth()
+	}
+
 	if (to.meta.requiresAuth && !auth.isLoggedIn) {
 		return { name: 'register' }
 	}
 
 	if (to.meta.requiresGuest && auth.isLoggedIn) {
-		return auth.isAdmin ? { name: 'dashboard' } : { path: '/' }
+		return auth.isAdmin ? { name: 'dashboard' } : { path: '/inventory' }
 	}
 
-	if (to.meta.role && auth.role !== to.meta.role) {
-		return { name: '403' }
+	// Role check: only block if the route requires a specific role
+	if (to.meta.role && auth.isLoggedIn && auth.role !== to.meta.role) {
+		return { path: '/403' }
 	}
 })
 

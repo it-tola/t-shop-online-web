@@ -1,7 +1,6 @@
 import { createOrder, reportOrderProduct, updateStatusOrder, getReportOrderByUserId } from "../services/orderItemService";
 import { defineStore } from "pinia";
 import type { CreateOrderRequest, OrderResponse, ReportOrderProduct, UpdateOrderStatusRequest } from "../types/orderProduct";
-import { error } from "console";
 
 export const useOrderIteamStore = defineStore("orderIteam", {
 	state: () => ({

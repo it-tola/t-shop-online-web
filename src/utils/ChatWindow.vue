@@ -148,10 +148,10 @@ const formattedPrice = new Intl.NumberFormat( 'en-US', {
         </div>
       </div>
       <div class="flex shrink-0 items-center gap-1.5">
-        <button type="button" class="btn btn-outline btn-xs rounded-full border-ledger-ink text-ledger-ink">
+        <button type="button" aria-label="offer" class="btn btn-outline btn-xs rounded-full border-ledger-ink text-ledger-ink">
           Offer
         </button>
-        <button type="button" class="btn btn-xs rounded-full border-none bg-ledger-ink text-ledger-paper">
+        <button type="button" aria-label="buy" class="btn btn-xs rounded-full border-none bg-ledger-ink text-ledger-paper">
           Buy
         </button>
       </div>
@@ -175,7 +175,7 @@ const formattedPrice = new Intl.NumberFormat( 'en-US', {
       <input v-model=" draft " type="text" placeholder="Type a message..."
         class="input input-bordered h-10 flex-1 rounded-full border-ledger-line bg-ledger-paper text-sm focus:border-stamp-teal focus:outline-none text-ledger-ink" />
       <button type="submit" class="btn btn-circle btn-sm border-none bg-ledger-ink text-ledger-paper h-10 w-10"
-        :disabled=" !draft.trim() || chatStore.loading ">
+        :disabled=" !draft.trim() || chatStore.loading " aria-label="sendMessage" aria-describedby="send-message-button">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
           <path
             d="M3.105 2.289a.75.75 0 00-.826.95l1.414 4.925A1.5 1.5 0 005.135 9.25h6.115a.75.75 0 010 1.5H5.135a1.5 1.5 0 00-1.442 1.086l-1.414 4.926a.75.75 0 00.826.95 28.896 28.896 0 0015.293-7.154.75.75 0 000-1.115A28.897 28.897 0 003.105 2.289z" />

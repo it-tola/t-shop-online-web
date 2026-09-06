@@ -395,7 +395,7 @@ const order = computed<OrderView>(() => {
 		initials: getInitials(row.productName),
 	}))
 
-	
+
 
 	const details: DetailCard[] = [
 		{ label: 'Total Amount', value: `$${money(orderTotal.value)}`, icon: CreditCard },
@@ -460,13 +460,24 @@ const tabs = [
 /* ------------------------------------------------------------------ */
 
 onMounted(async () => {
+	// Ensure auth is initialized (covers Android case where Pinia state is fresh)
+	if (!session.authReady) {
+		session.initAuth()
+	}
+
 	const userId = session.user?.id
-	if (!userId) return
+	console.log("Current user ID:", userId)
+
+	if (!userId) {
+		console.warn("No user ID found — user may not be logged in")
+		allRows.value = []
+		return
+	}
+
 	isLoading.value = true
 	try {
 		const result = await orderItemStore.handleGetReportOrderByuserId(userId)
 		const rows = result?.data
-		// console.log("Fetched order report rows:", rows)
 		if (Array.isArray(rows)) {
 			allRows.value = rows as unknown as ReportOrderProduct[]
 		} else {
@@ -474,6 +485,7 @@ onMounted(async () => {
 		}
 	} catch (err) {
 		console.error("Failed to load order report:", err)
+		allRows.value = []
 	} finally {
 		isLoading.value = false
 	}

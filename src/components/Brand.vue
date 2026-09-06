@@ -5,7 +5,7 @@
 		<div class="mb-6 flex flex-col-1 sm:flex-row gap-2 justify-between items-start sm:items-center">
 			<h1 class="font-semibold text-xl text-base-content">All Brands</h1>
 			<button class="btn bg-[#14A44D] hover:bg-[#14A44D]/80 transition-colors btn-sm gap-2 text-white"
-				@click=" ModelForm ">
+				aria-label="addBrand" @click=" ModelForm ">
 				<Plus :size=" 16 " /> Add Brand
 			</button>
 		</div>
@@ -68,10 +68,11 @@
 
 					<!-- Actions -->
 					<div class="flex justify-end gap-2 mt-8 pt-4 border-t border-base-200">
-						<button type="button" class="btn btn-ghost btn-sm text-base-content/60" @click=" resetForm ">
+						<button type="button" aria-label="cancel" aria-describedby="cancel-button"
+						 class="btn btn-ghost btn-sm text-base-content/60" @click=" resetForm ">
 							Cancel
 						</button>
-						<button type="button" @click="handleSubmit()"
+						<button type="button" aria-label="save" aria-describedby="save-button" @click="handleSubmit()"
 							class="btn bg-[#14A44D] hover:bg-[#14A44D]/80 transition-colors btn-sm gap-2 text-white">
 							<CloudUpload :size=" 14 " /> Save Brand
 						</button>
@@ -123,18 +124,20 @@
 						<td>{{ item.updatedAt }}</td>
 						<td>
 							<div class="flex items-center gap-2 mt-2">
-								<button type="button"
+								<button type="button" 
 									class="bg-[#14A44D] text-white px-2 py-1.5 rounded text-xs w-full hover:bg-[#14A44D]/80 transition-colors flex items-center justify-center cursor-pointer"
 									aria-label="View">
 									<Eye :size=" 13 " />
 								</button>
 								<button
 									class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
+									aria-label="Edit"
 									title="កែប្រែ">
 									<SquarePen :size=" 13 " />
 								</button>
 								<button
 									class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
+									aria-label="Delete"
 									title="លុប">
 									<Trash :size=" 13 " />
 								</button>

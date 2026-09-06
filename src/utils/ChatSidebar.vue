@@ -24,7 +24,7 @@ function formatTime ( date: string ): string
 
     <ul class="flex-1 overflow-y-auto">
       <li v-for=" c in conversations " :key=" c.id ">
-        <button type="button"
+        <button type="button" aria-label="select conversation"
           class="flex w-full items-start gap-3 border-b border-ledger-line/70 px-5 py-4 text-left transition-colors hover:bg-ledger-paper"
           :class=" c.id === activeId && 'bg-ledger-paper' " @click="emit( 'select', c.id )">
           <div class="avatar placeholder shrink-0">
