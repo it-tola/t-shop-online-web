@@ -8,7 +8,7 @@ interface Environment {
 }
 
 function resolveApiBaseUrl(): string {
-    let url = (import.meta.env.VITE_API_BASE_URL as string) || 'http://localhost:8080/api/v1'
+    let url = (import.meta.env.VITE_API_BASE_URL as string) || 'http://localhost:8080/api/v1' || 'https://skincarestoreapi.onrender.com/api/v1'
 
     // If running on Android native app/emulator, map localhost / 127.0.0.1 to 10.0.2.2
     if (Capacitor.isNativePlatform() || Capacitor.getPlatform() === 'android') {
