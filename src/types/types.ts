@@ -53,3 +53,9 @@ export interface NavItem {
   roles?: string[]
   children?: NavItem[]
 }
+
+export interface SkeletonColumn {
+  type?: 'text' | 'image' | 'badge' | 'circle' | 'actions' | 'avatar-text'
+  class?: string
+  count?: number
+}

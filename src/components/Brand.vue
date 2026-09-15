@@ -100,7 +100,7 @@
 				<tbody>
 					<tr v-if=" isLoading ">
 						<td colspan="6">
-							<CoreSpinLoader />
+							<SkealatonTable :rows="5" />
 						</td>
 					</tr>
 					<tr v-else-if=" data.length === 0 ">
@@ -198,6 +198,7 @@ import type { BrandRequest, BrandResponse, FormErrors } from '../types/brand';
 import { create, retrievedData } from '../services/brandService';
 import Swal from 'sweetalert2';
 import CoreSpinLoader from "../utils/CoreSpinLoader.vue"
+import SkealatonTable from '../utils/SkealatonTable.vue';
 const isActiveForm = ref( false );
 const data = reactive<BrandResponse[]>( [] )
 const isLoading = ref( false )
