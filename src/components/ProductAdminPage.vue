@@ -5,8 +5,7 @@ import type { ProductRequest, ProductResponse, FormErrors } from '../types/Produ
 import { getAllProduct, retrievedProduct, updateProductStatus, createProduct } from '../services/productService';
 import StatCard from './ThreeStatCard.vue';
 import { CircleDollarSign, DollarSign, Users } from 'lucide-vue-next';
-import type { StatCard as StatCardType, CountrySale, Purchase } from '../types'
-import CoreSpinLoader from "../utils/CoreSpinLoader.vue"
+import type { StatCard as StatCardType } from '../types'
 import { getCategory } from '../services/categoryService.ts';
 import { retrievedData } from '../services/brandService.ts';
 import type { BrandResponse } from '../types/brand';
@@ -16,6 +15,8 @@ import type { ColourResponse } from '../types/colours.ts';
 import * as ColourService from "../services/colourService.ts"
 import Swal from 'sweetalert2';
 import AnimatedLoadingSkeleton from '../utils/AnimatedLoadingSkeleton.vue';
+import SkealatonMore from '../utils/SkealatonMore.vue';
+import type { SkeletonColumn } from '../types/types.ts';
 
 
 const errormessage = ref<ErrorResponse | null>(null)
@@ -251,6 +252,23 @@ const stats = computed<StatCardType[]>(() => [
 		trend: 'down'
 	},
 ])
+
+const productColumns: SkeletonColumn[] = [
+	{ class: 'h-4 w-6' },           // No
+	{ class: 'h-4 w-28' },          // Product Name
+	{ type: 'image' },              // thumbnail
+	{ class: 'h-4 w-16' },          // Category
+	{ class: 'h-4 w-16' },          // Brand
+	{ class: 'h-4 w-24' },          // availableStock
+	{ class: 'h-4 w-16' },          // SalePrice
+	{ class: 'h-4 w-16' },          // discountPrice
+	{ type: 'circle', count: 3 },   // colourNames
+	{ class: 'h-4 w-32' },          // description
+	{ type: 'badge' },              // Status
+	{ class: 'h-4 w-20' },          // Created At
+	{ class: 'h-4 w-20' },          // Updated At
+	{ type: 'actions', count: 3 },  // Action
+]
 </script>
 <template>
 	<div class="p-4 animate-fade-in animation-delay-1700">
@@ -408,13 +426,9 @@ const stats = computed<StatCardType[]>(() => [
 						</tr>
 					</thead>
 					<tbody>
-						<tr v-if="isLoading">
-							<td colspan="6">
-								<CoreSpinLoader />
-							</td>
-						</tr>
+						<SkealatonMore v-if="isLoading" :rows="5" :columns="productColumns" />
 						<tr v-else-if="productResponse.length === 0">
-							<td colspan="6" class="text-center py-8 text-base-content/50">
+							<td colspan="8" class="text-center py-8 text-base-content/50">
 								No data available
 							</td>
 						</tr>

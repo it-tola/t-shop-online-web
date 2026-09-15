@@ -23,11 +23,7 @@
 					</tr>
 				</thead>
 				<tbody>
-					<tr v-if="isLoading">
-						<td colspan="6">
-							<CoreSpinLoader />
-						</td>
-					</tr>
+					<SkealatonMore v-if="isLoading" :rows="5" :columns="orderColumns" />
 					<tr v-else-if="retrievedCategory?.data.length === 0">
 						<td colspan=" 6 " class="text-center py-8 text-base-content/50">
 							No data available
@@ -38,7 +34,8 @@
 						<td>
 							{{ new Date(od.orderDate).toLocaleDateString('en-US', {
 								year: 'numeric', month: 'short',
-								day: 'numeric'}) }}
+								day: 'numeric'
+							}) }}
 						</td>
 						<td>{{ od.orderNumber }}</td>
 						<td><img loading="lazy" class="w-12 h-12 object-cover" :src="od.imageUrl" :alt="od.productName">
@@ -164,13 +161,14 @@
 import { ref, onMounted } from 'vue'
 import { Trash, CircleDollarSign, DollarSign, Users } from 'lucide-vue-next'
 import type { ReportOrderProduct, UpdateOrderStatusRequest } from '../types/orderProduct.ts';
-import CoreSpinLoader from "../utils/CoreSpinLoader.vue"
 import type { SingleResponse } from '@/types/auth.ts';
 import type { CategoryResponse } from '../types/category.ts';
 import { useOrderIteamStore } from '../stores/OrderIteam.store.ts';
 import StatCard from './ThreeStatCard.vue'
 import type { StatCard as StatCardType } from '../types'
 import AnimatedLoadingSkeleton from '../utils/AnimatedLoadingSkeleton.vue';
+import SkealatonMore from '../utils/SkealatonMore.vue';
+import type { SkeletonColumn } from '../types/types.ts';
 
 const isActiveForm = ref(false);
 const retrievedCategory = ref<SingleResponse<CategoryResponse[]> | null>(null);
@@ -278,4 +276,20 @@ onMounted(async () => {
 	stats.value[1].value = Number(inactive);
 	stats.value[2].value = Number(active);
 });
+
+const orderColumns: SkeletonColumn[] = [
+  { class: 'h-4 w-6' },           // No
+  { class: 'h-4 w-20' },          // OrderDate
+  { class: 'h-4 w-24' },          // OrderNumber
+  { type: 'image' },              // Thumbnail
+  { class: 'h-4 w-28' },          // ProductName
+  { type: 'badge' },              // OrderStatus
+  { class: 'h-4 w-20' },          // PaymentMethod
+  { type: 'badge' },              // PaymentStatus
+  { class: 'h-4 w-16' },          // TotalAmount
+  { class: 'h-4 w-10' },          // Quantity
+  { class: 'h-4 w-24' },          // CustomerName
+  { class: 'h-4 w-20' },          // OrderDate (duplicate header)
+  { type: 'actions', count: 1 },  // Action
+]
 </script>

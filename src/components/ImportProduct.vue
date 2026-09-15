@@ -121,12 +121,8 @@
 					</tr>
 				</thead>
 				<tbody>
-					<tr v-if="isLoading">
-						<td colspan="9">
-							<CoreSpinLoader />
-						</td>
-					</tr>
-					<tr v-else-if="!data || data.length === 0">
+					<SkealatonMore v-if="isLoading" :rows="5" :columns="stockColumns" />
+					<tr v-else-if="!data.length">
 						<td colspan="9" class="text-center py-8 text-base-content/50">
 							No data available
 						</td>
@@ -247,21 +243,22 @@ import { reactive, ref, onMounted, onUnmounted, computed } from 'vue'
 import { Plus, CloudUpload, SquarePen, Trash, Info, CircleDollarSign, DollarSign, Users } from 'lucide-vue-next'
 import type { ImportProductRequest, ImportProductResponse, FormImportProductErrors } from '@/types/importProduct.ts';
 import { create, deletedImportProduct, updateImportProduct } from '../services/importProductService.ts';
-import type { ProductResponse } from '@/types/Product.ts';
+import type { ProductResponse } from '../types/Product.ts';
 import Swal from 'sweetalert2';
 import AnimatedLoadingSkeleton from '../utils/AnimatedLoadingSkeleton.vue';
-import CoreSpinLoader from "../utils/CoreSpinLoader.vue"
 import * as SupplierService from '../services/supplierService.ts'
-import type { SingleResponse } from '@/types/auth.ts';
-import type { SupplierReponse } from '@/types/Supplier.ts';
+import type { SingleResponse } from '../types/auth.ts';
+import type { SupplierReponse } from '../types/Supplier.ts';
 import { retrievedProduct } from '../services/productService.ts';
 import type { StatCard as StatCardType } from '../types'
 import StatCard from './ThreeStatCard.vue'
 import { useImportProductResponse } from '../stores/importProduct.store.ts';
+import SkealatonMore from '../utils/SkealatonMore.vue';
+import type { SkeletonColumn } from '../types/types.ts';
 
 const isActiveForm = ref(false);
 const data = ref<ImportProductResponse[]>([])
-const isLoading = ref(false)
+const isLoading = ref(true)
 const importProductResponse = useImportProductResponse();
 const productResponse = ref<ProductResponse[]>([]);
 const supplierResponse = ref<SingleResponse<SupplierReponse[]> | null>(null);
@@ -465,7 +462,7 @@ const getAllImportProduct = async () => {
 	isLoading.value = true
 	try {
 		await importProductResponse.handleGetAllImportProductresponse(
-			currentPage.value - 1, 
+			currentPage.value - 1,
 			pageSize.value
 		)
 		if (!isMounted.value) return
@@ -565,4 +562,17 @@ function validate(): boolean {
 
 	return valid
 }
+const stockColumns: SkeletonColumn[] = [
+	{ class: 'h-4 w-6' },        // No
+	{ class: 'h-4 w-28' },       // productName
+	{ class: 'h-4 w-14' },       // supplierGender
+	{ class: 'h-4 w-24' },       // supplierName
+	{ class: 'h-4 w-20' },       // supplierPhoneNumber
+	{ class: 'h-4 w-14' },       // importPrice
+	{ class: 'h-4 w-12' },       // stockQuantity
+	{ type: 'badge' },           // Status
+	{ class: 'h-4 w-24' },       // createdAt
+	{ class: 'h-4 w-24' },       // updatedAt
+	{ type: 'actions', count: 3 }, // Action
+]
 </script>

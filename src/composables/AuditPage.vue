@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { watch } from 'vue'
-// import { useAuditLogs } from '../types/mockData' 
 import { stats, entries } from '../types/mockData'
 import { useAuditLogs } from '../composables/useAuditLogs'
 import StatCard from './FourStatCard.vue'

@@ -1,18 +1,17 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import
-{
-	Download, FileText, Search, ChevronDown, ChevronLeft, ChevronRight,
-	TrendingUp, TrendingDown, ShoppingCart, DollarSign, CheckCircle,
-	ArrowRight, MoreHorizontal
+import {
+Download, FileText, Search, ChevronDown, ChevronLeft, ChevronRight,
+TrendingUp, TrendingDown, ShoppingCart, DollarSign, CheckCircle,
+ArrowRight, MoreHorizontal,
+Ellipsis
 } from 'lucide-vue-next'
 
 // ── Types ──────────────────────────────────────────────────────────────────
 type StatusType = 'All Statuses' | 'Delivered' | 'Returned' | 'In Transit' | 'Pending'
 type RangeType = 'This Month' | 'This Year'
 
-interface Transaction
-{
+interface Transaction {
 	id: string
 	date: string
 	customer: { name: string; avatar: string; initials: string; color: string }
@@ -23,15 +22,15 @@ interface Transaction
 }
 
 // ── State ──────────────────────────────────────────────────────────────────
-const search = ref( '' )
-const status = ref<StatusType>( 'All Statuses' )
-const statusOpen = ref( false )
-const dateRange = ref<RangeType>( 'This Month' )
-const chartView = ref<'Monthly' | 'Yearly'>( 'Monthly' )
-const currentPage = ref( 1 )
+const search = ref('')
+const status = ref<StatusType>('All Statuses')
+const statusOpen = ref(false)
+const dateRange = ref<RangeType>('This Month')
+const chartView = ref<'Monthly' | 'Yearly'>('Monthly')
+const currentPage = ref(1)
 const totalPages = 32
 
-const statuses: StatusType[] = [ 'All Statuses', 'Delivered', 'Returned', 'In Transit', 'Pending' ]
+const statuses: StatusType[] = ['All Statuses', 'Delivered', 'Returned', 'In Transit', 'Pending']
 
 const metrics = [
 	{ label: 'Total Orders', value: '1,284', change: '+12.5%', positive: true, icon: ShoppingCart },
@@ -65,17 +64,16 @@ const chartData = [
 	{ month: 'JUL', h: 58 }, { month: 'AUG', h: 83 }, { month: 'SEP', h: 65 }, { month: 'OCT', h: 55 },
 ]
 
-const pages = computed( () =>
-{
-	const arr: ( number | '…' )[] = []
-	if ( totalPages <= 6 ) { for ( let i = 1; i <= totalPages; i++ ) arr.push( i ); return arr }
-	arr.push( 1 )
-	if ( currentPage.value > 3 ) arr.push( '…' )
-	for ( let i = Math.max( 2, currentPage.value - 1 ); i <= Math.min( totalPages - 1, currentPage.value + 1 ); i++ ) arr.push( i )
-	if ( currentPage.value < totalPages - 2 ) arr.push( '…' )
-	arr.push( totalPages )
+const pages = computed(() => {
+	const arr: (number | '…')[] = []
+	if (totalPages <= 6) { for (let i = 1; i <= totalPages; i++) arr.push(i); return arr }
+	arr.push(1)
+	if (currentPage.value > 3) arr.push('…')
+	for (let i = Math.max(2, currentPage.value - 1); i <= Math.min(totalPages - 1, currentPage.value + 1); i++) arr.push(i)
+	if (currentPage.value < totalPages - 2) arr.push('…')
+	arr.push(totalPages)
 	return arr
-} )
+})
 </script>
 
 <template>
@@ -113,7 +111,7 @@ const pages = computed( () =>
 						Registry</label>
 					<div class="relative">
 						<Search class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-						<input v-model=" search " type="text"
+						<input v-model="search" type="text"
 							placeholder="Filter by client name, email alias, or explicit order token..."
 							class="w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all placeholder:text-slate-400 text-slate-800" />
 					</div>
@@ -126,21 +124,21 @@ const pages = computed( () =>
 						class="w-full flex items-center justify-between gap-2 px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100/60 transition-all text-left cursor-pointer"
 						@click="statusOpen = !statusOpen">
 						<span
-							:class=" status !== 'All Statuses' ? 'text-slate-800 font-semibold' : 'text-slate-400' ">{{
+							:class="status !== 'All Statuses' ? 'text-slate-800 font-semibold' : 'text-slate-400'">{{
 								status }}</span>
 						<ChevronDown class="w-4 h-4 text-slate-400 transition-transform duration-200"
-							:class=" statusOpen ? 'rotate-180' : '' " />
+							:class="statusOpen ? 'rotate-180' : ''" />
 					</button>
 
 					<Transition enter-active-class="transition duration-100 ease-out"
 						enter-from-class="opacity-0 scale-95" enter-to-class="opacity-100 scale-100"
 						leave-active-class="transition duration-75 ease-in" leave-from-class="opacity-100 scale-100"
 						leave-to-class="opacity-0 scale-95">
-						<div v-if=" statusOpen "
+						<div v-if="statusOpen"
 							class="absolute z-20 right-0 mt-1.5 w-full bg-white border border-slate-100 rounded-xl shadow-xl overflow-hidden py-1">
-							<button v-for=" s in statuses " :key=" s "
+							<button v-for="s in statuses" :key="s"
 								class="w-full text-left px-4 py-2 text-xs sm:text-sm transition-colors cursor-pointer"
-								:class=" status === s ? 'text-emerald-700 font-semibold bg-emerald-50/60' : 'text-slate-700 hover:bg-slate-50' "
+								:class="status === s ? 'text-emerald-700 font-semibold bg-emerald-50/60' : 'text-slate-700 hover:bg-slate-50'"
 								@click="status = s; statusOpen = false">
 								{{ s }}
 							</button>
@@ -153,9 +151,9 @@ const pages = computed( () =>
 				<div class="flex items-center gap-2.5">
 					<span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Date Bound</span>
 					<div class="flex items-center bg-slate-100/80 rounded-lg p-0.5">
-						<button v-for=" r in [ 'This Month', 'This Year' ] as const " :key=" r "
+						<button v-for="r in ['This Month', 'This Year'] as const" :key="r"
 							class="px-2.5 py-1 text-[11px] font-semibold rounded-md transition-all cursor-pointer"
-							:class=" dateRange === r ? 'bg-white text-slate-800 shadow-xs' : 'text-slate-400 hover:text-slate-700' "
+							:class="dateRange === r ? 'bg-white text-slate-800 shadow-xs' : 'text-slate-400 hover:text-slate-700'"
 							@click="dateRange = r">{{ r }}</button>
 					</div>
 				</div>
@@ -168,17 +166,17 @@ const pages = computed( () =>
 		</div>
 
 		<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-			<div v-for=" ( m, i ) in metrics " :key=" m.label "
+			<div v-for="(m, i) in metrics" :key="m.label"
 				class="bg-white rounded-2xl border border-slate-100 shadow-xs p-5 flex flex-col justify-between relative overflow-hidden group hover:border-slate-200/80 transition-colors">
 				<div>
 					<div class="flex items-center justify-between mb-3.5">
 						<div
 							class="w-8.5 h-8.5 rounded-xl bg-slate-50 flex items-center justify-center border border-slate-100">
-							<component :is=" m.icon " class="w-4 h-4 text-slate-400" />
+							<component :is="m.icon" class="w-4 h-4 text-slate-400" />
 						</div>
 						<span class="flex items-center gap-0.5 text-[11px] font-bold px-2 py-0.5 rounded-full"
-							:class=" m.positive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600' ">
-							<TrendingUp v-if=" m.positive " class="w-3 h-3 shrink-0" />
+							:class="m.positive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'">
+							<TrendingUp v-if="m.positive" class="w-3 h-3 shrink-0" />
 							<TrendingDown v-else class="w-3 h-3 shrink-0" />
 							{{ m.change }}
 						</span>
@@ -188,7 +186,7 @@ const pages = computed( () =>
 				</div>
 				<div class="mt-4 pt-1.5 opacity-35 group-hover:opacity-60 transition-opacity">
 					<svg viewBox="0 0 120 28" class="w-full h-6" fill="none">
-						<path :d=" sparklines[ i ] " :stroke=" m.positive ? '#10b981' : '#f43f5e' " stroke-width="1.5"
+						<path :d="sparklines[i]" :stroke="m.positive ? '#10b981' : '#f43f5e'" stroke-width="1.5"
 							stroke-linecap="round" fill="none" />
 					</svg>
 				</div>
@@ -202,20 +200,20 @@ const pages = computed( () =>
 					<p class="text-xs text-slate-400 mt-0.5">Performance metrics over selected timeframe</p>
 				</div>
 				<div class="flex items-center bg-slate-100/80 rounded-lg p-0.5">
-					<button v-for=" v in [ 'Monthly', 'Yearly' ] as const " :key=" v "
+					<button v-for="v in ['Monthly', 'Yearly'] as const" :key="v"
 						class="px-3 py-1 text-[11px] font-semibold rounded-md transition-all cursor-pointer"
-						:class=" chartView === v ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-400 hover:text-slate-700' "
+						:class="chartView === v ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-400 hover:text-slate-700'"
 						@click="chartView = v">{{ v }}</button>
 				</div>
 			</div>
 
 			<div class="flex items-end gap-2 sm:gap-3 h-40 px-1 overflow-x-auto scrollbar-none">
-				<div v-for=" d in chartData " :key=" d.month "
+				<div v-for="d in chartData" :key="d.month"
 					class="flex-1 flex flex-col items-center gap-2 group h-full justify-end min-w-[20px]">
 					<div class="w-full relative rounded-t-md overflow-hidden transition-all duration-300"
-						:style=" { height: d.h + '%' } ">
+						:style="{ height: d.h + '%' }">
 						<div class="absolute bottom-0 w-full h-full bg-slate-100 group-hover:bg-emerald-100 transition-colors"
-							:class=" [ d.month === 'AUG' ? 'bg-emerald-600' : 'bg-slate-200/70' ] " />
+							:class="[d.month === 'AUG' ? 'bg-emerald-600' : 'bg-slate-200/70']" />
 					</div>
 					<span class="text-[9px] font-bold text-slate-400 tracking-wider">{{ d.month }}</span>
 				</div>
@@ -259,7 +257,7 @@ const pages = computed( () =>
 						</tr>
 					</thead>
 					<tbody class="divide-y divide-slate-100/80">
-						<tr v-for=" tx in transactions " :key=" tx.id "
+						<tr v-for="tx in transactions" :key="tx.id"
 							class="hover:bg-slate-50/40 transition-colors group">
 							<td class="pl-6 pr-4 py-3.5">
 								<span class="text-xs sm:text-sm font-bold text-slate-800">{{ tx.id }}</span>
@@ -271,9 +269,9 @@ const pages = computed( () =>
 							<td class="px-4 py-3.5">
 								<div class="flex items-center gap-2.5">
 									<div class="w-7 h-7 rounded-full flex items-center justify-center text-white text-[10px] font-bold shrink-0 overflow-hidden"
-										:style=" { background: tx.customer.color } ">
-										<img loading="lazy" v-if=" tx.customer.avatar " :src=" tx.customer.avatar "
-											class="w-full h-full object-cover" :alt=" tx.customer.name " />
+										:style="{ background: tx.customer.color }">
+										<img loading="lazy" v-if="tx.customer.avatar" :src="tx.customer.avatar"
+											class="w-full h-full object-cover" :alt="tx.customer.name" />
 										<span v-else>{{ tx.customer.initials }}</span>
 									</div>
 									<span class="text-xs sm:text-sm font-semibold text-slate-700 whitespace-nowrap">{{
@@ -290,8 +288,8 @@ const pages = computed( () =>
 							</td>
 							<td class="px-4 py-3.5">
 								<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold"
-									:class=" statusConfig[ tx.status ].classes ">
-									{{ statusConfig[ tx.status ].label }}
+									:class="statusConfig[tx.status].classes">
+									{{ statusConfig[tx.status].label }}
 								</span>
 							</td>
 							<td class="px-4 py-3.5">
@@ -315,20 +313,22 @@ const pages = computed( () =>
 				<div class="flex items-center gap-1 order-1 sm:order-2">
 					<button
 						class="w-7.5 h-7.5 flex items-center justify-center rounded-lg text-slate-400 hover:bg-white hover:border-slate-200 border border-transparent disabled:opacity-25 transition-all cursor-pointer"
-						:disabled=" currentPage === 1 " @click="currentPage > 1 && currentPage--">
+						:disabled="currentPage === 1" @click="currentPage > 1 && currentPage--">
 						<ChevronLeft class="w-4 h-4" />
 					</button>
-					<template v-for=" ( p, i ) in pages " :key=" i ">
-						<button v-if=" p !== '…' "
+					<template v-for="(p, i) in pages" :key="i">
+						<button v-if="p !== '…'"
 							class="w-7.5 h-7.5 flex items-center justify-center rounded-lg text-xs font-bold transition-all cursor-pointer"
-							:class=" currentPage === p ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-400 hover:bg-white hover:border-slate-200 border border-transparent' "
+							:class="currentPage === p ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-400 hover:bg-white hover:border-slate-200 border border-transparent'"
 							@click="currentPage = p as number">{{ p }}</button>
 						<span v-else
-							class="w-7.5 h-7.5 flex items-center justify-center text-slate-300 text-xs font-bold">…</span>
+							class="w-7.5 h-7.5 flex items-center justify-center text-slate-300 text-xs font-bold">
+							<Ellipsis />
+						</span>
 					</template>
 					<button
 						class="w-7.5 h-7.5 flex items-center justify-center rounded-lg text-slate-400 hover:bg-white hover:border-slate-200 border border-transparent disabled:opacity-25 transition-all cursor-pointer"
-						:disabled=" currentPage === totalPages " @click="currentPage < totalPages && currentPage++">
+						:disabled="currentPage === totalPages" @click="currentPage < totalPages && currentPage++">
 						<ChevronRight class="w-4 h-4" />
 					</button>
 				</div>

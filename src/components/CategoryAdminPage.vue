@@ -4,8 +4,8 @@
     <!-- Header -->
     <div class="mb-6 flex flex-col-1 sm:flex-row gap-2 justify-between items-start sm:items-center">
       <h1 class="font-semibold text-xl text-base-content">All Category</h1>
-      <button aria-label="modelForm" class="btn bg-[#14A44D] text-white btn-sm gap-2 hover:bg-[#14A44D]/90 cursor-pointer"
-        @click="ModelForm">
+      <button aria-label="modelForm"
+        class="btn bg-[#14A44D] text-white btn-sm gap-2 hover:bg-[#14A44D]/90 cursor-pointer" @click="ModelForm">
         <Plus :size="16" /> Add Category
       </button>
     </div>
@@ -96,13 +96,9 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-if="isLoading">
-            <td colspan="6">
-              <CoreSpinLoader />
-            </td>
-          </tr>
+          <SkealatonTable v-if="isLoading" :rows="5" />
           <tr v-else-if="retrievedCategory?.data.length === 0">
-            <td colspan=" 6 " class="text-center py-8 text-base-content/50">
+            <td colspan=" 8 " class="text-center py-8 text-base-content/50">
               No data available
             </td>
           </tr>
@@ -123,8 +119,7 @@
               <div class="flex items-center gap-2 mt-2">
                 <button
                   class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
-                  aria-label="Edit"
-                  title="កែប្រែ">
+                  aria-label="Edit" title="កែប្រែ">
                   <SquarePen :size="13" />
                 </button>
                 <button
@@ -194,12 +189,12 @@ import type { FormErrors } from '../types/category.ts';
 import { create } from '../services/categoryService.ts';
 import * as categoryService from '../services/categoryService.ts'
 import Swal from 'sweetalert2';
-import CoreSpinLoader from "../utils/CoreSpinLoader.vue"
 import type { SingleResponse } from '../types/auth.ts';
 import type { CategoryResponse } from '../types/category.ts';
 import StatCard from './ThreeStatCard.vue'
 import type { StatCard as StatCardType } from '../types'
 import AnimatedLoadingSkeleton from '../utils/AnimatedLoadingSkeleton.vue';
+import SkealatonTable from '../utils/SkealatonTable.vue';
 
 const isActiveForm = ref(false);
 const retrievedCategory = ref<SingleResponse<CategoryResponse[]> | null>(null);

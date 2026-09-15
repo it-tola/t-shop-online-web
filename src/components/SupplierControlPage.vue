@@ -94,11 +94,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-if="isLoading">
-            <td colspan="8">
-              <CoreSpinLoader />
-            </td>
-          </tr>
+          <SkealatonTable v-if="isLoading" :rows="5" />
           <tr v-else-if="retrievedSupplier?.data.length === 0">
             <td colspan="8" class="text-center py-8 text-base-content/50">
               No data available
@@ -181,12 +177,12 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
 import { Plus, CloudUpload, SquarePen, Trash, Info } from 'lucide-vue-next'
-import CoreSpinLoader from '../utils/CoreSpinLoader.vue'
 import type { SupplierRequest, SupplierReponse, FormErrors } from '../types/Supplier'
 import * as supplierService from '../services/supplierService'
 import type { SingleResponse } from '../types/auth'
 import Swal from 'sweetalert2'
 import AnimatedLoadingSkeleton from '../utils/AnimatedLoadingSkeleton.vue'
+import SkealatonTable from '../utils/SkealatonTable.vue'
 
 const isActiveForm = ref(false)
 const isLoading = ref(false)
