@@ -1,6 +1,6 @@
 import { api } from "./api";
-import type { CategoryRequest, CategoryResponse } from "@/types/category";
-import type { SingleResponse } from "@/types/auth";
+import type { CategoryRequest, CategoryResponse } from "../types/category";
+import type { SingleResponse } from "../types/auth";
 
 export async function getCategory (): Promise<SingleResponse<CategoryResponse[]>>
 {

@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import type { ProductReviewPage, ReviewCreateRequest } from "@/types/ProductReview";
+import type { ProductReviewPage, ReviewCreateRequest } from "../types/ProductReview";
 
 export const useProductReviewStore = defineStore("productReview", {
     state: () => {

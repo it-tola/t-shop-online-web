@@ -1,6 +1,6 @@
 import { api } from "./api";
 import type { SingleResponse } from "../types/auth";
-import type { ColourRequest, ColourResponse } from "@/types/colours";
+import type { ColourRequest, ColourResponse } from "../types/colours";
 
 // export async function createColour ( request: ColourRequest ): Promise<SingleResponse<ColourResponse>>
 // {

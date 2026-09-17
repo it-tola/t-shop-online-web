@@ -1,6 +1,6 @@
 import { api } from "./api";
-import type { SingleResponse } from "@/types/auth";
-import type { ImportProductRequest, ImportProductResponse ,PagedResponse, IuploadImageProductResponse,IuploadImageProductImageRequest} from "@/types/importProduct";
+import type { SingleResponse } from "../types/auth";
+import type { ImportProductRequest, ImportProductResponse ,PagedResponse, IuploadImageProductResponse,IuploadImageProductImageRequest} from "../types/importProduct";
 type UUID = string;
 export async function create ( importProductRequest: ImportProductRequest )
 {
