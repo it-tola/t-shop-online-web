@@ -1,5 +1,5 @@
 import { api } from "./api";
-import type { ReviewCreateRequest, ProductReviewPage } from "@/types/ProductReview";
+import type { ReviewCreateRequest, ProductReviewPage } from "../types/ProductReview";
 
 export async function createReview(productId: string, review: ReviewCreateRequest): Promise<ProductReviewPage> {
     return await api<ProductReviewPage>(`/products/${productId}/reviews`, {

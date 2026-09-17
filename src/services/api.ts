@@ -38,20 +38,32 @@ export async function api<T> (
 
     if ( res.status === 401 )
     {
-      const wasLoggedIn = auth.isLoggedIn
-      auth.logout()
-      if ( wasLoggedIn )
-      {
-        router.push( { name: "register" } )
+      let errorMessage = ""
+      try {
+        const body = await res.json()
+        errorMessage = body?.message || body?.error || ""
+      } catch {}
+
+      const isAuthEndpoint = url.includes('/auth/login') || url.includes('/auth/register') || url.includes('/auth/verify') || url.includes('/auth/send-otp')
+
+      if (!isAuthEndpoint) {
+        const wasLoggedIn = auth.isLoggedIn
+        auth.logout()
+        if ( wasLoggedIn )
+        {
+          router.push( { name: "register" } )
+        }
+        throw new Error( errorMessage || "Session expired. Please log in again." )
+      } else {
+        throw new Error( errorMessage || "Invalid username or password." )
       }
-      throw new Error( "Session expired." )
     }
 
     let errorMessage = `API error ${ res.status } on ${ url }`
     try
     {
       const body = await res.json()
-      errorMessage = body?.message ?? errorMessage
+      errorMessage = body?.message || body?.error || errorMessage
     } catch
     {
       console.log( "error parsing error body" );

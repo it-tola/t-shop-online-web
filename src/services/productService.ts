@@ -1,6 +1,6 @@
 import { api } from "./api";
 import type { SingleResponse, MultipleResponse } from "../types/auth";
-import type { ProductRequest, ProductResponse, PageResponse } from "@/types/Product";
+import type { ProductRequest, ProductResponse, PageResponse } from "../types/Product";
 import type { ProductFilterResponse } from "../types/ProductFilter";
 import { encryptData } from "../utils/decryptData";
 

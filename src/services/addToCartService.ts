@@ -1,7 +1,7 @@
 import { api } from "./api";
 import type { SingleResponse } from "../types/auth";
 import type { AddToCartResponse, AddToCartRequest } from "../types/addToCart";
-import type { CreateOrderRequest, OrderResponse } from "@/types/orderProduct";
+import type { CreateOrderRequest, OrderResponse } from "../types/orderProduct";
 import type { promises } from "dns";
 
 export async function retrievedData ( userId: string ): Promise<SingleResponse<AddToCartResponse[]>>
