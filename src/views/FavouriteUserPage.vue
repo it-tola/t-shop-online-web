@@ -157,7 +157,7 @@ function goToProductDetail(product: AddFavouriteResponse) {
 
 						<div class="mt-1">
 							<button v-if="!p.isActive" @click.stop="addToCart(p.id)"
-								class="w-full flex items-center justify-center gap-1 bg-[#2cbe24] text-white text-[10px] font-semibold uppercase px-1 py-1 rounded hover:bg-emerald-700 transition-colors">
+								class="w-full flex items-center justify-center gap-1 bg-color text-white text-[10px] font-semibold uppercase px-1 py-1 rounded hover:bg-emerald-700 transition-colors">
 								<template v-if="addedToCart.has(p.id)">
 									<Check :size="12" /> Added
 								</template>

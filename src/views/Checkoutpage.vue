@@ -494,7 +494,7 @@ onBeforeUnmount( () =>
 									@click="selectedWallet = option.id"
 									class="flex w-full items-center justify-between rounded-full border-2 px-4 py-3 transition"
 									:class=" selectedWallet === option.id
-										? 'border-[#49ad35] bg-[#49ad35]'
+										? 'border-[#49ad35] bg-color'
 										: 'border-[#49ad35]/60 bg-white hover:border-[#49ad35]'
 										">
 									<div class="flex items-center gap-3">

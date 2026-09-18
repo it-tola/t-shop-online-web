@@ -34,15 +34,27 @@
 						<input v-model="loginForm.password" :type="showLoginPassword ? 'text' : 'password'"
 							placeholder="Password"
 							class="bg-transparent outline-none border-none font-medium text-base text-[#333] w-full placeholder:text-[#aaa] placeholder:font-normal" />
-						<button type="button" @click="showLoginPassword = !showLoginPassword" aria-label="toggle password visibility"
+						<button type="button" @click="showLoginPassword = !showLoginPassword"
+							aria-label="toggle password visibility"
 							class="shrink-0 text-[#999] hover:text-[#22c55e] transition-colors">
 							<component :is="showLoginPassword ? EyeOff : Eye" :size="20" />
 						</button>
 					</div>
 
-					<button type="button" @click="handleLogin()" aria-label="login"
-						class="w-[150px] h-[45px] max-[870px]:h-[40px] my-2.5 bg-[#22c55e] text-white uppercase font-semibold text-sm rounded-full transition-all duration-500 hover:bg-[#16a34a] hover:-translate-y-0.5 hover:shadow-[0_5px_15px_rgba(34,197,94,0.4)] shrink-0">
-						Login
+					<button type="button" @click="handleLogin" :disabled="isLoggingIn" aria-label="login"
+						class="w-[150px] h-[45px] max-[870px]:h-[40px] my-2.5 bg-color text-white uppercase font-semibold text-sm rounded-full transition-all duration-500 hover:bg-[#16a34a] hover:-translate-y-0.5 hover:shadow-[0_5px_15px_rgba(34,197,94,0.4)] shrink-0 disabled:opacity-70 disabled:cursor-not-allowed">
+						<span v-if="!isLoggingIn">
+							Login
+						</span>
+
+						<span v-else class="flex items-center justify-center">
+							Logging in
+							<span class="ml-1 inline-flex">
+								<span class="animate-bounce [animation-delay:-0.3s]">.</span>
+								<span class="animate-bounce [animation-delay:-0.15s]">.</span>
+								<span class="animate-bounce">.</span>
+							</span>
+						</span>
 					</button>
 
 					<p class="py-1 text-sm text-[#666]">Or sign in with social platforms</p>
@@ -100,14 +112,15 @@
 						<input :type="showRegisterPassword ? 'text' : 'password'" v-model="registerForm.password"
 							placeholder="Password"
 							class="bg-transparent outline-none border-none font-medium text-sm text-[#333] w-full placeholder:text-[#aaa] placeholder:font-normal" />
-						<button type="button" @click="showRegisterPassword = !showRegisterPassword" aria-label="toggle password visibility"
+						<button type="button" @click="showRegisterPassword = !showRegisterPassword"
+							aria-label="toggle password visibility"
 							class="shrink-0 text-[#999] hover:text-[#22c55e] transition-colors">
 							<component :is="showRegisterPassword ? EyeOff : Eye" :size="18" />
 						</button>
 					</div>
 
 					<button type="button" @click="handleRegister()" aria-label="submit registration"
-						class="w-[140px] h-[40px] my-2 bg-[#22c55e] text-white uppercase font-semibold text-xs rounded-full transition-all duration-500 hover:bg-[#16a34a] hover:-translate-y-0.5 hover:shadow-[0_5px_15px_rgba(34,197,94,0.4)] shrink-0 z-10">
+						class="w-[140px] h-[40px] my-2 bg-color text-white uppercase font-semibold text-xs rounded-full transition-all duration-500 hover:bg-[#16a34a] hover:-translate-y-0.5 hover:shadow-[0_5px_15px_rgba(34,197,94,0.4)] shrink-0 z-10">
 						Submit
 					</button>
 
@@ -172,6 +185,7 @@ const isSignUp = ref<boolean>(false)
 const errorMessage = ref<string | null>(null)
 const showLoginPassword = ref<boolean>(false)
 const showRegisterPassword = ref<boolean>(false)
+const isLoggingIn = ref(false)
 
 const registerForm = ref<RegisterRequest>({
 	firstName: "",
@@ -212,19 +226,51 @@ const loginForm = ref<LoginRequest>({
 
 const router = useRouter()
 const handleLogin = async () => {
-  try {
-    const data = await login(loginForm.value)
-    toast().fire({ icon: "success", title: `Welcome back, ${data.firstName}` }); 
+	if (isLoggingIn.value) return
 
-    if (data.role === "ROLE_USER") 
-      router.push("/")
-    else
-      router.push("/dashboard")
+	isLoggingIn.value = true
 
-  } catch (error: any) {
-    toast().fire({ icon: "error", title: error.message });
-    errorMessage.value = error.message
-    useAuthStore().logout()
-  }
+	try {
+		const data = await login(loginForm.value)
+
+		toast().fire({
+			icon: "success",
+			title: `Welcome back, ${data.firstName}`
+		})
+
+		if (data.role === "ROLE_USER") {
+			router.push("/")
+		} else {
+			router.push("/dashboard")
+		}
+
+	} catch (error: any) {
+		toast().fire({
+			icon: "error",
+			title: error.message
+		})
+
+		errorMessage.value = error.message
+		useAuthStore().logout()
+
+	} finally {
+		isLoggingIn.value = false
+	}
 }
+// const handleLogin = async () => {
+//   try {
+//     const data = await login(loginForm.value)
+//     toast().fire({ icon: "success", title: `Welcome back, ${data.firstName}` }); 
+
+//     if (data.role === "ROLE_USER") 
+//       router.push("/")
+//     else
+//       router.push("/dashboard")
+
+//   } catch (error: any) {
+//     toast().fire({ icon: "error", title: error.message });
+//     errorMessage.value = error.message
+//     useAuthStore().logout()
+//   }
+// }
 </script>

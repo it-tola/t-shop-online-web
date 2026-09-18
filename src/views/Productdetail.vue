@@ -752,7 +752,7 @@ const emit = defineEmits(['submit'])
 						<div class="mt-2">
 							<button v-if="p.isActive && p.availableStock > 0" type="button"
 								@click.stop=" addToCart(p.id)"
-								class="w-full flex items-center justify-center gap-1 bg-[#2cbe24] text-white text-[10px] font-semibold uppercase px-2 py-1.5 rounded hover:bg-emerald-700 transition-colors"
+								class="w-full flex items-center justify-center gap-1 bg-color text-white text-[10px] font-semibold uppercase px-2 py-1.5 rounded hover:bg-emerald-700 transition-colors"
 								:disabled="addedToCart.has(p.id)">
 								<Check v-if="addedToCart.has(p.id)" :size="12" />
 								<ShoppingCart v-else :size="12" />

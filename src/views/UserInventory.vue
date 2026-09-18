@@ -331,7 +331,7 @@ function goToProductDetail(id: string) {
 						<div class="mt-2">
 							<button v-if="p.isActive && p.availableStock > 0" type="button"
 								@click.stop="addToCart(p.id)"
-								class="w-full flex items-center justify-center gap-1 bg-[#2cbe24] text-white text-[10px] font-semibold uppercase px-2 py-1.5 rounded hover:bg-emerald-700 transition-colors disabled:opacity-60"
+								class="w-full flex items-center justify-center gap-1 bg-color text-white text-[10px] font-semibold uppercase px-2 py-1.5 rounded hover:bg-emerald-700 transition-colors disabled:opacity-60"
 								:disabled="addedToCart.has(p.id)">
 								<template v-if="addedToCart.has(p.id)">
 									<Check :size="12" /> Added
