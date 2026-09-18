@@ -24,7 +24,7 @@
 				</thead>
 				<tbody>
 					<SkealatonMore v-if="isLoading" :rows="5" :columns="orderColumns" />
-					<tr v-else-if="retrievedCategory?.data.length === 0">
+					<tr v-else-if="retrievedCategory?.data.length == 0">
 						<td colspan=" 6 " class="text-center py-8 text-base-content/50">
 							No data available
 						</td>

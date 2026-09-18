@@ -109,7 +109,7 @@ const navigateToSearch = (search: string) => {
 
 <template>
 	<div class="h-screen w-full bg-slate-50/50 flex flex-col font-sans subpixel-antialiased overflow-hidden">
-		<div class="fixed top-0 left-0 right-0 z-50 bg-[#32b624] px-4 py-3.5 md:px-8 shadow-md shadow-emerald-900/5">
+		<div class="fixed top-0 left-0 right-0 z-50 bg-color px-4 py-3.5 md:px-8 shadow-md shadow-emerald-900/5">
 			<!-- Normal header: inventory/orders/prices/ai/profile/me pages -->
 			<div v-if="showMainHeader" class="max-w-7xl mx-auto flex items-center gap-4">
 				<div

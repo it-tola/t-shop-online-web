@@ -94,7 +94,7 @@ const handleLogout = async () =>
 	await Swal.fire( {
 		title: "តើអ្នកពិតជាចង់ចាកចេញពីកម្មវិធីនេះមែនទេ?",
 		icon: "question",
-		confirmButtonColor: '#0f766e',
+		confirmButtonColor: '#14A44D',
 		cancelButtonColor: '#ef4444',
 		confirmButtonText: "Logout",
 		cancelButtonText: "Cancel",

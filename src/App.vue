@@ -5,7 +5,7 @@ import * as AddToCartService from "./services/addToCartService.js"
 import { useRouter, useRoute } from 'vue-router'
 import Logo from "../src/assets/LogoStore.png"
 import SplashScreen from './utils/SplashScreen.vue'
-import { Menu, X, ChartColumnIncreasing, ListCheck, Logs, Tag, LayoutGrid, Package, DollarSign, TrendingUp, Bell, Settings, User, Users, Search, ScanBarcode, RefreshCw, BadgePercent, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
+import { Menu, X, ChartColumnIncreasing, Logs, Tag, LayoutGrid, Package, DollarSign, TrendingUp, Bell, Settings, User, Users, Search, ScanBarcode, RefreshCw, BadgePercent, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
 import UserDropdown from "./composables/UserDropDown.vue"
 import type { UserStatus } from "@/types/UserDropDown.ts"
 import { useAuthStore } from "./stores/auth.store.ts"
@@ -14,8 +14,8 @@ import { Toast } from "@capacitor/toast"
 import type { Product, ProductFilterResponse } from './types/ProductFilter.ts'
 import type { NavItem } from './types/types.ts'
 import { useProductStore } from './stores/product.store.ts'
+import NavSkeleton from './utils/NavSkeleton.vue'
 
-const isDesktopCollapsed = ref(true) // collapsed (icon-only) by default on md+ (iPad and desktop)
 function toggleDesktopCollapse() {
   isDesktopCollapsed.value = !isDesktopCollapsed.value
 }
@@ -28,15 +28,26 @@ const productStore = useProductStore()
 const openMenu = ref(null)
 const addToCartResponse = ref<AddToCartResponse[]>([]);
 const count = ref(0)
+const navReady = ref(false)
 const loading = ref(true)
 const searchQuery = ref('')
 const adminSearchModal = ref<HTMLDialogElement | null>(null)
 let debounceTimer: ReturnType<typeof setTimeout>
-
+const mql = window.matchMedia('(min-width: 768px)')
+const isMdUp = ref(mql.matches)
+const onMqChange = (e: MediaQueryListEvent) => { isMdUp.value = e.matches }
 const openAdminSearch = () => {
   adminSearchModal.value?.showModal()
 }
 
+onMounted(() => {
+  setTimeout(() => { navReady.value = true }, 500)
+})
+const isNavLoading = computed(() => !authSession.user || !navReady.value)
+onMounted(() => mql.addEventListener('change', onMqChange))
+onUnmounted(() => mql.removeEventListener('change', onMqChange))
+const isDesktopCollapsed = ref(false)
+const isCollapsed = computed(() => isMdUp.value && isDesktopCollapsed.value)
 const closeAdminSearch = () => {
   adminSearchModal.value?.close()
 }
@@ -246,7 +257,7 @@ function handleStatusChange(newStatus: string) {
       class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 md:hidden transition-opacity duration-300"></div>
 
     <aside
-      class="fixed inset-y-0 left-0 z-50 bg-[#14A44D] text-success-content flex flex-col shrink-0 transition-all duration-300 md:static"
+      class="fixed inset-y-0 left-0 z-50 bg-color text-success-content flex flex-col shrink-0 transition-all duration-300 md:static"
       :class="[
         isSidebarOpen ? 'translate-x-0 w-64' : '-translate-x-full md:translate-x-0',
         isDesktopCollapsed ? 'md:w-20' : 'md:w-64'
@@ -255,7 +266,8 @@ function handleStatusChange(newStatus: string) {
         <router-link to="/dashboard" @click="isSidebarOpen = false"
           class="flex items-center gap-3 border-white/10 hover:cursor-pointer transition-all"
           :title="'TLK Beauty Store'">
-          <div class="w-11 h-11 shrink-0 rounded-full overflow-hidden object-cover border-2 border-white/20 shadow-sm flex items-center justify-center bg-white">
+          <div
+            class="w-11 h-11 shrink-0 rounded-full overflow-hidden object-cover border-2 border-white/20 shadow-sm flex items-center justify-center bg-white">
             <img loading="lazy" :src="Logo" alt="Logo Store" class="w-full h-full object-cover">
           </div>
           <div v-if="!isDesktopCollapsed" class="overflow-hidden transition-all duration-300">
@@ -282,77 +294,79 @@ function handleStatusChange(newStatus: string) {
 
       <!-- Expand toggle button on desktop/iPad (when collapsed) -->
       <div v-if="isDesktopCollapsed" class="hidden md:flex justify-center pb-2 border-b border-white/10">
-        <button @click="toggleDesktopCollapse" aria-label="expand-sidebar"
-          title="Expand sidebar"
+        <button @click="toggleDesktopCollapse" aria-label="expand-sidebar" title="Expand sidebar"
           class="p-2 text-neutral-100 hover:text-white hover:bg-[#0f8a3f] rounded-xl transition-colors cursor-pointer">
           <ChevronsRight class="w-5 h-5" />
         </button>
       </div>
 
       <nav class="flex-1 py-4 px-2 space-y-1.5 overflow-y-auto no-scrollbar">
-        <template v-for="item in filteredNavItems" :key="item.label">
-          <!-- Single navigation item -->
-          <router-link v-if="!item.children" :to="item.route ?? '#'" @click="isSidebarOpen = false"
-            :title="item.label"
-            class="flex items-center gap-3 py-2.5 rounded-xl text-sm font-medium transition-all group relative"
-            :class="[
-              isDesktopCollapsed ? 'justify-center px-0' : 'px-3',
-              route.path === item.route
-                ? 'bg-white text-[#14A44D] shadow-sm font-semibold'
-                : 'text-neutral-50 hover:bg-[#0f8a3f] hover:text-white'
-            ]">
-            <component :is="item.icon" class="w-5 h-5 shrink-0" />
-
-            <span v-if="!isDesktopCollapsed" class="truncate">
-              {{ item.label }}
-            </span>
-
-            <!-- Tooltip on collapsed desktop hover -->
-            <div v-if="isDesktopCollapsed"
-              class="hidden md:group-hover:block absolute left-full ml-3 px-3 py-1.5 bg-slate-800 text-white text-xs font-medium rounded-lg whitespace-nowrap shadow-lg z-50 pointer-events-none">
-              {{ item.label }}
-            </div>
-          </router-link>
-
-          <!-- Parent menu with dropdown children -->
-          <div v-else class="relative group">
-            <button @click="isDesktopCollapsed ? toggleDesktopCollapse() : toggleMenu(item.label)" aria-label="toggleMenu"
+        <NavSkeleton v-if="isNavLoading" :collapsed="isCollapsed" :count="9" />
+        <div v-else class="space-y-1.5">
+          <template v-for="item in filteredNavItems" :key="item.label">
+            <router-link v-if="!item.children" :to="item.route ?? '#'" @click="isSidebarOpen = false"
               :title="item.label"
-              class="w-full flex items-center gap-3 py-2.5 rounded-xl text-sm font-medium text-neutral-50 hover:bg-[#0f8a3f] hover:text-white transition-all cursor-pointer"
-              :class="isDesktopCollapsed ? 'justify-center px-0' : 'justify-between px-3'">
-              <span class="flex items-center gap-3">
-                <component :is="item.icon" class="w-5 h-5 shrink-0 text-neutral-50" />
-                <span v-if="!isDesktopCollapsed" class="truncate">{{ item.label }}</span>
+              class="flex items-center gap-3 py-2.5 rounded-xl text-sm font-medium transition-all group relative"
+              :class="[
+                isDesktopCollapsed ? 'justify-center px-0' : 'px-3',
+                route.path === item.route
+                  ? 'bg-white text-[#14A44D] shadow-sm font-semibold'
+                  : 'text-neutral-50 hover:bg-[#0f8a3f] hover:text-white'
+              ]">
+              <component :is="item.icon" class="w-5 h-5 shrink-0" />
+
+              <span v-if="!isDesktopCollapsed" class="truncate">
+                {{ item.label }}
               </span>
-              <svg v-if="!isDesktopCollapsed" class="w-4 h-4 transition-transform duration-200 shrink-0"
-                :class="openMenu === item.label ? 'rotate-90' : ''"
-                fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-              </svg>
 
               <!-- Tooltip on collapsed desktop hover -->
               <div v-if="isDesktopCollapsed"
                 class="hidden md:group-hover:block absolute left-full ml-3 px-3 py-1.5 bg-slate-800 text-white text-xs font-medium rounded-lg whitespace-nowrap shadow-lg z-50 pointer-events-none">
                 {{ item.label }}
               </div>
-            </button>
+            </router-link>
 
-            <!-- Expanded sub-menu -->
-            <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1"
-              enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-150"
-              leave-from-class="opacity-100" leave-to-class="opacity-0">
-              <div v-if="openMenu === item.label && !isDesktopCollapsed" class="ml-6 mt-1 space-y-1 border-l border-white/20 pl-3">
-                <router-link v-for="child in item.children" :key="child.route" :to="child.route ?? '/'"
-                  @click="isSidebarOpen = false" class="block px-3 py-2 rounded-lg text-xs transition truncate"
-                  :class="route.path === child.route
-                    ? 'bg-white text-[#14A44D] font-bold'
-                    : 'text-neutral-100 hover:bg-[#0f8a3f] hover:text-white'">
-                  {{ child.label }}
-                </router-link>
-              </div>
-            </Transition>
-          </div>
-        </template>
+            <!-- Parent menu with dropdown children -->
+            <div v-else class="relative group">
+              <button @click="isDesktopCollapsed ? toggleDesktopCollapse() : toggleMenu(item.label)"
+                aria-label="toggleMenu" :title="item.label"
+                class="w-full flex items-center gap-3 py-2.5 rounded-xl text-sm font-medium text-neutral-50 hover:bg-color hover:text-white transition-all cursor-pointer"
+                :class="isDesktopCollapsed ? 'justify-center px-0' : 'justify-between px-3'">
+                <span class="flex items-center gap-3">
+                  <component :is="item.icon" class="w-5 h-5 shrink-0 text-neutral-50" />
+                  <span v-if="!isDesktopCollapsed" class="truncate">{{ item.label }}</span>
+                </span>
+                <svg v-if="!isDesktopCollapsed" class="w-4 h-4 transition-transform duration-200 shrink-0"
+                  :class="openMenu === item.label ? 'rotate-90' : ''" fill="none" stroke="currentColor"
+                  viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+
+                <!-- Tooltip on collapsed desktop hover -->
+                <div v-if="isDesktopCollapsed"
+                  class="hidden md:group-hover:block absolute left-full ml-3 px-3 py-1.5 bg-slate-800 text-white text-xs font-medium rounded-lg whitespace-nowrap shadow-lg z-50 pointer-events-none">
+                  {{ item.label }}
+                </div>
+              </button>
+
+              <!-- Expanded sub-menu -->
+              <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1"
+                enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-150"
+                leave-from-class="opacity-100" leave-to-class="opacity-0">
+                <div v-if="openMenu === item.label && !isDesktopCollapsed"
+                  class="ml-6 mt-1 space-y-1 border-l border-white/20 pl-3">
+                  <router-link v-for="child in item.children" :key="child.route" :to="child.route ?? '/'"
+                    @click="isSidebarOpen = false" class="block px-3 py-2 rounded-lg text-xs transition truncate"
+                    :class="route.path === child.route
+                      ? 'bg-white text-[#14A44D] font-bold'
+                      : 'text-neutral-100 hover:bg-color hover:text-white'">
+                    {{ child.label }}
+                  </router-link>
+                </div>
+              </Transition>
+            </div>
+          </template>
+        </div>
       </nav>
     </aside>
 

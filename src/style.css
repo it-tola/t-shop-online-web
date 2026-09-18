@@ -81,6 +81,10 @@ body {
   border-radius: 999px;
 }
 
+.bg-color{
+  background-color: #14A44D;
+}
+
 @layer utilities {
 
   /* Hide scrollbar for Chrome, Safari and Opera */
