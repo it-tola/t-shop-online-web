@@ -4,7 +4,7 @@
 		<!-- Header -->
 		<div class="mb-6 flex flex-col-1 sm:flex-row gap-2 justify-between items-start sm:items-center">
 			<h1 class="font-semibold text-xl text-base-content">All Brands</h1>
-			<button class="btn bg-[#14A44D] hover:bg-[#14A44D]/80 transition-colors btn-sm gap-2 text-white"
+			<button class="btn bg-color hover:bg-[#14A44D]/80 transition-colors btn-sm gap-2 text-white"
 				aria-label="addBrand" @click="ModelForm">
 				<Plus :size="16" /> Add Brand
 			</button>
@@ -30,7 +30,7 @@
 						<div class="form-control">
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Brand name <span
 										class="text-error">*</span></span></label>
-							<input v-model="form.name" type="text" placeholder="e.g. John Smith"
+							<input aria-label="Brand Name" v-model="form.name" type="text" placeholder="e.g. John Smith"
 								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
 								:class="{ 'input-error': errors.name }" />
 							<label v-if="errors.name" class="label pt-1">

@@ -268,7 +268,7 @@ function handleStatusChange(newStatus: string) {
           :title="'TLK Beauty Store'">
           <div
             class="w-11 h-11 shrink-0 rounded-full overflow-hidden object-cover border-2 border-white/20 shadow-sm flex items-center justify-center bg-white">
-            <img loading="lazy" :src="Logo" alt="Logo Store" class="w-full h-full object-cover">
+            <img fetchpriority="high" :src="Logo" alt="Logo Store" class="w-full h-full object-cover">
           </div>
           <div v-if="!isDesktopCollapsed" class="overflow-hidden transition-all duration-300">
             <h3 class="text-md truncate font-bold leading-tight animated-heading">
@@ -279,7 +279,7 @@ function handleStatusChange(newStatus: string) {
         </router-link>
 
         <!-- Close button on mobile drawer -->
-        <button @click="isSidebarOpen = false" aria-label="sidebar"
+        <button @click="isSidebarOpen = false" aria-label="sidebar" aira-label="mobile"
           class="md:hidden p-1.5 text-neutral-50 hover:text-white rounded-lg hover:bg-black/10 focus:outline-none transition-colors">
           <X class="w-5 h-5" />
         </button>
@@ -380,10 +380,10 @@ function handleStatusChange(newStatus: string) {
         <div class="flex-1 hidden md:block">
           <form @submit.prevent="handleSearchSubmit" class="relative w-72 max-w-full">
             <Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input v-model="searchQuery" type="search" enterkeyhint="search" placeholder="ស្វែងរកផលិតផល..."
+            <input aria-label="search" v-model="searchQuery" type="search" enterkeyhint="search" placeholder="ស្វែងរកផលិតផល..." id="site-search"
               @input="onSearchInput"
               class="w-full pl-10 pr-10 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent" />
-            <button type="submit" aria-label="Search" aria-describedby="search-button"
+            <button type="submit" aria-label="Submit search" aria-describedby="search-button"
               class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-teal-600 transition-colors">
               <Search class="w-4 h-4" />
             </button>
@@ -425,7 +425,11 @@ function handleStatusChange(newStatus: string) {
         </div>
 
         <div :style="{ transform: `translateY(${pullDistance}px)` }" class="transition-transform">
-          <router-view :key="refreshKey"></router-view>
+          <router-view v-slot="{ Component, route }">
+            <keep-alive :include="['UserInventory']">
+              <component :is="Component" :key="refreshKey" />
+            </keep-alive>
+          </router-view>
         </div>
       </main>
     </div>
@@ -435,7 +439,7 @@ function handleStatusChange(newStatus: string) {
       <form @submit.prevent="handleSearchSubmit">
         <div class="relative w-full">
           <Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input v-model="searchQuery" type="search" enterkeyhint="search" placeholder="ស្វែងរកផលិតផល..."
+          <input aria-label="search" v-model="searchQuery" type="search" enterkeyhint="search" placeholder="ស្វែងរកផលិតផល..."
             class="w-full pl-10 pr-16 py-2 text-sm rounded-lg focus:outline-none border-b border-gray-500 text-slate-800 bg-transparent"
             @input="onSearchInput" />
           <button type="submit" aria-label="Search" aria-describedby="search-button"

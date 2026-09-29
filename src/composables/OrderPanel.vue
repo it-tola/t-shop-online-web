@@ -34,14 +34,14 @@ const money = (value: number) => {
         <div class="flex items-center justify-between">
             <div role="tablist" class="tabs-boxed tabs bg-cream-100 p-1">
 
-                <button role="tab" type="button" class="tab font-body text-xs font-semibold normal-case" :class="activeTab === 'order'
+                <button aria-label="Order" role="tab" type="button" class="tab font-body text-xs font-semibold normal-case" :class="activeTab === 'order'
                     ? 'tab-active bg-basil-500 text-cream-50'
                     : 'text-charcoal-500'
                     " @click="activeTab = 'order'">
                     Order
                 </button>
 
-                <button role="tab" type="button" class="tab font-body text-xs font-semibold normal-case" :class="activeTab === 'table'
+                <button aria-label="Table" role="tab" type="button" class="tab font-body text-xs font-semibold normal-case" :class="activeTab === 'table'
                     ? 'tab-active bg-basil-500 text-cream-50'
                     : 'text-charcoal-500'
                     " @click="activeTab = 'table'">
@@ -75,7 +75,7 @@ const money = (value: number) => {
                     </span>
 
                     <!-- Remove Button -->
-                    <button type="button"
+                    <button type="button" aria-label="Remove item"
                         class="rounded-lg p-1 text-gray-400 hover:bg-ember-500/10 hover:text-ember-600 transition-colors"
                         title="Remove item" @click="emit('remove', line.id)">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
@@ -140,13 +140,13 @@ const money = (value: number) => {
 
         <div class="mt-5 grid grid-cols-2 gap-3">
 
-            <button type="button"
+            <button type="button" aria-label="Print"
                 class="btn rounded-xl border border-charcoal-900/15 bg-white font-body text-sm font-semibold normal-case text-charcoal-900 hover:bg-cream-100"
                 @click="emit('print')">
                 Print
             </button>
 
-            <button type="button"
+            <button type="button" aria-label="Charge"
                 class="btn rounded-xl border-none bg-basil-500 font-body text-sm font-semibold normal-case text-cream-50 hover:bg-basil-600"
                 :disabled="lines.length === 0" @click="emit('charge')">
                 Charge {{ money(totals.total) }}

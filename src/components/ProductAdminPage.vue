@@ -306,7 +306,7 @@ const productColumns: SkeletonColumn[] = [
 						<div class="form-control">
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Product name <span
 										class="text-error">*</span></span></label>
-							<input v-model="form.name" type="text" placeholder="e.g. Air Max 90"
+							<input aria-label="Product Name" v-model="form.name" type="text" placeholder="e.g. Air Max 90"
 								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
 								:class="{ 'input-error': errors.name }" />
 							<label v-if="errors.name" class="label pt-1">
@@ -349,7 +349,7 @@ const productColumns: SkeletonColumn[] = [
 						<div class="form-control">
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Description <span
 										class="text-error">*</span></span></label>
-							<input v-model="form.description" type="text" placeholder="Short description"
+							<input aria-label="Product Description" v-model="form.description" type="text" placeholder="Short description"
 								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
 								:class="{ 'input-error': errors.description }" />
 							<label v-if="errors.description" class="label pt-1">
@@ -360,7 +360,7 @@ const productColumns: SkeletonColumn[] = [
 						<div class="form-control">
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Thumbnail <span
 										class="text-error">*</span></span></label>
-							<input type="file" accept="image/*" @change="handleImageChange"
+							<input aria-label="Product Thumbnail" type="file" accept="image/*" @change="handleImageChange"
 								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
 								:class="{ 'input-error': errors.image }" />
 							<label v-if="errors.image" class="label pt-1">
@@ -377,7 +377,7 @@ const productColumns: SkeletonColumn[] = [
 							<label v-for="colour in colourResponse" :key="colour.id"
 								class="flex items-center gap-2 px-3 py-1.5 border rounded-full cursor-pointer transition"
 								:class="form.colourIds.includes(colour.id) ? 'border-success bg-success/10' : 'border-base-300'">
-								<input type="checkbox" class="checkbox checkbox-xs" :value="colour.id"
+								<input aria-label="Select Colour" type="checkbox" class="checkbox checkbox-xs" :value="colour.id"
 									v-model="form.colourIds" />
 								<span class="w-3 h-3 rounded-full border"
 									:style="{ backgroundColor: colour.name }"></span>
@@ -391,11 +391,12 @@ const productColumns: SkeletonColumn[] = [
 
 					<!-- Actions -->
 					<div class="flex justify-end gap-2 mt-8 pt-4 border-t border-base-200">
-						<button type="button" class="btn btn-ghost btn-sm text-base-content/60" @click="resetForm">
+						<button aria-label="cancel" type="button" class="btn btn-ghost btn-sm text-base-content/60"
+							@click="resetForm">
 							Cancel
 						</button>
-						<button type="submit"
-							class="btn bg-[#14A44D] text-white btn-sm gap-2 hover:bg-[#14A44D]/90 cursor-pointer">
+						<button aria-label="save" type="submit"
+							class="btn bg-color text-white btn-sm gap-2 hover:bg-[#14A44D]/90 cursor-pointer">
 							<CloudUpload :size="14" /> Save product
 						</button>
 					</div>
@@ -470,22 +471,22 @@ const productColumns: SkeletonColumn[] = [
 							<td class="text-sm">{{ item.updatedAt || "NA" }}</td>
 							<td>
 								<div class="flex items-center gap-2 mt-2">
-									<button
+									<button aria-label="set sale price"
 										class="bg-green-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-green-600 transition-colors flex items-center justify-center cursor-pointer"
 										title="set sale price">
 										<BadgeDollarSign :size="13" />
 									</button>
-									<button
+									<button aria-label="edit"
 										class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
 										title="កែប្រែ">
 										<SquarePen :size="13" />
 									</button>
-									<button
+									<button aria-label="delete"
 										class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
 										title="លុប">
 										<Trash :size="13" />
 									</button>
-									<input type="checkbox" :checked="!item.isActive"
+									<input aria-label="Toggle Active" type="checkbox" :checked="!item.isActive"
 										@change="toggleActive(item.id, $event)" class="toggle toggle-primary" />
 								</div>
 							</td>
@@ -529,22 +530,23 @@ const productColumns: SkeletonColumn[] = [
 						</div>
 
 						<div class="flex items-center gap-2 mt-2">
-							<button
+							<button aria-label="set sale price"
 								class="bg-green-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-green-600 transition-colors flex items-center justify-center cursor-pointer"
 								title="set sale price">
 								<BadgeDollarSign :size="13" />
 							</button>
 							<button
 								class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
+								aria-label="edit"
 								title="កែប្រែ">
 								<SquarePen :size="13" />
 							</button>
-							<button
+							<button aria-label="delete"
 								class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
 								title="លុប">
 								<Trash :size="13" />
 							</button>
-							<input type="checkbox" :checked="!product.isActive"
+							<input aria-label="Toggle Active" type="checkbox" :checked="!product.isActive"
 								@change="toggleActive(product.id, $event)" class="toggle toggle-primary" />
 						</div>
 					</div>
@@ -555,19 +557,20 @@ const productColumns: SkeletonColumn[] = [
 				<p class="text-xs text-slate-400">បង្ហាញ 4 ផលិតផល ក្នុង 10 សរុប</p>
 				<div class="flex items-center gap-1">
 					<button
+						aria-label="previous page"
 						class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center transition-colors"
 						:disabled="currentPage === 1" @click="currentPage = Math.max(1, currentPage - 1)">
 						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
 						</svg>
 					</button>
-					<button v-for="page in totalPages" :key="page" @click="currentPage = page" :class="[
+					<button aria-label="page {{ page }}" v-for="page in totalPages" :key="page" @click="currentPage = page" :class="[
 						'w-8 h-8 rounded-lg text-sm font-medium transition-colors',
 						currentPage === page
 							? 'bg-teal-600 text-white'
 							: 'text-slate-500 hover:bg-slate-100'
 					]">{{ page }}</button>
-					<button
+					<button aria-label="next page"
 						class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center transition-colors"
 						:disabled="currentPage === totalPages"
 						@click="currentPage = Math.min(totalPages, currentPage + 1)">

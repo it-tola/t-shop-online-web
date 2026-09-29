@@ -221,7 +221,7 @@ const deleteUser = ( id: number ) =>
       <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
         <Search class="w-5 h-5" />
       </span>
-      <input v-model=" searchQuery " type="text" placeholder="Search by name, username, or email..."
+      <input aria-label="Search Users" v-model=" searchQuery " type="text" placeholder="Search by name, username, or email..."
         class="input input-bordered w-full pl-10 focus:ring-2 focus:ring-primary focus:border-transparent" />
     </div>
 
@@ -270,7 +270,7 @@ const deleteUser = ( id: number ) =>
               <div class="flex items-center gap-3">
                 <div class="avatar">
                   <div class="mask mask-squircle w-11 h-11 bg-slate-100">
-                    <img loading="lazy" :src=" user.avatar " :alt=" user.name " />
+                    <img fetchpriority="high" :src=" user.avatar " :alt=" user.name " />
                   </div>
                 </div>
                 <div>
@@ -359,14 +359,14 @@ const deleteUser = ( id: number ) =>
         <!-- Username -->
         <div class="form-control">
           <label class="label"><span class="label-text font-bold text-slate-600">Username</span></label>
-          <input v-model=" formUsername " type="text" placeholder="e.g. @johndoe"
+          <input aria-label="Username" v-model=" formUsername " type="text" placeholder="e.g. @johndoe"
             class="input input-bordered w-full focus:ring-2 focus:ring-primary focus:border-transparent" required />
         </div>
 
         <!-- Email -->
         <div class="form-control">
           <label class="label"><span class="label-text font-bold text-slate-600">Email Address</span></label>
-          <input v-model=" formEmail " type="email" placeholder="e.g. john@example.com"
+          <input aria-label="Email Address" v-model=" formEmail " type="email" placeholder="e.g. john@example.com"
             class="input input-bordered w-full focus:ring-2 focus:ring-primary focus:border-transparent" required />
         </div>
 
@@ -391,10 +391,10 @@ const deleteUser = ( id: number ) =>
 
         <!-- Actions -->
         <div class="flex items-center justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
-          <button type="button" @click="isModalOpen = false" class="btn btn-ghost">
+          <button aria-label="Cancel" type="button" @click="isModalOpen = false" class="btn btn-ghost">
             Cancel
           </button>
-          <button type="submit" class="btn btn-primary shadow-lg hover:shadow-primary/20">
+          <button aria-label="Save User" type="submit" class="btn btn-primary shadow-lg hover:shadow-primary/20">
             {{ isEditMode ? 'Update Profile' : 'Create Account' }}
           </button>
         </div>

@@ -19,7 +19,7 @@ const emit = defineEmits<{
       Showing {{ showingFrom }} to {{ showingTo }} of {{ meta.totalItems }} results
     </p>
     <div class="flex gap-2">
-      <button
+      <button aria-label="Previous"
         @click="emit('prev')"
         :disabled="meta.currentPage === 1"
         :class="[
@@ -31,7 +31,7 @@ const emit = defineEmits<{
           <path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6" />
         </svg>
       </button>
-      <button
+      <button aria-label="Next"
         @click="emit('next')"
         :disabled="meta.currentPage === meta.totalPages"
         :class="[

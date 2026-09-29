@@ -140,8 +140,8 @@ const formattedPrice = new Intl.NumberFormat( 'en-US', {
     <!-- Header Frame Bar -->
     <header class="flex items-center justify-between gap-4 border-b border-ledger-line bg-base-100 px-4 py-3 shrink-0">
       <div class="flex min-w-0 items-center gap-3">
-        <img :src=" listing.thumbnail " class="h-10 w-10 shrink-0 rounded-lg object-cover ring-1 ring-ledger-line"
-          alt="" />
+        <img fetchpriority="high" :src=" listing.thumbnail " class="h-10 w-10 shrink-0 rounded-lg object-cover ring-1 ring-ledger-line"
+          alt="Product Thumbnail" />
         <div class="min-w-0">
           <p class="truncate font-display text-xs font-semibold text-ledger-ink">{{ listing.title }}</p>
           <p class="font-mono text-xs font-semibold text-stamp-teal">{{ formattedPrice }}</p>
@@ -172,7 +172,7 @@ const formattedPrice = new Intl.NumberFormat( 'en-US', {
     <!-- Pinned Typing Controller Deck Bar -->
     <form class="shrink-0 flex items-center gap-2 border-t border-ledger-line bg-base-100 px-3 py-2.5"
       @submit.prevent=" handleSendMessage ">
-      <input v-model=" draft " type="text" placeholder="Type a message..."
+      <input aria-label="Message" v-model=" draft " type="text" placeholder="Type a message..."
         class="input input-bordered h-10 flex-1 rounded-full border-ledger-line bg-ledger-paper text-sm focus:border-stamp-teal focus:outline-none text-ledger-ink" />
       <button type="submit" class="btn btn-circle btn-sm border-none bg-ledger-ink text-ledger-paper h-10 w-10"
         :disabled=" !draft.trim() || chatStore.loading " aria-label="sendMessage" aria-describedby="send-message-button">

@@ -178,7 +178,7 @@ const columns: { key: keyof DeliverySettingResponse; label: string }[] = [
 				<option value="active">Active</option>
 				<option value="inactive">Inactive</option>
 			</select>
-			<button class="btn btn-primary rouded hover:primary/30">Create Delivery Method</button>
+			<button aria-label="Create Delivery Method" class="btn bg-color rouded hover:bg-color/30 text-white">Create Delivery Method</button>
 		</div>
 
 		<!-- Table -->
@@ -188,7 +188,7 @@ const columns: { key: keyof DeliverySettingResponse; label: string }[] = [
 					<tr class="hover:bg-transparent">
 						<th v-for=" col in columns " :key=" col.key "
 							class="h-11 px-2 text-left align-middle font-medium whitespace-nowrap">
-							<button type="button" class="flex items-center gap-2 hover:text-foreground"
+							<button aria-label="Sort" type="button" class="flex items-center gap-2 hover:text-foreground"
 								@click="handleSort( col.key )">
 								{{ col.label }}
 								<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
@@ -224,17 +224,15 @@ const columns: { key: keyof DeliverySettingResponse; label: string }[] = [
 						<td class="p-2 align-middle whitespace-nowrap">{{ formatDate( row.updatedAt ) }}</td>
 						<td>
 							<div class="flex items-center gap-2 mt-2">
-								<button
-									class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
-									title="កែប្រែ">
+								<button aria-label="Edit" type="button"
+									class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer">
 									<SquarePen :size=" 13 " />
 								</button>
-								<button
-									class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
-									title="លុប">
+								<button aria-label="Delete" type="button"
+									class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer">
 									<Trash :size=" 13 " />
 								</button>
-								<input type="checkbox" :checked=" !row.isActive "
+								<input aria-label="Toggle Active" type="checkbox" :checked=" !row.isActive "
 									@change="toggleActive( row.id, $event )" class="toggle toggle-primary" />
 							</div>
 						</td>
@@ -267,12 +265,12 @@ const columns: { key: keyof DeliverySettingResponse; label: string }[] = [
 							<div class="text-gray-500">{{ item.updatedAt }}</div>
 						</div>
 						<div class="flex items-center gap-2 mt-2">
-							<button
+							<button aria-label="Edit" type="button"
 								class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
 								title="កែប្រែ">
 								<SquarePen :size=" 13 " />
 							</button>
-							<button
+							<button aria-label="Delete" type="button"
 								class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
 								title="លុប">
 								<Trash :size=" 13 " />
@@ -290,12 +288,12 @@ const columns: { key: keyof DeliverySettingResponse; label: string }[] = [
 				of {{ sortedData.length }}
 			</div>
 			<div class="flex items-center gap-2">
-				<button type="button" class="h-8 rounded-md border px-3 disabled:opacity-50"
+				<button aria-label="Previous Page" type="button" class="h-8 rounded-md border px-3 disabled:opacity-50"
 					:disabled=" currentPage === 1 " @click="goToPage( currentPage - 1 )">
 					Previous
 				</button>
 				<span>Page {{ currentPage }} of {{ totalPages }}</span>
-				<button type="button" class="h-8 rounded-md border px-3 disabled:opacity-50"
+				<button aria-label="Next Page" type="button" class="h-8 rounded-md border px-3 disabled:opacity-50"
 					:disabled=" currentPage === totalPages " @click="goToPage( currentPage + 1 )">
 					Next
 				</button>

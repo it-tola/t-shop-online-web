@@ -91,12 +91,12 @@ const pages = computed(() => {
 				<p class="text-xs sm:text-sm text-slate-400 mt-0.5">Track sales performance and fulfillment metrics</p>
 			</div>
 			<div class="flex items-center gap-2">
-				<button
+				<button aria-label="Export PDF"
 					class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-all shadow-xs cursor-pointer">
 					<Download class="w-3.5 h-3.5 text-slate-400" />
 					Export PDF
 				</button>
-				<button
+				<button aria-label="Export CSV"
 					class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 border border-emerald-700 rounded-xl hover:bg-emerald-700 transition-all shadow-xs cursor-pointer">
 					<FileText class="w-3.5 h-3.5 text-emerald-200" />
 					Export CSV
@@ -120,7 +120,7 @@ const pages = computed(() => {
 				<div class="md:col-span-4 lg:col-span-3 relative">
 					<label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">State
 						Resolution</label>
-					<button
+					<button aria-label="Select Status"
 						class="w-full flex items-center justify-between gap-2 px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100/60 transition-all text-left cursor-pointer"
 						@click="statusOpen = !statusOpen">
 						<span
@@ -136,7 +136,7 @@ const pages = computed(() => {
 						leave-to-class="opacity-0 scale-95">
 						<div v-if="statusOpen"
 							class="absolute z-20 right-0 mt-1.5 w-full bg-white border border-slate-100 rounded-xl shadow-xl overflow-hidden py-1">
-							<button v-for="s in statuses" :key="s"
+							<button v-for="s in statuses" :key="s" aria-label="Select status"
 								class="w-full text-left px-4 py-2 text-xs sm:text-sm transition-colors cursor-pointer"
 								:class="status === s ? 'text-emerald-700 font-semibold bg-emerald-50/60' : 'text-slate-700 hover:bg-slate-50'"
 								@click="status = s; statusOpen = false">
@@ -151,7 +151,7 @@ const pages = computed(() => {
 				<div class="flex items-center gap-2.5">
 					<span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Date Bound</span>
 					<div class="flex items-center bg-slate-100/80 rounded-lg p-0.5">
-						<button v-for="r in ['This Month', 'This Year'] as const" :key="r"
+						<button v-for="r in ['This Month', 'This Year'] as const" :key="r" aria-label="Select date range"
 							class="px-2.5 py-1 text-[11px] font-semibold rounded-md transition-all cursor-pointer"
 							:class="dateRange === r ? 'bg-white text-slate-800 shadow-xs' : 'text-slate-400 hover:text-slate-700'"
 							@click="dateRange = r">{{ r }}</button>
@@ -200,7 +200,7 @@ const pages = computed(() => {
 					<p class="text-xs text-slate-400 mt-0.5">Performance metrics over selected timeframe</p>
 				</div>
 				<div class="flex items-center bg-slate-100/80 rounded-lg p-0.5">
-					<button v-for="v in ['Monthly', 'Yearly'] as const" :key="v"
+					<button v-for="v in ['Monthly', 'Yearly'] as const" :key="v" aria-label="Select chart view"
 						class="px-3 py-1 text-[11px] font-semibold rounded-md transition-all cursor-pointer"
 						:class="chartView === v ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-400 hover:text-slate-700'"
 						@click="chartView = v">{{ v }}</button>
@@ -227,7 +227,7 @@ const pages = computed(() => {
 					<h2 class="text-sm sm:text-base font-bold text-slate-900">Recent Transaction History</h2>
 					<p class="text-xs text-slate-400 mt-0.5">Overview of latest incoming purchases</p>
 				</div>
-				<button
+				<button aria-label="View All Records"
 					class="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 hover:text-emerald-700 transition-colors cursor-pointer w-fit">
 					View All Records
 					<ArrowRight class="w-3.5 h-3.5" />
@@ -270,7 +270,7 @@ const pages = computed(() => {
 								<div class="flex items-center gap-2.5">
 									<div class="w-7 h-7 rounded-full flex items-center justify-center text-white text-[10px] font-bold shrink-0 overflow-hidden"
 										:style="{ background: tx.customer.color }">
-										<img loading="lazy" v-if="tx.customer.avatar" :src="tx.customer.avatar"
+										<img fetchpriority="high" v-if="tx.customer.avatar" :src="tx.customer.avatar"
 											class="w-full h-full object-cover" :alt="tx.customer.name" />
 										<span v-else>{{ tx.customer.initials }}</span>
 									</div>
@@ -297,7 +297,7 @@ const pages = computed(() => {
 									tx.method }}</span>
 							</td>
 							<td class="pl-4 pr-6 py-3.5 text-right">
-								<button
+								<button aria-label="View Details"
 									class="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity p-1 rounded-lg hover:bg-slate-100 cursor-pointer">
 									<MoreHorizontal class="w-4 h-4 text-slate-400" />
 								</button>
@@ -311,7 +311,7 @@ const pages = computed(() => {
 				class="flex flex-col sm:flex-row items-center justify-between px-6 py-4 gap-3 border-t border-slate-100 bg-slate-50/40">
 				<p class="text-xs font-semibold text-slate-400 order-2 sm:order-1">Showing 1 to 4 of 1,284 entries</p>
 				<div class="flex items-center gap-1 order-1 sm:order-2">
-					<button
+					<button aria-label="Previous Page"
 						class="w-7.5 h-7.5 flex items-center justify-center rounded-lg text-slate-400 hover:bg-white hover:border-slate-200 border border-transparent disabled:opacity-25 transition-all cursor-pointer"
 						:disabled="currentPage === 1" @click="currentPage > 1 && currentPage--">
 						<ChevronLeft class="w-4 h-4" />

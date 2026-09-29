@@ -38,7 +38,7 @@
 							}) }}
 						</td>
 						<td>{{ od.orderNumber }}</td>
-						<td><img loading="lazy" class="w-12 h-12 object-cover" :src="od.imageUrl" :alt="od.productName">
+						<td><img fetchpriority="high" class="w-12 h-12 object-cover" :src="od.imageUrl" :alt="od.productName">
 						</td>
 						<td class="text-xs max-w-[150px] truncate">{{ od.productName }}</td>
 						<td class="px-6 py-4">
@@ -94,7 +94,7 @@
 						class="bg-white rounded-lg shadow-sm hover:shadow border border-gray-200 text-xs overflow-hidden flex flex-col justify-between transition">
 						<!-- Image Wrapper -->
 						<div class="relative w-full h-32 sm:h-40 overflow-hidden bg-gray-100 group shrink-0">
-							<img loading="lazy" :src="item.imageUrl" :alt="item.productName"
+							<img fetchpriority="high" :src="item.imageUrl" :alt="item.productName"
 								class="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
 						</div>
 

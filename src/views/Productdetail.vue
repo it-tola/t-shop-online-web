@@ -553,7 +553,7 @@ const emit = defineEmits(['submit'])
 
 				<h1 class="order-3 lg:order-1 mt-4 lg:mt-0 text-2xl font-semibold text-stone-900">{{
 					currentProduct?.name }}</h1>
-<!-- 
+				<!-- 
 				<div class="order-4 lg:order-2 flex items-center gap-2 mt-2">
 					<div class="rating rating-sm">
 						<input v-for="n in 5" :key="n" type="radio" name="rating" class="mask mask-star-2 bg-amber-400"
@@ -815,7 +815,8 @@ const emit = defineEmits(['submit'])
 						<img :src="authStore.user?.avatar || authSession.user?.firstName || ''" alt="User Avatar"
 							class="w-9 h-9 rounded-full object-cover" />
 						<div>
-							<h4 class="font-bold text-stone-900 text-[13px] leading-tight">{{ (authStore.user?.firstName || authSession.user?.firstName || 'User')
+							<h4 class="font-bold text-stone-900 text-[13px] leading-tight">{{ (authStore.user?.firstName
+								|| authSession.user?.firstName || 'User')
 								+ ' ' + (authStore.user?.lastName || authSession.user?.lastName || '') }}</h4>
 							<div class="flex gap-1.5 mt-0.5">
 								<button type="button"

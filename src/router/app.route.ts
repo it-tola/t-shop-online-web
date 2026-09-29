@@ -37,6 +37,12 @@ const router = createRouter({
 					component: () => import('../views/AiChat.vue'),
 				},
 				{
+					path: 'paywatchout/:orderId',
+					name: 'paywatchout',
+					component: () => import('../composables/Paywaycheckout.vue'),
+					props: true,
+				},
+				{
 					path: 'profile',
 					name: 'profile',
 					component: () => import('../views/userProfilePage.vue'),

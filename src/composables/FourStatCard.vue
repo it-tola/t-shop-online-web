@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Stat } from '@/types/audit'
+import type { Stat } from '../types/audit'
 
 defineProps<{ stat: Stat }>()
 </script>

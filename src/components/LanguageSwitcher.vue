@@ -37,14 +37,14 @@ const emit = defineEmits<{ close: [] }>()
             <p class="lang-subtitle">{{ t( 'language.current' ) }}: <strong>{{ languages.find( l => l.code ===
               languageStore.currentLocale )?.native }}</strong></p>
           </div>
-          <button class="lang-close-btn" @click="emit( 'close' )">
+          <button aria-label="close" class="lang-close-btn" @click="emit( 'close' )">
             <X class="w-6 h-6" />
           </button>
         </div>
 
         <!-- Language Options -->
         <div class="lang-options">
-          <button v-for=" lang in languages " :key=" lang.code " class="lang-option"
+          <button v-for=" lang in languages " :key=" lang.code " aria-label="select language" class="lang-option"
             :class=" { 'lang-option--active': languageStore.currentLocale === lang.code } "
             @click="selectLanguage( lang.code )">
             <span class="lang-flag">{{ lang.flag }}</span>

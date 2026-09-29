@@ -243,7 +243,7 @@ async function handleCreate() {
           </div>
 
           <div v-else-if="productDetail" class="flex gap-3">
-            <img
+            <img fetchpriority="high"
               :src="productDetail.thumbnail"
               :alt="productDetail.name"
               class="w-16 h-16 rounded-md object-cover flex-shrink-0 bg-base-300"
@@ -312,7 +312,7 @@ async function handleCreate() {
             <p class="text-xs font-medium text-base-content/60">
               Uploading Assets ({{ assets.length }})
             </p>
-            <button v-if="completedAssets.length" type="button" class="btn btn-ghost btn-xs gap-1" @click="copyAllIds">
+            <button aria-label="Copy all IDs" v-if="completedAssets.length" type="button" class="btn btn-ghost btn-xs gap-1" @click="copyAllIds">
               <CheckIcon v-if="copiedAll" class="w-3 h-3 text-success" />
               <CopyIcon v-else class="w-3 h-3" />
               {{ copiedAll ? 'Copied!' : 'Copy all IDs' }}
@@ -341,7 +341,7 @@ async function handleCreate() {
               </div>
 
               <div v-if="asset.status === 'error'" class="pl-10">
-                <button type="button" class="btn btn-ghost btn-xs text-error" @click="retryAsset(asset)">
+                <button type="button" aria-label="Retry upload" class="btn btn-ghost btn-xs text-error" @click="retryAsset(asset)">
                   Retry upload
                 </button>
               </div>
@@ -349,7 +349,7 @@ async function handleCreate() {
               <div v-if="asset.status === 'done'" class="space-y-1.5 pl-10">
                 <div class="flex items-center gap-1.5">
                   <span class="text-[10px] font-mono text-base-content/50 truncate">{{ asset.imageId }}</span>
-                  <button type="button" class="btn btn-ghost btn-xs btn-circle" :class="copiedId === asset.imageId && 'text-success'" @click="copyId(asset.imageId!)" aria-label="Copy image ID">
+                  <button aria-label="Copy image ID" type="button" class="btn btn-ghost btn-xs btn-circle" :class="copiedId === asset.imageId && 'text-success'" @click="copyId(asset.imageId!)">
                     <CheckIcon v-if="copiedId === asset.imageId" class="w-3 h-3" />
                     <CopyIcon v-else class="w-3 h-3" />
                   </button>

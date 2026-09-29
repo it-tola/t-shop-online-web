@@ -29,7 +29,7 @@ function formatTime ( date: string ): string
           :class=" c.id === activeId && 'bg-ledger-paper' " @click="emit( 'select', c.id )">
           <div class="avatar placeholder shrink-0">
             <div v-if=" c.avatar " class="w-10 rounded-full ring-1 ring-ledger-line">
-              <img :src=" c.avatar || '' " :alt=" c.name " />
+              <img fetchpriority="high" :src=" c.avatar || '' " :alt=" c.name " />
             </div>
             <div v-else
               class="flex h-10 w-10 items-center justify-center rounded-full bg-ledger-ink/10 text-ledger-ink">

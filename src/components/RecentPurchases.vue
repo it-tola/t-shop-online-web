@@ -83,7 +83,7 @@ const navigate = (url: string) => {
           <tr v-for="row in reportOrderProduct.slice(0, 3)" :key="row.orderId"
             class="border-b border-slate-50 hover:bg-slate-50 transition-colors group">
             <td class="px-6 py-4 text-slate-500 text-xs whitespace-nowrap font-mono">{{ row.orderDate }}</td>
-            <td><img loading="lazy" class="w-12 h-12 object-cover" :src="row.imageUrl" :alt="row.productName"></td>
+            <td><img fetchpriority="high" class="w-12 h-12 object-cover" :src="row.imageUrl" :alt="row.productName"></td>
             <td class="px-4 py-4 text-slate-600 font-mono text-xs font-medium">{{ row.orderNumber }}</td>
             <td class="px-4 py-4 text-slate-800 font-medium whitespace-nowrap">{{ row.productName }}</td>
             <td class="px-6 py-4">

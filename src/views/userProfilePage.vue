@@ -137,7 +137,7 @@ function handleMenuClick ( item: ProfileMenuItem )
 			<!-- Clickable Cover Container -->
 			<div @click="isCoverFullscreenOpen = true"
 				class="relative w-full aspect-video md:aspect-[21/9] overflow-hidden cursor-zoom-in group">
-				<img :src=" coverImageUrl " alt="Cover"
+				<img fetchpriority="high" :src=" coverImageUrl " alt="Cover"
 					class="w-full h-full object-cover transition duration-300 group-hover:scale-[1.02]" />
 
 				<svg class="absolute inset-0 w-full h-full opacity-[0.15] mix-blend-overlay pointer-events-none"
@@ -165,7 +165,7 @@ function handleMenuClick ( item: ProfileMenuItem )
 				<div class="relative">
 					<div
 						class="w-28 h-28 rounded-full overflow-hidden bg-white flex items-center justify-center text-3xl font-bold uppercase border-4 border-white shadow-lg transition-all duration-300 hover:scale-105">
-						<img v-if=" authStore.user?.avatar " :src=" authStore.user.avatar " alt="User Avatar"
+						<img fetchpriority="high" v-if=" authStore.user?.avatar " :src=" authStore.user.avatar " alt="User Avatar"
 							class="w-full h-full object-cover" />
 						<span v-else
 							class="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-500 to-purple-600 text-white">
@@ -240,7 +240,7 @@ function handleMenuClick ( item: ProfileMenuItem )
 				</svg>
 			</button>
 			<div class="max-w-full max-h-full p-4 flex items-center justify-center select-none">
-				<img :src=" coverImageUrl " alt="Fullscreen Cover View"
+				<img fetchpriority="high" :src=" coverImageUrl " alt="Fullscreen Cover View"
 					class="max-w-full max-h-[90vh] object-contain rounded-sm shadow-2xl" />
 			</div>
 		</div>

@@ -213,7 +213,7 @@ const MENU_SECTIONS: { key: string; items: MenuItem[] }[] = [
 							leave-active-class="transition duration-75 ease-in"
 							leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 -translate-y-1">
 							<div v-if=" statusOpen " class="mt-1 rounded-lg bg-gray-600 overflow-hidden">
-								<button v-for=" item in STATUS_ITEMS " :key=" item.value " type="button"
+								<button  v-for=" item in STATUS_ITEMS " :key=" item.value " type="button"
 									class="w-full flex items-center gap-2 px-3 py-2 text-sm text-white hover:bg-gray-700 transition-colors cursor-pointer"
 									:class=" selectedStatus === item.value ? 'font-semibold' : 'font-medium' "
 									@click="handleStatusChange( item.value )">
@@ -229,7 +229,7 @@ const MENU_SECTIONS: { key: string; items: MenuItem[] }[] = [
 
 					<template v-for=" section in MENU_SECTIONS " :key=" section.key ">
 						<div>
-							<button v-for=" ( item, i ) in section.items " :key=" i " type="button"
+							<button v-for=" ( item, i ) in section.items " :key=" i " type="button" aria-label="item.label"
 								class="w-full flex items-center gap-1.5 p-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
 								@click=" item.action === 'logout' ? handleLogout() : navigateTo( item.action )">
 								<span :class=" [ 'text-base leading-none', item.iconClass ?? '' ] ">
