@@ -14,7 +14,7 @@ const emit = defineEmits<{
 
   <article class="bg-white rounded shadow-sm p-2 border border-stone-200 text-xs cursor-pointer group flex flex-col justify-between">
     <div class="aspect-square w-full overflow-hidden rounded-xl bg-gray-100">
-        <img v-if="item.thumbnail" :src="item.thumbnail" :alt="item.name"
+        <img fetchpriority="high" v-if="item.thumbnail" :src="item.thumbnail" :alt="item.name"
           class="h-full w-full object-cover transition-transform duration-300 hover:scale-105" />
 
         <div v-else class="flex h-full items-center justify-center text-sm text-gray-400">
@@ -46,7 +46,7 @@ const emit = defineEmits<{
 
       </div>
 
-      <button type="button"
+      <button type="button" aria-label="Add to Cart"
         class="btn btn-sm rounded-full border-none bg-basil-500 px-4 font-body text-xs font-semibold normal-case text-cream-50 hover:bg-basil-600 disabled:bg-gray-400"
         :disabled="item.availableStock <= 0 ||
           !item.isActive

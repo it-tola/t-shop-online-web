@@ -1,7 +1,7 @@
 <template>
 	<!-- Background -->
 	<div class="absolute inset-0 z-0">
-		<img loading="lazy" src="https://media.giphy.com/media/xJT7pzbviKNqTqF1Ps/giphy.gif" alt="Tunnel animation"
+		<img fetchpriority="high" src="https://media.giphy.com/media/xJT7pzbviKNqTqF1Ps/giphy.gif" alt="Tunnel animation"
 			class="w-full h-full object-cover opacity-60" />
 		<div class="absolute inset-0 bg-linear-to-b from-blue-600/80 via-blue-800/90 to-black/95" />
 	</div>
@@ -27,7 +27,7 @@
 		<!-- OTP Inputs -->
 		<div class="flex justify-center gap-4 mb-8">
 			<div v-for=" ( digit, index ) in otp " :key=" index " class="relative">
-				<input :ref=" ( el ) => setInputRef( el as HTMLInputElement | null, index ) " type="text"
+				<input aria-label="OTP Input" :ref=" ( el ) => setInputRef( el as HTMLInputElement | null, index ) " type="text"
 					inputmode="numeric" maxlength="1" :value=" digit "
 					@input="handleChange( index, ( $event.target as HTMLInputElement ).value )"
 					@keydown="handleKeyDown( index, $event )"
@@ -62,11 +62,11 @@
 		<div class="text-center">
 			<p class="text-white/50 text-xs leading-relaxed">
 				By continuing, you agree to our
-				<button class="text-white/70 hover:text-white underline transition-colors" aria-label="view terms of service">
+				<button aria-label="view terms of service" class="text-white/70 hover:text-white underline transition-colors">
 					Terms of
 					Service</button>
 				&amp;
-				<button class="text-white/70 hover:text-white underline transition-colors" aria-label="view privacy policy">
+				<button aria-label="view privacy policy" class="text-white/70 hover:text-white underline transition-colors">
 					Privacy
 					Policy</button>
 			</p>

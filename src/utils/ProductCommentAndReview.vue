@@ -71,14 +71,14 @@
           </span>
 
           <div class="review-card__vote">
-            <button
+            <button aria-label="Yes"
               type="button"
               class="vote-btn"
               :class="{ 'vote-btn--active': feedback[review.id] === 'yes' }"
               :disabled="!!feedback[review.id]"
               @click="setFeedback(review.id, 'yes')"
             >Yes</button>
-            <button
+            <button aria-label="No"
               type="button"
               class="vote-btn"
               :class="{ 'vote-btn--active': feedback[review.id] === 'no' }"

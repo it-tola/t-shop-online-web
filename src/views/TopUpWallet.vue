@@ -112,7 +112,7 @@ function money ( n: number )
 						<div
 							class="flex items-center bg-white border border-emerald-100 shadow-sm rounded-2xl px-5 py-5 focus-within:ring-2 focus-within:ring-emerald-500 focus-within:border-emerald-500 transition-all">
 							<span class="text-2xl font-bold text-emerald-600 mr-2">$</span>
-							<input id="amount" v-model=" amountDisplay " type="text" inputmode="decimal"
+							<input aria-label="Amount" id="amount" v-model=" amountDisplay " type="text" inputmode="decimal"
 								class="bg-transparent outline-none text-3xl font-bold text-emerald-950 w-full" />
 						</div>
 					</div>
@@ -164,7 +164,7 @@ function money ( n: number )
 										<p class="font-medium text-emerald-950">{{ method.name }}</p>
 										<p class="text-sm text-emerald-600/80">{{ method.detail }}</p>
 									</div>
-									<input type="radio" name="payment" class="radio radio-success" :value=" method.id "
+									<input aria-label="Payment Method" type="radio" name="payment" class="radio radio-success" :value=" method.id "
 										v-model=" selectedPayment " />
 								</label>
 							</div>

@@ -6,7 +6,7 @@
 		<!-- Header -->
 		<div class="mb-6 flex flex-col-1 sm:flex-row gap-2 justify-between items-start sm:items-center">
 			<h1 class="font-semibold text-xl text-base-content">All Suppliers</h1>
-			<button class="btn bg-[#14A44D] hover:bg-[#14A44D]/80 transition-colors btn-sm gap-2 text-base text-white"
+			<button class="btn bg-color hover:bg-[#14A44D]/80 transition-colors btn-sm gap-2 text-base text-white" aria-label="create" aria-describedby="create-button"
 				@click="ModelForm">
 				<Plus :size="16" /> បង្កើតការនាំចូលទំនិញ
 			</button>
@@ -67,7 +67,7 @@
 						<div class="form-control">
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Import Price <span
 										class="text-error">*</span></span></label>
-							<input v-model.number="form.importPrice" type="number" min="0" placeholder="0.00"
+							<input aria-label="Import Price" v-model.number="form.importPrice" type="number" min="0" placeholder="0.00"
 								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
 								:class="{ 'input-error': errors.importPrice }" />
 							<label v-if="errors.importPrice" class="label pt-1">
@@ -79,7 +79,7 @@
 						<div class="form-control">
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Stock Quantity <span
 										class="text-error">*</span></span></label>
-							<input v-model.number="form.stockQuantity" type="number" min="0" placeholder="0"
+							<input aria-label="Stock Quantity" v-model.number="form.stockQuantity" type="number" min="0" placeholder="0"
 								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
 								:class="{ 'input-error': errors.stockQuantity }" />
 							<label v-if="errors.stockQuantity" class="label pt-1">
@@ -90,11 +90,11 @@
 
 					<!-- Actions -->
 					<div class="flex justify-end gap-2 mt-8 pt-4 border-t border-base-200">
-						<button type="button" class="btn btn-ghost btn-sm text-base-content/60" @click="resetForm">
+						<button aria-label="Cancel" type="button" class="btn btn-ghost btn-sm text-base-content/60" @click="resetForm">
 							Cancel
 						</button>
-						<button type="submit"
-							class="btn bg-[#14A44D] hover:bg-[#14A44D]/80 transition-colors btn-sm gap-2 text-white">
+						<button type="submit" aria-label="save"
+							class="btn bg-color hover:bg-[#14A44D]/80 transition-colors btn-sm gap-2 text-white">
 							<CloudUpload :size="14" /> Save
 						</button>
 					</div>
@@ -145,17 +145,17 @@
 						<td>{{ item.updatedAt }}</td>
 						<td>
 							<div class="flex items-center gap-2 mt-2">
-								<button
+								<button aria-label="update"
 									class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
 									title="កែប្រែ" @click="editItem(item)">
 									<SquarePen :size="13" />
 								</button>
-								<button
+								<button aria-label="delete"
 									class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
 									title="លុប" @click="removeItem(item.id)">
 									<Trash :size="13" />
 								</button>
-								<input type="checkbox" @change=" toggleActive(item.id)" :checked="!item.isActive"
+								<input aria-label="check" type="checkbox" @change=" toggleActive(item.id)" :checked="!item.isActive"
 									class="toggle toggle-primary" />
 							</div>
 						</td>
@@ -189,17 +189,17 @@
 							<div class="text-gray-500">{{ item.updatedAt }}</div>
 						</div>
 						<div class="flex items-center gap-2 mt-2">
-							<button
+							<button aria-label="update"
 								class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
 								title="កែប្រែ" @click="editItem(item)">
 								<SquarePen :size="13" />
 							</button>
-							<button
+							<button aria-label="delete"
 								class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
 								title="លុប" @click="removeItem(item.id)">
 								<Trash :size="13" />
 							</button>
-							<input type="checkbox" @change="toggleActive(item.id)" :checked="!item.isActive"
+							<input aria-label="check" type="checkbox" @change="toggleActive(item.id)" :checked="!item.isActive"
 								class="toggle toggle-primary" />
 						</div>
 					</div>
@@ -213,20 +213,20 @@
 				បង្ហាញ {{ data.length }} ផលិតផល ក្នុង {{ totalElements }} សរុប
 			</p>
 			<div class="flex items-center gap-1">
-				<button
+				<button aria-label="previous"
 					class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
 					:disabled="currentPage === 1 || isLoading" @click="goToPage(currentPage - 1)">
 					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
 					</svg>
 				</button>
-				<button v-for="page in totalPages" :key="page" @click="goToPage(page)" :disabled="isLoading" :class="[
+				<button aria-label="page" v-for="page in totalPages" :key="page" @click="goToPage(page)" :disabled="isLoading" :class="[
 					'w-8 h-8 rounded-lg text-sm font-medium transition-colors',
 					currentPage === page
 						? 'bg-teal-600 text-white'
 						: 'text-slate-500 hover:bg-slate-100'
 				]">{{ page }}</button>
-				<button
+				<button aria-label="next"
 					class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
 					:disabled="currentPage === totalPages || isLoading" @click="goToPage(currentPage + 1)">
 					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

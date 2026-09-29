@@ -30,7 +30,7 @@
             <div class="form-control">
               <label class="label pb-1"><span class="label-text text-sm font-medium">Category name <span
                     class="text-error">*</span></span></label>
-              <input v-model="form.name" type="text" placeholder="e.g. John Smith"
+              <input aria-label="Category Name" v-model="form.name" type="text" placeholder="e.g. John Smith"
                 class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
                 :class="{ 'input-error': errors.name }" />
               <label v-if="errors.name" class="label pt-1">
@@ -42,7 +42,7 @@
             <div class="form-control">
               <label class="label pb-1"><span class="label-text text-sm font-medium">Slug <span
                     class="text-error">*</span></span></label>
-              <input v-model="form.slug" type="text" placeholder="012 345 678"
+              <input aria-label="Category Slug" v-model="form.slug" type="text" placeholder="012 345 678"
                 class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
                 :class="{ 'input-error': errors.slug }" />
               <label v-if="errors.slug" class="label pt-1">
@@ -54,7 +54,7 @@
             <div class="form-control">
               <label class="label pb-1"><span class="label-text text-sm font-medium">description <span
                     class="text-error">*</span></span></label>
-              <input v-model="form.description" type="text" placeholder="012 345 678"
+              <input aria-label="Category Description" v-model="form.description" type="text" placeholder="012 345 678"
                 class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
                 :class="{ 'input-error': errors.description }" />
               <label v-if="errors.description" class="label pt-1">
@@ -127,7 +127,7 @@
                   title="លុប">
                   <Trash :size="13" />
                 </button>
-                <input type="checkbox" :checked="!category.isActive" @change="toggleActive(category.id, $event)"
+                <input aria-label="Toggle Active" type="checkbox" :checked="!category.isActive" @change="toggleActive(category.id, $event)"
                   class="toggle toggle-primary" />
               </div>
             </td>
@@ -171,7 +171,7 @@
                 title="លុប">
                 <Trash :size="13" />
               </button>
-              <input type="checkbox" :checked="!item.isActive" @change="toggleActive(item.id, $event)"
+              <input aria-label="Toggle Active" type="checkbox" :checked="!item.isActive" @change="toggleActive(item.id, $event)"
                 class="toggle toggle-primary" />
             </div>
           </div>

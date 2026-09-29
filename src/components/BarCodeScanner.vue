@@ -62,14 +62,14 @@
     <!-- DEBUG: shows exactly what OCR is reading, so crop alignment can be verified on a real device -->
     <div v-if=" debugMode && ocrDebugImage " class="border rounded-lg p-2 bg-gray-50">
       <p class="text-xs text-gray-500 mb-1">OCR crop (what Tesseract sees):</p>
-      <img loading="lazy" :src=" ocrDebugImage " class="w-full rounded border" style="image-rendering: pixelated" />
+      <img fetchpriority="high" :src=" ocrDebugImage " class="w-full rounded border" style="image-rendering: pixelated" alt="ocrDebugImage" />
       <p v-if=" ocrLastRawText " class="text-xs text-gray-400 mt-1 break-all">Raw OCR text: "{{ ocrLastRawText }}"</p>
     </div>
 
     <!-- ZOOM SLIDER (only shown if the device/browser exposes zoom capability) -->
     <div v-if=" isRunning && zoomCaps " class="flex items-center gap-2">
       <span class="text-xs text-gray-500">Zoom</span>
-      <input type="range" class="flex-1" :min=" zoomCaps.min " :max=" zoomCaps.max " :step=" zoomCaps.step || 0.1 "
+      <input aria-label="Zoom" type="range" class="flex-1" :min=" zoomCaps.min " :max=" zoomCaps.max " :step=" zoomCaps.step || 0.1 "
         v-model.number=" zoomValue " @input=" applyZoom " />
     </div>
 

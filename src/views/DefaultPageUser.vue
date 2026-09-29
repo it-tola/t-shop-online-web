@@ -115,7 +115,7 @@ const navigateToSearch = (search: string) => {
 				<div
 					class="hidden lg:flex flex-1 items-center gap-2.5 max-w-[420px] bg-white/10 backdrop-blur-md rounded-xl px-4 py-2 transition-all">
 					<Search class="w-4 h-4 text-emerald-100 group-focus-within:text-slate-400 transition-colors" />
-					<input v-model="searchQuery" type="text" :placeholder="t('header.searchPlaceholder')"
+					<input aria-label="Search" v-model="searchQuery" type="text" :placeholder="t('header.searchPlaceholder')"
 						@input="onSearchInput"
 						class="flex-1 border-none outline-none text-sm text-white bg-transparent" />
 				</div>
@@ -225,7 +225,7 @@ const navigateToSearch = (search: string) => {
 			<form @submit.prevent="handleSearchSubmit">
 				<div class="relative w-full">
 					<Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-					<input type="search" enterkeyhint="search" :placeholder="t('header.searchPlaceholder')" @input="onSearchInput"
+					<input aria-label="Search" type="search" enterkeyhint="search" :placeholder="t('header.searchPlaceholder')" @input="onSearchInput"
 						v-model="searchQuery"
 						class="w-full pl-10 pr-10 py-2 text-sm rounded-lg focus:outline-none border-b border-gray-300 bg-transparent text-slate-800" />
 					<button type="button" aria-label="Close" @click="searchModal?.close()" class="btn btn-sm btn-circle btn-ghost absolute right-0 top-1/2 -translate-y-1/2 touch-manipulation">✕</button>

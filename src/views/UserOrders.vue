@@ -267,7 +267,7 @@ const statusMeta = computed(() => {
 		case 'SHIPPING':
 			return { badgeText: 'In Transit', badgeClasses: 'bg-emerald-50 text-emerald-700', badgeIcon: Truck }
 		case 'DELIVERED':
-			return { badgeText: 'Delivered', badgeClasses: 'bg-green-50 text-green-700', badgeIcon: Check }
+			return { badgeText: 'Delivered', badgeClasses: 'bg-color text-green-700', badgeIcon: Check }
 		case 'CANCELLED':
 			return { badgeText: 'Cancelled', badgeClasses: 'bg-red-50 text-red-700', badgeIcon: Ban }
 		case 'REFUNDED':
@@ -496,7 +496,7 @@ onMounted(async () => {
 	<div class="w-full h-full flex flex-col overflow-hidden bg-slate-50/40 relative no-scrollbar">
 		<!-- Sticky Map/Courier Header Panel Deck -->
 		<header class="relative h-[190px] w-full overflow-hidden bg-[#eef1f6] shrink-0 border-b border-slate-100">
-			<img src="https://imgs.search.brave.com/LjDWQTW31LQPkrCZlMXQzgz5-E1G-IZUxv1cGUnujrg/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/aW1nYWNhZGVteS5j/b20vc2l0ZXMvZGVm/YXVsdC9maWxlcy9p/bWctYWNhZGVteS1h/Y2FkZW1pY3MtdHJh/bnNpdGlvbi5qcGc"
+			<img fetchpriority="high" src="https://imgs.search.brave.com/LjDWQTW31LQPkrCZlMXQzgz5-E1G-IZUxv1cGUnujrg/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/aW1nYWNhZGVteS5j/b20vc2l0ZXMvZGVm/YXVsdC9maWxlcy9p/bWctYWNhZGVteS1h/Y2FkZW1pY3MtdHJh/bnNpdGlvbi5qcGc"
 				alt="" class="absolute inset-0 h-full w-full object-cover opacity-90" @error="onMapError" />
 			<div v-if="mapFailed" class="absolute inset-0 bg-gradient-to-br from-[#eef1f6] to-[#e3e8f0]" />
 
@@ -522,7 +522,7 @@ onMounted(async () => {
 				<div class="bg-white/95 backdrop-blur rounded-xl shadow-md px-3 py-2 flex items-center gap-3">
 					<!-- Courier Avatar (delivery statuses) -->
 					<template v-if="showCourier">
-						<img :src="courier.avatar" :alt="courier.name"
+						<img fetchpriority="high" :src="courier.avatar" :alt="courier.name"
 							class="h-9 w-9 rounded-full object-cover shrink-0 ring-2 ring-white"
 							@error="onCourierImageError" />
 						<div class="flex-1 min-w-0">
@@ -621,7 +621,7 @@ onMounted(async () => {
 					class="w-full bg-white rounded-xl border border-slate-100 shadow-xs px-3 py-2.5 flex items-center gap-3 text-left hover:shadow-sm transition">
 					<!-- Thumbnail with fallback placeholder -->
 					<div class="relative h-12 w-12 shrink-0">
-						<img :src="item.imageUrl" :alt="item.productName"
+						<img fetchpriority="high" :src="item.imageUrl" :alt="item.productName"
 							class="h-12 w-12 rounded-lg object-cover bg-slate-50 border border-slate-100"
 							:class="{ hidden: imageFailed[item.productId] }"
 							@error="onThumbnailError(item.productId)" />

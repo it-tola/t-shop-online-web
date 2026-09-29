@@ -4,7 +4,7 @@
     <!-- Header -->
     <div class="mb-6 flex flex-col-1 sm:flex-row gap-2 justify-between items-start sm:items-center">
       <h1 class="font-semibold text-xl text-base-content">All Suppliers</h1>
-      <button class="btn bg-[#14A44D] text-white btn-sm gap-2 hover:bg-[#14A44D]/90" @click="ModelForm">
+      <button aira-label="add supplier" class="btn bg-color text-white btn-sm gap-2 hover:bg-[#14A44D]/90" @click="ModelForm">
         <Plus :size="16" /> Add Supplier
       </button>
     </div>
@@ -30,7 +30,7 @@
             <div class="form-control">
               <label class="label pb-1"><span class="label-text text-sm font-medium">Supplier name <span
                     class="text-error">*</span></span></label>
-              <input v-model="form.supplierName" type="text" placeholder="e.g. John Smith"
+              <input aria-label="Supplier Name" v-model="form.supplierName" type="text" placeholder="e.g. John Smith"
                 class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
                 :class="{ 'input-error': errors.supplierName }" />
               <label v-if="errors.supplierName" class="label pt-1">
@@ -41,7 +41,7 @@
             <div class="form-control">
               <label class="label pb-1"><span class="label-text text-sm font-medium">Phone number <span
                     class="text-error">*</span></span></label>
-              <input v-model="form.supplierPhoneNumber" type="tel" placeholder="012 345 678"
+              <input aria-label="Supplier Phone Number" v-model="form.supplierPhoneNumber" type="tel" placeholder="012 345 678"
                 class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
                 :class="{ 'input-error': errors.supplierPhone }" />
               <label v-if="errors.supplierPhone" class="label pt-1">
@@ -67,10 +67,10 @@
           </div>
           <!-- Actions -->
           <div class="flex justify-end gap-2 mt-8 pt-4 border-t border-base-200">
-            <button type="button" class="btn btn-ghost btn-sm text-base-content/60" @click="resetForm">
+            <button aria-label="Cancel" type="button" class="btn btn-ghost btn-sm text-base-content/60" @click="resetForm">
               Cancel
             </button>
-            <button type="submit" class="btn bg-[#14A44D] text-white btn-sm gap-2">
+            <button aria-label="Save Supplier" type="submit" class="btn bg-[#14A44D] text-white btn-sm gap-2">
               <CloudUpload :size="14" /> Save supplier
             </button>
           </div>
@@ -113,12 +113,12 @@
             <td>{{ supplier.updatedAt }}</td>
             <td>
               <div class="flex items-center gap-2 mt-2">
-                <button
+                <button aria-label="Edit" type="button"
                   class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
                   title="កែប្រែ">
                   <SquarePen :size="13" />
                 </button>
-                <button
+                <button aria-label="Delete" type="button"
                   class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
                   title="លុប">
                   <Trash :size="13" />
@@ -156,12 +156,12 @@
                 {{ supplier.updatedAt }}</div>
             </div>
             <div class="flex items-center gap-2 mt-2">
-              <button
+              <button aria-label="Edit" type="button"
                 class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
                 title="កែប្រែ">
                 <SquarePen :size="13" />
               </button>
-              <button
+              <button aria-label="Delete" type="button"
                 class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
                 title="លុប">
                 <Trash :size="13" />

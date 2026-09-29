@@ -291,14 +291,14 @@ onBeforeUnmount( () =>
 							<div>
 								<label for="firstName" class="mb-1.5 block text-xs font-medium text-slate-500">First
 									name</label>
-								<input id="firstName" v-model=" shipping.firstName " type="text"
+								<input aria-label="First Name" id="firstName" v-model=" shipping.firstName " type="text"
 									autocomplete="given-name"
 									class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
 							</div>
 							<div>
 								<label for="lastName" class="mb-1.5 block text-xs font-medium text-slate-500">Last
 									name</label>
-								<input id="lastName" v-model=" shipping.lastName " type="text"
+								<input aria-label="Last Name" id="lastName" v-model=" shipping.lastName " type="text"
 									autocomplete="family-name"
 									class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
 							</div>
@@ -306,14 +306,14 @@ onBeforeUnmount( () =>
 							<div class="sm:col-span-2">
 								<label for="address"
 									class="mb-1.5 block text-xs font-medium text-slate-500">Address</label>
-								<input id="address" v-model=" shipping.address " type="text"
+								<input aria-label="Address" id="address" v-model=" shipping.address " type="text"
 									autocomplete="street-address"
 									class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
 							</div>
 
 							<div>
 								<label for="city" class="mb-1.5 block text-xs font-medium text-slate-500">City</label>
-								<input id="city" v-model=" shipping.city " type="text" autocomplete="address-level2"
+								<input aria-label="City" id="city" v-model=" shipping.city " type="text" autocomplete="address-level2"
 									class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
 							</div>
 
@@ -336,7 +336,7 @@ onBeforeUnmount( () =>
 								<div>
 									<label for="zip" class="mb-1.5 block text-xs font-medium text-slate-500">ZIP
 										Code</label>
-									<input id="zip" v-model=" shipping.zip " type="text" autocomplete="postal-code"
+									<input aria-label="ZIP Code" id="zip" v-model=" shipping.zip " type="text" autocomplete="postal-code"
 										class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
 								</div>
 							</div>
@@ -385,7 +385,7 @@ onBeforeUnmount( () =>
 
 						<ul class="space-y-4">
 							<li v-for=" item in items " :key=" item.id " class="flex gap-3">
-								<img :src=" item.image " :alt=" item.name "
+								<img fetchpriority="high" :src=" item.image " :alt=" item.name "
 									class="h-14 w-14 flex-none rounded-lg object-cover" loading="lazy" />
 								<div class="flex-1 text-sm">
 									<p class="font-medium text-slate-900">{{ item.name }}</p>
@@ -454,7 +454,7 @@ onBeforeUnmount( () =>
 							<div>
 								<label for="cardName" class="mb-1.5 block text-xs font-medium text-slate-500">Cardholder
 									Name</label>
-								<input id="cardName" v-model=" card.name " type="text" placeholder="John Doe"
+								<input aria-label="Cardholder Name" id="cardName" v-model=" card.name " type="text" placeholder="John Doe"
 									autocomplete="cc-name"
 									class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" />
 							</div>
@@ -462,7 +462,7 @@ onBeforeUnmount( () =>
 								<label for="cardNumber" class="mb-1.5 block text-xs font-medium text-slate-500">Card
 									Number</label>
 								<div class="relative">
-									<input id="cardNumber" v-model=" card.number " type="text"
+									<input aria-label="Card Number" id="cardNumber" v-model=" card.number " type="text"
 										placeholder="•••• •••• •••• 4421" autocomplete="cc-number"
 										class="w-full rounded-lg border border-slate-200 px-3 py-2.5 pr-9 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" />
 									<CreditCard
@@ -473,14 +473,14 @@ onBeforeUnmount( () =>
 								<div>
 									<label for="cardExpiry"
 										class="mb-1.5 block text-xs font-medium text-slate-500">Expiry Date</label>
-									<input id="cardExpiry" v-model=" card.expiry " type="text" placeholder="MM/YY"
+									<input aria-label="Card Expiry Date" id="cardExpiry" v-model=" card.expiry " type="text" placeholder="MM/YY"
 										autocomplete="cc-exp"
 										class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" />
 								</div>
 								<div>
 									<label for="cardCvv"
 										class="mb-1.5 block text-xs font-medium text-slate-500">CVV</label>
-									<input id="cardCvv" v-model=" card.cvv " type="text" placeholder="•••"
+									<input aria-label="Card CVV" id="cardCvv" v-model=" card.cvv " type="text" placeholder="•••"
 										autocomplete="cc-csc"
 										class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" />
 								</div>

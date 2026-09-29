@@ -31,7 +31,7 @@
 						<div class="form-control">
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Brand name <span
 										class="text-error">*</span></span></label>
-							<input v-model="form.name" type="text" placeholder="e.g. John Smith"
+							<input aria-label="Brand Name" v-model="form.name" type="text" placeholder="e.g. John Smith"
 								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
 								:class="{ 'input-error': errors.name }" />
 							<label v-if="errors.name" class="label pt-1">
@@ -43,7 +43,7 @@
 						<div class="form-control">
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Slug <span
 										class="text-error">*</span></span></label>
-							<input v-model="form.slug" type="text" placeholder="012 345 678"
+							<input aria-label="Brand Slug" v-model="form.slug" type="text" placeholder="012 345 678"
 								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
 								:class="{ 'input-error': errors.slug }" />
 							<label v-if="errors.slug" class="label pt-1">
@@ -55,7 +55,7 @@
 						<div class="form-control">
 							<label class="label pb-1"><span class="label-text text-sm font-medium">description <span
 										class="text-error">*</span></span></label>
-							<input v-model="form.description" type="text" placeholder="012 345 678"
+							<input aria-label="Brand Description" v-model="form.description" type="text" placeholder="012 345 678"
 								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
 								:class="{ 'input-error': errors.description }" />
 							<label v-if="errors.description" class="label pt-1">
@@ -117,17 +117,17 @@
 							<td>{{ category.updatedAt }}</td>
 							<td>
 								<div class="flex items-center gap-2 mt-2">
-									<button
+									<button aria-label="Edit" aria-describedby="edit-button"
 										class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
 										title="កែប្រែ">
 										<SquarePen :size="13" />
 									</button>
-									<button
+									<button aria-label="Delete" aria-describedby="delete-button"
 										class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
 										title="លុប">
 										<Trash :size="13" />
 									</button>
-									<input type="checkbox" class="toggle toggle-primary" />
+									<input aria-label="Toggle Active" type="checkbox" class="toggle toggle-primary" />
 								</div>
 							</td>
 						</tr>
@@ -158,12 +158,12 @@
 								<div class="text-gray-500">{{ item.updatedAt }}</div>
 							</div>
 							<div class="flex items-center gap-2 mt-2">
-								<button
+								<button aria-label="Edit" aria-describedby="edit-button"
 									class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
 									title="កែប្រែ">
 									<SquarePen :size="13" />
 								</button>
-								<button
+								<button aria-label="Delete" aria-describedby="delete-button"
 									class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
 									title="លុប">
 									<Trash :size="13" />

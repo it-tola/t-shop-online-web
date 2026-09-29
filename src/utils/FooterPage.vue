@@ -36,7 +36,7 @@ function subscribe() { }
 				<p class="text-xs font-semibold tracking-widest uppercase text-stone-500 mb-3">Newsletter</p>
 				<p class="text-sm text-stone-500 mb-3">Join for exclusive early access and styling updates.</p>
 				<form @submit.prevent=" subscribe " class="flex flex-col gap-2">
-					<input v-model=" email " type="email" required placeholder="Email address"
+					<input aria-label="Email Address" v-model=" email " type="email" required placeholder="Email address"
 						class="border border-stone-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-700" />
 					<button type="submit" aria-label="subscribe" aria-describedby="subscribe-button"
 						class="bg-blue-800 text-white text-sm font-medium rounded-md py-2 hover:bg-blue-900 transition">

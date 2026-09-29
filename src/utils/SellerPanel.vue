@@ -11,7 +11,7 @@ defineProps<{ seller: Seller }>()
     <div class="flex flex-col items-center border-b border-ledger-line px-6 py-8 text-center">
       <div class="relative">
         <div v-if=" seller.avatar " class="h-20 w-20 rounded-full overflow-hidden bg-ledger-paper">
-          <img :src=" seller.avatar " class="h-full w-full object-cover" :alt=" seller.name " />
+          <img fetchpriority="high" :src=" seller.avatar " class="h-full w-full object-cover" :alt=" seller.name " />
         </div>
         <div v-else
           class="flex h-20 w-20 items-center justify-center rounded-full border-2 border-ledger-line bg-ledger-paper text-2xl font-bold text-stamp-bronze uppercase">
@@ -92,7 +92,7 @@ defineProps<{ seller: Seller }>()
 
     <!-- Actions -->
     <div class="space-y-2 px-6 py-5">
-      <button type="button"
+      <button type="button" aria-label="Contact Seller"
         class="btn w-full gap-2 rounded-full border-none bg-ledger-ink text-sm font-medium normal-case text-ledger-paper hover:bg-ledger-ink/90">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
           <path fill-rule="evenodd"
@@ -101,7 +101,7 @@ defineProps<{ seller: Seller }>()
         </svg>
         Contact Seller
       </button>
-      <button type="button"
+      <button type="button" aria-label="Report Transaction"
         class="btn w-full gap-2 rounded-full border border-ledger-line bg-transparent text-sm font-medium normal-case text-ledger-ink hover:bg-ledger-paper">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
           <path fill-rule="evenodd"

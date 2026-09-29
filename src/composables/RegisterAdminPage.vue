@@ -24,14 +24,14 @@
 					<div
 						class="relative flex items-center gap-2 max-w-[380px] w-full bg-[#f0f0f0] my-2 h-[55px] max-[870px]:h-[44px] rounded-full px-5 transition-colors duration-300 focus-within:bg-[#e8e8e8] focus-within:ring-2 focus-within:ring-[#22c55e]">
 						<Phone :size="20" class="text-[#666] shrink-0" />
-						<input v-model="loginForm.phoneNumber" type="text" placeholder="Phone Number"
+						<input aria-label="Phone Number" v-model="loginForm.phoneNumber" type="text" placeholder="Phone Number"
 							class="bg-transparent outline-none border-none font-medium text-base text-[#333] w-full placeholder:text-[#aaa] placeholder:font-normal" />
 					</div>
 
 					<div
 						class="relative flex items-center gap-2 max-w-[380px] w-full bg-[#f0f0f0] my-2 h-[55px] max-[870px]:h-[44px] rounded-full px-5 transition-colors duration-300 focus-within:bg-[#e8e8e8] focus-within:ring-2 focus-within:ring-[#22c55e]">
 						<Lock :size="20" class="text-[#666] shrink-0" />
-						<input v-model="loginForm.password" :type="showLoginPassword ? 'text' : 'password'"
+						<input aria-label="Password" v-model="loginForm.password" :type="showLoginPassword ? 'text' : 'password'"
 							placeholder="Password"
 							class="bg-transparent outline-none border-none font-medium text-base text-[#333] w-full placeholder:text-[#aaa] placeholder:font-normal" />
 						<button type="button" @click="showLoginPassword = !showLoginPassword"
@@ -72,14 +72,14 @@
 					<div
 						class="relative flex items-center gap-2 max-w-[380px] w-full bg-[#f0f0f0] my-1 h-[42px] rounded-full px-4 transition-colors duration-300 focus-within:bg-[#e8e8e8] focus-within:ring-2 focus-within:ring-[#22c55e]">
 						<User :size="18" class="text-[#666] shrink-0" />
-						<input type="text" v-model="registerForm.firstName" placeholder="First name"
+						<input aria-label="First Name" type="text" v-model="registerForm.firstName" placeholder="First name"
 							class="bg-transparent outline-none border-none font-medium text-sm text-[#333] w-full placeholder:text-[#aaa] placeholder:font-normal" />
 					</div>
 
 					<div
 						class="relative flex items-center gap-2 max-w-[380px] w-full bg-[#f0f0f0] my-1 h-[42px] rounded-full px-4 transition-colors duration-300 focus-within:bg-[#e8e8e8] focus-within:ring-2 focus-within:ring-[#22c55e]">
 						<User :size="18" class="text-[#666] shrink-0" />
-						<input type="text" v-model="registerForm.lastName" placeholder="Last name"
+						<input aria-label="Last Name" type="text" v-model="registerForm.lastName" placeholder="Last name"
 							class="bg-transparent outline-none border-none font-medium text-sm text-[#333] w-full placeholder:text-[#aaa] placeholder:font-normal" />
 					</div>
 
@@ -95,21 +95,21 @@
 					<div
 						class="relative flex items-center gap-2 max-w-[380px] w-full bg-[#f0f0f0] my-1 h-[42px] rounded-full px-4 transition-colors duration-300 focus-within:bg-[#e8e8e8] focus-within:ring-2 focus-within:ring-[#22c55e]">
 						<Phone :size="18" class="text-[#666] shrink-0" />
-						<input type="text" v-model="registerForm.phoneNumber" placeholder="Phone Number"
+						<input aria-label="Phone Number" type="text" v-model="registerForm.phoneNumber" placeholder="Phone Number"
 							class="bg-transparent outline-none border-none font-medium text-sm text-[#333] w-full placeholder:text-[#aaa] placeholder:font-normal" />
 					</div>
 
 					<div
 						class="relative flex items-center gap-2 max-w-[380px] w-full bg-[#f0f0f0] my-1 h-[42px] rounded-full px-4 transition-colors duration-300 focus-within:bg-[#e8e8e8] focus-within:ring-2 focus-within:ring-[#22c55e]">
 						<Mail :size="18" class="text-[#666] shrink-0" />
-						<input type="email" v-model="registerForm.email" placeholder="Email"
+						<input aria-label="Email Address" type="email" v-model="registerForm.email" placeholder="Email"
 							class="bg-transparent outline-none border-none font-medium text-sm text-[#333] w-full placeholder:text-[#aaa] placeholder:font-normal" />
 					</div>
 
 					<div
 						class="relative flex items-center gap-2 max-w-[380px] w-full bg-[#f0f0f0] my-1 h-[42px] rounded-full px-4 transition-colors duration-300 focus-within:bg-[#e8e8e8] focus-within:ring-2 focus-within:ring-[#22c55e]">
 						<Lock :size="18" class="text-[#666] shrink-0" />
-						<input :type="showRegisterPassword ? 'text' : 'password'" v-model="registerForm.password"
+						<input aria-label="Password" :type="showRegisterPassword ? 'text' : 'password'" v-model="registerForm.password"
 							placeholder="Password"
 							class="bg-transparent outline-none border-none font-medium text-sm text-[#333] w-full placeholder:text-[#aaa] placeholder:font-normal" />
 						<button type="button" @click="showRegisterPassword = !showRegisterPassword"

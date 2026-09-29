@@ -42,7 +42,7 @@ onBeforeUnmount( () =>
 <template>
   <!-- <div class="px-5"> -->
   <div class="relative flex h-56 flex-col justify-end overflow-hidden rounded-3xl bg-gray-900 px-2 pb-6">
-    <img :src=" imageUrl " alt="Model wearing winter essentials from the flash sale collection"
+    <img fetchpriority="high" :src=" imageUrl " alt="Model wearing winter essentials from the flash sale collection"
       class="absolute inset-0 h-full w-full object-cover opacity-90" />
     <div class="absolute inset-0 bg-linear-to-t from-black/70 via-black/10 to-black/10" />
 

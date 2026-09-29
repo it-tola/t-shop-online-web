@@ -22,7 +22,7 @@ const statusBadgeClass: Record<Order['status'], string> = {
   <div>
     <!-- Tabs -->
     <div role="tablist" class="flex gap-8 border-b border-base-300">
-      <button
+      <button 
         v-for="tab in tabs"
         :key="tab"
         role="tab"

@@ -655,7 +655,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
       <div v-else
         class="flex-1 flex flex-col items-center justify-start pt-8 sm:pt-12 p-4 sm:p-6 md:p-8 overflow-y-auto custom-scrollbar pb-36 md:pb-8">
         <div class="text-center mb-8 flex flex-col items-center shrink-0">
-          <img class="rounded-full object-cover h-20 w-20 shrink-0 block" :src="logo" alt="Logo" />
+          <img fetchpriority="high" class="rounded-full object-cover h-20 w-20 shrink-0 block" :src="logo" alt="Logo" />
           <h1 class="text-2xl sm:text-3xl font-semibold text-slate-800 mb-1.5 tracking-tight mt-4">
             Good {{ timeOfDay }}, <span class="font-bold text-slate-900">{{ fullName }}</span>
           </h1>
@@ -714,7 +714,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
         </Transition>
 
         <div
-          class="max-w-4xl mx-auto w-full bg-white rounded-2xl border border-slate-200/80 shadow-xl shadow-slate-200/50 p-4 transition-all duration-200"
+          class="max-w-4xl mx-auto w-full bg-white rounded-2xl border border-slate-200/80 shadow-xl shadow-slate-200/50 p-4 transition-all duration-200 mb-16"
           :class="{ 'ring-2 ring-purple-500/20': messageInput.length > 0 }">
           <div class="flex items-start gap-3 mb-3">
             <div class="p-1 text-purple-600 mt-0.5 shrink-0">
@@ -752,72 +752,138 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
           </div>
 
           <!-- Toolbar -->
-          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
-            <div class="flex items-center gap-2">
-              <input ref="fileInput" type="file" multiple class="hidden" @change="handleFileSelect" />
-              <button
-                class="btn btn-sm min-h-0 h-8 bg-slate-50 hover:bg-slate-100 border-slate-200 rounded-full font-medium capitalize text-slate-600 text-xs px-3.5 transition-colors"
-                @click="fileInput?.click()">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-500 mr-1.5" viewBox="0 0 24 24"
-                  fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path
-                    d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
-                </svg>
-                Attach
-              </button>
+        <div
+  class="flex flex-nowrap items-center justify-between gap-2 pt-3 border-t border-slate-100 w-full overflow-x-auto"
+>
+  <!-- Left side -->
+  <div class="flex flex-nowrap items-center gap-2 min-w-0 shrink">
+    <input
+      ref="fileInput"
+      type="file"
+      multiple
+      class="hidden"
+      @change="handleFileSelect"
+    />
 
-              <!-- Style Dropdown -->
-              <div class="dropdown dropdown-top">
-                <label tabindex="0"
-                  class="btn btn-sm min-h-0 h-8 bg-slate-50 hover:bg-slate-100 border-slate-200 rounded-full font-medium capitalize text-slate-600 text-xs px-3.5 flex items-center gap-1.5 transition-colors cursor-pointer">
-                  <span>{{ selectedStyle }}</span>
-                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24"
-                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="m6 9 6 6 6-6" />
-                  </svg>
-                </label>
-                <ul tabindex="0"
-                  class="dropdown-content z-[10] menu p-1.5 shadow-xl bg-white rounded-xl w-44 border border-slate-100 text-xs mb-1">
-                  <li v-for="style in WRITING_STYLES" :key="style">
-                    <a :class="[
-                      'rounded-lg py-2',
-                      selectedStyle === style
-                        ? 'bg-purple-50 text-purple-600 font-medium'
-                        : 'hover:bg-slate-50',
-                    ]" @click="selectedStyle = style">
-                      {{ style }}
-                    </a>
-                  </li>
-                </ul>
-              </div>
+    <!-- Attach -->
+    <button
+      class="btn btn-sm min-h-0 h-8 shrink-0 bg-slate-50 hover:bg-slate-100 border-slate-200 rounded-full font-medium text-slate-600 text-xs px-3 transition-colors"
+      @click="fileInput?.click()"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="w-3.5 h-3.5 text-slate-500 mr-1.5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"
+        />
+      </svg>
 
-              <span v-if="messageInput.length > 0" class="text-[10px] text-slate-400 ml-1 tabular-nums">
-                {{ messageInput.length }}
-              </span>
-            </div>
+      <span class="hidden sm:inline">Attach</span>
+    </button>
 
-            <div class="flex items-center gap-4">
-              <label class="label cursor-pointer gap-2 p-0 select-none">
-                <span class="label-text text-xs text-slate-500 font-medium">Citation</span>
-                <input v-model="citationEnabled" type="checkbox"
-                  class="toggle toggle-xs border-green-600 bg-green-600 checked:bg-green-600 checked:border-green-600" />
-              </label>
+    <!-- Style -->
+    <div class="dropdown dropdown-top shrink-0">
+      <label
+        tabindex="0"
+        class="btn btn-sm min-h-0 h-8 bg-slate-50 hover:bg-slate-100 border-slate-200 rounded-full font-medium text-slate-600 text-xs px-3 flex items-center gap-1.5 transition-colors cursor-pointer"
+      >
+        <span class="max-w-[70px] truncate">
+          {{ selectedStyle }}
+        </span>
 
-              <button :disabled="isSendDisabled" :aria-label="isProcessing ? 'AI is responding' : 'Send message'"
-                :class="[
-                  'btn btn-sm btn-square rounded-xl transition-all duration-200 border-none shadow-sm',
-                  !isSendDisabled
-                    ? 'bg-green-600 hover:bg-green-700 text-white shadow-green-500/20 hover:scale-105 active:scale-95'
-                    : 'bg-slate-100 text-slate-300 cursor-not-allowed',
-                ]" @click="handleSubmit">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 12h14" />
-                  <path d="m12 5 7 7-7 7" />
-                </svg>
-              </button>
-            </div>
-          </div>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="w-3.5 h-3.5 text-slate-400 shrink-0"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </label>
+
+      <ul
+        tabindex="0"
+        class="dropdown-content z-[10] menu p-1.5 shadow-xl bg-white rounded-xl w-44 border border-slate-100 text-xs mb-1"
+      >
+        <li v-for="style in WRITING_STYLES" :key="style">
+          <a
+            :class="[
+              'rounded-lg py-2',
+              selectedStyle === style
+                ? 'bg-purple-50 text-purple-600 font-medium'
+                : 'hover:bg-slate-50',
+            ]"
+            @click="selectedStyle = style"
+          >
+            {{ style }}
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Character count -->
+    <span
+      v-if="messageInput.length > 0"
+      class="text-[10px] text-slate-400 tabular-nums shrink-0"
+    >
+      {{ messageInput.length }}
+    </span>
+  </div>
+
+  <!-- Right side -->
+  <div class="flex flex-nowrap items-center gap-2 shrink-0">
+    <!-- Citation -->
+    <label class="label cursor-pointer gap-1.5 p-0 select-none">
+      <span class="label-text text-xs text-slate-500 font-medium hidden sm:inline">
+        Citation
+      </span>
+
+      <input
+        v-model="citationEnabled"
+        type="checkbox"
+        class="toggle toggle-xs border-green-600 bg-green-600 checked:bg-green-600 checked:border-green-600"
+      />
+    </label>
+
+    <!-- Send -->
+    <button
+      :disabled="isSendDisabled"
+      :aria-label="isProcessing ? 'AI is responding' : 'Send message'"
+      :class="[
+        'btn btn-sm btn-square rounded-xl transition-all duration-200 border-none shadow-sm shrink-0',
+        !isSendDisabled
+          ? 'bg-green-600 hover:bg-green-700 text-white shadow-green-500/20 hover:scale-105 active:scale-95'
+          : 'bg-slate-100 text-slate-300 cursor-not-allowed',
+      ]"
+      @click="handleSubmit"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="w-4 h-4"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </svg>
+    </button>
+  </div>
+</div>
         </div>
       </div>
     </main>
