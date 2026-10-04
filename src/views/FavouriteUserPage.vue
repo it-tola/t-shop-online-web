@@ -5,11 +5,13 @@ import *as AddFavourite from "../services/addFavouriteService"
 import type { AddFavouriteResponse, AddFavouriteRequest } from '../types/AddFavourite'
 import { useRouter } from 'vue-router'
 import { useCartStore } from '../stores/cartStore'
+import { useAuthStore } from '../stores/auth.store'
 import type { AddToCartRequest } from '../types/addToCart'
 import * as AddToCartService from "../services/addToCartService"
 import Swal from 'sweetalert2'
 
 const router = useRouter()
+const authStore = useAuthStore()
 const addedToCart = ref(new Set())
 const userId = ref<string>("")
 const cartStore = useCartStore()
@@ -19,42 +21,60 @@ const cartRequest = reactive<AddToCartRequest>({
 	productId: "",
 	quantity: 0
 })
-onMounted(() => {
-	// cartStore.fetchCart()
-	retrieveAddFavourite();
-	const data = sessionStorage.getItem("auth_session")
 
-	if (data) {
-		userId.value = JSON.parse(data).user.id
+const getResolvedUserId = () => {
+	return authStore.user?.id ||
+		JSON.parse(localStorage.getItem("auth_session") || sessionStorage.getItem("auth_session") || "{}")?.user?.id ||
+		""
+}
+
+onMounted(() => {
+	retrieveAddFavourite();
+	userId.value = getResolvedUserId()
+	if (userId.value) {
+		cartStore.fetchCart(userId.value)
 	}
 })
 
 async function addToCart(id: string) {
+	const currentUserId = userId.value || getResolvedUserId()
+	if (!currentUserId) {
+		Swal.fire({
+			toast: true,
+			position: "top-end",
+			icon: "warning",
+			title: "Please log in to add items to your cart",
+			timer: 3000,
+			showConfirmButton: false,
+		})
+		return
+	}
+	userId.value = currentUserId
+
 	try {
 		addedToCart.value.add(id)
-
-		const payload: AddToCartRequest = {
-			userId: userId.value,
-			productId: id,
-			quantity: 1
-		}
-
-		const response = await AddToCartService.AddToCart(payload)
+		const response = await cartStore.addToCart(id, 1, currentUserId)
 		Swal.fire({
 			toast: true,
 			position: "top-end",
 			icon: "success",
-			title: response.message,
+			title: response?.message || "Item added to cart",
 			timer: 3000,
 			showConfirmButton: false,
 		})
-		// await cartStore.fetchCart()
 		setTimeout(() => {
 			addedToCart.value.delete(id)
 		}, 1500)
-
-	} catch (error) {
-		console.log(error)
+	} catch (error: any) {
+		addedToCart.value.delete(id)
+		Swal.fire({
+			toast: true,
+			position: "top-end",
+			icon: "error",
+			title: error.message || "Failed to add to cart",
+			timer: 3000,
+			showConfirmButton: false,
+		})
 	}
 }
 

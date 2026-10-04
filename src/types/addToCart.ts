@@ -7,10 +7,11 @@ export interface AddToCartResponse
 	isActive: boolean;
 	productId: UUID;
 	productName: string;
-	availableStock: number;
+	availableStock?: number;
 	salePrice: number;
 	thumbnail: string;
 	productDescription: string;
+
 }
 
 export interface AddToCartRequest

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, nextTick, onBeforeUnmount } from 'vue'
+import { ref, computed, onMounted, nextTick, onBeforeUnmount, watch } from 'vue'
 import { Trash, Truck, Bike, Lock, ShieldCheck, CircleOff } from 'lucide-vue-next'
 import image from "../assets/LogoStore.png"
 import { useRouter } from 'vue-router'
@@ -8,6 +8,8 @@ import type { AddToCartResponse } from '../types/addToCart'
 import Swal from 'sweetalert2'
 import ImagegenerateQrCode from '../utils/ImagegenerateQrCode.vue'
 import type { RequestQrPaymentRequest } from '../types/generateQrRequest'
+import { payWayService } from '../services/abaService'
+import type { PayWayPurchaseRequest } from '../types/aba'
 import type { AuthSession } from '../types/auth.ts'
 import { useQrPaymentStore } from '../stores/requestQrPayment'
 import { useDeliverySettingStore } from '../stores/deliverySetting.store'
@@ -20,20 +22,37 @@ import { useAuthStore } from '../stores/auth.store.ts'
 
 const router = useRouter()
 const authStore = useAuthStore()
-const authSession: Partial<AuthSession> = JSON.parse(
-	localStorage.getItem("auth_session") || sessionStorage.getItem("auth_session") || "{}");
+
+const getUserId = () => {
+	return authStore.user?.id ||
+		JSON.parse(localStorage.getItem("auth_session") || sessionStorage.getItem("auth_session") || "{}")?.user?.id ||
+		""
+}
+
+const getStoredUser = () => {
+	return authStore.user ||
+		JSON.parse(localStorage.getItem("auth_session") || sessionStorage.getItem("auth_session") || "{}")?.user ||
+		{}
+}
+
 const orderIteamStore = useOrderIteamStore()
 const deliverySetting = useDeliverySettingStore()
 const deliverySettingResponse = ref<DeliverySettingResponse[]>([])
-const email = computed(() => authStore.user?.email || authSession.user?.email || '');
-const id = computed(() => authStore.user?.id || authSession.user?.id || '');
-const firstName = computed(() => authStore.user?.firstName || authSession.user?.firstName || '');
-const lastName = computed(() => authStore.user?.lastName || authSession.user?.lastName || '');
-const userName = computed(() => `${firstName.value} ${lastName.value}`.trim());
+const email = computed(() => authStore.user?.email || getStoredUser()?.email || '');
+const id = computed(() => getUserId());
+const firstName = computed(() => authStore.user?.firstName || getStoredUser()?.firstName || '');
+const lastName = computed(() => authStore.user?.lastName || getStoredUser()?.lastName || '');
+const userName = computed(() => `${firstName.value} ${lastName.value}`.trim() || 'Valued Customer');
 const qrPaymentStore = useQrPaymentStore()
 const cartStore = useCartStore()
 const addToCartData = ref<AddToCartResponse[]>([])
-const selectedWallet = ref<string>('ABA Pay')
+const selectedWallet = ref<string>('ce554195-3326-472e-aeed-9b6148f69542')
+const isAbaSelected = computed(() => {
+	return selectedWallet.value === 'ce554195-3326-472e-aeed-9b6148f69542' ||
+		selectedWallet.value === 'ABA' ||
+		selectedWallet.value === 'ABA Pay'
+})
+const isKhqrSelected = computed(() => !isAbaSelected.value)
 const formError = ref<string | null>(null)
 const isPlacingOrder = ref(false)
 const qrModalRef = ref<InstanceType<typeof ImagegenerateQrCode> | null>(null)
@@ -41,15 +60,22 @@ let timer: ReturnType<typeof setInterval> | null = null
 const promoCode = ref('')
 const promoApplied = ref(false)
 const createdOrderId = ref<string | null>(null)
-console.log(createdOrderId.value)
+
+// Reactively keep addToCartData in sync with cartStore.items
+watch(() => cartStore.items, (newItems: AddToCartResponse[]) => {
+	if (newItems && newItems.length > 0) {
+		addToCartData.value = newItems.map((item: AddToCartResponse) => ({ ...item }))
+	} else if (!newItems || newItems.length === 0) {
+		addToCartData.value = []
+	}
+}, { immediate: true, deep: true })
+
 const createOrderRequest = computed<CreateOrderRequest>(() => ({
 	userId: id.value,
-	orderItems: addToCartData.value.map((items) => {
-		return {
-			productId: items.productId,
-			quantity: items.quantity
-		}
-	})
+	orderItems: addToCartData.value.map((items) => ({
+		productId: items.productId,
+		quantity: items.quantity
+	}))
 }))
 
 useHead({
@@ -75,23 +101,32 @@ useHead({
 })
 
 onMounted(async () => {
-	const userId = authSession.user?.id
-	if (!userId) return
-	await cartStore.fetchCart(userId)
-	addToCartData.value = cartStore.items
+	const userId = getUserId()
+	if (userId) {
+		await cartStore.fetchCart(userId)
+		if (cartStore.items.length > 0) {
+			addToCartData.value = cartStore.items.map(item => ({ ...item }))
+		}
+	}
 	await deliverySetting.getDeliveryMethodUserViewerStore()
 	deliverySettingResponse.value = deliverySetting.item
+	if (deliverySettingResponse.value.length > 0 && !selectedDelivery.value) {
+		selectedDelivery.value = deliverySettingResponse.value[0].id
+	}
 })
 
 function increment(item: AddToCartResponse) {
-	if (item.availableStock > item.quantity) {
+	// If availableStock is undefined, allow incrementing up to a safe default (e.g., 10)
+	const stockLimit = item.availableStock ?? 10
+
+	if (stockLimit > item.quantity) {
 		item.quantity++
 	} else {
 		Swal.fire({
 			toast: true,
 			position: 'top-end',
 			icon: 'warning',
-			title: `Maximum stock reached, You can only buy ${item.availableStock} items`,
+			title: `Maximum stock reached`,
 			timer: 3000,
 			showConfirmButton: false,
 		})
@@ -117,12 +152,14 @@ interface ShippingForm {
 	firstName: string
 	lastName: string
 	address: string
+	phone: string
 }
 
 const shipping = ref<ShippingForm>({
 	firstName: firstName.value,
 	lastName: lastName.value,
 	address: '',
+	phone: authStore.phoneNumber || authStore.user?.phoneNumber || '',
 })
 
 const trandScriptNo = ref<string>("");
@@ -143,7 +180,6 @@ const shippingCost = computed(() => {
 	return method ? method.settingValue : 0
 })
 
-
 function applyPromo() {
 	if (!promoCode.value) return
 	promoApplied.value = true
@@ -156,15 +192,15 @@ const total = computed(() => subtotal.value + shippingCost.value)
 
 const walletOptions: WalletOption[] = [
 	{
-		id: 'ABA',
-		name: 'ABA',
-		description: 'Scan to pay with ABA Mobile',
+		id: 'ce554195-3326-472e-aeed-9b6148f69542',
+		name: 'ABA Pay',
+		description: 'Scan to pay with ABA Mobile or deep link',
 		logoText: 'ABA',
 		logoBg: 'bg-[#0a3d5c]',
 		logoTextColor: 'text-white',
 	},
 	{
-		id: 'KHQR',
+		id: '69905ce8-5b7e-4995-9a89-0c26cc048889',
 		name: 'KHQR',
 		description: 'Scan to pay with any banking app',
 		logoText: 'KHQR',
@@ -173,7 +209,6 @@ const walletOptions: WalletOption[] = [
 	},
 ]
 
-
 const stopTimer = () => {
 	if (timer) {
 		clearInterval(timer)
@@ -181,103 +216,238 @@ const stopTimer = () => {
 	}
 }
 
-
-const requestQrPaymentRequest = computed<RequestQrPaymentRequest>(() => ({
-	email: email.value,
-	userName: userName.value,
-	amount: total.value,
-	transactionId: trandScriptNo.value,
-	currency: 'USD',
-	payMethod: selectedWallet.value,
-	orderId: createdOrderId.value ?? '',
-}))
 const qrData = ref<any>(null)
+
 const requestQrPayment = async () => {
-	const response = await qrPaymentStore.generateQrPaymentRequest(
-		requestQrPaymentRequest.value
-	)
-	if (response) {
-		qrData.value = response
-		await nextTick()
-		qrModalRef.value?.openModal()
+	try {
+		if (isAbaSelected.value) {
+			const abaPayload: PayWayPurchaseRequest = {
+				orderId: createdOrderId.value ?? '',
+				amount: Number(total.value.toFixed(2)),
+				currency: 'USD',
+				firstName: shipping.value.firstName.trim() || firstName.value || 'Dara',
+				lastName: shipping.value.lastName.trim() || lastName.value || 'Sok',
+				paymentMethodId: 'ce554195-3326-472e-aeed-9b6148f69542',
+				email: email.value || 'customer@example.com',
+				phone: shipping.value.phone.trim() || authStore.phoneNumber || authStore.user?.phoneNumber || '012345678',
+			}
+
+			const abaRes = await payWayService.purchaseQr(abaPayload)
+			const qrString = abaRes?.qr_string || abaRes?.data?.qr_string || ''
+			const tranId = abaRes?.tranId || abaRes?.data?.tranId || abaRes?.orderId || ''
+			const deeplink = abaRes?.abapay_deeplink || abaRes?.data?.abapay_deeplink || ''
+
+			qrData.value = {
+				qr: qrString,
+				transactionId: tranId,
+				deeplink: deeplink,
+				paymentMethod: 'ABA Pay',
+				label: 'ABA Mobile Payment',
+			}
+
+			if (qrString) {
+				await nextTick()
+				qrModalRef.value?.openModal()
+			}
+			return abaRes
+		} else {
+			const khqrPayload: RequestQrPaymentRequest = {
+				amount: Number(total.value.toFixed(2)),
+				transactionId: trandScriptNo.value,
+				payMethod: 'KHQR',
+				currency: 'USD',
+				orderId: createdOrderId.value ?? '',
+				email: email.value || 'customer@example.com',
+				userName: userName.value,
+			}
+
+			const khqrRes = await qrPaymentStore.generateQrPaymentRequest(khqrPayload)
+			if (khqrRes) {
+				qrData.value = {
+					qr: khqrRes.qr,
+					transactionId: khqrRes.transactionId || trandScriptNo.value,
+					deeplink: '',
+					paymentMethod: 'KHQR',
+					label: 'KHQR Payment',
+				}
+				await nextTick()
+				qrModalRef.value?.openModal()
+			}
+			return khqrRes
+		}
+	} catch (error: any) {
+		console.error("Payment generation error:", error)
+		throw error
 	}
-	return response
 }
 
 onBeforeUnmount(() => {
 	stopTimer()
 })
+
 const showCheckoutForm = ref(false)
-const goToCheckout = async () => {
+
+const goToCheckout = () => {
 	if (addToCartData.value.length === 0) return
-
-	isPlacingOrder.value = true
 	showCheckoutForm.value = true
+	if (typeof window !== 'undefined') {
+		window.scrollTo({ top: 0, behavior: 'smooth' })
+	}
+}
 
-	try {
-		const response = await orderIteamStore.checkOutProduct(
-			createOrderRequest.value
-		)
+const handlePlaceOrder = async () => {
+	if (isPlacingOrder.value) return
 
-		createdOrderId.value = response.data.id
-
-		await requestQrPayment()
-
+	if (addToCartData.value.length === 0) {
 		Swal.fire({
 			toast: true,
-			position: "top-end",
-			icon: "success",
-			title: response.message,
+			position: 'top-end',
+			icon: 'warning',
+			title: 'Your cart is empty',
 			timer: 2000,
 			showConfirmButton: false,
 		})
-	} catch (error: any) {
+		return
+	}
+
+	const currentUserId = id.value || getUserId()
+	if (!currentUserId) {
 		Swal.fire({
 			toast: true,
-			position: "top-end",
-			icon: "error",
-			title: error.message,
-			timer: 2000,
+			position: 'top-end',
+			icon: 'warning',
+			title: 'Please sign in to place your order',
+			timer: 2500,
+			showConfirmButton: false,
+		})
+		return
+	}
+
+	if (!shipping.value.address.trim()) {
+		formError.value = 'Please enter your shipping address.'
+		if (typeof window !== 'undefined') {
+			window.scrollTo({ top: 0, behavior: 'smooth' })
+		}
+		return
+	}
+	formError.value = null
+
+	isPlacingOrder.value = true
+
+	try {
+		const orderPayload: CreateOrderRequest = {
+			userId: currentUserId,
+			orderItems: addToCartData.value.map((item) => ({
+				productId: item.productId,
+				quantity: item.quantity,
+			})),
+		}
+
+		if (!trandScriptNo.value) {
+			generateTranscriptNo(8)
+		}
+
+		// 1. Create Order in backend
+		const response = await orderIteamStore.checkOutProduct(orderPayload)
+		const orderId = response?.data?.id ?? ''
+		createdOrderId.value = orderId
+
+		// console.log("Order created successfully, orderId:", orderId)
+		if (!orderId) {
+			throw new Error("Failed to retrieve order ID from backend.")
+		}
+
+		// 2. Generate Payment according to selected wallet
+		if (isAbaSelected.value) {
+			const abaPayload: PayWayPurchaseRequest = {
+				orderId: orderId,
+				amount: Number(total.value.toFixed(2)),
+				currency: 'USD',
+				firstName: shipping.value.firstName.trim() || firstName.value || 'Dara',
+				lastName: shipping.value.lastName.trim() || lastName.value || 'Sok',
+				paymentMethodId: 'ce554195-3326-472e-aeed-9b6148f69542',
+				email: email.value || 'customer@example.com',
+				phone: shipping.value.phone.trim() || authStore.phoneNumber || authStore.user?.phoneNumber || '012345678',
+			}
+
+			console.log("Sending ABA Pay request:", abaPayload)
+			const abaRes = await payWayService.purchaseQr(abaPayload)
+			console.log("ABA response received:", abaRes)
+
+			const qrString = abaRes?.qr_string || abaRes?.data?.qr_string || ''
+			const tranId = abaRes?.tranId || abaRes?.data?.tranId || abaRes?.orderId || orderId
+			const deeplink = abaRes?.abapay_deeplink || abaRes?.data?.abapay_deeplink || ''
+
+			qrData.value = {
+				qr: qrString,
+				transactionId: tranId,
+				deeplink: deeplink,
+				paymentMethod: 'ABA Pay',
+				label: 'ABA Mobile Payment',
+			}
+
+			if (qrString) {
+				await nextTick()
+				qrModalRef.value?.openModal()
+			} else {
+				console.warn("ABA QR string was empty in response", abaRes)
+			}
+		} else {
+			const khqrPayload: RequestQrPaymentRequest = {
+				amount: Number(total.value.toFixed(2)),
+				transactionId: trandScriptNo.value,
+				payMethod: 'KHQR',
+				currency: 'USD',
+				orderId: orderId,
+				email: email.value || 'customer@example.com',
+				userName: userName.value,
+			}
+
+			console.log("Sending KHQR payment request:", khqrPayload)
+			const khqrResponse = await qrPaymentStore.generateQrPaymentRequest(khqrPayload)
+			console.log("KHQR response received:", khqrResponse)
+
+			qrData.value = {
+				qr: khqrResponse?.qr || '',
+				transactionId: khqrResponse?.transactionId || trandScriptNo.value,
+				deeplink: '',
+				paymentMethod: 'KHQR',
+				label: 'KHQR Payment',
+			}
+
+			if (khqrResponse?.qr) {
+				await nextTick()
+				qrModalRef.value?.openModal()
+			} else {
+				console.warn("KHQR QR response was empty", khqrResponse)
+			}
+		}
+
+		Swal.fire({
+			toast: true,
+			position: 'top-end',
+			icon: 'success',
+			title: response?.message || 'Order placed successfully!',
+			timer: 2500,
+			showConfirmButton: false,
+		})
+
+		// 3. Refresh cart in store
+		await cartStore.fetchCart(currentUserId)
+	} catch (error: any) {
+		console.error('Failed to place order or generate payment:', error)
+		Swal.fire({
+			toast: true,
+			position: 'top-end',
+			icon: 'error',
+			title: error?.response?.data?.message || error.message || 'Failed to place order. Please try again.',
+			timer: 4000,
 			showConfirmButton: false,
 		})
 	} finally {
 		isPlacingOrder.value = false
 	}
 }
-// const goToCheckout = async () => {
-// 	if (addToCartData.value.length === 0) return
-// 	showCheckoutForm.value = true
-// 	try {
-// 		const response = await orderIteamStore.checkOutProduct(createOrderRequest.value)
-// 		createdOrderId.value = response.data.id
-
-// 		console.log("Created Order ID:", createdOrderId.value)
-
-// 		await requestQrPayment()
-// 		Swal.fire({
-// 			toast: true,
-// 			position: "top-end",
-// 			icon: "success",
-// 			title: response.message,
-// 			timer: 2000,
-// 			showConfirmButton: false,
-// 		})
-// 		await requestQrPayment()
-// 	}
-// 	catch (error: any) {
-// 		Swal.fire({
-// 			toast: true,
-// 			position: "top-end",
-// 			icon: "error",
-// 			title: error.message,
-// 			timer: 2000,
-// 			showConfirmButton: false,
-// 		})
-// 	}
-// 	finally {
-// 		isPlacingOrder.value = false
-// 	}
-// }
 </script>
 
 <template>
@@ -302,22 +472,29 @@ const goToCheckout = async () => {
 						<div>
 							<label for="firstName" class="mb-1.5 block text-xs font-medium text-slate-500">First
 								name</label>
-							<input aria-label="First Name" id="firstName" v-model="shipping.firstName" type="text" autocomplete="given-name"
-								placeholder="Jon"
+							<input aria-label="First Name" id="firstName" v-model="shipping.firstName" type="text"
+								autocomplete="given-name" placeholder="Jon"
 								class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
 						</div>
 						<div>
 							<label for="lastName" class="mb-1.5 block text-xs font-medium text-slate-500">Last
 								name</label>
-							<input aria-label="Last Name" id="lastName" placeholder="Doe" v-model="shipping.lastName" type="text"
-								autocomplete="family-name"
+							<input aria-label="Last Name" id="lastName" placeholder="Doe" v-model="shipping.lastName"
+								type="text" autocomplete="family-name"
+								class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
+						</div>
+
+						<div>
+							<label for="phone" class="mb-1.5 block text-xs font-medium text-slate-500">Phone</label>
+							<input aria-label="Phone" id="phone" placeholder="012345678" v-model="shipping.phone"
+								type="tel" autocomplete="tel"
 								class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
 						</div>
 
 						<div class="sm:col-span-2">
 							<label for="address" class="mb-1.5 block text-xs font-medium text-slate-500">Address</label>
-							<input aria-label="Address" id="address" placeholder="address" v-model="shipping.address" type="text"
-								autocomplete="street-address"
+							<input aria-label="Address" id="address" placeholder="address" v-model="shipping.address"
+								type="text" autocomplete="street-address"
 								class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
 						</div>
 					</div>
@@ -422,7 +599,7 @@ const goToCheckout = async () => {
 
 										<!-- Price -->
 										<p class="text-sm sm:text-base font-semibold text-indigo-600 whitespace-nowrap">
-											{{ currency(item.salePrice) }}
+											{{ currency(item.salePrice * item.quantity) }}
 										</p>
 									</div>
 								</div>
@@ -462,7 +639,8 @@ const goToCheckout = async () => {
 
 					<label for="promoCode" class="mb-1.5 block text-xs font-medium text-slate-500">Promo code</label>
 					<div class="mb-4 flex gap-2">
-						<input aria-label="Promo Code" id="promoCode" v-model="promoCode" type="text" placeholder="Enter code"
+						<input aria-label="Promo Code" id="promoCode" v-model="promoCode" type="text"
+							placeholder="Enter code"
 							class="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" />
 						<button type="button"
 							class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium hover:bg-slate-50"
@@ -521,8 +699,8 @@ const goToCheckout = async () => {
 					</div>
 
 					<button type="button" :disabled="isPlacingOrder || addToCartData.length === 0"
-						@click="requestQrPayment"
-						class="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-green-600 py-3 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-70">
+						@click="handlePlaceOrder"
+						class="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-green-600 py-3 text-sm font-semibold text-white transition hover:bg-green-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70 shadow-md">
 						<Lock class="h-4 w-4" />
 						{{ isPlacingOrder ? 'Processing...' : 'Place order' }}
 					</button>
@@ -542,6 +720,8 @@ const goToCheckout = async () => {
 		</div>
 	</div>
 
-	<ImagegenerateQrCode ref="qrModalRef" :qr-string="qrData?.qr" :amount="total" label="QR Payment"
-		:transaction-id="qrData?.transactionId" />
+	<ImagegenerateQrCode ref="qrModalRef" :qr-string="qrData?.qr" :amount="total"
+		:label="qrData?.label || (isAbaSelected ? 'ABA Mobile Payment' : 'KHQR Payment')"
+		:transaction-id="qrData?.transactionId" :deeplink="qrData?.deeplink"
+		:payment-method="qrData?.paymentMethod || (isAbaSelected ? 'ABA Pay' : 'KHQR')" />
 </template>

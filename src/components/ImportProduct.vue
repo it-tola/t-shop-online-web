@@ -5,10 +5,10 @@
 		</div>
 		<!-- Header -->
 		<div class="mb-6 flex flex-col-1 sm:flex-row gap-2 justify-between items-start sm:items-center">
-			<h1 class="font-semibold text-xl text-base-content">All Suppliers</h1>
+			<h1 class="font-semibold text-xl text-base-content">All Import Products</h1>
 			<button class="btn bg-color hover:bg-[#14A44D]/80 transition-colors btn-sm gap-2 text-base text-white" aria-label="create" aria-describedby="create-button"
 				@click="ModelForm">
-				<Plus :size="16" /> បង្កើតការនាំចូលទំនិញ
+				<Plus :size="16" /> Import Product
 			</button>
 		</div>
 

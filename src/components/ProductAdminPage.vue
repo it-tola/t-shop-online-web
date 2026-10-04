@@ -185,32 +185,82 @@ function validate(): boolean {
 	return valid
 }
 
-async function handleSubmit() {
-	if (!validate()) return
-	console.log('Payload:', { ...form })
-	const response = await createProduct(form);
+// async function handleSubmit() {
+// 	if (!validate()) return
+// 	// console.log('Payload:', { ...form })
+// 	const response = await createProduct(form);
 
-	if (response.success) {
-		Swal.fire({
-			toast: true,
-			position: "top-end",
-			icon: "success",
-			title: response.message,
-			timer: 2000,
-			showConfirmButton: false,
-		})
-		await getData();
-	} else {
-		Swal.fire({
-			toast: true,
-			position: "top-end",
-			icon: "error",
-			title: response.message,
-			timer: 2000,
-			showConfirmButton: false,
-		})
+// 	if (response.success) {
+// 		Swal.fire({
+// 			toast: true,
+// 			position: "top-end",
+// 			icon: "success",
+// 			title: response.message,
+// 			timer: 2000,
+// 			showConfirmButton: false,
+// 		})
+// 		await getData();
+// 	} else {
+// 		Swal.fire({
+// 			toast: true,
+// 			position: "top-end",
+// 			icon: "error",
+// 			title: response.message,
+// 			timer: 2000,
+// 			showConfirmButton: false,
+// 		})
+// 	}
+// 	resetForm()
+// }
+
+async function handleSubmit() {
+	if (!validate()) return;
+
+	try {
+		const response = await createProduct(form);
+
+		if (response.success) {
+			Swal.fire({
+				toast: true,
+				position: "top-end",
+				icon: "success",
+				title: response.message || "Product created successfully",
+				timer: 2000,
+				showConfirmButton: false,
+			});
+			await getData();
+			resetForm();
+			isActiveForm.value = false; // Optional: close form on success
+		} else {
+			// Handle logical failure response if returned with success: false
+			Swal.fire({
+				toast: true,
+				position: "top-end",
+				icon: "error",
+				title: response.message || "Failed to create product",
+				timer: 2000,
+				showConfirmButton: false,
+			});
+		}
+	} catch (error: any) {
+		// Extract status or message from HTTP exception/error response
+		const status = error?.status || error?.response?.status;
+		const errorMessage = error?.message || error?.response?.data?.message || 'An error occurred';
+
+		if (status === 409 || errorMessage.includes('409') || errorMessage.includes('Duplicate entry')) {
+			Swal.fire({
+				icon: 'warning',
+				title: 'Duplicate Entry',
+				text: 'A product with this name already exists in the system. Please choose a different name.',
+			});
+		} else {
+			Swal.fire({
+				icon: 'error',
+				title: 'Error',
+				text: errorMessage,
+			});
+		}
 	}
-	resetForm()
 }
 
 function resetForm() {
@@ -306,7 +356,8 @@ const productColumns: SkeletonColumn[] = [
 						<div class="form-control">
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Product name <span
 										class="text-error">*</span></span></label>
-							<input aria-label="Product Name" v-model="form.name" type="text" placeholder="e.g. Air Max 90"
+							<input aria-label="Product Name" v-model="form.name" type="text"
+								placeholder="e.g. Air Max 90"
 								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
 								:class="{ 'input-error': errors.name }" />
 							<label v-if="errors.name" class="label pt-1">
@@ -349,7 +400,8 @@ const productColumns: SkeletonColumn[] = [
 						<div class="form-control">
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Description <span
 										class="text-error">*</span></span></label>
-							<input aria-label="Product Description" v-model="form.description" type="text" placeholder="Short description"
+							<input aria-label="Product Description" v-model="form.description" type="text"
+								placeholder="Short description"
 								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
 								:class="{ 'input-error': errors.description }" />
 							<label v-if="errors.description" class="label pt-1">
@@ -360,7 +412,8 @@ const productColumns: SkeletonColumn[] = [
 						<div class="form-control">
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Thumbnail <span
 										class="text-error">*</span></span></label>
-							<input aria-label="Product Thumbnail" type="file" accept="image/*" @change="handleImageChange"
+							<input aria-label="Product Thumbnail" type="file" accept="image/*"
+								@change="handleImageChange"
 								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
 								:class="{ 'input-error': errors.image }" />
 							<label v-if="errors.image" class="label pt-1">
@@ -377,8 +430,8 @@ const productColumns: SkeletonColumn[] = [
 							<label v-for="colour in colourResponse" :key="colour.id"
 								class="flex items-center gap-2 px-3 py-1.5 border rounded-full cursor-pointer transition"
 								:class="form.colourIds.includes(colour.id) ? 'border-success bg-success/10' : 'border-base-300'">
-								<input aria-label="Select Colour" type="checkbox" class="checkbox checkbox-xs" :value="colour.id"
-									v-model="form.colourIds" />
+								<input aria-label="Select Colour" type="checkbox" class="checkbox checkbox-xs"
+									:value="colour.id" v-model="form.colourIds" />
 								<span class="w-3 h-3 rounded-full border"
 									:style="{ backgroundColor: colour.name }"></span>
 								<span class="text-sm">{{ colour.name }}</span>
@@ -537,8 +590,7 @@ const productColumns: SkeletonColumn[] = [
 							</button>
 							<button
 								class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
-								aria-label="edit"
-								title="កែប្រែ">
+								aria-label="edit" title="កែប្រែ">
 								<SquarePen :size="13" />
 							</button>
 							<button aria-label="delete"
@@ -556,20 +608,20 @@ const productColumns: SkeletonColumn[] = [
 			<div class="flex items-center justify-between px-5 py-3.5 border-t border-slate-100">
 				<p class="text-xs text-slate-400">បង្ហាញ 4 ផលិតផល ក្នុង 10 សរុប</p>
 				<div class="flex items-center gap-1">
-					<button
-						aria-label="previous page"
+					<button aria-label="previous page"
 						class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center transition-colors"
 						:disabled="currentPage === 1" @click="currentPage = Math.max(1, currentPage - 1)">
 						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
 						</svg>
 					</button>
-					<button aria-label="page {{ page }}" v-for="page in totalPages" :key="page" @click="currentPage = page" :class="[
-						'w-8 h-8 rounded-lg text-sm font-medium transition-colors',
-						currentPage === page
-							? 'bg-teal-600 text-white'
-							: 'text-slate-500 hover:bg-slate-100'
-					]">{{ page }}</button>
+					<button aria-label="page {{ page }}" v-for="page in totalPages" :key="page"
+						@click="currentPage = page" :class="[
+							'w-8 h-8 rounded-lg text-sm font-medium transition-colors',
+							currentPage === page
+								? 'bg-teal-600 text-white'
+								: 'text-slate-500 hover:bg-slate-100'
+						]">{{ page }}</button>
 					<button aria-label="next page"
 						class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center transition-colors"
 						:disabled="currentPage === totalPages"

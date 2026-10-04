@@ -10,14 +10,18 @@ interface Props
 	currencySymbol?: string
 	qrString?: string
 	transactionId?: string
+	deeplink?: string
+	paymentMethod?: string
 }
 
 const props = withDefaults( defineProps<Props>(), {
-	label: 'TOLA NAM',
+	label: 'Skin Care Store',
 	amount: 10,
 	currencySymbol: '',
 	transactionId: '',
-	qrString: ''
+	qrString: '',
+	deeplink: '',
+	paymentMethod: 'KHQR'
 } )
 
 const qrImage = ref<string>( '' )
@@ -50,6 +54,28 @@ watch(
 	{ immediate: true }
 )
 
+const isOpen = ref( false )
+
+const openModal = () =>
+{
+	isOpen.value = true
+	try
+	{
+		paymentModal.value?.showModal()
+	} catch (e) {}
+	startTimer()
+}
+
+const closeModal = () =>
+{
+	clearTimer()
+	isOpen.value = false
+	try
+	{
+		paymentModal.value?.close()
+	} catch (e) {}
+}
+
 const startTimer = () =>
 {
 	clearTimer()
@@ -59,8 +85,7 @@ const startTimer = () =>
 	{
 		if ( timeLeft.value <= 1 )
 		{
-			clearTimer()
-			paymentModal.value?.close()
+			closeModal()
 		} else
 		{
 			timeLeft.value--
@@ -75,12 +100,6 @@ const clearTimer = () =>
 		clearInterval( timer )
 		timer = null
 	}
-}
-
-const openModal = () =>
-{
-	paymentModal.value?.showModal()
-	startTimer()
 }
 
 const formattedTime = computed( () =>
@@ -99,91 +118,100 @@ onUnmounted( () =>
 	clearTimer()
 } )
 
-defineExpose( { openModal } )
+defineExpose( { openModal, closeModal } )
 </script>
 <template>
-	<dialog ref="paymentModal" class="modal">
-		<div class="modal-box w-full max-w-[380px] p-0 overflow-hidden font-sans bg-white ">
-			<div class="flex items-center justify-between px-4 pt-4">
-				<h3 class="font-bold text-lg">Please scan the QR Code</h3>
-				<span class="text-lg font-bold">
-					{{ formattedTime }}
-				</span>
+	<Teleport to="body">
+		<dialog ref="paymentModal" :class="['modal', { 'modal-open': isOpen }]" class="z-[9999]" :open="isOpen">
+			<div class="modal-box w-full max-w-[380px] p-0 overflow-hidden font-sans bg-white relative z-50">
+				<div class="flex items-center justify-between px-4 pt-4">
+					<h3 class="font-bold text-lg text-slate-800">Please scan the QR Code</h3>
+					<span class="text-lg font-bold text-red-600">
+						{{ formattedTime }}
+					</span>
 
-				<form method="dialog">
-					<button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">
+					<button type="button" @click="closeModal" class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2 text-slate-500">
 						✕
 					</button>
-				</form>
-			</div>
-
-			<!-- TOP BAR -->
-			<div class="relative mt-3">
-				<div class="bg-[#ec2f35] h-14 flex items-center justify-center px-6">
-					<img loading="lazy" :src=" khqr " class="h-5 w-auto object-contain logo-white" alt="KHQR Logo" />
-				</div>
-				<div class="header-extension"></div>
-			</div>
-
-			<!-- BODY -->
-			<div class="px-6 pt-4 pb-6">
-
-				<!-- Merchant -->
-				<div class="mb-3">
-					<p class="text-xs uppercase text-gray-400">Merchant</p>
-					<p class="text-base font-semibold text-gray-800">
-						{{ label }}
-					</p>
 				</div>
 
-				<!-- Amount -->
-				<div class="mb-5">
-					<p class="text-xs uppercase text-gray-400">Amount</p>
-					<div class="flex items-end gap-1">
-						<span class="text-xl text-gray-700">
-							<DollarSign />
-							{{ currencySymbol }}
-						</span>
-						<span class="text-xl font-bold text-gray-900">
-							{{ formattedAmount }}
-						</span>
+				<!-- TOP BAR -->
+				<div class="relative mt-3">
+					<div class="bg-[#ec2f35] h-14 flex items-center justify-center px-6">
+						<img loading="lazy" :src=" khqr " class="h-5 w-auto object-contain logo-white" alt="KHQR Logo" />
 					</div>
+					<div class="header-extension"></div>
 				</div>
 
-				<!-- QR -->
-				<div class="flex justify-center">
-					<div class="relative w-[220px] h-[220px] p-2 border rounded-xl bg-white">
+				<!-- BODY -->
+				<div class="px-6 pt-4 pb-6">
 
-						<img loading="lazy" v-if=" qrImage " :src=" qrImage " class="w-full h-full object-contain" alt="QR Code" />
-
-						<div v-else class="flex items-center justify-center h-full">
-							<div class="animate-spin h-8 w-8 border-4 border-red-500 border-t-transparent rounded-full">
-							</div>
-						</div>
-
-						<!-- center icon -->
-						<div v-if=" qrImage " class="absolute inset-0 flex items-center justify-center">
-							<div
-								class="w-12 h-12 rounded-full bg-black border-4 border-white flex items-center justify-center">
-								<DollarSign v-if=" currencySymbol !== '៛' " class="text-white" />
-								<span v-else class="text-white text-sm font-bold">
-									{{ currencySymbol }}
-								</span>
-							</div>
-						</div>
-
+					<!-- Merchant -->
+					<div class="mb-3">
+						<p class="text-xs uppercase text-gray-400">Merchant</p>
+						<p class="text-base font-semibold text-gray-800">
+							{{ label }}
+						</p>
 					</div>
-				</div>
 
-				<!-- FOOTER -->
-				<div class="mt-6 pt-4 border-t text-xs text-gray-400 flex justify-between">
-					<span>Payment ID: {{ transactionId }}</span>
-					<span>KHQR</span>
-				</div>
+					<!-- Amount -->
+					<div class="mb-5">
+						<p class="text-xs uppercase text-gray-400">Amount</p>
+						<div class="flex items-end gap-1">
+							<span class="text-xl text-gray-700">
+								<DollarSign />
+								{{ currencySymbol }}
+							</span>
+							<span class="text-xl font-bold text-gray-900">
+								{{ formattedAmount }}
+							</span>
+						</div>
+					</div>
 
+					<!-- QR -->
+					<div class="flex justify-center">
+						<div class="relative w-[220px] h-[220px] p-2 border rounded-xl bg-white">
+
+							<img loading="lazy" v-if=" qrImage " :src=" qrImage " class="w-full h-full object-contain" alt="QR Code" />
+
+							<div v-else class="flex items-center justify-center h-full">
+								<div class="animate-spin h-8 w-8 border-4 border-red-500 border-t-transparent rounded-full">
+								</div>
+							</div>
+
+							<!-- center icon -->
+							<div v-if=" qrImage " class="absolute inset-0 flex items-center justify-center">
+								<div
+									class="w-12 h-12 rounded-full bg-black border-4 border-white flex items-center justify-center">
+									<DollarSign v-if=" currencySymbol !== '៛' " class="text-white" />
+									<span v-else class="text-white text-sm font-bold">
+										{{ currencySymbol }}
+									</span>
+								</div>
+							</div>
+
+						</div>
+					</div>
+
+					<!-- Deep link button if available (e.g. for ABA Mobile) -->
+					<div v-if="deeplink" class="mt-4">
+						<a :href="deeplink" target="_blank"
+							class="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-[#0a3d5c] hover:bg-[#082f48] text-white text-sm font-semibold transition active:scale-[0.98] shadow-sm">
+							<span>Open in ABA Mobile App</span>
+						</a>
+					</div>
+
+					<!-- FOOTER -->
+					<div class="mt-6 pt-4 border-t text-xs text-gray-400 flex justify-between">
+						<span>Payment ID: {{ transactionId }}</span>
+						<span>{{ paymentMethod || 'KHQR' }}</span>
+					</div>
+
+				</div>
 			</div>
-		</div>
-	</dialog>
+			<div v-if="isOpen" class="modal-backdrop bg-black/50 fixed inset-0" @click="closeModal"></div>
+		</dialog>
+	</Teleport>
 </template>
 
 <style scoped>

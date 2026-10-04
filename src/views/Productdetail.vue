@@ -290,7 +290,11 @@ const isAdding = ref(false)
 async function addToCart(id?: string) {
 	if (!id) return
 
-	if (!authSession.user?.id) {
+	const currentUserId = authStore.user?.id ||
+		authSession.user?.id ||
+		JSON.parse(localStorage.getItem('auth_session') || sessionStorage.getItem('auth_session') || '{}')?.user?.id
+
+	if (!currentUserId) {
 		Swal.fire({
 			toast: true,
 			position: 'top-end',
@@ -306,30 +310,25 @@ async function addToCart(id?: string) {
 		addedToCart.value.add(id)
 		isAdding.value = true
 
-		const payload: AddToCartRequest = {
-			userId: authSession.user.id,
-			productId: id,
-			quantity: 1
-		}
-
-		const response = await AddToCartService.AddToCart(payload)
+		const qty = quantity.value > 0 ? quantity.value : 1
+		const response = await cartStore.addToCart(id, qty, currentUserId)
 		Swal.fire({
 			toast: true,
 			position: 'top-end',
 			icon: 'success',
-			title: response.message,
+			title: response?.message || 'Item added to cart successfully',
 			timer: 3000,
 			showConfirmButton: false
 		})
 
-		await cartStore.fetchCart(authSession.user.id)
 		setTimeout(() => addedToCart.value.delete(id), 1500)
 	} catch (error: any) {
+		addedToCart.value.delete(id)
 		Swal.fire({
 			toast: true,
 			position: 'top-end',
 			icon: 'error',
-			title: error.message,
+			title: error.message || 'Failed to add item to cart',
 			timer: 3000,
 			showConfirmButton: false
 		})
@@ -784,19 +783,20 @@ const emit = defineEmits(['submit'])
 				:class="isWishlisted ? 'text-red-600' : ''" />
 			<span class="text-[10px]">Wishlist</span>
 		</button>
-		<button type="button" @click=" addToCart(currentProduct?.id)"
+		<button type="button" @click="router.push('/add-to-cart')"
 			class="flex flex-col items-center justify-center w-14 gap-0.5 text-stone-600 relative">
 			<ShoppingCart :size="18" />
-			<span class="text-[10px]"> Cart</span>
-			<span v-if="addedToCart.size"
-				class="absolute top-1.5 right-2.5 bg-red-600 text-[9px] rounded-full h-4 w-4 flex items-center justify-center">{{
-					addedToCart.size }}</span>
+			<span class="text-[10px]">Cart</span>
+			<span v-if="cartStore.count > 0"
+				class="absolute top-1.5 right-2 bg-red-600 text-white text-[9px] rounded-full min-w-4 h-4 px-1 flex items-center justify-center font-bold shadow-xs">
+				{{ cartStore.count }}
+			</span>
 		</button>
-		<button type="button" @click="toggleWishlist"
-			class="flex-1 bg-green-600 hover:bg-green-700 text-white flex flex-col items-center justify-center gap-0"
+		<button type="button" @click="addToCart(currentProduct?.id)"
+			class="flex-1 bg-green-600 hover:bg-green-700 active:scale-[0.99] text-white flex flex-col items-center justify-center gap-0 transition"
 			:disabled="isAdding || currentProduct?.availableStock === 0">
-			<span class="text-sm font-bold">{{ isAdding ? 'Adding…' : `From $${currentProduct?.salePrice}` }}</span>
-			<span class="text-[10px] font-medium opacity-90">New Users Exclusive</span>
+			<span class="text-sm font-bold">{{ isAdding ? 'Adding…' : (currentProduct?.salePrice != null ? `Add to Cart • $${currentProduct?.salePrice}` : 'Add to Cart') }}</span>
+			<span class="text-[10px] font-medium opacity-90">Fast Delivery • Quality Assured</span>
 		</button>
 	</div>
 

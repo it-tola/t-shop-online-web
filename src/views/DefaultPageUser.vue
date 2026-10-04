@@ -26,7 +26,8 @@ const isViewportLocked = computed(() => !!route.meta.lockViewport)
 const isProductDetail = computed(() => !!route.meta.isProductDetail)
 
 onMounted(async () => {
-	const userId = authStore.user?.id
+	const userId = authStore.user?.id ||
+		JSON.parse(localStorage.getItem('auth_session') || sessionStorage.getItem('auth_session') || '{}')?.user?.id
 	if (!userId) return
 	cartStore.fetchCart(userId)
 });

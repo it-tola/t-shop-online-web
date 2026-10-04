@@ -86,33 +86,74 @@ const googleCallback = async (response: GoogleCredentialResponse) => {
 }
 
 // ─── Android flow: Capacitor Google Auth ─────────────────────────────────────
+// const nativeGoogleSignIn = async () => {
+//     if (isLoading.value) return
+
+//     try {
+//         const googleUser = await GoogleAuth.signIn()
+//         if (!mounted) return
+
+//         const idToken = googleUser?.authentication?.idToken
+//         if (!idToken) {
+//             toast.fire({ icon: 'error', title: 'Google did not return an ID token' })
+//             return
+//         }
+
+//         await finishLogin(idToken)
+//     } catch (error: unknown) {
+//         if (!mounted) return
+//         const msg = error instanceof Error ? error.message : String(error)
+//         const isCancelled = msg.toLowerCase().includes('cancel')
+//             || msg.toLowerCase().includes('12501')
+//             || msg.toLowerCase().includes('sign_in_cancelled')
+
+//         if (!isCancelled) {
+//             toast.fire({
+//                 icon: 'error',
+//                 title: msg || 'Google sign-in failed',
+//             })
+//         }
+//     }
+// }
+
+
+// Add this to catch the specific error code
 const nativeGoogleSignIn = async () => {
     if (isLoading.value) return
+    isLoading.value = true
 
     try {
         const googleUser = await GoogleAuth.signIn()
-        if (!mounted) return
+        console.log('Login Success:', googleUser)
 
         const idToken = googleUser?.authentication?.idToken
-        if (!idToken) {
-            toast.fire({ icon: 'error', title: 'Google did not return an ID token' })
-            return
-        }
+        if (!idToken) throw new Error('No ID Token')
 
         await finishLogin(idToken)
-    } catch (error: unknown) {
-        if (!mounted) return
-        const msg = error instanceof Error ? error.message : String(error)
-        const isCancelled = msg.toLowerCase().includes('cancel')
-            || msg.toLowerCase().includes('12501')
-            || msg.toLowerCase().includes('sign_in_cancelled')
+    } catch (error: any) {
+        console.error('Google Sign In Error:', error)
 
-        if (!isCancelled) {
+        // This is the important part: see the error code in the toast
+        let errorMessage = error.message || JSON.stringify(error)
+
+        // Common Android Error Codes:
+        // 10: Developer Error (Usually SHA-1 or Client ID mismatch)
+        // 7: Network Error
+        // 12501: Cancelled by user
+
+        if (errorMessage.includes('10')) {
+            errorMessage = 'Developer Error (Check SHA-1 Fingerprint in Google Console)'
+        }
+
+        if (!errorMessage.toLowerCase().includes('cancel')) {
             toast.fire({
                 icon: 'error',
-                title: msg || 'Google sign-in failed',
+                title: 'Sign-in failed',
+                text: errorMessage // Show detailed error
             })
         }
+    } finally {
+        isLoading.value = false
     }
 }
 </script>

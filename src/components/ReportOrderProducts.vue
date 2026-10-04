@@ -25,7 +25,7 @@
 				<tbody>
 					<SkealatonMore v-if="isLoading" :rows="5" :columns="orderColumns" />
 					<tr v-else-if="retrievedCategory?.data.length == 0">
-						<td colspan=" 6 " class="text-center py-8 text-base-content/50">
+						<td colspan="13" class="text-center py-8 text-base-content/50">
 							No data available
 						</td>
 					</tr>
@@ -38,7 +38,8 @@
 							}) }}
 						</td>
 						<td>{{ od.orderNumber }}</td>
-						<td><img fetchpriority="high" class="w-12 h-12 object-cover" :src="od.imageUrl" :alt="od.productName">
+						<td><img fetchpriority="high" class="w-12 h-12 object-cover" :src="od.imageUrl"
+								:alt="od.productName">
 						</td>
 						<td class="text-xs max-w-[150px] truncate">{{ od.productName }}</td>
 						<td class="px-6 py-4">
@@ -266,30 +267,35 @@ function statusDot(status: string): string {
 }
 
 onMounted(async () => {
-	await orderReportProduct.handleReportOrderProduct();
-	reportOrderProduct.value = orderReportProduct.reportOrderProduct
-	// const total = orderReportProduct.reportOrderProduct.length;
-	const active = orderReportProduct.reportOrderProduct.filter(item => item.orderStatus).length;
-	const inactive = orderReportProduct.reportOrderProduct.filter(item => item.paymentStatus).length
-	const totalCount = orderReportProduct.reportOrderProduct.reduce((sum, item) => sum + item.totalPrice, 0)
-	stats.value[0].value = Number(totalCount.toFixed(2));
-	stats.value[1].value = Number(inactive);
-	stats.value[2].value = Number(active);
+	isLoading.value = true; 
+	try {
+		await orderReportProduct.handleReportOrderProduct();
+		reportOrderProduct.value = orderReportProduct.reportOrderProduct
+
+		const active = orderReportProduct.reportOrderProduct.filter(item => item.orderStatus).length;
+		const inactive = orderReportProduct.reportOrderProduct.filter(item => item.paymentStatus).length
+		const totalCount = orderReportProduct.reportOrderProduct.reduce((sum, item) => sum + item.totalPrice, 0)
+		stats.value[0].value = Number(totalCount.toFixed(2));
+		stats.value[1].value = Number(inactive);
+		stats.value[2].value = Number(active);
+	} finally {
+		isLoading.value = false; // 2. Turn skeleton loader OFF when done (success or error)
+	}
 });
 
-const orderColumns: SkeletonColumn[] = [
-  { class: 'h-4 w-6' },           // No
-  { class: 'h-4 w-20' },          // OrderDate
-  { class: 'h-4 w-24' },          // OrderNumber
-  { type: 'image' },              // Thumbnail
-  { class: 'h-4 w-28' },          // ProductName
-  { type: 'badge' },              // OrderStatus
-  { class: 'h-4 w-20' },          // PaymentMethod
-  { type: 'badge' },              // PaymentStatus
-  { class: 'h-4 w-16' },          // TotalAmount
-  { class: 'h-4 w-10' },          // Quantity
-  { class: 'h-4 w-24' },          // CustomerName
-  { class: 'h-4 w-20' },          // OrderDate (duplicate header)
-  { type: 'actions', count: 1 },  // Action
-]
+const orderColumns = ref<SkeletonColumn[]>([
+	{ type: 'text', class: 'h-4 w-6' },       // Index
+	{ type: 'text', class: 'h-4 w-20' },      // Date
+	{ type: 'text', class: 'h-4 w-24' },      // Order Number
+	{ type: 'image', class: 'h-12 w-12' },    // Image
+	{ type: 'text', class: 'h-4 w-32' },      // Product Name
+	{ type: 'badge', class: 'h-6 w-20' },     // Order Status
+	{ type: 'text', class: 'h-4 w-20' },      // Payment Method
+	{ type: 'badge', class: 'h-6 w-20' },     // Payment Status
+	{ type: 'text', class: 'h-4 w-12' },      // Total Price
+	{ type: 'text', class: 'h-4 w-8' },       // Quantity
+	{ type: 'text', class: 'h-4 w-20' },      // Username
+	{ type: 'text', class: 'h-4 w-20' },      // Formatted Date
+	{ type: 'actions', count: 1 }             // Actions (Select dropdown)
+])
 </script>

@@ -1,5 +1,5 @@
 import { defineStore } from "pinia"
-import type { AddToCartResponse } from "../types/addToCart"
+import type { AddToCartResponse, AddToCartRequest } from "../types/addToCart"
 import * as AddToCartService from "../services/addToCartService"
 
 export const useCartStore = defineStore( "cart", {
@@ -11,6 +11,7 @@ export const useCartStore = defineStore( "cart", {
 	actions: {
 		async fetchCart ( userId: string )
 		{
+			if ( !userId ) return
 			try
 			{
 				const response = await AddToCartService.retrievedData( userId )
@@ -22,6 +23,43 @@ export const useCartStore = defineStore( "cart", {
 				this.items = []
 				this.count = 0
 			}
+		},
+
+		async addToCart ( productId: string, quantity = 1, userId?: string )
+		{
+			let resolvedUserId = userId
+			if ( !resolvedUserId )
+			{
+				const raw = localStorage.getItem( "auth_session" ) || sessionStorage.getItem( "auth_session" )
+				if ( raw )
+				{
+					try
+					{
+						resolvedUserId = JSON.parse( raw )?.user?.id
+					} catch {}
+				}
+			}
+
+			if ( !resolvedUserId )
+			{
+				throw new Error( "Please log in to add items to your cart." )
+			}
+
+			const payload: AddToCartRequest = {
+				userId: resolvedUserId,
+				productId,
+				quantity
+			}
+
+			const response = await AddToCartService.AddToCart( payload )
+			await this.fetchCart( resolvedUserId )
+			return response
+		},
+
+		clearCart ()
+		{
+			this.items = []
+			this.count = 0
 		}
 	}
 } )

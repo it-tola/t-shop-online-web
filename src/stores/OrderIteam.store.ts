@@ -33,7 +33,7 @@ export const useOrderIteamStore = defineStore("orderIteam", {
 				const response = await reportOrderProduct();
 				this.reportOrderProduct = response?.data;
 				this.totalPriceByDate = this.groupTotalPriceByDate(this.reportOrderProduct);
-				console.log("Total Product Payments:",this.totalPriceByDate);
+				// console.log("Total Product Payments:",this.totalPriceByDate);
 				return response;
 			} catch (error) {
 				throw new Error("Failed to fetch report order product");

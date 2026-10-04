@@ -6,6 +6,7 @@ import type { ProductResponse } from '../types/Product'
 import CategoryList from '../utils/CategoryList.vue'
 import HeroBanner from '../utils/HeroBanner.vue'
 import { useCartStore } from '../stores/cartStore'
+import { useAuthStore } from '../stores/auth.store'
 import { retrievedProduct } from '../services/productService'
 import type { AddToCartRequest } from '../types/addToCart'
 import type { AddFavouriteRequest } from '@/types/AddFavourite'
@@ -21,6 +22,7 @@ const router = useRouter()
 
 defineOptions({ name: 'UserInventory' })
 const cartStore = useCartStore()
+const authStore = useAuthStore()
 
 // --- state -----------------------------------------------------------
 const addedToCart = ref<Set<string>>(new Set())
@@ -182,14 +184,11 @@ async function loadAll() {
     loadError.value = null
     await Promise.all([getCategory(), loadProducts(true)])
 
-    const session = sessionStorage.getItem('auth_session')
-    if (session) {
-        try {
-            userId.value = JSON.parse(session).user.id
-            await cartStore.fetchCart(userId.value)
-        } catch {
-            userId.value = ''
-        }
+    const session = sessionStorage.getItem('auth_session') || localStorage.getItem('auth_session')
+    const resolvedUserId = authStore.user?.id || (session ? JSON.parse(session)?.user?.id : '')
+    if (resolvedUserId) {
+        userId.value = resolvedUserId
+        await cartStore.fetchCart(resolvedUserId)
     }
     isLoading.value = false
 
@@ -232,16 +231,20 @@ function clearFilters() {
 }
 
 async function addToCart(id: string) {
-    if (!userId.value) {
+    const currentUserId = userId.value ||
+        authStore.user?.id ||
+        JSON.parse(localStorage.getItem('auth_session') || sessionStorage.getItem('auth_session') || '{}')?.user?.id
+
+    if (!currentUserId) {
         notify('error', 'Please sign in to add items to your cart.')
         return
     }
+    userId.value = currentUserId
+
     try {
         addedToCart.value.add(id)
-        const payload: AddToCartRequest = { userId: userId.value, productId: id, quantity: 1 }
-        const response = await AddToCartService.AddToCart(payload)
+        const response = await cartStore.addToCart(id, 1, currentUserId)
         notify('success', response?.message ?? 'Item added to cart successfully.')
-        await cartStore.fetchCart(userId.value)
         setTimeout(() => addedToCart.value.delete(id), 1500)
     } catch (err: any) {
         addedToCart.value.delete(id)
