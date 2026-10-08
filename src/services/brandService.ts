@@ -1,28 +1,27 @@
 import { api } from "./api";
 import type { BrandRequest, BrandResponse } from "../types/brand"
 import type { SingleResponse } from "../types/auth";
-export async function create ( brandRequest: BrandRequest )
-{
-	const data = await api<BrandResponse>( "/brand", {
+import { decryptResponse } from "../utils/decryptData";
+
+export async function create(brandRequest: BrandRequest) {
+	const data = await api<BrandResponse>("/brand", {
 		method: "POST",
-		body: JSON.stringify( brandRequest )
-	} )
+		body: JSON.stringify(brandRequest)
+	})
 	return data;
 }
 
-export async function retrievedData (): Promise<SingleResponse<BrandResponse[]>>
-{
-	const data = await api<SingleResponse<BrandResponse[]>>( "/brand?status=true", {
+export async function retrievedData(): Promise<SingleResponse<BrandResponse[]>> {
+	const data = await api<any>("/brand?status=true", {
 		method: "GET"
-	} )
-	return data;
+	})
+	return decryptResponse<SingleResponse<BrandResponse[]>>(data);
 }
 
-export async function updateBrand ( id: string, brandRequest: BrandRequest )
-{
-	const data = await api<BrandResponse>( `/brand/${ id }`, {
+export async function updateBrand(id: string, brandRequest: BrandRequest) {
+	const data = await api<BrandResponse>(`/brand/${id}`, {
 		method: "PUT",
-		body: JSON.stringify( brandRequest )
-	} )
+		body: JSON.stringify(brandRequest)
+	})
 	return data;
 }

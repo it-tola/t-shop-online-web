@@ -1,4 +1,5 @@
 import { api } from "../services/api"
+import CryptoJS from "crypto-js"
 
 let cachedPublicKey: CryptoKey | null = null
 
@@ -81,5 +82,46 @@ export async function encryptData(plaintext: string): Promise<EncryptedPayload> 
     key: toBase64(wrappedKey),
     iv: toBase64(iv.buffer),
     data: toBase64(ciphertext),
+  }
+}
+
+const AES_SECRET_KEY = "1234567890123456"
+
+/**
+ * Decrypts an AES-128-ECB Base64 response matching Spring Boot EncryptionUtil:
+ * - Algorithm: AES (AES/ECB/PKCS5Padding)
+ * - Secret Key: "1234567890123456"
+ * 
+ * @param cipherText Base64 encrypted string (or already parsed object)
+ * @returns Decrypted and JSON-parsed object
+ */
+export function decryptResponse<T = any>(cipherText: string | any): T {
+  // If the input is already an object or null, return as is
+  if (typeof cipherText !== "string") {
+    return cipherText as T
+  }
+
+  let cleaned = cipherText.trim()
+  // Remove wrapping quotes if returned as a JSON string literal e.g. "..."
+  if ((cleaned.startsWith('"') && cleaned.endsWith('"')) || (cleaned.startsWith("'") && cleaned.endsWith("'"))) {
+    cleaned = cleaned.slice(1, -1)
+  }
+
+  try {
+    const key = CryptoJS.enc.Utf8.parse(AES_SECRET_KEY)
+    const decrypted = CryptoJS.AES.decrypt(cleaned, key, {
+      mode: CryptoJS.mode.ECB,
+      padding: CryptoJS.pad.Pkcs7,
+    })
+
+    const decryptedStr = decrypted.toString(CryptoJS.enc.Utf8)
+    if (!decryptedStr) {
+      throw new Error("Decryption returned empty string. Please verify key and ciphertext.")
+    }
+
+    return JSON.parse(decryptedStr) as T
+  } catch (error: any) {
+    console.error("Failed to decrypt AES response:", error)
+    throw new Error(`Failed to decrypt response: ${error.message}`)
   }
 }

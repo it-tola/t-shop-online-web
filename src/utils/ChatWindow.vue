@@ -9,6 +9,7 @@ import { useAuthStore } from '../stores/auth.store'
 import { Client } from "@stomp/stompjs";
 import SockJS from 'sockjs-client'
 import { env } from '../environments/environment'
+import { soundService } from '../utils/soundService'
 
 const chatStore = useChatStore()
 const authStore = useAuthStore()
@@ -40,11 +41,13 @@ async function handleSendMessage ()
   if ( !text ) return
 
   draft.value = ''
+  let sent: SupportMessageResponse | null = null
+
   if ( authStore.isAdmin )
   {
     if ( chatStore.conversation?.conversationId )
     {
-      await chatStore.sendAdminReply( {
+      sent = await chatStore.sendAdminReply( {
         conversationId: chatStore.conversation.conversationId,
         message: text
       } )
@@ -54,32 +57,90 @@ async function handleSendMessage ()
     }
   } else
   {
-    await chatStore.sendUserMessage( text )
+    sent = await chatStore.sendUserMessage( text )
+  }
+
+  if ( sent )
+  {
+    soundService.playNotification()
   }
   scrollToBottom()
 }
 
 function connectSocket ()
 {
-  const conversationId = chatStore.conversation?.conversationId
-  if ( !conversationId )
+  const token = authStore.token
+  const user = authStore.user
+
+  if ( !token || !user?.id )
   {
-    console.warn( "Cannot subscribe: no conversationId available yet." )
+    console.warn( "Cannot connect STOMP: User not authenticated." )
     return
   }
 
+  // Deactivate existing client if already active
+  if ( stompClient )
+  {
+    stompClient.deactivate()
+    stompClient = null
+  }
+
   stompClient = new Client( {
-    webSocketFactory: () => new SockJS( `${ env.apiBaseUrl }/ws` ),
+    webSocketFactory: () => new SockJS( env.wsUrl ),
+    connectHeaders: {
+      Authorization: `Bearer ${ token }`
+    },
     reconnectDelay: 4000,
+    debug: ( str ) =>
+    {
+      // console.log('[STOMP]', str)
+    }
   } )
 
   stompClient.onConnect = () =>
   {
-    stompClient?.subscribe( `/topic/support/conversation/${ conversationId }`, ( frame ) =>
+    if ( authStore.isAdmin )
     {
-      chatStore.receiveMessage( JSON.parse( frame.body ) )
-      scrollToBottom()
-    } )
+      // Admin personal topic: /topic/support/admin/{adminId}
+      stompClient?.subscribe( `/topic/support/admin/${ user.id }`, ( frame ) =>
+      {
+        try
+        {
+          const msg = JSON.parse( frame.body )
+          chatStore.receiveMessage( msg, user.id )
+          scrollToBottom()
+        } catch ( e )
+        {
+          console.error( "Failed to parse admin support message", e )
+        }
+      } )
+
+      // Admin shared queue: /topic/support/queue
+      stompClient?.subscribe( `/topic/support/queue`, () =>
+      {
+        chatStore.loadAdminConversations()
+      } )
+    } else
+    {
+      // Customer personal topic: /topic/support/user/{userId}
+      stompClient?.subscribe( `/topic/support/user/${ user.id }`, ( frame ) =>
+      {
+        try
+        {
+          const msg = JSON.parse( frame.body )
+          chatStore.receiveMessage( msg, user.id )
+          scrollToBottom()
+        } catch ( e )
+        {
+          console.error( "Failed to parse user support message", e )
+        }
+      } )
+    }
+  }
+
+  stompClient.onStompError = ( frame ) =>
+  {
+    console.error( "STOMP error: " + frame.headers[ 'message' ], frame.body )
   }
 
   stompClient.activate()
@@ -87,14 +148,12 @@ function connectSocket ()
 
 function reconnectSocket ()
 {
-  stompClient?.deactivate()
-  stompClient = null
   connectSocket()
 }
 
-watch( () => chatStore.conversation?.conversationId, ( id, oldId ) =>
+watch( () => authStore.token, ( token ) =>
 {
-  if ( id && id !== oldId )
+  if ( token )
   {
     reconnectSocket()
   }
@@ -113,6 +172,7 @@ onMounted( async () =>
 onBeforeUnmount( () =>
 {
   stompClient?.deactivate()
+  stompClient = null
 } )
 
 const replyTarget = ref<SupportMessageResponse | null>( null )

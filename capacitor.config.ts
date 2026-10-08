@@ -1,4 +1,4 @@
-// import type { CapacitorConfig } from '@capacitor/cli';
+import type { CapacitorConfig } from '@capacitor/cli';
 
 // const config: CapacitorConfig = {
 //   appId: 'com.skin.care.store',
@@ -17,7 +17,6 @@
 //     },
 //   },
 // };
-
 // export default config;
 
 const config: CapacitorConfig = {
