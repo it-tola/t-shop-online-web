@@ -299,18 +299,36 @@ const handleSubmit = async () => {
 	}
 	resetForm()
 }
+
 const getAllBrand = async () => {
 	isLoading.value = true
 	try {
-		const response = await retrievedData()
-		data.splice(0, data.length, ...response.data)
+		const response = await retrievedData() // Automatically fetches, decrypts, and parses JSON
+		if (response?.data && Array.isArray(response.data)) {
+			data.splice(0, data.length, ...response.data)
+		}
+	} catch (error) {
+		console.error("Error loading brands:", error)
 	} finally {
 		setTimeout(() => {
 			isLoading.value = false
 		}, 1000)
 	}
 }
+
 getAllBrand()
+// const getAllBrand = async () => {
+// 	isLoading.value = true
+// 	try {
+// 		const response = await retrievedData()
+// 		data.splice(0, data.length, ...response.data)
+// 	} finally {
+// 		setTimeout(() => {
+// 			isLoading.value = false
+// 		}, 1000)
+// 	}
+// }
+// getAllBrand()
 function resetForm() {
 	Object.assign(form, {
 		supplierName: '', supplierEmail: '', supplierPhone: '',

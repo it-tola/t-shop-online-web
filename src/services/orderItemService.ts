@@ -1,7 +1,7 @@
 import { api } from "./api";
 import type { SingleResponse } from "../types/auth";
 import type { CreateOrderRequest, OrderResponse, ReportOrderProduct, UpdateOrderStatusRequest } from "../types/orderProduct";
-
+import { decryptResponse } from "../utils/decryptData";
 export async function createOrder(createOrderRequest: CreateOrderRequest): Promise<SingleResponse<OrderResponse>> {
 	const response = await api<SingleResponse<OrderResponse>>("/order", {
 		method: "POST",
@@ -10,13 +10,22 @@ export async function createOrder(createOrderRequest: CreateOrderRequest): Promi
 	return response;
 }
 
+// export async function reportOrderProduct(): Promise<SingleResponse<ReportOrderProduct[]>> {
+// 	return await api<SingleResponse<ReportOrderProduct[]>>("/order/report", {
+// 		method: "GET"
+// 	})
+// }
+
 export async function reportOrderProduct(): Promise<SingleResponse<ReportOrderProduct[]>> {
-	return await api<SingleResponse<ReportOrderProduct[]>>("/order/report", {
-		method: "GET"
-	})
+	const data = await api<SingleResponse<ReportOrderProduct[]>>("/order/report", {
+		method: "GET",
+	}
+	)
+	return decryptResponse<SingleResponse<ReportOrderProduct[]>>(data)
 }
 
-export async function updateStatusOrder(id: string,request: UpdateOrderStatusRequest): Promise<SingleResponse<OrderResponse>> {
+
+export async function updateStatusOrder(id: string, request: UpdateOrderStatusRequest): Promise<SingleResponse<OrderResponse>> {
 
 	return await api<SingleResponse<OrderResponse>>(`/order/update-order-status/${id}`, {
 		method: "PUT",
@@ -26,7 +35,7 @@ export async function updateStatusOrder(id: string,request: UpdateOrderStatusReq
 }
 
 export async function getReportOrderByUserId(userId: string): Promise<SingleResponse<ReportOrderProduct[]>> {
-	return await api<SingleResponse<ReportOrderProduct[]>>(`/order/report/${ userId }`, {
+	return await api<SingleResponse<ReportOrderProduct[]>>(`/order/report/${userId}`, {
 		method: "GET"
 	})
 }

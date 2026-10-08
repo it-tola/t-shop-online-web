@@ -15,8 +15,10 @@ import { useProductReviewStore } from '../stores/ProductReview.store'
 import type { AuthSession } from '../types/auth'
 import type { AddToCartRequest } from '../types/addToCart'
 import type { ProductReviewPage, ReviewCreateRequest } from '../types/ProductReview'
+import type { ProductResponse } from '../types/Product'
 
 import * as AddToCartService from '../services/addToCartService'
+import { retrievedProduct } from '../services/productService'
 import ProductCommentAndReview from '../utils/ProductCommentAndReview.vue'
 
 const route = useRoute()
@@ -75,6 +77,9 @@ watch(
 		activeImage.value = 0
 		quantity.value = 1
 		selectedColorId.value = null
+		moreProducts.value = []
+		moreCurrentPage.value = 0
+		hasMoreProducts.value = true
 		loadProduct()
 	}
 )
@@ -290,11 +295,7 @@ const isAdding = ref(false)
 async function addToCart(id?: string) {
 	if (!id) return
 
-	const currentUserId = authStore.user?.id ||
-		authSession.user?.id ||
-		JSON.parse(localStorage.getItem('auth_session') || sessionStorage.getItem('auth_session') || '{}')?.user?.id
-
-	if (!currentUserId) {
+	if (!authSession.user?.id) {
 		Swal.fire({
 			toast: true,
 			position: 'top-end',
@@ -310,25 +311,30 @@ async function addToCart(id?: string) {
 		addedToCart.value.add(id)
 		isAdding.value = true
 
-		const qty = quantity.value > 0 ? quantity.value : 1
-		const response = await cartStore.addToCart(id, qty, currentUserId)
+		const payload: AddToCartRequest = {
+			userId: authSession.user.id,
+			productId: id,
+			quantity: 1
+		}
+
+		const response = await AddToCartService.AddToCart(payload)
 		Swal.fire({
 			toast: true,
 			position: 'top-end',
 			icon: 'success',
-			title: response?.message || 'Item added to cart successfully',
+			title: response.message,
 			timer: 3000,
 			showConfirmButton: false
 		})
 
+		await cartStore.fetchCart(authSession.user.id)
 		setTimeout(() => addedToCart.value.delete(id), 1500)
 	} catch (error: any) {
-		addedToCart.value.delete(id)
 		Swal.fire({
 			toast: true,
 			position: 'top-end',
 			icon: 'error',
-			title: error.message || 'Failed to add item to cart',
+			title: error.message,
 			timer: 3000,
 			showConfirmButton: false
 		})
@@ -452,22 +458,182 @@ const handleCreateMessageReview = async () => {
 	}
 }
 
+// --- True Zero-Action Infinite Scroll for Reviews ---
+const isLoadingReviews = ref(false)
+const reviewSentinelRef = ref<HTMLElement | null>(null)
+let reviewObserver: IntersectionObserver | null = null
+
 async function loadMoreReviews() {
-	if (!productReviewPage.value?.hasNext) return
+	if (!productReviewPage.value?.hasNext || isLoadingReviews.value) return
 
 	try {
+		isLoadingReviews.value = true
 		await productReviewStore.getMessageProductReviews(route.params.id as string)
 		productReviewPage.value = productReviewStore.productReviewPage
 	} catch (error) {
 		console.error('Failed to load more reviews:', error)
+	} finally {
+		isLoadingReviews.value = false
 	}
 }
+
+function checkReviewSentinel() {
+	if (!reviewSentinelRef.value || activeTab.value !== 'Reviews' || !productReviewPage.value?.hasNext || isLoadingReviews.value) return
+	const rect = reviewSentinelRef.value.getBoundingClientRect()
+	if (rect.top <= (window.innerHeight || document.documentElement.clientHeight) + 300) {
+		loadMoreReviews()
+	}
+}
+
+function setupReviewObserver() {
+	if (reviewObserver) {
+		reviewObserver.disconnect()
+		reviewObserver = null
+	}
+	if (typeof IntersectionObserver === 'undefined') return
+
+	reviewObserver = new IntersectionObserver((entries) => {
+		const [entry] = entries
+		if (entry?.isIntersecting && activeTab.value === 'Reviews' && productReviewPage.value?.hasNext && !isLoadingReviews.value) {
+			loadMoreReviews()
+		}
+	}, {
+		root: null,
+		rootMargin: '300px 0px',
+		threshold: 0
+	})
+
+	if (reviewSentinelRef.value) {
+		reviewObserver.observe(reviewSentinelRef.value)
+	}
+}
+
+watch(reviewSentinelRef, (newEl) => {
+	if (reviewObserver) {
+		reviewObserver.disconnect()
+		if (newEl) reviewObserver.observe(newEl)
+	}
+})
+
+watch(activeTab, (newTab) => {
+	if (newTab === 'Reviews') {
+		nextTick(() => {
+			setupReviewObserver()
+			checkReviewSentinel()
+		})
+	}
+})
+
+// --- True Zero-Action Infinite Scroll for Bottom Products / Recommendations ---
+const moreProducts = ref<ProductResponse[]>([])
+const moreCurrentPage = ref(0)
+const morePageSize = ref(8)
+const hasMoreProducts = ref(true)
+const isLoadingMoreProducts = ref(false)
+const productSentinelRef = ref<HTMLElement | null>(null)
+let productObserver: IntersectionObserver | null = null
+
+const displayRecommendations = computed(() => {
+	const base = productResponse.value || []
+	const baseIds = new Set(base.map(p => p.id))
+	const extra = moreProducts.value.filter(p => !baseIds.has(p.id) && p.id !== currentProduct.value?.id)
+	return [...base, ...extra]
+})
+
+async function loadMoreProducts() {
+	if (!hasMoreProducts.value || isLoadingMoreProducts.value) return
+
+	try {
+		isLoadingMoreProducts.value = true
+		const response = await retrievedProduct(moreCurrentPage.value, morePageSize.value)
+		const pageData = response
+
+		const existingIds = new Set([...displayRecommendations.value.map(p => p.id), currentProduct.value?.id || ''])
+		const newItems = (pageData.content || []).filter(p => !existingIds.has(p.id))
+		moreProducts.value.push(...newItems)
+
+		hasMoreProducts.value = pageData.hasNext ?? false
+		moreCurrentPage.value++
+
+		await nextTick()
+		checkProductSentinel()
+	} catch (error) {
+		console.error('Failed to load more products:', error)
+	} finally {
+		isLoadingMoreProducts.value = false
+	}
+}
+
+function checkProductSentinel() {
+	if (!productSentinelRef.value || !hasMoreProducts.value || isLoadingMoreProducts.value) return
+	const rect = productSentinelRef.value.getBoundingClientRect()
+	if (rect.top <= (window.innerHeight || document.documentElement.clientHeight) + 350) {
+		loadMoreProducts()
+	}
+}
+
+function setupProductObserver() {
+	if (productObserver) {
+		productObserver.disconnect()
+		productObserver = null
+	}
+	if (typeof IntersectionObserver === 'undefined') return
+
+	productObserver = new IntersectionObserver((entries) => {
+		const [entry] = entries
+		if (entry?.isIntersecting && hasMoreProducts.value && !isLoadingMoreProducts.value) {
+			loadMoreProducts()
+		}
+	}, {
+		root: null,
+		rootMargin: '350px 0px',
+		threshold: 0
+	})
+
+	if (productSentinelRef.value) {
+		productObserver.observe(productSentinelRef.value)
+	}
+}
+
+watch(productSentinelRef, (newEl) => {
+	if (productObserver) {
+		productObserver.disconnect()
+		if (newEl) productObserver.observe(newEl)
+	}
+})
+
+function handleScroll() {
+	checkReviewSentinel()
+	checkProductSentinel()
+}
+
+onMounted(() => {
+	window.addEventListener('scroll', handleScroll, { passive: true })
+	const mainEl = document.querySelector('main')
+	if (mainEl) {
+		mainEl.addEventListener('scroll', handleScroll, { passive: true })
+	}
+	nextTick(() => {
+		setupProductObserver()
+		setupReviewObserver()
+	})
+})
+
+onBeforeUnmount(() => {
+	if (reviewObserver) reviewObserver.disconnect()
+	if (productObserver) productObserver.disconnect()
+	window.removeEventListener('scroll', handleScroll)
+	const mainEl = document.querySelector('main')
+	if (mainEl) {
+		mainEl.removeEventListener('scroll', handleScroll)
+	}
+})
 
 const emit = defineEmits(['submit'])
 </script>
 
 <template>
-	<div class="w-full h-full overflow-y-auto px-0 pt-0 pb-24 lg:pb-8 space-y-8 overscroll-contain no-scrollbar">
+	<div class="w-full h-full overflow-y-auto px-0 pt-0 pb-24 lg:pb-8 space-y-8 overscroll-contain no-scrollbar" @scroll.passive="handleScroll">
 		<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 			<div>
 				<div class="relative group">
@@ -476,7 +642,7 @@ const emit = defineEmits(['submit'])
 						@scroll="handleGalleryScroll">
 						<div v-for="(image, index) in allImages" :key="image.id ?? index"
 							class="relative w-full h-full shrink-0 snap-center cursor-zoom-in" @click="openFullscreen">
-							<img loading="lazy" :src="image.url" class="absolute inset-0 h-full w-full object-cover" />
+							<img loading="lazy" :src="image.url" class="absolute inset-0 h-full w-full object-cover" :alt="image.url" />
 						</div>
 					</div>
 
@@ -526,7 +692,7 @@ const emit = defineEmits(['submit'])
 					<button v-for="(image, index) in allImages" :key="'thumb-' + (image.id ?? index)"
 						@click=" scrollToImage(index)" class="w-10 h-10 rounded-md overflow-hidden border-2 shrink-0"
 						:class="activeImage === index ? 'border-blue-700' : 'border-transparent'">
-						<img loading="lazy" :src="image.url" class="w-full h-full object-cover" />
+						<img loading="lazy" :src="image.url" class="w-full h-full object-cover" :alt="image.url" />
 					</button>
 				</div>
 			</div>
@@ -602,7 +768,7 @@ const emit = defineEmits(['submit'])
 							:style="swatchStyle(color)" />
 					</div>
 				</div>
-
+z
 				<!-- Quantity + inline Add to cart — desktop shows the button, mobile relies on the sticky bar -->
 				<div class="order-8 lg:order-5 flex items-center gap-3 mt-6">
 					<div class="join">
@@ -664,7 +830,7 @@ const emit = defineEmits(['submit'])
 				</div>
 
 				<div class="aspect-square bg-stone-100 rounded-lg overflow-hidden max-h-[350px]">
-					<img loading="lazy" :src="currentProduct?.thumbnail" class="w-full h-full object-cover" />
+					<img loading="lazy" :src="currentProduct?.thumbnail" class="w-full h-full object-cover" :alt="currentProduct?.thumbnail" />
 				</div>
 			</div>
 			<!-- <div v-if="activeTab === 'Description'" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4 items-center">
@@ -678,7 +844,7 @@ const emit = defineEmits(['submit'])
 				<h2 class="text-base font-bold text-zinc-800 mb-2">Mastering the elements</h2>
 				<div class="order-4 lg:order-2 flex items-center gap-2 mt-2">
 					<div class="rating rating-sm">
-						<input v-for="n in 5" :key="n" type="radio" name="rating"
+						<input aria-label="Rating" v-for="n in 5" :key="n" type="radio" name="rating"
 							class="mask mask-star-2 bg-emerald-500" :checked="n === selectedRating"
 							@click="selectRating(n)" />
 					</div>
@@ -691,7 +857,7 @@ const emit = defineEmits(['submit'])
 						Tell us more (optional)
 					</label>
 					<div class="relative flex items-center">
-						<input type="text" v-model="reviewCreateRequest.comment" maxlength="2000"
+						<input aria-label="Review" type="text" v-model="reviewCreateRequest.comment" maxlength="2000"
 							placeholder="What did you like or dislike?"
 							class="w-full rounded-md border border-zinc-300 py-2 pl-3 pr-10 text-sm text-zinc-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
 
@@ -706,6 +872,14 @@ const emit = defineEmits(['submit'])
 				<ProductCommentAndReview :reviews="productReviewPage?.content ?? []"
 					:total="productReviewPage?.totalElements ?? 0" :has-next="productReviewPage?.hasNext ?? false"
 					@load-more="loadMoreReviews" />
+
+				<!-- True Zero-Action Infinite Scroll Sentinel for Reviews -->
+				<div ref="reviewSentinelRef" class="w-full py-4 flex items-center justify-center">
+					<div v-if="isLoadingReviews" class="flex items-center gap-2 text-stone-500 text-xs font-medium">
+						<span class="loading loading-spinner loading-sm text-[#14A44D]"></span>
+						<span>Loading more reviews...</span>
+					</div>
+				</div>
 				<!-- </div> -->
 			</div>
 		</div>
@@ -727,7 +901,7 @@ const emit = defineEmits(['submit'])
 			</div>
 
 			<div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-				<article v-for="p in productResponse" :key="p.id" @click=" goToProductDetail(p.id)"
+				<article v-for="p in displayRecommendations" :key="p.id" @click=" goToProductDetail(p.id)"
 					class="bg-white rounded-lg shadow-sm p-2 border border-stone-200 text-xs cursor-pointer group flex flex-col justify-between">
 					<div class="flex flex-col h-full justify-between">
 						<div class="space-y-1.5 grow">
@@ -764,6 +938,17 @@ const emit = defineEmits(['submit'])
 					</div>
 				</article>
 			</div>
+
+			<!-- True Zero-Action Infinite Scroll Sentinel for Bottom Products -->
+			<div ref="productSentinelRef" class="w-full py-8 flex flex-col items-center justify-center">
+				<div v-if="isLoadingMoreProducts" class="flex items-center gap-2 text-stone-500 text-xs font-medium">
+					<span class="loading loading-spinner loading-sm text-[#14A44D]"></span>
+					<span>Loading more products...</span>
+				</div>
+				<div v-else-if="!hasMoreProducts && displayRecommendations.length > 0" class="text-xs text-stone-400 py-2 font-medium">
+					You've viewed all recommended items
+				</div>
+			</div>
 		</div>
 	</div>
 
@@ -783,20 +968,19 @@ const emit = defineEmits(['submit'])
 				:class="isWishlisted ? 'text-red-600' : ''" />
 			<span class="text-[10px]">Wishlist</span>
 		</button>
-		<button type="button" @click="router.push('/add-to-cart')"
+		<button type="button" @click=" addToCart(currentProduct?.id)"
 			class="flex flex-col items-center justify-center w-14 gap-0.5 text-stone-600 relative">
 			<ShoppingCart :size="18" />
-			<span class="text-[10px]">Cart</span>
-			<span v-if="cartStore.count > 0"
-				class="absolute top-1.5 right-2 bg-red-600 text-white text-[9px] rounded-full min-w-4 h-4 px-1 flex items-center justify-center font-bold shadow-xs">
-				{{ cartStore.count }}
-			</span>
+			<span class="text-[10px]"> Cart</span>
+			<span v-if="addedToCart.size"
+				class="absolute top-1.5 right-2.5 bg-red-600 text-[9px] rounded-full h-4 w-4 flex items-center justify-center">{{
+					addedToCart.size }}</span>
 		</button>
-		<button type="button" @click="addToCart(currentProduct?.id)"
-			class="flex-1 bg-green-600 hover:bg-green-700 active:scale-[0.99] text-white flex flex-col items-center justify-center gap-0 transition"
+		<button type="button" @click="toggleWishlist"
+			class="flex-1 bg-green-600 hover:bg-green-700 text-white flex flex-col items-center justify-center gap-0"
 			:disabled="isAdding || currentProduct?.availableStock === 0">
-			<span class="text-sm font-bold">{{ isAdding ? 'Adding…' : (currentProduct?.salePrice != null ? `Add to Cart • $${currentProduct?.salePrice}` : 'Add to Cart') }}</span>
-			<span class="text-[10px] font-medium opacity-90">Fast Delivery • Quality Assured</span>
+			<span class="text-sm font-bold">{{ isAdding ? 'Adding…' : `From $${currentProduct?.salePrice}` }}</span>
+			<span class="text-[10px] font-medium opacity-90">New Users Exclusive</span>
 		</button>
 	</div>
 
@@ -855,7 +1039,7 @@ const emit = defineEmits(['submit'])
 					<div v-for="friend in recentFriends" :key="friend.id"
 						class="flex flex-col items-center shrink-0 w-14 cursor-pointer group">
 						<div class="relative w-12 h-12 rounded-full overflow-hidden border border-stone-200 shadow-xs">
-							<img :src="friend.avatar" :alt="friend.name"
+							<img fetchpriority="high" :src="friend.avatar" :alt="friend.name"
 								class="w-full h-full object-cover group-hover:scale-105 transition" />
 						</div>
 						<span class="text-[10px] text-stone-700 text-center truncate w-full mt-1.5 font-medium">{{
@@ -962,7 +1146,7 @@ const emit = defineEmits(['submit'])
 
 			<div class="max-w-full max-h-full overflow-hidden flex items-center justify-center select-none"
 				@wheel="handleWheelZoom">
-				<img :src="fullscreenImages[fullscreenIndex]" alt="Fullscreen Product View" :style="fullscreenImgStyle"
+				<img fetchpriority="high" :src="fullscreenImages[fullscreenIndex]" alt="Fullscreen Product View" :style="fullscreenImgStyle"
 					class="max-w-full max-h-[90vh] object-contain origin-center transform-gpu"
 					@touchstart="handleTouchStart" @touchmove="handleTouchMove" @touchend="handleTouchEnd"
 					@dblclick="toggleDoubleTapZoom" />

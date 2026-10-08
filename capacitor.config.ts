@@ -1,7 +1,4 @@
 // import type { CapacitorConfig } from '@capacitor/cli';
-// import { config as loadEnv } from 'dotenv';
-
-// loadEnv();
 
 // const config: CapacitorConfig = {
 //   appId: 'com.skin.care.store',
@@ -19,7 +16,6 @@
 //     },
 //   },
 // };
-
 // export default config;
 
 import type { CapacitorConfig } from '@capacitor/cli';

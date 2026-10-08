@@ -7,7 +7,9 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
 export default defineConfig({
-  plugins: [vue(),tailwindcss(),],
+  plugins: [vue(), tailwindcss(),], define: {
+    global: 'globalThis',
+  },
 })
 
 // const logger = createLogger()

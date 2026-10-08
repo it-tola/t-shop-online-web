@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core'
 
 interface Environment {
     readonly apiBaseUrl: string
+    readonly wsUrl: string
     isProd: boolean
     googleClientIdWeb: string
     googleClientIdAndroid: string
@@ -18,9 +19,18 @@ function resolveApiBaseUrl(): string {
     return url
 }
 
+function resolveWsUrl(): string {
+    const apiBase = resolveApiBaseUrl()
+    // Server context path is /api/v1, so endpoint is /api/v1/ws
+    return `${apiBase.replace(/\/+$/, '')}/ws`
+}
+
 export const env: Environment = {
     get apiBaseUrl() {
         return resolveApiBaseUrl()
+    },
+    get wsUrl() {
+        return resolveWsUrl()
     },
     isProd: import.meta.env.PROD,
     googleClientIdWeb: import.meta.env.VITE_GOOGLE_CLIENT_ID_WEB || '',
