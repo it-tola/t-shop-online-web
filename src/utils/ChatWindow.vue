@@ -41,13 +41,12 @@ async function handleSendMessage ()
   if ( !text ) return
 
   draft.value = ''
-  let sent: SupportMessageResponse | null = null
 
   if ( authStore.isAdmin )
   {
     if ( chatStore.conversation?.conversationId )
     {
-      sent = await chatStore.sendAdminReply( {
+      await chatStore.sendAdminReply( {
         conversationId: chatStore.conversation.conversationId,
         message: text
       } )
@@ -57,13 +56,9 @@ async function handleSendMessage ()
     }
   } else
   {
-    sent = await chatStore.sendUserMessage( text )
+    await chatStore.sendUserMessage( text )
   }
 
-  if ( sent )
-  {
-    soundService.playNotification()
-  }
   scrollToBottom()
 }
 

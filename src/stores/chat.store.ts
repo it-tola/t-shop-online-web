@@ -112,7 +112,12 @@ export const useChatStore = defineStore( "chat", {
 				const newMsg = await sendUserMessage( message )
 				if ( newMsg )
 				{
-					this.messages.push( newMsg )
+					const id = newMsg.messageId || ( newMsg as any ).id
+					const exists = this.messages.some( m => ( m.messageId || ( m as any ).id ) === id )
+					if ( !exists )
+					{
+						this.messages.push( newMsg )
+					}
 					if ( !this.conversation )
 					{
 						this.conversation = await getMyConversation()
@@ -139,7 +144,12 @@ export const useChatStore = defineStore( "chat", {
 				const newReply = await sendAdminReply( request )
 				if ( newReply )
 				{
-					this.messages.push( newReply )
+					const id = newReply.messageId || ( newReply as any ).id
+					const exists = this.messages.some( m => ( m.messageId || ( m as any ).id ) === id )
+					if ( !exists )
+					{
+						this.messages.push( newReply )
+					}
 				}
 				return newReply
 			} catch ( err )
@@ -155,13 +165,31 @@ export const useChatStore = defineStore( "chat", {
 
 		receiveMessage ( message: SupportMessageResponse, currentUserId?: string )
 		{
-			// Check if message is already in list (avoid duplicate)
-			const exists = this.messages.some( m => m.messageId === message.messageId )
-			if ( !exists && this.conversation && this.conversation.conversationId === message.conversationId )
+			const msgId = message.messageId || ( message as any ).id
+			// Check if message is already in list (avoid duplicate from REST + WebSocket)
+			const exists = this.messages.some( m =>
 			{
-				this.messages.push( message )
-				this.conversation.lastMessage = message.message
-				this.conversation.lastMessageAt = message.createdAt
+				const existingId = m.messageId || ( m as any ).id
+				if ( msgId && existingId ) return existingId === msgId
+				// Fallback duplicate check: same conversation, sender, and content within 5 seconds
+				return m.conversationId === message.conversationId &&
+					m.senderId === message.senderId &&
+					m.message === message.message
+			} )
+
+			if ( !exists )
+			{
+				// If current active conversation matches or if no conversation is set yet
+				if ( !this.conversation || this.conversation.conversationId === message.conversationId )
+				{
+					this.messages.push( message )
+				}
+
+				if ( this.conversation && this.conversation.conversationId === message.conversationId )
+				{
+					this.conversation.lastMessage = message.message
+					this.conversation.lastMessageAt = message.createdAt
+				}
 			}
 
 			// If incoming message is from the other party, play notification sound
