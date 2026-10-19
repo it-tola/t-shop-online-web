@@ -5,7 +5,9 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
-  '@codetrix-studio/capacitor-google-auth@3.4.0-rc.4': 17e96a876f19ce8598d1471ede257462c7cfbbd871e8aa73ec793c86500f4bad
+  '@codetrix-studio/capacitor-google-auth@3.4.0-rc.4':
+    hash: dywa25lgi2bfmf3xxmsgbornqu
+    path: patches/@codetrix-studio__capacitor-google-auth@3.4.0-rc.4.patch
 
 importers:
 
@@ -52,7 +54,7 @@ importers:
         version: 8.0.1(@capacitor/core@8.5.1)
       '@codetrix-studio/capacitor-google-auth':
         specifier: ^3.4.0-rc.4
-        version: 3.4.0-rc.4(patch_hash=17e96a876f19ce8598d1471ede257462c7cfbbd871e8aa73ec793c86500f4bad)(@capacitor/core@8.5.1)
+        version: 3.4.0-rc.4(patch_hash=dywa25lgi2bfmf3xxmsgbornqu)(@capacitor/core@8.5.1)
       '@kyvg/vue3-notification':
         specifier: ^3.4.2
         version: 3.4.2(vue@3.5.42(typescript@6.0.3))
@@ -680,11 +682,6 @@ packages:
 
   '@volar/typescript@2.4.28':
     resolution: {integrity: sha512-Ja6yvWrbis2QtN4ClAKreeUZPVYMARDYZl9LMEv1iQ1QdepB6wn0jTRxA9MftYmYa4DQ4k/DaSZpFPUfxl8giw==}
-    peerDependencies:
-      typescript: '*'
-    peerDependenciesMeta:
-      typescript:
-        optional: true
 
   '@vue/compiler-core@3.5.42':
     resolution: {integrity: sha512-2Ye1ilMtKXxl8qZUrQ5j0CdgenFp/HFQmta6rfRyfEsTG69L6Wk+tWuNoHYHMx9E8tF2Slvdg1FuwDvAXdy1LQ==}
@@ -2188,7 +2185,7 @@ snapshots:
     dependencies:
       '@capacitor/core': 8.5.1
 
-  '@codetrix-studio/capacitor-google-auth@3.4.0-rc.4(patch_hash=17e96a876f19ce8598d1471ede257462c7cfbbd871e8aa73ec793c86500f4bad)(@capacitor/core@8.5.1)':
+  '@codetrix-studio/capacitor-google-auth@3.4.0-rc.4(patch_hash=dywa25lgi2bfmf3xxmsgbornqu)(@capacitor/core@8.5.1)':
     dependencies:
       '@capacitor/core': 8.5.1
 
@@ -2626,13 +2623,11 @@ snapshots:
 
   '@volar/source-map@2.4.28': {}
 
-  '@volar/typescript@2.4.28(typescript@6.0.3)':
+  '@volar/typescript@2.4.28':
     dependencies:
       '@volar/language-core': 2.4.28
       path-browserify: 1.0.1
       vscode-uri: 3.2.0
-    optionalDependencies:
-      typescript: 6.0.3
 
   '@vue/compiler-core@3.5.42':
     dependencies:
@@ -3775,7 +3770,7 @@ snapshots:
 
   vue-tsc@3.3.11(typescript@6.0.3):
     dependencies:
-      '@volar/typescript': 2.4.28(typescript@6.0.3)
+      '@volar/typescript': 2.4.28
       '@vue/language-core': 3.3.11
       typescript: 6.0.3
 
