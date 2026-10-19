@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import {
 	ChevronLeft, HelpCircle, Phone, MessageSquare, Check, ChevronRight, Package, ShieldCheck,
 	Clock, Hash, CreditCard, MapPin, Home, LayoutGrid, ShoppingCart, FileText, User, Truck,
@@ -8,6 +8,7 @@ import {
 import { useRouter, useRoute } from 'vue-router'
 import { useOrderIteamStore } from '../stores/OrderIteam.store'
 import { useAuthStore } from '../stores/auth.store'
+import { orderNotificationService } from '../services/orderNotificationService'
 
 /* ------------------------------------------------------------------ */
 /*  Router & Stores                                                    */
@@ -457,7 +458,7 @@ const tabs = [
 
 /* ------------------------------------------------------------------ */
 /*  Lifecycle                                                          */
-/* ------------------------------------------------------------------ */
+let cleanupOrderListener: (() => void) | null = null
 
 onMounted(async () => {
 	// Ensure auth is initialized (covers Android case where Pinia state is fresh)
@@ -467,6 +468,25 @@ onMounted(async () => {
 
 	const userId = session.user?.id
 	console.log("Current user ID:", userId)
+
+	// Listen for live status changes
+	cleanupOrderListener = orderNotificationService.onOrderUpdated((payload) => {
+		const targetId = payload.orderId
+		const updatedStatus = (payload.status || payload.orderStatus) as OrderStatus
+		if (targetId && updatedStatus) {
+			const found = allRows.value.find(r => r.orderId === targetId)
+			if (found) {
+				found.orderStatus = updatedStatus
+			} else if (userId) {
+				// Re-fetch to ensure fresh data
+				orderItemStore.handleGetReportOrderByuserId(userId).then((res) => {
+					if (Array.isArray(res?.data)) {
+						allRows.value = res.data as unknown as ReportOrderProduct[]
+					}
+				})
+			}
+		}
+	})
 
 	if (!userId) {
 		console.warn("No user ID found — user may not be logged in")
@@ -488,6 +508,13 @@ onMounted(async () => {
 		allRows.value = []
 	} finally {
 		isLoading.value = false
+	}
+})
+
+onUnmounted(() => {
+	if (cleanupOrderListener) {
+		cleanupOrderListener()
+		cleanupOrderListener = null
 	}
 })
 </script>

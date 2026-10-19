@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "171445942317",
+    "project_id": "skincarestore-90d7b",
+    "storage_bucket": "skincarestore-90d7b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:171445942317:android:bd3e1e93cb3df50f0460a4",
+        "android_client_info": {
+          "package_name": "com.skin.care.store"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDG_L_ZHKeRlDW_ErVtpmwFMPvLiDB6ER8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

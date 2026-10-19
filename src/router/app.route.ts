@@ -145,6 +145,12 @@ const router = createRouter({
 			meta: { requiresAuth: true },
 		},
 		{
+			path: '/chart',
+			name: '/chart',
+			component: () => import('../utils/MainChart.vue'),
+			meta: { lockViewport: true } // 👈 Locks the view only for the Chat Component
+		},
+		{
 			path: '/suppliers',
 			name: 'suppliers',
 			component: () => import('../components/SupplierControlPage.vue'),
