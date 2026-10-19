@@ -5,7 +5,7 @@ import * as AddToCartService from "./services/addToCartService.js"
 import { useRouter, useRoute } from 'vue-router'
 import Logo from "../src/assets/LogoStore.png"
 import SplashScreen from './utils/SplashScreen.vue'
-import { Menu, X, ChartColumnIncreasing, Logs, Tag, LayoutGrid, Package, DollarSign, TrendingUp, Bell, Settings, User, Users, Search, ScanBarcode, RefreshCw, BadgePercent, ChevronsLeft, ChevronsRight } from 'lucide-vue-next'
+import { Menu, X, ChartColumnIncreasing, Logs, Tag, LayoutGrid, Package, DollarSign, TrendingUp, Bell, Settings, User, Users, Search, ScanBarcode, RefreshCw, BadgePercent, ChevronsLeft, ChevronsRight, MessageSquare } from 'lucide-vue-next'
 import UserDropdown from "./composables/UserDropDown.vue"
 import type { UserStatus } from "@/types/UserDropDown.ts"
 import { useAuthStore } from "./stores/auth.store.ts"
@@ -15,6 +15,8 @@ import type { Product, ProductFilterResponse } from './types/ProductFilter.ts'
 import type { NavItem } from './types/types.ts'
 import { useProductStore } from './stores/product.store.ts'
 import NavSkeleton from './utils/NavSkeleton.vue'
+import { orderNotificationService } from './services/orderNotificationService'
+import { registerPush } from './composables/usePushNotifications'
 
 function toggleDesktopCollapse() {
   isDesktopCollapsed.value = !isDesktopCollapsed.value
@@ -41,6 +43,10 @@ const openAdminSearch = () => {
 }
 
 onMounted(() => {
+  orderNotificationService.init()
+  registerPush(router).catch((e) => {
+    console.warn('Push registration error caught:', e)
+  })
   setTimeout(() => { navReady.value = true }, 500)
 })
 const isNavLoading = computed(() => !authSession.user || !navReady.value)
@@ -214,6 +220,7 @@ const navItems: NavItem[] = [
   { icon: ScanBarcode, label: 'ការស្កេនបាកូដនាំចូលផលិតផល', route: '/scan-barcode' },
   { icon: BadgePercent, label: 'ការលក់រហ័ស', route: '/sales', roles: ['ROLE_SALE', 'ROLE_ADMIN'] },
   { icon: LayoutGrid, label: 'ការបញ្ជាទិញពីអតិថិជន', route: '/report-order-prodcut' },
+  { icon: MessageSquare, label: 'ការជជែកផ្ទាល់', route: '/chart' },
   { icon: DollarSign, label: 'ការទូទាត់ប្រាក់', route: '/pricing' },
   { icon: TrendingUp, label: 'ការរាយការណ៍', route: '/reports' },
   { icon: Logs, label: 'រដ្ឋបាលប្រព័ន្ធ', route: '/audit' }
@@ -380,8 +387,8 @@ function handleStatusChange(newStatus: string) {
         <div class="flex-1 hidden md:block">
           <form @submit.prevent="handleSearchSubmit" class="relative w-72 max-w-full">
             <Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input aria-label="search" v-model="searchQuery" type="search" enterkeyhint="search" placeholder="ស្វែងរកផលិតផល..." id="site-search"
-              @input="onSearchInput"
+            <input aria-label="search" v-model="searchQuery" type="search" enterkeyhint="search"
+              placeholder="ស្វែងរកផលិតផល..." id="site-search" @input="onSearchInput"
               class="w-full pl-10 pr-10 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent" />
             <button type="submit" aria-label="Submit search" aria-describedby="search-button"
               class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-teal-600 transition-colors">
@@ -396,6 +403,10 @@ function handleStatusChange(newStatus: string) {
             <Search class="w-5 h-5" />
           </button>
         </div>
+        <button @click="router.push('/chart')" aria-label="chat" title="ការជជែកផ្ទាល់ (Chat)"
+          class="relative text-slate-400 hover:text-slate-600 transition-colors cursor-pointer p-1">
+          <MessageSquare class="w-5 h-5" />
+        </button>
         <button @click="router.push('/reports')" aria-label="router"
           class="relative text-slate-400 hover:text-slate-600 transition-colors cursor-pointer p-1">
           <Bell class="w-5 h-5" />
@@ -439,7 +450,8 @@ function handleStatusChange(newStatus: string) {
       <form @submit.prevent="handleSearchSubmit">
         <div class="relative w-full">
           <Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input aria-label="search" v-model="searchQuery" type="search" enterkeyhint="search" placeholder="ស្វែងរកផលិតផល..."
+          <input aria-label="search" v-model="searchQuery" type="search" enterkeyhint="search"
+            placeholder="ស្វែងរកផលិតផល..."
             class="w-full pl-10 pr-16 py-2 text-sm rounded-lg focus:outline-none border-b border-gray-500 text-slate-800 bg-transparent"
             @input="onSearchInput" />
           <button type="submit" aria-label="Search" aria-describedby="search-button"

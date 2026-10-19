@@ -2,141 +2,145 @@
 import { ref, computed, onMounted } from 'vue'
 import ChatSidebar from './ChatSidebar.vue'
 import ChatWindow from './ChatWindow.vue'
-import SellerPanel from './SellerPanel.vue'
-import { conversations as mockConversations, listing, seller as mockSeller } from './../types/mockData'
+import CustomerDetailPanel from './CustomerDetailPanel.vue'
 import { useChatStore } from '../stores/chat.store'
 import { useAuthStore } from '../stores/auth.store'
 
 const chatStore = useChatStore()
 const authStore = useAuthStore()
 
-const activeId = ref( '' )
-const mobilePane = ref<'list' | 'chat' | 'info'>( 'chat' )
+const activeId = ref('')
+const mobilePane = ref<'list' | 'chat' | 'info'>('chat')
+const isRightPanelOpen = ref(true)
 
-const mappedConversations = computed( () =>
-{
-  if ( !authStore.isAdmin )
-  {
-    if ( chatStore.conversation )
-    {
+const mappedConversations = computed(() => {
+  if (!authStore.isAdmin) {
+    if (chatStore.conversation) {
       const c = chatStore.conversation
-      return [ {
+      return [{
         id: c.conversationId,
-        name: c.assignedAdminName || 'Store Support',
+        name: c.assignedAdminName || 'ផ្នែកសេវាកម្ម (Support Team)',
         avatar: '',
-        lastMessage: c.lastMessage || 'Start chatting with support...',
+        lastMessage: c.lastMessage || 'ចាប់ផ្តើមជជែកជាមួយផ្នែកជំនួយ...',
         createdAt: c.lastMessageAt ?? '',
         unread: false,
         icon: 'user' as const
-      } ]
+      }]
     }
-    return [ {
+    return [{
       id: 'support',
-      name: 'Store Support',
+      name: 'ផ្នែកសេវាកម្ម (Support Team)',
       avatar: '',
-      lastMessage: 'Connecting to support...',
+      lastMessage: 'កំពុងតភ្ជាប់ទៅផ្នែកជំនួយ...',
       createdAt: '',
       unread: false,
       icon: 'user' as const
-    } ]
+    }]
   }
-  return chatStore.adminConversations.map( c => ( {
+
+  return chatStore.adminConversations.map(c => ({
     id: c.conversationId,
-    name: c.requesterName || `Customer #${ c.requesterId.slice( 0, 4 ) }`,
+    name: c.requesterName || `អតិថិជន #${c.requesterId?.slice(0, 4) || ''}`,
     avatar: '',
-    lastMessage: c.lastMessage || 'No messages yet',
+    lastMessage: c.lastMessage || 'មិនទាន់មានសារនៅឡើយ',
     createdAt: c.lastMessageAt ?? '',
     unread: c.status === 'OPEN',
     icon: 'user' as const
-  } ) )
-} )
+  }))
+})
 
-const activeSeller = computed( () =>
-{
-  if ( !authStore.isAdmin )
-  {
-    return mockSeller
-  }
-  const convo = chatStore.conversation
-  return {
-    name: convo?.requesterName || 'Customer',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop',
-    rating: 5.0,
-    reviewCount: 1,
-    verified: true,
-    email: convo?.requesterId ? `customer_${ convo.requesterId.slice( 0, 8 ) }@store.com` : 'customer@store.com',
-    phone: 'N/A',
-    location: 'Cambodia',
-    distance: 'Local'
-  }
-} )
-
-async function selectConversation ( id: string )
-{
+async function selectConversation(id: string) {
   activeId.value = id
   mobilePane.value = 'chat'
-  if ( authStore.isAdmin )
-  {
-    await chatStore.selectConversation( id )
+  if (authStore.isAdmin) {
+    await chatStore.selectConversation(id)
   }
 }
 
-onMounted( async () =>
-{
-  if ( authStore.isAdmin )
-  {
+function toggleRightPanel() {
+  if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+    mobilePane.value = mobilePane.value === 'info' ? 'chat' : 'info'
+  } else {
+    isRightPanelOpen.value = !isRightPanelOpen.value
+  }
+}
+
+function handleMobileBack() {
+  mobilePane.value = 'list'
+}
+
+onMounted(async () => {
+  if (authStore.isAdmin) {
     await chatStore.loadAdminConversations()
-    if ( chatStore.adminConversations.length > 0 )
-    {
-      const firstConvoId = chatStore.adminConversations[ 0 ].conversationId
-      await selectConversation( firstConvoId )
+    if (chatStore.adminConversations.length > 0) {
+      const firstConvoId = chatStore.adminConversations[0].conversationId
+      await selectConversation(firstConvoId)
     }
-  } else
-  {
+  } else {
     await chatStore.loadMyConversation()
-    if ( chatStore.conversation )
-    {
+    if (chatStore.conversation) {
       activeId.value = chatStore.conversation.conversationId
-    } else
-    {
+    } else {
       activeId.value = 'support'
     }
   }
-} )
+})
 </script>
 
 <template>
-  <!-- Enforce precise child viewport constraint boundaries -->
-  <div class="flex flex-col h-full w-full min-h-0 overflow-hidden bg-ledger-paper flex-1">
-
-    <!-- Mobile Tab Switcher -->
-    <div class="flex border-b border-ledger-line bg-base-100 lg:hidden shrink-0">
-      <button v-for=" tab in ( [ 'list', 'chat', 'info' ] as const ) " :key=" tab "
-        class="flex-1 py-3 font-display text-xs font-semibold uppercase tracking-wide transition-colors"
-        :class=" mobilePane === tab ? 'border-b-2 border-stamp-teal text-ledger-ink' : 'text-ledger-ink/40' "
-        @click="mobilePane = tab">
-        {{ tab === 'list' ? 'Chats' : tab === 'chat' ? 'Conversation' : 'Seller' }}
+  <!-- Outer container: fully fills the content viewport cleanly -->
+  <div class="flex flex-col h-full w-full min-h-0 overflow-hidden bg-white flex-1">
+    <!-- Mobile Tab Switcher (Visible only on screens < lg) -->
+    <div class="flex border-b border-slate-200 bg-white lg:hidden shrink-0">
+      <button
+        v-for="tab in (['list', 'chat', 'info'] as const)"
+        :key="tab"
+        class="flex-1 py-2.5 text-xs font-bold uppercase tracking-wider transition-colors border-b-2"
+        :class="mobilePane === tab ? 'border-[#14A44D] text-[#14A44D]' : 'border-transparent text-slate-400 hover:text-slate-600'"
+        @click="mobilePane = tab"
+      >
+        {{ tab === 'list' ? 'ការសន្ទនា (Chats)' : tab === 'chat' ? 'សារជជែក (Chat)' : (authStore.isAdmin ? 'អតិថិជន (User)' : 'ជំនួយ (Help)') }}
       </button>
     </div>
 
-    <!-- Layout Grid Matrix Blocks -->
+    <!-- 3-Column Clean Layout Matrix -->
     <div class="flex flex-1 min-h-0 w-full overflow-hidden relative">
-      <!-- Sidebar List Column -->
-      <div class="w-full lg:w-[300px] shrink-0 h-full flex flex-col min-h-0"
-        :class=" mobilePane === 'list' ? 'flex' : 'hidden lg:flex' ">
-        <ChatSidebar :conversations=" mappedConversations " :active-id=" activeId " @select=" selectConversation " />
+      <!-- 1. Left Sidebar: Conversations List -->
+      <div
+        class="w-full lg:w-[320px] shrink-0 h-full flex flex-col min-h-0"
+        :class="mobilePane === 'list' ? 'flex' : 'hidden lg:flex'"
+      >
+        <ChatSidebar
+          :conversations="mappedConversations"
+          :active-id="activeId"
+          @select="selectConversation"
+        />
       </div>
 
-      <!-- Live Messaging Column Room Window Frame -->
-      <div class="w-full min-w-0 flex-1 h-full flex flex-col min-h-0 no-scrollbar"
-        :class=" mobilePane === 'chat' ? 'flex' : 'hidden lg:flex' ">
-        <ChatWindow :listing=" listing " />
+      <!-- 2. Middle: Live Messaging Column Window -->
+      <div
+        class="w-full min-w-0 flex-1 h-full flex flex-col min-h-0 no-scrollbar"
+        :class="mobilePane === 'chat' ? 'flex' : 'hidden lg:flex'"
+      >
+        <ChatWindow
+          :show-right-toggle="true"
+          :is-right-open="isRightPanelOpen"
+          @toggle-right="toggleRightPanel"
+          @back="handleMobileBack"
+        />
       </div>
 
-      <!-- Seller Info Context Panel Layout -->
-      <div class="w-full lg:w-auto h-full flex flex-col min-h-0"
-        :class=" mobilePane === 'info' ? 'flex' : 'hidden lg:flex' ">
-        <SellerPanel :seller=" activeSeller " />
+      <!-- 3. Right: Clean Customer Detail & Ticket Info Panel (Collapsible) -->
+      <div
+        v-show="isRightPanelOpen"
+        class="w-full lg:w-auto h-full flex flex-col min-h-0 transition-all duration-200"
+        :class="mobilePane === 'info' ? 'flex' : 'hidden lg:flex'"
+      >
+        <CustomerDetailPanel
+          :conversation="chatStore.conversation"
+          :is-admin="authStore.isAdmin"
+          @close="toggleRightPanel"
+        />
       </div>
     </div>
   </div>

@@ -170,6 +170,7 @@ import type { StatCard as StatCardType } from '../types'
 import AnimatedLoadingSkeleton from '../utils/AnimatedLoadingSkeleton.vue';
 import SkealatonMore from '../utils/SkealatonMore.vue';
 import type { SkeletonColumn } from '../types/types.ts';
+import { orderNotificationService } from '../services/orderNotificationService';
 
 const isActiveForm = ref(false);
 const retrievedCategory = ref<SingleResponse<CategoryResponse[]> | null>(null);

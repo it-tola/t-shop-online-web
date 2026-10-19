@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@codetrix-studio/capacitor-google-auth@3.4.0-rc.4': 17e96a876f19ce8598d1471ede257462c7cfbbd871e8aa73ec793c86500f4bad
+
 importers:
 
   .:
@@ -32,6 +35,9 @@ importers:
       '@capacitor/keyboard':
         specifier: ^8.0.5
         version: 8.0.5(@capacitor/core@8.5.1)
+      '@capacitor/local-notifications':
+        specifier: ^8.3.1
+        version: 8.3.1(@capacitor/core@8.5.1)
       '@capacitor/push-notifications':
         specifier: ^8.1.2
         version: 8.1.2(@capacitor/core@8.5.1)
@@ -46,7 +52,7 @@ importers:
         version: 8.0.1(@capacitor/core@8.5.1)
       '@codetrix-studio/capacitor-google-auth':
         specifier: ^3.4.0-rc.4
-        version: 3.4.0-rc.4(@capacitor/core@8.5.1)
+        version: 3.4.0-rc.4(patch_hash=17e96a876f19ce8598d1471ede257462c7cfbbd871e8aa73ec793c86500f4bad)(@capacitor/core@8.5.1)
       '@kyvg/vue3-notification':
         specifier: ^3.4.2
         version: 3.4.2(vue@3.5.42(typescript@6.0.3))
@@ -227,6 +233,11 @@ packages:
 
   '@capacitor/keyboard@8.0.5':
     resolution: {integrity: sha512-oFXygC4eKYA5l2MdpTR06L2M/4x6e2SLD5yS1T9+UBDKTkzyvhWKEhbYLUaTIBPpLKqlfGudJw1X73S1H9eUzQ==}
+    peerDependencies:
+      '@capacitor/core': '>=8.0.0'
+
+  '@capacitor/local-notifications@8.3.1':
+    resolution: {integrity: sha512-F7zu/+p/mIR958YP4axOkeI5hBKRaXDyYjbNPrAil2wWfd7OxScPSTvP9t85NpQ0eULVRu0/sntoxOg6ck477A==}
     peerDependencies:
       '@capacitor/core': '>=8.0.0'
 
@@ -2157,6 +2168,10 @@ snapshots:
     dependencies:
       '@capacitor/core': 8.5.1
 
+  '@capacitor/local-notifications@8.3.1(@capacitor/core@8.5.1)':
+    dependencies:
+      '@capacitor/core': 8.5.1
+
   '@capacitor/push-notifications@8.1.2(@capacitor/core@8.5.1)':
     dependencies:
       '@capacitor/core': 8.5.1
@@ -2173,7 +2188,7 @@ snapshots:
     dependencies:
       '@capacitor/core': 8.5.1
 
-  '@codetrix-studio/capacitor-google-auth@3.4.0-rc.4(@capacitor/core@8.5.1)':
+  '@codetrix-studio/capacitor-google-auth@3.4.0-rc.4(patch_hash=17e96a876f19ce8598d1471ede257462c7cfbbd871e8aa73ec793c86500f4bad)(@capacitor/core@8.5.1)':
     dependencies:
       '@capacitor/core': 8.5.1
 

@@ -1,0 +1,22 @@
+diff --git a/android/build.gradle b/android/build.gradle
+index 4bb66ea7934622a84404a28c9313006eb0b619a6..34a369ab3593c50c248005fcbee895188ee53f1a 100644
+--- a/android/build.gradle
++++ b/android/build.gradle
+@@ -7,7 +7,7 @@ ext {
+ 
+ buildscript {
+     repositories {
+-        jcenter()
++        mavenCentral()
+         google()
+     }
+     dependencies {
+@@ -45,7 +45,7 @@ android {
+ 
+ repositories {
+     google()
+-    jcenter()
++    mavenCentral()
+     mavenCentral()
+ }
+ 

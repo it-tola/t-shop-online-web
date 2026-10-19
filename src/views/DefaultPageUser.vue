@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, provide, onMounted } from 'vue'
-import { ArrowLeft, Share2, ShoppingCart, Bell, Search } from 'lucide-vue-next'
+import { ArrowLeft, Share2, ShoppingCart, Bell, Search, MessageSquare } from 'lucide-vue-next'
 import { storeToRefs } from 'pinia'
 import { useCartStore } from '../stores/cartStore.ts'
 import { useRouter, useRoute } from 'vue-router'
@@ -135,13 +135,15 @@ const navigateToSearch = (search: string) => {
 							{{ count }}
 						</span>
 					</button>
-					<button type="button"
-						class="relative text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95 touch-manipulation">
+					<button type="button" aria-label="Support Chat"
+						class="relative text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95 touch-manipulation"
+						@click="navigateTo('/chart')">
+						<MessageSquare class="w-6 h-6" />
+					</button>
+					<button type="button" aria-label="Orders & Notifications"
+						class="relative text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95 touch-manipulation"
+						@click="navigateTo('/orders')">
 						<Bell class="w-6 h-6" />
-						<span
-							class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center bg-rose-500 text-white text-[10px] rounded-full font-bold shadow-sm">
-							1
-						</span>
 					</button>
 				</div>
 			</div>

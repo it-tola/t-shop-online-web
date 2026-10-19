@@ -14,8 +14,16 @@ class SoundService {
     return this.audio
   }
 
+  private lastPlayedTime = 0
+
   public playNotification() {
     try {
+      const now = Date.now()
+      if (now - this.lastPlayedTime < 400) {
+        return // Ignore rapid successive triggers within 400ms
+      }
+      this.lastPlayedTime = now
+
       const audio = this.initAudio()
       if (audio) {
         audio.currentTime = 0

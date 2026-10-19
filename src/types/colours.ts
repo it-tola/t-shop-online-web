@@ -13,7 +13,7 @@ export interface ColourResponse
 	statusCode: number;
 	id: UUID;
 	name: string;
-	iaActive: boolean;
+	isActive: boolean;
 	createdAt: Date;
 	updatedAt: Date;
 }
