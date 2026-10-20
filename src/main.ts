@@ -114,6 +114,8 @@ import App from "./App.vue"
 import router from "./router/app.route"
 import { useAuthStore } from "./stores/auth.store"
 import i18n from "./i18n"
+import { IonicVue } from "@ionic/vue"
+import "@ionic/vue/css/core.css"
 
 const app = createApp(App)
 
@@ -123,6 +125,7 @@ const head = createHead()
 app.use(pinia)
 app.use(head)
 app.use(i18n)
+app.use(IonicVue)
 
 if (Capacitor.isNativePlatform()) {
     const webClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID_WEB

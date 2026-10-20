@@ -1,5 +1,11 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed } from 'vue'
+import {
+  IonContent,
+  IonRefresher,
+  IonRefresherContent,
+  type RefresherCustomEvent,
+} from '@ionic/vue';
 import type { AddToCartResponse } from './types/addToCart.ts'
 import * as AddToCartService from "./services/addToCartService.js"
 import { useRouter, useRoute } from 'vue-router'
@@ -49,6 +55,7 @@ onMounted(() => {
   })
   setTimeout(() => { navReady.value = true }, 500)
 })
+
 const isNavLoading = computed(() => !authSession.user || !navReady.value)
 onMounted(() => mql.addEventListener('change', onMqChange))
 onUnmounted(() => mql.removeEventListener('change', onMqChange))
@@ -77,43 +84,7 @@ const handleSearchSubmit = () => {
   navigateToSearch(searchQuery.value)
 }
 
-const mainEl = ref<HTMLElement | null>(null)
-const pullDistance = ref(0)
-const refreshing = ref(false)
-const pulling = ref(false)
-const threshold = 70
 const refreshKey = ref(0)
-
-let startY = 0
-
-function onTouchStart(e: TouchEvent) {
-  if (mainEl.value && mainEl.value.scrollTop === 0 && !refreshing.value) {
-    startY = e.touches[0].clientY
-    pulling.value = true
-  }
-}
-
-function onTouchMove(e: TouchEvent) {
-  if (!pulling.value) return
-  const delta = e.touches[0].clientY - startY
-  if (delta > 0) {
-    pullDistance.value = Math.min(delta * 0.5, 100)
-    if (pullDistance.value > 5 && e.cancelable) e.preventDefault()
-  }
-}
-
-async function onTouchEnd() {
-  if (!pulling.value) return
-  pulling.value = false
-
-  if (pullDistance.value > threshold) {
-    refreshing.value = true
-    pullDistance.value = threshold // hold the indicator in place while loading
-    await refreshCurrentPage()
-    refreshing.value = false
-  }
-  pullDistance.value = 0
-}
 
 async function refreshCurrentPage() {
   const userId = authSession.user?.id
@@ -128,7 +99,18 @@ async function refreshCurrentPage() {
   }
   refreshKey.value++
 
-  await new Promise((r) => setTimeout(r, 300))
+  await new Promise((r) => setTimeout(r, 400))
+}
+
+const handleRefresh = async (event: CustomEvent | RefresherCustomEvent) => {
+  try {
+    await refreshCurrentPage()
+  } finally {
+    const target = (event as any).target
+    if (target && typeof target.complete === 'function') {
+      target.complete()
+    }
+  }
 }
 
 onMounted(() => {
@@ -142,13 +124,6 @@ onMounted(() => {
   } else {
     loading.value = false
   }
-})
-
-onMounted(() => {
-  mainEl.value?.addEventListener('touchmove', onTouchMove, { passive: false })
-})
-onUnmounted(() => {
-  mainEl.value?.removeEventListener('touchmove', onTouchMove)
 })
 
 onMounted(async () => {
@@ -425,24 +400,19 @@ function handleStatusChange(newStatus: string) {
         }" :selected-status="status" promo-discount="20% off" @status-change="handleStatusChange" />
       </header>
 
-      <main ref="mainEl"
-        class="relative flex-1 overflow-y-auto px-0 md:px-4 lg:px-0 py-6 space-y-6 animate-fade-in no-scrollbar"
-        @touchstart="onTouchStart" @touchend="onTouchEnd">
-        <div
-          class="absolute left-0 right-0 top-0 flex justify-center items-center transition-transform pointer-events-none z-10"
-          :style="{ transform: `translateY(${pullDistance - 40}px)` }">
-          <RefreshCw class="w-5 h-5 text-[#14A44D]" :class="refreshing ? 'animate-spin' : ''"
-            :style="{ transform: refreshing ? '' : `rotate(${pullDistance * 3}deg)` }" />
-        </div>
+      <ion-content class="flex-1 h-full" :scroll-y="true" style="--background: transparent;">
+        <ion-refresher slot="fixed" @ionRefresh="handleRefresh($event)">
+          <ion-refresher-content></ion-refresher-content>
+        </ion-refresher>
 
-        <div :style="{ transform: `translateY(${pullDistance}px)` }" class="transition-transform">
+        <div class="px-0 md:px-4 lg:px-0 py-6 space-y-6 animate-fade-in no-scrollbar">
           <router-view v-slot="{ Component, route }">
             <keep-alive :include="['UserInventory']">
               <component :is="Component" :key="refreshKey" />
             </keep-alive>
           </router-view>
         </div>
-      </main>
+      </ion-content>
     </div>
   </div>
   <dialog ref="adminSearchModal" class="modal modal-top sm:modal-middle">
