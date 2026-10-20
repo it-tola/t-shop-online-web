@@ -20,6 +20,7 @@ import type { ProductResponse } from '../types/Product'
 import * as AddToCartService from '../services/addToCartService'
 import { retrievedProduct } from '../services/productService'
 import ProductCommentAndReview from '../utils/ProductCommentAndReview.vue'
+import ShareModal from '../components/ShareModal.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -80,7 +81,17 @@ watch(
 		moreProducts.value = []
 		moreCurrentPage.value = 0
 		hasMoreProducts.value = true
+		productStore.setProductResponse([])
 		loadProduct()
+	}
+)
+
+watch(
+	() => currentProduct.value?.categoryId,
+	async (newCatId) => {
+		if (newCatId) {
+			await productStore.fetchProductByCategoryId(newCatId)
+		}
 	}
 )
 
@@ -345,51 +356,31 @@ async function addToCart(id?: string) {
 
 const isShareOpen = ref(false)
 const selectedProductForShare = ref<any>(null)
-const shareComment = ref("")
-const recentFriends = ref([
-	{ id: 1, name: 'Chhŭn ChhŭnLy', avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&q=80' },
-	{ id: 2, name: 'Hun Seyha', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80' },
-	{ id: 3, name: 'Makara ィ', avatar: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=100&q=80' },
-	{ id: 4, name: 'វង្ស ស្រីនិច', avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=100&q=80' },
-	{ id: 5, name: 'Un Lucky', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80' },
-	{ id: 6, name: 'So Phors', avatar: 'https://images.unsplash.com/photo-1628157582853-a796fa650a6a?auto=format&fit=crop&w=100&q=80' }
-])
 
-function openShareDialog(product: any) {
-	selectedProductForShare.value = product
+const productShareUrl = computed(() => {
+	const id = selectedProductForShare.value?.id || currentProduct.value?.id || (route.params.id as string)
+	if (!id) return window.location.href
+	return `${window.location.origin}/product-detail/${id}`
+})
+
+const productShareTitle = computed(() => {
+	const anyProduct = selectedProductForShare.value || currentProduct.value
+	return anyProduct?.name || anyProduct?.productName || 'Check out this product!'
+})
+
+const productShareDescription = computed(() => {
+	const price = selectedProductForShare.value?.salePrice || currentProduct.value?.salePrice
+	const desc = selectedProductForShare.value?.description || currentProduct.value?.description || ''
+	return price ? `${desc ? desc + ' - ' : ''}Only $${price}` : desc
+})
+
+function openShareDialog(product?: any) {
+	selectedProductForShare.value = product || currentProduct.value
 	isShareOpen.value = true
-	document.body.style.overflow = 'hidden'
 }
 
 function closeShareDialog() {
 	isShareOpen.value = false
-	shareComment.value = ""
-	document.body.style.overflow = ''
-}
-
-function handleShareNow() {
-	Swal.fire({
-		toast: true,
-		position: 'top-end',
-		icon: 'success',
-		title: 'Shared successfully!',
-		showConfirmButton: false,
-		timer: 2000
-	})
-	closeShareDialog()
-}
-
-function copyLinkToClipboard() {
-	const productUrl = window.location.origin + `/product-detail/${selectedProductForShare.value?.id}`
-	navigator.clipboard.writeText(productUrl)
-	Swal.fire({
-		toast: true,
-		position: 'top-end',
-		icon: 'success',
-		title: 'Link copied to clipboard!',
-		showConfirmButton: false,
-		timer: 2000
-	})
 }
 
 function goToProductDetail(id: string) {
@@ -534,14 +525,31 @@ const productSentinelRef = ref<HTMLElement | null>(null)
 let productObserver: IntersectionObserver | null = null
 
 const displayRecommendations = computed(() => {
-	const base = productResponse.value || []
+	const currentCatId = currentProduct.value?.categoryId
+	const currentId = currentProduct.value?.id
+
+	if (!currentCatId) return []
+
+	// Only show products from the SAME category, excluding the product currently being viewed
+	const base = (productResponse.value || []).filter(p => 
+		p.id !== currentId && p.categoryId === currentCatId
+	)
 	const baseIds = new Set(base.map(p => p.id))
-	const extra = moreProducts.value.filter(p => !baseIds.has(p.id) && p.id !== currentProduct.value?.id)
+
+	// Any extra paginated products must ALSO match the same category
+	const extra = moreProducts.value.filter(p => 
+		!baseIds.has(p.id) && 
+		p.id !== currentId && 
+		p.categoryId === currentCatId
+	)
+
 	return [...base, ...extra]
 })
 
 async function loadMoreProducts() {
 	if (!hasMoreProducts.value || isLoadingMoreProducts.value) return
+	const currentCatId = currentProduct.value?.categoryId
+	if (!currentCatId) return
 
 	try {
 		isLoadingMoreProducts.value = true
@@ -549,7 +557,10 @@ async function loadMoreProducts() {
 		const pageData = response
 
 		const existingIds = new Set([...displayRecommendations.value.map(p => p.id), currentProduct.value?.id || ''])
-		const newItems = (pageData.content || []).filter(p => !existingIds.has(p.id))
+		// Filter new items to strictly match the current product's category
+		const newItems = (pageData.content || []).filter(p => 
+			!existingIds.has(p.id) && p.categoryId === currentCatId
+		)
 		moreProducts.value.push(...newItems)
 
 		hasMoreProducts.value = pageData.hasNext ?? false
@@ -607,11 +618,22 @@ function handleScroll() {
 	checkProductSentinel()
 }
 
+let ionScrollEl: HTMLElement | null = null
+
 onMounted(() => {
 	window.addEventListener('scroll', handleScroll, { passive: true })
 	const mainEl = document.querySelector('main')
 	if (mainEl) {
 		mainEl.addEventListener('scroll', handleScroll, { passive: true })
+	}
+	const ionContent = document.querySelector('ion-content')
+	if (ionContent && typeof (ionContent as any).getScrollElement === 'function') {
+		(ionContent as any).getScrollElement().then((el: HTMLElement) => {
+			if (el) {
+				ionScrollEl = el
+				el.addEventListener('scroll', handleScroll, { passive: true })
+			}
+		})
 	}
 	nextTick(() => {
 		setupProductObserver()
@@ -620,6 +642,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+	document.body.style.overflow = ''
 	if (reviewObserver) reviewObserver.disconnect()
 	if (productObserver) productObserver.disconnect()
 	window.removeEventListener('scroll', handleScroll)
@@ -627,13 +650,17 @@ onBeforeUnmount(() => {
 	if (mainEl) {
 		mainEl.removeEventListener('scroll', handleScroll)
 	}
+	if (ionScrollEl) {
+		ionScrollEl.removeEventListener('scroll', handleScroll)
+		ionScrollEl = null
+	}
 })
 
 const emit = defineEmits(['submit'])
 </script>
 
 <template>
-	<div class="w-full h-full overflow-y-auto px-0 pt-0 pb-24 lg:pb-8 space-y-8 overscroll-contain no-scrollbar" @scroll.passive="handleScroll">
+	<div class="w-full px-0 pt-0 pb-28 lg:pb-8 space-y-8 no-scrollbar">
 		<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 			<div>
 				<div class="relative group">
@@ -900,6 +927,10 @@ z
 				</div>
 			</div>
 
+			<div v-else-if="displayRecommendations.length === 0" class="py-8 text-center text-stone-400 text-xs font-medium">
+				No other products found in this category.
+			</div>
+
 			<div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
 				<article v-for="p in displayRecommendations" :key="p.id" @click=" goToProductDetail(p.id)"
 					class="bg-white rounded-lg shadow-sm p-2 border border-stone-200 text-xs cursor-pointer group flex flex-col justify-between">
@@ -984,144 +1015,14 @@ z
 		</button>
 	</div>
 
-	<!-- Bottom Sheet Share Panel Canvas Tray -->
-	<Teleport to="body">
-		<div v-if="isShareOpen" class="fixed inset-0 z-[150] flex items-end justify-center">
-			<div class="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity" @click="closeShareDialog">
-			</div>
-			<div
-				class="relative w-full max-w-lg bg-[#f3f4f6] rounded-t-3xl px-4 pb-6 pt-3 shadow-xl transform transition-transform duration-300 z-10 max-h-[90vh] overflow-y-auto">
-				<div class="w-12 h-1 bg-stone-400 rounded-full mx-auto mb-4 cursor-pointer" @click="closeShareDialog">
-				</div>
-
-				<div class="bg-white rounded-2xl p-3.5 shadow-xs border border-stone-200/50">
-					<div class="flex items-center gap-2.5 mb-2">
-						<img :src="authStore.user?.avatar || authSession.user?.firstName || ''" alt="User Avatar"
-							class="w-9 h-9 rounded-full object-cover" />
-						<div>
-							<h4 class="font-bold text-stone-900 text-[13px] leading-tight">{{ (authStore.user?.firstName
-								|| authSession.user?.firstName || 'User')
-								+ ' ' + (authStore.user?.lastName || authSession.user?.lastName || '') }}</h4>
-							<div class="flex gap-1.5 mt-0.5">
-								<button type="button"
-									class="bg-stone-100 px-2 py-0.5 text-[10px] font-semibold text-stone-700 rounded flex items-center gap-1 border border-stone-200">
-									Feed <span class="text-[7px]">▼</span>
-								</button>
-								<button type="button"
-									class="bg-stone-100 px-2 py-0.5 text-[10px] font-semibold text-stone-700 rounded flex items-center gap-1 border border-stone-200">
-									🌐 Public <span class="text-[7px]">▼</span>
-								</button>
-							</div>
-						</div>
-					</div>
-
-					<textarea v-model="shareComment" placeholder="Say something..."
-						class="w-full min-h-[50px] text-stone-800 placeholder-stone-400 text-xs resize-none outline-none border-none py-1 focus:ring-0"></textarea>
-					<div class="flex items-center justify-between mt-2 pt-2 border-t border-stone-100">
-						<div class="flex gap-3 text-stone-500">
-							<button type="button" class="hover:text-stone-900 transition text-base">😀</button>
-							<button type="button" class="hover:text-stone-900 transition">
-								<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-									stroke-width="2">
-									<path stroke-linecap="round" stroke-linejoin="round"
-										d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-								</svg>
-							</button>
-						</div>
-						<button @click="handleShareNow" type="button"
-							class="bg-[#1877f2] hover:bg-blue-700 text-white font-bold text-xs px-4 py-1.5 rounded-xl transition shadow-xs">
-							Share now
-						</button>
-					</div>
-				</div>
-
-				<div class="my-5 overflow-x-auto hide-scrollbar flex gap-4.5 px-1">
-					<div v-for="friend in recentFriends" :key="friend.id"
-						class="flex flex-col items-center shrink-0 w-14 cursor-pointer group">
-						<div class="relative w-12 h-12 rounded-full overflow-hidden border border-stone-200 shadow-xs">
-							<img fetchpriority="high" :src="friend.avatar" :alt="friend.name"
-								class="w-full h-full object-cover group-hover:scale-105 transition" />
-						</div>
-						<span class="text-[10px] text-stone-700 text-center truncate w-full mt-1.5 font-medium">{{
-							friend.name }}</span>
-					</div>
-				</div>
-
-				<div class="grid grid-cols-6 gap-2 text-center pt-2 border-t border-stone-300/40">
-					<button type="button" class="flex flex-col items-center justify-center cursor-pointer group">
-						<div
-							class="w-11 h-11 bg-white rounded-full flex items-center justify-center shadow-xs border border-stone-200 group-hover:bg-stone-50 transition">
-							<svg class="w-5 h-5 text-stone-800" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-								stroke-width="2.5">
-								<path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-							</svg>
-						</div>
-						<span class="text-[10px] text-stone-600 mt-1.5 font-medium truncate w-full">Your story</span>
-					</button>
-
-					<button type="button" class="flex flex-col items-center justify-center cursor-pointer group">
-						<div
-							class="w-11 h-11 bg-white rounded-full flex items-center justify-center shadow-xs border border-stone-200 group-hover:bg-stone-50 transition">
-							<svg class="w-5 h-5 text-blue-600 fill-current" viewBox="0 0 24 24">
-								<path
-									d="M12 2C6.477 2 2 6.145 2 11.26c0 2.914 1.46 5.517 3.737 7.213V22l3.352-1.843c.905.25 1.867.387 2.863.387 5.523 0 10-4.146 10-9.26C22 6.146 17.523 2 12 2zm1.186 11.884l-2.583-2.756-5.045 2.756 5.548-5.888 2.583 2.756 5.044-2.756-5.547 5.888z" />
-							</svg>
-						</div>
-						<span class="text-[10px] text-stone-600 mt-1.5 font-medium truncate w-full">Messenger</span>
-					</button>
-
-					<button @click="copyLinkToClipboard" type="button"
-						class="flex flex-col items-center justify-center cursor-pointer group">
-						<div
-							class="w-11 h-11 bg-white rounded-full flex items-center justify-center shadow-xs border border-stone-200 group-hover:bg-stone-50 transition">
-							<svg class="w-5 h-5 text-stone-800" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-								stroke-width="2">
-								<path stroke-linecap="round" stroke-linejoin="round"
-									d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-							</svg>
-						</div>
-						<span class="text-[10px] text-stone-600 mt-1.5 font-medium truncate w-full">Copy link</span>
-					</button>
-
-					<button type="button" class="flex flex-col items-center justify-center cursor-pointer group">
-						<div
-							class="w-11 h-11 bg-white rounded-full flex items-center justify-center shadow-xs border border-stone-200 group-hover:bg-stone-50 transition">
-							<svg class="w-5 h-5 text-stone-800" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-								stroke-width="2">
-								<path stroke-linecap="round" stroke-linejoin="round"
-									d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-							</svg>
-						</div>
-						<span class="text-[10px] text-stone-600 mt-1.5 font-medium truncate w-full">Group</span>
-					</button>
-
-					<button type="button" class="flex flex-col items-center justify-center cursor-pointer group">
-						<div
-							class="w-11 h-11 bg-[#1877f2] rounded-full flex items-center justify-center shadow-md group-hover:bg-blue-600 transition">
-							<svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-								stroke-width="2">
-								<path stroke-linecap="round" stroke-linejoin="round"
-									d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-							</svg>
-						</div>
-						<span class="text-[10px] text-stone-600 mt-1.5 font-medium truncate w-full">Text</span>
-					</button>
-
-					<button type="button" class="flex flex-col items-center justify-center cursor-pointer group">
-						<div
-							class="w-11 h-11 bg-white rounded-full flex items-center justify-center shadow-xs border border-stone-200 group-hover:bg-stone-50 transition">
-							<svg class="w-5 h-5 text-stone-800" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-								stroke-width="2">
-								<path stroke-linecap="round" stroke-linejoin="round"
-									d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
-							</svg>
-						</div>
-						<span class="text-[10px] text-stone-600 mt-1.5 font-medium truncate w-full">Page</span>
-					</button>
-				</div>
-			</div>
-		</div>
-	</Teleport>
+	<!-- Modern TikTok-Style Product Share Sheet -->
+	<ShareModal
+		:open="isShareOpen"
+		:title="productShareTitle"
+		:url="productShareUrl"
+		:description="productShareDescription"
+		@close="closeShareDialog"
+	/>
 
 	<!-- Fullscreen Lightbox Frame Container Overlay -->
 	<Teleport to="body">

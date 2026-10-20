@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { ref, computed, provide, onMounted } from 'vue'
 import { ArrowLeft, Share2, ShoppingCart, Bell, Search, MessageSquare } from 'lucide-vue-next'
+import {
+  IonContent,
+  IonRefresher,
+  IonRefresherContent,
+  type RefresherCustomEvent,
+} from '@ionic/vue'
 import { storeToRefs } from 'pinia'
 import { useCartStore } from '../stores/cartStore.ts'
 import { useRouter, useRoute } from 'vue-router'
@@ -8,6 +14,7 @@ import { useAuthStore } from '../stores/auth.store.ts'
 import { useI18n } from 'vue-i18n'
 import { useLanguageStore } from '../stores/language.store'
 import { useProductStore } from '../stores/product.store.ts'
+import ShareModal from '../components/ShareModal.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -24,6 +31,27 @@ const { productResponse } = storeToRefs(productStore)
 
 const isViewportLocked = computed(() => !!route.meta.lockViewport)
 const isProductDetail = computed(() => !!route.meta.isProductDetail)
+
+const userRefreshKey = ref(0)
+
+const handleRefresh = async (event: CustomEvent | RefresherCustomEvent) => {
+	try {
+		const userId = authStore.user?.id ||
+			JSON.parse(localStorage.getItem('auth_session') || sessionStorage.getItem('auth_session') || '{}')?.user?.id
+		if (userId) {
+			await cartStore.fetchCart(userId)
+		}
+		userRefreshKey.value++
+		await new Promise((r) => setTimeout(r, 400))
+	} catch (e) {
+		console.warn('User refresh failed', e)
+	} finally {
+		const target = (event as any).target
+		if (target && typeof target.complete === 'function') {
+			target.complete()
+		}
+	}
+}
 
 onMounted(async () => {
 	const userId = authStore.user?.id ||
@@ -79,10 +107,29 @@ const selectedProductForShare = ref<any>(null)
 const isShareOpen = ref(false)
 const currentProduct = computed(() => productResponse.value)
 
+const userProductShareUrl = computed(() => {
+	const id = selectedProductForShare.value?.id || (route.params.id as string)
+	if (!id) return window.location.href
+	return `${window.location.origin}/product-detail/${id}`
+})
+
+const userProductShareTitle = computed(() => {
+	const anyProduct = selectedProductForShare.value || currentProduct.value
+	return anyProduct?.name || anyProduct?.productName || 'Check out this product!'
+})
+
+const userProductShareDesc = computed(() => {
+	const price = selectedProductForShare.value?.salePrice
+	return price ? `Only $${price}` : ''
+})
+
 function openShareDialog(product: any) {
 	selectedProductForShare.value = product
 	isShareOpen.value = true
-	document.body.style.overflow = 'hidden'
+}
+
+function closeShareDialog() {
+	isShareOpen.value = false
 }
 
 let debounceTimer: ReturnType<typeof setTimeout>
@@ -173,21 +220,31 @@ const navigateToSearch = (search: string) => {
 			</div>
 		</div>
 
-		<main class="relative flex flex-col w-full min-h-0 flex-1" :class="[
-			isViewportLocked
-				? 'h-[calc(100dvh-68px-64px)] overflow-hidden mt-[68px] mb-[64px]'
-				: 'min-h-0 pt-17 pb-20 overflow-y-auto'
-		]">
-			<div class="w-full max-w-7xl mx-auto px-1 flex flex-col flex-1 min-h-0"
-				:class="[isViewportLocked ? 'h-full' : '']">
-				<router-view v-slot="{ Component }">
-					<transition name="page-fade" appear>
-						<component :is="Component"
-							:class="[isViewportLocked ? 'w-full h-full flex flex-col min-h-0' : 'w-full h-auto']" />
-					</transition>
-				</router-view>
-			</div>
-		</main>
+		<ion-content
+			class="flex-1 w-full"
+			:scroll-y="!isViewportLocked"
+			style="--background: transparent;"
+		>
+			<ion-refresher slot="fixed" :disabled="isViewportLocked" @ionRefresh="handleRefresh($event)">
+				<ion-refresher-content></ion-refresher-content>
+			</ion-refresher>
+
+			<main class="relative flex flex-col w-full min-h-0 flex-1" :class="[
+				isViewportLocked
+					? 'h-[calc(100dvh-68px-64px)] overflow-hidden mt-[68px] mb-[64px]'
+					: 'min-h-0 pt-17 pb-20'
+			]">
+				<div class="w-full max-w-7xl mx-auto px-1 flex flex-col flex-1 min-h-0"
+					:class="[isViewportLocked ? 'h-full' : '']">
+					<router-view v-slot="{ Component }">
+						<transition name="page-fade" appear>
+							<component :is="Component" :key="userRefreshKey"
+								:class="[isViewportLocked ? 'w-full h-full flex flex-col min-h-0' : 'w-full h-auto']" />
+						</transition>
+					</router-view>
+				</div>
+			</main>
+		</ion-content>
 
 		<!-- Navigation Panel Dock -->
 		<nav v-if="showBottomNav"
@@ -236,6 +293,15 @@ const navigateToSearch = (search: string) => {
 			</form>
 		</div>
 	</dialog>
+
+	<!-- Product Share Modal -->
+	<ShareModal
+		:open="isShareOpen"
+		:title="userProductShareTitle"
+		:url="userProductShareUrl"
+		:description="userProductShareDesc"
+		@close="closeShareDialog"
+	/>
 </template>
 
 <style>

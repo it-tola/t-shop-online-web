@@ -25,6 +25,9 @@
     "@capacitor/status-bar": "^8.0.2",
     "@capacitor/toast": "^8.0.1",
     "@codetrix-studio/capacitor-google-auth": "^3.4.0-rc.4",
+    "@ionic/vue": "^9.0.8",
+    "@ionic/vue-router": "^9.0.8",
+    "ionicons": "^8.1.0",
     "@kyvg/vue3-notification": "^3.4.2",
     "@lucide/vue": "^1.17.0",
     "@stomp/stompjs": "^7.3.0",
@@ -65,5 +68,11 @@
     "typescript": "~6.0.2",
     "vite": "^8.0.14",
     "vue-tsc": "^3.3.3"
-  }
+  },
+  "pnpm": {
+    "patchedDependencies": {
+      "@codetrix-studio/capacitor-google-auth@3.4.0-rc.4": "patches/@codetrix-studio__capacitor-google-auth@3.4.0-rc.4.patch"
+    }
+  },
+  "packageManager": "pnpm@9.10.0+sha512.73a29afa36a0d092ece5271de5177ecbf8318d454ecd701343131b8ebc0c1a91c487da46ab77c8e596d6acf1461e3594ced4becedf8921b074fbd8653ed7051c"
 }

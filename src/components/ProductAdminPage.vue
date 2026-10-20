@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { reactive, ref, onMounted, computed } from 'vue'
-import { Plus, CloudUpload, SquarePen, Trash, Info, BadgeDollarSign } from 'lucide-vue-next'
+import { reactive, ref, onMounted, computed, watch } from 'vue'
+import { Plus, CloudUpload, SquarePen, Trash, Info, BadgeDollarSign, Search } from 'lucide-vue-next'
 import type { ProductRequest, ProductResponse, FormErrors } from '../types/Product';
 import { getAllProduct, retrievedProduct, updateProductStatus, createProduct } from '../services/productService';
 import StatCard from './ThreeStatCard.vue';
@@ -43,10 +43,70 @@ const getColour = async () => {
 		errormessage.value = error.message;
 	}
 }
-const filterBrand = ref('ទាំងអស់')
-const filterType = ref('ទាំងអស់')
+const searchQuery = ref('')
+const filterBrand = ref('')
+const filterCategory = ref('')
 const currentPage = ref(1)
-const totalPages = 3
+const pageSize = ref(10)
+
+const filteredProducts = computed(() => {
+	let list = productResponse.value
+
+	if (searchQuery.value.trim()) {
+		const q = searchQuery.value.toLowerCase().trim()
+		list = list.filter(p =>
+			p.name?.toLowerCase().includes(q) ||
+			p.description?.toLowerCase().includes(q) ||
+			p.categoryName?.toLowerCase().includes(q) ||
+			p.brandName?.toLowerCase().includes(q)
+		)
+	}
+
+	if (filterCategory.value) {
+		list = list.filter(p => p.categoryId === filterCategory.value)
+	}
+
+	if (filterBrand.value) {
+		list = list.filter(p => p.brandId === filterBrand.value)
+	}
+
+	return list
+})
+
+const totalElements = computed(() => filteredProducts.value.length)
+const totalPages = computed(() => Math.max(1, Math.ceil(totalElements.value / pageSize.value)))
+
+const paginatedProducts = computed(() => {
+	const start = (currentPage.value - 1) * pageSize.value
+	return filteredProducts.value.slice(start, start + pageSize.value)
+})
+
+const displayedPages = computed(() => {
+	const total = totalPages.value
+	const cur = currentPage.value
+	if (total <= 5) {
+		return Array.from({ length: total }, (_, i) => i + 1)
+	}
+	const pages: (number | string)[] = [1]
+	if (cur > 3) pages.push('…')
+	const start = Math.max(2, cur - 1)
+	const end = Math.min(total - 1, cur + 1)
+	for (let i = start; i <= end; i++) {
+		pages.push(i)
+	}
+	if (cur < total - 2) pages.push('…')
+	pages.push(total)
+	return pages
+})
+
+function goToPage(page: number) {
+	if (page < 1 || page > totalPages.value || page === currentPage.value) return
+	currentPage.value = page
+}
+
+watch([searchQuery, filterCategory, filterBrand, pageSize], () => {
+	currentPage.value = 1
+})
 
 const form = reactive<productRequest>({
 	brandId: '',
@@ -280,7 +340,7 @@ const handleImageChange = (event: Event) => {
 const stats = computed<StatCardType[]>(() => [
 	{
 		label: 'Total Products',
-		value: 0,
+		value: productResponse.value.length,
 		prefix: DollarSign,
 		change: 15,
 		icon: CircleDollarSign,
@@ -288,7 +348,7 @@ const stats = computed<StatCardType[]>(() => [
 	},
 	{
 		label: 'Total Product Active',
-		value: 1,
+		value: productResponse.value.filter(p => p.isActive).length,
 		prefix: DollarSign,
 		change: 12,
 		icon: CircleDollarSign,
@@ -296,7 +356,7 @@ const stats = computed<StatCardType[]>(() => [
 	},
 	{
 		label: 'Total Product Inactive',
-		value: 3,
+		value: productResponse.value.filter(p => !p.isActive).length,
 		change: -10,
 		icon: Users,
 		trend: 'down'
@@ -457,6 +517,32 @@ const productColumns: SkeletonColumn[] = [
 
 			</div>
 
+			<!-- Search & Filter Bar -->
+			<div class="px-6 py-4 bg-base-100 border-b border-base-200 flex flex-wrap items-center justify-between gap-3">
+				<div class="flex flex-wrap items-center gap-2.5 flex-1 max-w-2xl">
+					<div class="relative flex-1 min-w-[200px]">
+						<input
+							v-model="searchQuery"
+							type="search"
+							placeholder="Search product name, category, brand..."
+							class="input input-bordered input-sm w-full rounded-xl pl-9"
+						/>
+						<Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+					</div>
+					<select v-model="filterCategory" class="select select-bordered select-sm rounded-xl text-xs">
+						<option value="">All Categories</option>
+						<option v-for="c in categoryResponse" :key="c.id" :value="c.id">{{ c.name }}</option>
+					</select>
+					<select v-model="filterBrand" class="select select-bordered select-sm rounded-xl text-xs">
+						<option value="">All Brands</option>
+						<option v-for="b in brandResponse" :key="b.id" :value="b.id">{{ b.name }}</option>
+					</select>
+				</div>
+				<div class="text-xs text-slate-500 font-medium">
+					Total Products: <span class="font-bold text-[#14A44D]">{{ totalElements }}</span>
+				</div>
+			</div>
+
 			<div class="hidden sm:block overflow-x-auto">
 				<table class="table">
 					<!-- head -->
@@ -481,14 +567,14 @@ const productColumns: SkeletonColumn[] = [
 					</thead>
 					<tbody>
 						<SkealatonMore v-if="isLoading" :rows="5" :columns="productColumns" />
-						<tr v-else-if="productResponse.length === 0">
-							<td colspan="8" class="text-center py-8 text-base-content/50">
+						<tr v-else-if="filteredProducts.length === 0">
+							<td colspan="14" class="text-center py-8 text-base-content/50">
 								No data available
 							</td>
 						</tr>
 						<!-- row 1 -->
-						<tr v-else v-for="(item, index) in productResponse" :key="item.id">
-							<td>{{ index + 1 }}</td>
+						<tr v-else v-for="(item, index) in paginatedProducts" :key="item.id">
+							<td>{{ (currentPage - 1) * pageSize + index + 1 }}</td>
 							<td class="truncate max-w-[100px]">{{ item.name }}</td>
 							<td><img loading="lazy" class="w-12 h-12 object-cover" :src="item.thumbnail"
 									:alt="item.name"></td>
@@ -552,8 +638,11 @@ const productColumns: SkeletonColumn[] = [
 				<div v-if="isLoading" class="col-span-2">
 					<AnimatedLoadingSkeleton />
 				</div>
+				<div v-else-if="filteredProducts.length === 0" class="col-span-2 text-center py-8 text-base-content/50">
+					No data available
+				</div>
 				<div v-else class="grid grid-cols-2 gap-1">
-					<div v-for="product in productResponse" :key="product.id" class="bg-white rounded shadow p-2">
+					<div v-for="product in paginatedProducts" :key="product.id" class="bg-white rounded shadow p-2">
 						<div class="text-gray-500 first-letter:uppercase mt-1 text-sm">
 							ProductName :
 							<span class="text-gray-900">{{ product.name }}</span>
@@ -605,31 +694,46 @@ const productColumns: SkeletonColumn[] = [
 				</div>
 			</div>
 			<!-- Pagination -->
-			<div class="flex items-center justify-between px-5 py-3.5 border-t border-slate-100">
-				<p class="text-xs text-slate-400">បង្ហាញ 4 ផលិតផល ក្នុង 10 សរុប</p>
-				<div class="flex items-center gap-1">
-					<button aria-label="previous page"
-						class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center transition-colors"
-						:disabled="currentPage === 1" @click="currentPage = Math.max(1, currentPage - 1)">
-						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-						</svg>
-					</button>
-					<button aria-label="page {{ page }}" v-for="page in totalPages" :key="page"
-						@click="currentPage = page" :class="[
-							'w-8 h-8 rounded-lg text-sm font-medium transition-colors',
-							currentPage === page
-								? 'bg-teal-600 text-white'
-								: 'text-slate-500 hover:bg-slate-100'
-						]">{{ page }}</button>
-					<button aria-label="next page"
-						class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center transition-colors"
-						:disabled="currentPage === totalPages"
-						@click="currentPage = Math.min(totalPages, currentPage + 1)">
-						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-						</svg>
-					</button>
+			<div class="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3.5 border-t border-slate-100">
+				<p class="text-xs text-slate-500">
+					Showing {{ paginatedProducts.length ? (currentPage - 1) * pageSize + 1 : 0 }} –
+					{{ Math.min(currentPage * pageSize, totalElements) }} of {{ totalElements }} products
+				</p>
+				<div class="flex items-center gap-2">
+					<select v-model="pageSize" class="select select-bordered select-xs rounded-lg text-xs">
+						<option :value="5">5 / page</option>
+						<option :value="10">10 / page</option>
+						<option :value="20">20 / page</option>
+						<option :value="50">50 / page</option>
+					</select>
+					<div class="flex items-center gap-1">
+						<button aria-label="previous page"
+							class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+							:disabled="currentPage === 1" @click="goToPage(currentPage - 1)">
+							<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+							</svg>
+						</button>
+						<button aria-label="page" v-for="page in displayedPages" :key="page"
+							@click="typeof page === 'number' && goToPage(page)"
+							:disabled="typeof page !== 'number'"
+							:class="[
+								'w-8 h-8 rounded-lg text-sm font-medium transition-colors',
+								currentPage === page
+									? 'bg-[#14A44D] text-white'
+									: typeof page === 'number'
+										? 'text-slate-500 hover:bg-slate-100 cursor-pointer'
+										: 'text-slate-400 cursor-default'
+							]">{{ page }}</button>
+						<button aria-label="next page"
+							class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+							:disabled="currentPage === totalPages"
+							@click="goToPage(currentPage + 1)">
+							<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+							</svg>
+						</button>
+					</div>
 				</div>
 			</div>
 		</div>
