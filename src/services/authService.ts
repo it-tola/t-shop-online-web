@@ -75,26 +75,59 @@ export async function logout(): Promise<void> {
   useAuthStore().logout()
 }
 
-export async function sendOtp(phoneNumber: string): Promise<SingleResponse<any>> {
+// ─── Email OTP Send & Verify ──────────────────────────────────────────────────
+
+export async function sendEmailOtp(email: string): Promise<SingleResponse<any>> {
   try {
-    return await api<SingleResponse<any>>("/auth/send-otp", {
+    return await api<SingleResponse<any>>("/auth/otp/email/send", {
       method: "POST",
-      body: JSON.stringify({ phoneNumber }),
+      body: JSON.stringify({ email: email.trim() }),
     })
-  } catch (err) {
-    throw new AuthError("Failed to send OTP", err)
+  } catch (err: any) {
+    const message = err?.message || "Failed to send OTP to email"
+    throw new AuthError(message, err)
   }
 }
 
-export async function verifyOtp(phoneNumber: string, code: string): Promise<string> {
+export async function verifyEmailOtp(email: string, code: string): Promise<string> {
+  try {
+    const response = await api<any>("/auth/otp/email/verify", {
+      method: "POST",
+      body: JSON.stringify({ email: email.trim(), code: code.trim() }),
+    })
+    return response?.message || response?.data || "Email verified successfully"
+  } catch (err: any) {
+    const message = err?.message || "Failed to verify OTP code"
+    throw new AuthError(message, err)
+  }
+}
+
+export async function sendOtp(emailOrPhone: string): Promise<SingleResponse<any>> {
+  if (emailOrPhone.includes("@")) {
+    return sendEmailOtp(emailOrPhone)
+  }
+  try {
+    return await api<SingleResponse<any>>("/auth/send-otp", {
+      method: "POST",
+      body: JSON.stringify({ phoneNumber: emailOrPhone }),
+    })
+  } catch (err: any) {
+    throw new AuthError(err?.message || "Failed to send OTP", err)
+  }
+}
+
+export async function verifyOtp(emailOrPhone: string, code: string): Promise<string> {
+  if (emailOrPhone.includes("@")) {
+    return verifyEmailOtp(emailOrPhone, code)
+  }
   try {
     const response = await api<SingleResponse<any>>("/auth/verify-otp", {
       method: "POST",
-      body: JSON.stringify({ phoneNumber, code }),
+      body: JSON.stringify({ phoneNumber: emailOrPhone, code }),
     })
     return response.message || "OTP verified successfully"
-  } catch (err) {
-    throw new AuthError("Failed to verify OTP", err)
+  } catch (err: any) {
+    throw new AuthError(err?.message || "Failed to verify OTP", err)
   }
 }
 

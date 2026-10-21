@@ -59,8 +59,14 @@ export interface RegisterRequest
 
 export interface VerifyOtpRequest
 {
-  phoneNumber: string
+  email?: string
+  phoneNumber?: string
   code: string
+}
+
+export interface SendEmailOtpRequest
+{
+  email: string
 }
 
 

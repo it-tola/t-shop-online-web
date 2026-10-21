@@ -1,5 +1,5 @@
 import { api } from "./api";
-import type { CategoryRequest, CategoryResponse } from "../types/category";
+import type { CategoryRequest, CategoryResponse, CategorysaleReport } from "../types/category";
 import type { SingleResponse } from "../types/auth";
 import { decryptResponse } from "../utils/decryptData";
 
@@ -33,4 +33,10 @@ export async function updateCategoryStatus(id: string) {
 			method: "PATCH"
 		}
 	)
+}
+
+export async function categorySaleReport(): Promise<SingleResponse<CategorysaleReport[]>> {
+	return await api<SingleResponse<CategorysaleReport[]>>("/category-percentage", {
+		method: "GET"
+	})
 }
