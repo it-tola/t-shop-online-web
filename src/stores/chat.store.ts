@@ -4,80 +4,64 @@ import { sendUserMessage, sendAdminReply, getMyConversation, getMessages, getOpe
 
 import { soundService } from "../utils/soundService"
 
-export const useChatStore = defineStore( "chat", {
-	state: () => ( {
+export const useChatStore = defineStore("chat", {
+	state: () => ({
 		conversation: null as SupportConversationResponse | null,
 		messages: [] as SupportMessageResponse[],
 		adminConversations: [] as SupportConversationResponse[],
 		loading: false,
 		error: null as string | null,
-	} ),
+	}),
 	actions: {
-		async loadMyConversation ()
-		{
-			try
-			{
+		async loadMyConversation() {
+			try {
 				this.loading = true
 				this.error = null
 				const convo = await getMyConversation()
 				this.conversation = convo
 
-				if ( this.conversation?.conversationId )
-				{
-					const msgs = await getMessages( this.conversation.conversationId )
+				if (this.conversation?.conversationId) {
+					const msgs = await getMessages(this.conversation.conversationId)
 					this.messages = msgs || []
-				} else
-				{
+				} else {
 					this.messages = []
 				}
-			} catch ( err )
-			{
-				console.error( "loadMyConversation failed", err )
+			} catch (err) {
+				console.error("loadMyConversation failed", err)
 				this.error = "Failed to load conversation"
-			} finally
-			{
+			} finally {
 				this.loading = false
 			}
 		},
 
-		async loadAdminConversations ()
-		{
-			try
-			{
+		async loadAdminConversations() {
+			try {
 				this.loading = true
 				this.error = null
-				const [ queue, tickets ] = await Promise.all( [
+				const [queue, tickets] = await Promise.all([
 					getOpenQueue(),
 					getMyTickets()
-				] )
-				this.adminConversations = [ ...( tickets || [] ), ...( queue || [] ) ]
-			} catch ( err )
-			{
-				console.error( "loadAdminConversations failed", err )
+				])
+				this.adminConversations = [...(tickets || []), ...(queue || [])]
+			} catch (err) {
+				console.error("loadAdminConversations failed", err)
 				this.error = "Failed to load admin support tickets"
-			} finally
-			{
+			} finally {
 				this.loading = false
 			}
 		},
 
-		async selectConversation ( conversationId: string, conversation?: SupportConversationResponse )
-		{
-			try
-			{
+		async selectConversation(conversationId: string, conversation?: SupportConversationResponse) {
+			try {
 				this.loading = true
 				this.error = null
-				if ( conversation )
-				{
+				if (conversation) {
 					this.conversation = conversation
-				} else
-				{
-					const found = this.adminConversations.find( c => c.conversationId === conversationId )
-					if ( found )
-					{
+				} else {
+					const found = this.adminConversations.find(c => c.conversationId === conversationId)
+					if (found) {
 						this.conversation = found
-					} else
-					{
+					} else {
 						this.conversation = {
 							conversationId,
 							requesterId: '',
@@ -91,120 +75,98 @@ export const useChatStore = defineStore( "chat", {
 					}
 				}
 
-				const msgs = await getMessages( conversationId )
+				const msgs = await getMessages(conversationId)
 				this.messages = msgs || []
-			} catch ( err )
-			{
-				console.error( "selectConversation failed", err )
+			} catch (err) {
+				console.error("selectConversation failed", err)
 				this.error = "Failed to load conversation messages"
-			} finally
-			{
+			} finally {
 				this.loading = false
 			}
 		},
 
-		async sendUserMessage ( message: string )
-		{
-			try
-			{
+		async sendUserMessage(message: string) {
+			try {
 				this.loading = true
 				this.error = null
-				const newMsg = await sendUserMessage( message )
-				if ( newMsg )
-				{
-					const id = newMsg.messageId || ( newMsg as any ).id
-					const exists = this.messages.some( m => ( m.messageId || ( m as any ).id ) === id )
-					if ( !exists )
-					{
-						this.messages.push( newMsg )
+				const newMsg = await sendUserMessage(message)
+				if (newMsg) {
+					const id = newMsg.messageId || (newMsg as any).id
+					const exists = this.messages.some(m => (m.messageId || (m as any).id) === id)
+					if (!exists) {
+						this.messages.push(newMsg)
 					}
-					if ( !this.conversation )
-					{
+					if (!this.conversation) {
 						this.conversation = await getMyConversation()
 					}
 				}
 				return newMsg
-			} catch ( err )
-			{
-				console.error( "sendUserMessage failed", err )
+			} catch (err) {
+				console.error("sendUserMessage failed", err)
 				this.error = "Failed to send message"
 				return null
-			} finally
-			{
+			} finally {
 				this.loading = false
 			}
 		},
 
-		async sendAdminReply ( request: SendSupportMessageRequest )
-		{
-			try
-			{
+		async sendAdminReply(request: SendSupportMessageRequest) {
+			try {
 				this.loading = true
 				this.error = null
-				const newReply = await sendAdminReply( request )
-				if ( newReply )
-				{
-					const id = newReply.messageId || ( newReply as any ).id
-					const exists = this.messages.some( m => ( m.messageId || ( m as any ).id ) === id )
-					if ( !exists )
-					{
-						this.messages.push( newReply )
+				const newReply = await sendAdminReply(request)
+				if (newReply) {
+					const id = newReply.messageId || (newReply as any).id
+					const exists = this.messages.some(m => (m.messageId || (m as any).id) === id)
+					if (!exists) {
+						this.messages.push(newReply)
 					}
 				}
 				return newReply
-			} catch ( err )
-			{
-				console.error( "sendAdminReply failed", err )
+			} catch (err) {
+				console.error("sendAdminReply failed", err)
 				this.error = "Failed to send reply"
 				return null
-			} finally
-			{
+			} finally {
 				this.loading = false
 			}
 		},
 
-		receiveMessage ( message: SupportMessageResponse, currentUserId?: string )
-		{
-			const msgId = message.messageId || ( message as any ).id
+		receiveMessage(message: SupportMessageResponse, currentUserId?: string) {
+			const msgId = message.messageId || (message as any).id
 			// Check if message is already in list (avoid duplicate from REST + WebSocket)
-			const exists = this.messages.some( m =>
-			{
-				const existingId = m.messageId || ( m as any ).id
-				if ( msgId && existingId ) return existingId === msgId
+			const exists = this.messages.some(m => {
+				const existingId = m.messageId || (m as any).id
+				if (msgId && existingId) return existingId === msgId
 				// Fallback duplicate check: same conversation, sender, and content within 5 seconds
 				return m.conversationId === message.conversationId &&
 					m.senderId === message.senderId &&
 					m.message === message.message
-			} )
+			})
 
-			if ( !exists )
-			{
+			if (!exists) {
 				// If current active conversation matches or if no conversation is set yet
-				if ( !this.conversation || this.conversation.conversationId === message.conversationId )
-				{
-					this.messages.push( message )
+				if (!this.conversation || this.conversation.conversationId === message.conversationId) {
+					this.messages.push(message)
 				}
 
-				if ( this.conversation && this.conversation.conversationId === message.conversationId )
-				{
+				if (this.conversation && this.conversation.conversationId === message.conversationId) {
 					this.conversation.lastMessage = message.message
 					this.conversation.lastMessageAt = message.createdAt
 				}
 			}
 
 			// If incoming message is from the other party, play notification sound
-			if ( !currentUserId || message.senderId !== currentUserId )
-			{
+			if (!currentUserId || message.senderId !== currentUserId) {
 				soundService.playNotification()
 			}
 
 			// Also update in the admin list of conversations for real-time sidebar updates
-			const found = this.adminConversations.find( c => c.conversationId === message.conversationId )
-			if ( found )
-			{
+			const found = this.adminConversations.find(c => c.conversationId === message.conversationId)
+			if (found) {
 				found.lastMessage = message.message
 				found.lastMessageAt = message.createdAt
 			}
 		}
 	}
-} )
+})

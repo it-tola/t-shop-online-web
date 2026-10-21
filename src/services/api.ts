@@ -45,7 +45,7 @@ export async function api<T>(
         errorMessage = body?.message || body?.error || ""
       } catch { }
 
-      const isAuthEndpoint = url.includes('/auth/login') || url.includes('/auth/register') || url.includes('/auth/verify') || url.includes('/auth/send-otp')
+      const isAuthEndpoint = url.includes('/auth/')
 
       if (!isAuthEndpoint) {
         const wasLoggedIn = auth.isLoggedIn

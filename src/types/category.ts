@@ -1,12 +1,10 @@
-export interface CategoryRequest
-{
+export interface CategoryRequest {
 	name: string;
 	slug: string;
 	description: string;
 }
 
-export interface CategoryResponse
-{
+export interface CategoryResponse {
 	id: string;
 	name: string;
 	message: string;
@@ -17,9 +15,14 @@ export interface CategoryResponse
 	updatedAt: Date;
 }
 
-export interface FormErrors
-{
+export interface FormErrors {
 	name: string
 	slug: string
 	description: string
+}
+
+export interface CategorysaleReport {
+	categoryName: String;
+	total: Number;
+	percentage: Number;
 }
