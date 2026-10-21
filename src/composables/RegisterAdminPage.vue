@@ -104,6 +104,12 @@
 						<Mail :size="18" class="text-[#666] shrink-0" />
 						<input aria-label="Email Address" type="email" v-model="registerForm.email" placeholder="Email"
 							class="bg-transparent outline-none border-none font-medium text-sm text-[#333] w-full placeholder:text-[#aaa] placeholder:font-normal" />
+						<button v-if="registerForm.email && registerForm.email.includes('@')" type="button" @click="handleSendOtpOnly"
+							:disabled="isSendingOtp"
+							class="shrink-0 text-[11px] font-semibold text-emerald-600 hover:text-emerald-700 bg-white hover:bg-emerald-50 px-2.5 py-1 rounded-full shadow-xs transition disabled:opacity-50"
+							title="Send OTP to this email">
+							{{ isSendingOtp ? 'Sending...' : 'Send OTP' }}
+						</button>
 					</div>
 
 					<div
@@ -119,9 +125,9 @@
 						</button>
 					</div>
 
-					<button type="button" @click="handleRegister()" aria-label="submit registration"
-						class="w-[140px] h-[40px] my-2 bg-color text-white uppercase font-semibold text-xs rounded-full transition-all duration-500 hover:bg-[#16a34a] hover:-translate-y-0.5 hover:shadow-[0_5px_15px_rgba(34,197,94,0.4)] shrink-0 z-10">
-						Submit
+					<button type="button" @click="handleRegister()" :disabled="isRegistering" aria-label="submit registration"
+						class="w-[140px] h-[40px] my-2 bg-color text-white uppercase font-semibold text-xs rounded-full transition-all duration-500 hover:bg-[#16a34a] hover:-translate-y-0.5 hover:shadow-[0_5px_15px_rgba(34,197,94,0.4)] shrink-0 z-10 disabled:opacity-60 disabled:cursor-not-allowed">
+						{{ isRegistering ? 'Submitting...' : 'Submit' }}
 					</button>
 
 					<p class="py-0.5 text-xs text-[#666]">Or sign up with social platforms</p>
@@ -171,21 +177,36 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { Mail, Lock, Phone, User, Eye, EyeOff } from 'lucide-vue-next'
 import SocialIcons from './SocialIcons.vue';
 import Swal from 'sweetalert2';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '../stores/auth.store';
-import { login, register } from '../services/authService'
+import { login, register, sendEmailOtp } from '../services/authService'
 import type { LoginRequest } from '../types/auth.ts';
 import type { RegisterRequest } from '../types/auth.ts';
+
+const route = useRoute()
+const router = useRouter()
+
+onMounted(() => {
+	if (route.query.verified === 'true') {
+		isSignUp.value = false
+		toast().fire({
+			icon: 'success',
+			title: 'Email verified! Please sign in to continue.'
+		})
+	}
+})
 
 const isSignUp = ref<boolean>(false)
 const errorMessage = ref<string | null>(null)
 const showLoginPassword = ref<boolean>(false)
 const showRegisterPassword = ref<boolean>(false)
 const isLoggingIn = ref(false)
+const isRegistering = ref(false)
+const isSendingOtp = ref(false)
 
 const registerForm = ref<RegisterRequest>({
 	firstName: "",
@@ -210,12 +231,61 @@ const toast = () => Swal.mixin({
 })
 
 const handleRegister = async () => {
+	if (!registerForm.value.email || !registerForm.value.password || !registerForm.value.firstName) {
+		toast().fire({ icon: "warning", title: "Please fill in all required fields." })
+		return
+	}
+
+	if (isRegistering.value) return
+	isRegistering.value = true
+
 	try {
 		await register(registerForm.value)
+		await sendEmailOtp(registerForm.value.email)
+
+		toast().fire({
+			icon: "success",
+			title: "Registration successful! OTP sent to your email."
+		})
+
+		localStorage.setItem("pending_otp_email", registerForm.value.email)
+		router.push({
+			name: "otp",
+			query: { email: registerForm.value.email }
+		})
 	} catch (error: any) {
-		toast().fire({ icon: "error", title: error.message });
+		toast().fire({ icon: "error", title: error.message || "Registration failed" })
 		errorMessage.value = error.message
 		useAuthStore().logout()
+	} finally {
+		isRegistering.value = false
+	}
+}
+
+const handleSendOtpOnly = async () => {
+	if (!registerForm.value.email) {
+		toast().fire({ icon: "warning", title: "Please enter your email first." })
+		return
+	}
+
+	if (isSendingOtp.value) return
+	isSendingOtp.value = true
+
+	try {
+		await sendEmailOtp(registerForm.value.email)
+		toast().fire({
+			icon: "success",
+			title: `OTP sent to ${registerForm.value.email}!`
+		})
+		localStorage.setItem("pending_otp_email", registerForm.value.email)
+		router.push({
+			name: "otp",
+			query: { email: registerForm.value.email }
+		})
+	} catch (error: any) {
+		toast().fire({ icon: "error", title: error.message || "Failed to send OTP" })
+	} finally {
+		isSendingOtp.value = false
 	}
 }
 
@@ -224,7 +294,6 @@ const loginForm = ref<LoginRequest>({
 	password: ""
 })
 
-const router = useRouter()
 const handleLogin = async () => {
 	if (isLoggingIn.value) return
 
