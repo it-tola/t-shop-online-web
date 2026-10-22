@@ -1,728 +1,976 @@
+<script setup lang="ts">
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { getAllProduct } from '../services/productService'
+import { submitBarcodeScan, type BarcodeScanRequest } from '../services/barcodeService'
+import type { ProductResponse } from '../types/Product'
+import {
+  Camera,
+  CameraOff,
+  Scan,
+  QrCode,
+  Flashlight,
+  FlashlightOff,
+  RefreshCw,
+  Plus,
+  Trash2,
+  Check,
+  CheckCircle2,
+  ArrowLeft,
+  Package,
+  Search,
+  AlertCircle,
+  Copy,
+  Send,
+  Sparkles,
+  X,
+  ChevronDown
+} from 'lucide-vue-next'
+
+const route = useRoute()
+const router = useRouter()
+
+// ---------- State ----------
+const products = ref<ProductResponse[]>([])
+const isLoadingProducts = ref(false)
+const selectedProductId = ref<string>('')
+const productSearchQuery = ref<string>('')
+const isProductDropdownOpen = ref(false)
+
+// Scanned barcodes list
+const barcodeList = ref<string[]>([])
+const manualBarcodeInput = ref<string>('')
+
+// Scanner Camera State
+const videoEl = ref<HTMLVideoElement | null>(null)
+const isRunning = ref(false)
+const cameraError = ref<string | null>(null)
+const scanSuccessFlash = ref(false)
+const focusPoint = ref<{ x: number; y: number } | null>(null)
+const facingMode = ref<'environment' | 'user'>('environment')
+const isTorchOn = ref(false)
+const hasTorch = ref(false)
+const zoomCaps = ref<{ min: number; max: number; step?: number } | null>(null)
+const zoomValue = ref(1)
+
+// Submission State
+const isSubmitting = ref(false)
+const submitSuccess = ref(false)
+const submitMessage = ref<string | null>(null)
+const submitError = ref<string | null>(null)
+
+// UI Feedback
+const toastMessage = ref<string | null>(null)
+const copied = ref(false)
+
+let mediaStream: MediaStream | null = null
+let animationFrameId: number | null = null
+let barcodeDetector: any = null
+let zxingReader: any = null
+let zxingControls: any = null
+
+let lastScannedCode = ''
+let lastScannedTime = 0
+
+// ---------- Helpers ----------
+function showToast(msg: string) {
+  toastMessage.value = msg
+  setTimeout(() => {
+    if (toastMessage.value === msg) toastMessage.value = null
+  }, 2500)
+}
+
+function playBeep() {
+  try {
+    const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext
+    if (!AudioContextClass) return
+    const ctx = new AudioContextClass()
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = 'sine'
+    osc.frequency.setValueAtTime(880, ctx.currentTime)
+    gain.gain.setValueAtTime(0.12, ctx.currentTime)
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.12)
+    osc.connect(gain)
+    gain.connect(ctx.destination)
+    osc.start()
+    osc.stop(ctx.currentTime + 0.12)
+  } catch {}
+}
+
+function triggerHaptic() {
+  if (navigator.vibrate) {
+    navigator.vibrate([40])
+  }
+}
+
+// Selected product computed
+const selectedProduct = computed(() => {
+  if (!selectedProductId.value) return null
+  return products.value.find(p => p.id === selectedProductId.value) || null
+})
+
+// Filtered products list for search
+const filteredProducts = computed(() => {
+  const q = productSearchQuery.value.trim().toLowerCase()
+  if (!q) return products.value
+  return products.value.filter(p =>
+    p.name.toLowerCase().includes(q) ||
+    p.id.toLowerCase().includes(q) ||
+    (p.categoryName && p.categoryName.toLowerCase().includes(q)) ||
+    (p.brandName && p.brandName.toLowerCase().includes(q))
+  )
+})
+
+// Current JSON payload preview matching user's spec
+const payloadPreview = computed<BarcodeScanRequest>(() => ({
+  productId: selectedProductId.value || 'b972dfed-96ad-42bb-bf5b-e0c08345ac89',
+  barcode: barcodeList.value.length > 0 ? barcodeList.value : ['CA-001', 'AC-002', 'AC-003']
+}))
+
+// ---------- Barcode Queue Operations ----------
+function addBarcode(code: string) {
+  const clean = code.trim()
+  if (!clean) return
+
+  if (barcodeList.value.includes(clean)) {
+    showToast(`Barcode "${clean}" already added`)
+    return
+  }
+
+  barcodeList.value.push(clean)
+  playBeep()
+  triggerHaptic()
+
+  // Visual scan flash
+  scanSuccessFlash.value = true
+  setTimeout(() => (scanSuccessFlash.value = false), 600)
+
+  showToast(`Added: ${clean}`)
+}
+
+function removeBarcode(index: number) {
+  const removed = barcodeList.value[index]
+  barcodeList.value.splice(index, 1)
+  showToast(`Removed ${removed}`)
+}
+
+function clearAllBarcodes() {
+  if (barcodeList.value.length === 0) return
+  barcodeList.value = []
+  showToast('Cleared barcode queue')
+}
+
+function handleManualAdd() {
+  if (!manualBarcodeInput.value.trim()) return
+  addBarcode(manualBarcodeInput.value)
+  manualBarcodeInput.value = ''
+}
+
+function selectProduct(p: ProductResponse) {
+  selectedProductId.value = p.id
+  isProductDropdownOpen.value = false
+  productSearchQuery.value = ''
+}
+
+// ---------- Camera & Scanner Control ----------
+async function acquireCameraStream(): Promise<MediaStream> {
+  const constraints: MediaStreamConstraints = {
+    audio: false,
+    video: {
+      facingMode: facingMode.value,
+      width: { ideal: 1920 },
+      height: { ideal: 1080 }
+    }
+  }
+  return await navigator.mediaDevices.getUserMedia(constraints)
+}
+
+async function checkTorchCapability(track: MediaStreamTrack) {
+  try {
+    const caps: any = track.getCapabilities ? track.getCapabilities() : {}
+    hasTorch.value = !!caps.torch
+    if (caps.zoom) {
+      zoomCaps.value = { min: caps.zoom.min, max: caps.zoom.max, step: caps.zoom.step }
+      const settings: any = track.getSettings ? track.getSettings() : {}
+      zoomValue.value = settings.zoom || caps.zoom.min
+    } else {
+      zoomCaps.value = null
+    }
+  } catch {
+    hasTorch.value = false
+    zoomCaps.value = null
+  }
+}
+
+async function toggleTorch() {
+  const track = mediaStream?.getVideoTracks()[0]
+  if (!track || !hasTorch.value) return
+  try {
+    isTorchOn.value = !isTorchOn.value
+    await (track as any).applyConstraints({
+      advanced: [{ torch: isTorchOn.value }]
+    })
+  } catch (err) {
+    console.warn('Torch toggle failed:', err)
+  }
+}
+
+async function toggleFacingMode() {
+  facingMode.value = facingMode.value === 'environment' ? 'user' : 'environment'
+  if (isRunning.value) {
+    stopCamera()
+    await startCamera()
+  }
+}
+
+async function applyZoom() {
+  const track = mediaStream?.getVideoTracks()[0]
+  if (!track) return
+  try {
+    await (track as any).applyConstraints({
+      advanced: [{ zoom: zoomValue.value }]
+    })
+  } catch (err) {
+    console.warn('Zoom failed:', err)
+  }
+}
+
+// Tap to focus reticle
+function handleTapToFocus(e: MouseEvent) {
+  if (!isRunning.value) return
+  const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+  focusPoint.value = { x: e.clientX - rect.left, y: e.clientY - rect.top }
+  setTimeout(() => (focusPoint.value = null), 600)
+}
+
+// Process detected code with debounce
+function onBarcodeDetected(code: string) {
+  if (!code) return
+  const now = Date.now()
+  if (code === lastScannedCode && now - lastScannedTime < 1800) {
+    return // debounce duplicate rapid frames
+  }
+  lastScannedCode = code
+  lastScannedTime = now
+  addBarcode(code)
+}
+
+// Native BarcodeDetector loop
+async function startNativeDetector() {
+  try {
+    const formats = [
+      'code_128',
+      'code_39',
+      'ean_13',
+      'ean_8',
+      'upc_a',
+      'upc_e',
+      'qr_code',
+      'data_matrix',
+      'itf',
+      'codabar'
+    ]
+    barcodeDetector = new (window as any).BarcodeDetector({ formats })
+  } catch {
+    barcodeDetector = new (window as any).BarcodeDetector()
+  }
+
+  const loop = async () => {
+    if (!isRunning.value || !videoEl.value) return
+    try {
+      if (videoEl.value.readyState >= 2) {
+        const barcodes = await barcodeDetector.detect(videoEl.value)
+        for (const item of barcodes) {
+          if (item && item.rawValue) {
+            onBarcodeDetected(item.rawValue)
+          }
+        }
+      }
+    } catch {
+      // frame decode error is non-fatal
+    }
+    if (isRunning.value) {
+      animationFrameId = requestAnimationFrame(loop)
+    }
+  }
+  animationFrameId = requestAnimationFrame(loop)
+}
+
+// Fallback ZXing scanner
+function loadZXing(): Promise<any> {
+  return new Promise((resolve, reject) => {
+    if ((window as any).ZXingBrowser) {
+      resolve((window as any).ZXingBrowser)
+      return
+    }
+    const script = document.createElement('script')
+    script.src = 'https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js'
+    script.onload = () => resolve((window as any).ZXingBrowser)
+    script.onerror = reject
+    document.head.appendChild(script)
+  })
+}
+
+async function startZXingFallback() {
+  const ZXingBrowser = await loadZXing()
+  zxingReader = new ZXingBrowser.BrowserMultiFormatReader()
+  zxingControls = await zxingReader.decodeFromStream(
+    mediaStream,
+    videoEl.value,
+    (result: any) => {
+      if (result) {
+        const text = result.getText ? result.getText() : result.text
+        if (text) onBarcodeDetected(text)
+      }
+    }
+  )
+}
+
+// Start Camera stream
+async function startCamera() {
+  if (isRunning.value) return
+  cameraError.value = null
+
+  try {
+    mediaStream = await acquireCameraStream()
+    if (videoEl.value) {
+      videoEl.value.srcObject = mediaStream
+      await videoEl.value.play()
+    }
+
+    const track = mediaStream.getVideoTracks()[0]
+    if (track) await checkTorchCapability(track)
+
+    isRunning.value = true
+
+    if ('BarcodeDetector' in window) {
+      await startNativeDetector()
+    } else {
+      await startZXingFallback()
+    }
+  } catch (err: any) {
+    console.error('Camera startup failed:', err)
+    cameraError.value = err?.message || 'Unable to access camera. Check device permissions.'
+    isRunning.value = false
+  }
+}
+
+// Stop Camera stream
+function stopCamera() {
+  if (animationFrameId !== null) {
+    cancelAnimationFrame(animationFrameId)
+    animationFrameId = null
+  }
+  if (zxingControls) {
+    try {
+      zxingControls.stop()
+    } catch {}
+    zxingControls = null
+    zxingReader = null
+  }
+
+  if (mediaStream) {
+    mediaStream.getTracks().forEach(t => t.stop())
+    mediaStream = null
+  }
+  if (videoEl.value) {
+    videoEl.value.srcObject = null
+  }
+
+  isRunning.value = false
+  isTorchOn.value = false
+  hasTorch.value = false
+  zoomCaps.value = null
+}
+
+// ---------- API Submission (/barCodeScan) ----------
+async function handleSubmit() {
+  if (!selectedProductId.value) {
+    showToast('Please select a product first')
+    return
+  }
+  if (barcodeList.value.length === 0) {
+    showToast('Please scan or enter at least one barcode')
+    return
+  }
+
+  isSubmitting.value = true
+  submitError.value = null
+  submitMessage.value = null
+
+  const payload: BarcodeScanRequest = {
+    productId: selectedProductId.value,
+    barcode: [...barcodeList.value]
+  }
+
+  try {
+    const res = await submitBarcodeScan(payload)
+    submitSuccess.value = true
+    submitMessage.value = res?.message || 'Barcodes assigned successfully!'
+    showToast('Barcodes successfully submitted!')
+    // Keep camera running or reset queue if preferred
+  } catch (err: any) {
+    console.error('Failed to submit /barCodeScan:', err)
+    submitError.value = err?.message || 'Failed to submit barcodes. Please check network and retry.'
+  } finally {
+    isSubmitting.value = false
+  }
+}
+
+function handleDoneSuccess() {
+  submitSuccess.value = false
+  submitMessage.value = null
+  barcodeList.value = []
+}
+
+// Copy JSON Payload
+async function copyPayload() {
+  try {
+    await navigator.clipboard.writeText(JSON.stringify(payloadPreview.value, null, 2))
+    copied.value = true
+    showToast('JSON payload copied!')
+    setTimeout(() => (copied.value = false), 2000)
+  } catch {
+    showToast('Failed to copy')
+  }
+}
+
+// Fetch products for selector
+async function loadProducts() {
+  isLoadingProducts.value = true
+  try {
+    const res = await getAllProduct()
+    const list = Array.isArray(res?.data)
+      ? res.data
+      : Array.isArray(res)
+        ? res
+        : Array.isArray((res as any)?.content)
+          ? (res as any).content
+          : []
+    products.value = list
+
+    // Check if productId is in query param
+    const queryPid = route.query.productId as string
+    if (queryPid) {
+      selectedProductId.value = queryPid
+    } else if (list.length > 0 && !selectedProductId.value) {
+      selectedProductId.value = list[0].id
+    }
+  } catch (err) {
+    console.warn('Could not load products:', err)
+  } finally {
+    isLoadingProducts.value = false
+  }
+}
+
+onMounted(async () => {
+  await loadProducts()
+  // Automatically start camera for instant scanner experience
+  await startCamera()
+})
+
+onUnmounted(() => {
+  stopCamera()
+})
+</script>
+
 <template>
-  <div class="max-w-md mx-auto p-4 space-y-4">
-    <h1 class="text-xl font-bold">Product Barcode Scanner</h1>
+  <div class="p-4 md:p-6 mx-auto space-y-6">
 
-    <!-- CAMERA BOX -->
-    <div id="reader" class="relative w-full h-80 overflow-hidden rounded-2xl bg-black shadow-md transition-colors"
-      :class=" scanFailed ? 'border-2 border-red-500' : ( isRunning ? 'border-2 border-green-500' : 'border-2 border-dashed border-gray-300' ) "
-      @click=" handleTapToFocus ">
-      <!-- Live video element (native BarcodeDetector + ZXing fallback both render into this) -->
-      <video ref="videoEl" v-show=" isRunning " class="absolute inset-0 w-full h-full object-cover" autoplay muted
-        playsinline />
+    <!-- Toast Notification -->
+    <div v-if="toastMessage" class="toast toast-top toast-end z-50">
+      <div class="alert alert-info bg-slate-900 text-white shadow-xl text-sm py-2 px-4 rounded-xl flex items-center gap-2">
+        <Check class="w-4 h-4 text-emerald-400" />
+        <span>{{ toastMessage }}</span>
+      </div>
+    </div>
 
-      <!-- Hidden canvas used to grab frames for OCR — never shown to the user -->
-      <canvas ref="canvasEl" class="hidden"></canvas>
-
-      <!-- Red failure tint overlay -->
-      <div v-if=" scanFailed " class="absolute inset-0 bg-red-500/20 z-10 pointer-events-none"></div>
-
-      <!-- OCR-scanning tint overlay -->
-      <div v-if=" ocrRunning " class="absolute inset-0 bg-yellow-400/10 z-10 pointer-events-none"></div>
-
-      <!-- Placeholder -->
-      <div v-if=" !isRunning " class="absolute inset-0 flex flex-col items-center justify-center text-gray-400">
-        <Camera v-if=" !scanFailed " class="w-12 h-12 text-gray-400" />
-        <AlertCircle v-else class="w-12 h-12 text-red-500" />
-        <p class="text-sm mt-2" :class=" scanFailed ? 'text-red-500' : '' ">
-          {{ scanFailed ? "No barcode found" : "Tap Start Camera" }}
-        </p>
+    <!-- Header Section -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <button
+          @click="router.back()"
+          class="btn btn-ghost btn-circle btn-sm text-slate-500 hover:text-slate-800 hover:bg-slate-100"
+          title="Back"
+        >
+          <ArrowLeft class="w-5 h-5" />
+        </button>
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">
+              Product Barcode Scanner
+            </h1>
+            <span class="badge badge-sm bg-emerald-50 text-emerald-700 border-emerald-200 font-mono text-[11px] font-semibold">
+              POST /barCodeScan
+            </span>
+          </div>
+          <p class="text-slate-500 text-sm mt-0.5">
+            Scan multiple barcodes via camera or input codes manually to assign them to products.
+          </p>
+        </div>
       </div>
 
-      <!-- Scan overlay -->
-      <template v-if=" isRunning ">
-        <span class="absolute top-4 left-4 w-8 h-8 border-t-4 border-l-4 border-green-400 z-10"></span>
-        <span class="absolute top-4 right-4 w-8 h-8 border-t-4 border-r-4 border-green-400 z-10"></span>
-        <span class="absolute bottom-4 left-4 w-8 h-8 border-b-4 border-l-4 border-green-400 z-10"></span>
-        <span class="absolute bottom-4 right-4 w-8 h-8 border-b-4 border-r-4 border-green-400 z-10"></span>
-        <div v-if=" !ocrRunning " class="absolute left-6 right-6 h-0.5 bg-green-400 scan-line z-10"></div>
+      <div class="flex items-center gap-2">
+        <button
+          v-if="!isRunning"
+          @click="startCamera"
+          class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white btn-sm sm:btn-md gap-2 rounded-xl shadow-md"
+        >
+          <Camera class="w-4 h-4" />
+          <span>Start Camera</span>
+        </button>
+        <button
+          v-else
+          @click="stopCamera"
+          class="btn btn-error btn-outline btn-sm sm:btn-md gap-2 rounded-xl"
+        >
+          <CameraOff class="w-4 h-4" />
+          <span>Stop Camera</span>
+        </button>
+      </div>
+    </div>
 
-        <!-- Region hint for the printed digits, shown only once OCR kicks in -->
-        <div v-if=" ocrRunning " class="absolute left-[8%] right-[8%] border-2 border-yellow-300 rounded z-10"
-          :style=" { top: ( OCR_CROP_Y * 100 ) + '%', height: ( OCR_CROP_H * 100 ) + '%' } "></div>
+    <!-- Main Grid: Camera Scanner (Left) & Product / Barcode Queue (Right) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-        <!-- Countdown ring -->
-        <div class="absolute top-3 right-3 z-20">
-          <svg width="36" height="36" viewBox="0 0 36 36">
-            <circle cx="18" cy="18" r="15" fill="rgba(0,0,0,0.4)" stroke="rgba(255,255,255,0.25)" stroke-width="2" />
-            <circle cx="18" cy="18" r="15" fill="none" :stroke=" ocrRunning ? '#facc15' : '#4ade80' " stroke-width="2.5"
-              stroke-dasharray="94.2" :stroke-dashoffset=" 94.2 * ( 1 - secondsLeft / SCAN_TIMEOUT_SECONDS ) "
-              transform="rotate(-90 18 18)" style="transition: stroke-dashoffset 1s linear" />
-          </svg>
-          <span class="absolute inset-0 flex items-center justify-center text-white text-xs font-semibold">{{
-            secondsLeft }}</span>
+      <!-- LEFT COLUMN: Sleek Camera Scanner (7 cols) -->
+      <div class="lg:col-span-7 space-y-4">
+
+        <!-- CAMERA VIEWPORT -->
+        <div class="card bg-slate-900 border border-slate-800 shadow-xl overflow-hidden rounded-3xl relative">
+
+          <!-- Viewport Box -->
+          <div
+            id="camera-container"
+            class="relative w-full h-[360px] sm:h-[440px] bg-black flex items-center justify-center overflow-hidden cursor-crosshair select-none"
+            @click="handleTapToFocus"
+          >
+            <!-- Live HTML5 Video Stream -->
+            <video
+              ref="videoEl"
+              v-show="isRunning"
+              class="absolute inset-0 w-full h-full object-cover"
+              autoplay
+              muted
+              playsinline
+            />
+
+            <!-- Placeholder when camera stopped -->
+            <div v-if="!isRunning" class="flex flex-col items-center justify-center text-slate-400 p-6 text-center space-y-3 z-10">
+              <div class="w-16 h-16 rounded-3xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-300 shadow-inner">
+                <Camera class="w-8 h-8" />
+              </div>
+              <div>
+                <p class="text-base font-bold text-white">Camera is currently paused</p>
+                <p class="text-xs text-slate-400 mt-1 max-w-xs">
+                  {{ cameraError || 'Tap "Start Camera" to scan 1D/2D barcodes (Code 128, QR, EAN, etc.)' }}
+                </p>
+              </div>
+              <button
+                @click="startCamera"
+                class="btn btn-sm bg-[#14A44D] hover:bg-[#14A44D]/90 text-white rounded-xl gap-2 mt-2 px-5"
+              >
+                <Camera class="w-4 h-4" />
+                <span>Activate Camera</span>
+              </button>
+            </div>
+
+            <!-- SCANNING OVERLAY (Only visible when active) -->
+            <template v-if="isRunning">
+              <!-- Vignette Frosted Darkening Mask Outside Reticle -->
+              <div class="absolute inset-0 pointer-events-none bg-radial-gradient"></div>
+
+              <!-- Reticle Scanner Box -->
+              <div
+                class="relative w-64 sm:w-80 h-44 sm:h-52 rounded-2xl border transition-all duration-200 z-10 pointer-events-none flex items-center justify-center"
+                :class="scanSuccessFlash ? 'border-emerald-400 shadow-[0_0_30px_rgba(52,211,153,0.5)] bg-emerald-500/10' : 'border-white/30 shadow-[0_0_15px_rgba(0,0,0,0.5)]'"
+              >
+                <!-- Glowing Corners -->
+                <span class="absolute -top-1 -left-1 w-7 h-7 border-t-4 border-l-4 rounded-tl-xl border-emerald-400"></span>
+                <span class="absolute -top-1 -right-1 w-7 h-7 border-t-4 border-r-4 rounded-tr-xl border-emerald-400"></span>
+                <span class="absolute -bottom-1 -left-1 w-7 h-7 border-b-4 border-l-4 rounded-bl-xl border-emerald-400"></span>
+                <span class="absolute -bottom-1 -right-1 w-7 h-7 border-b-4 border-r-4 rounded-br-xl border-emerald-400"></span>
+
+                <!-- Animated Laser Scan Line -->
+                <div class="absolute left-2 right-2 h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent laser-line shadow-[0_0_8px_#34d399]"></div>
+
+                <!-- Center Crosshair Target -->
+                <div class="w-3 h-3 border-t border-l border-white/40"></div>
+              </div>
+
+              <!-- Tap to Focus Reticle -->
+              <div
+                v-if="focusPoint"
+                class="absolute w-12 h-12 border-2 border-yellow-300 rounded-full pointer-events-none z-30 focus-ping"
+                :style="{ left: focusPoint.x + 'px', top: focusPoint.y + 'px', transform: 'translate(-50%, -50%)' }"
+              ></div>
+
+              <!-- Camera Controls Header Overlay -->
+              <div class="absolute top-4 inset-x-4 flex items-center justify-between z-20 pointer-events-auto">
+                <div class="flex items-center gap-2 bg-slate-900/80 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10 text-xs text-white">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span class="font-medium">Live Scanner</span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <!-- Flashlight Toggle -->
+                  <button
+                    v-if="hasTorch"
+                    @click="toggleTorch"
+                    class="btn btn-circle btn-sm bg-slate-900/80 backdrop-blur-md border border-white/10 text-white hover:bg-slate-800"
+                    :class="{ 'text-yellow-400 border-yellow-400/50': isTorchOn }"
+                    title="Toggle Flashlight"
+                  >
+                    <Flashlight v-if="!isTorchOn" class="w-4 h-4" />
+                    <FlashlightOff v-else class="w-4 h-4" />
+                  </button>
+
+                  <!-- Flip Camera (Front/Rear) -->
+                  <button
+                    @click="toggleFacingMode"
+                    class="btn btn-circle btn-sm bg-slate-900/80 backdrop-blur-md border border-white/10 text-white hover:bg-slate-800"
+                    title="Switch Camera"
+                  >
+                    <RefreshCw class="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              <!-- Scan Prompt Hint Overlay -->
+              <div class="absolute bottom-4 inset-x-0 flex justify-center z-20 pointer-events-none">
+                <div class="bg-slate-900/85 backdrop-blur-md text-slate-200 text-xs px-4 py-1.5 rounded-full border border-white/10 shadow-lg flex items-center gap-2">
+                  <Scan class="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
+                  <span>Align barcode inside the glowing reticle</span>
+                </div>
+              </div>
+            </template>
+          </div>
+
+          <!-- Zoom Slider (If Supported by hardware) -->
+          <div v-if="isRunning && zoomCaps" class="px-5 py-3 bg-slate-950 border-t border-slate-800 flex items-center gap-3">
+            <span class="text-xs text-slate-400 font-medium">Zoom</span>
+            <input
+              type="range"
+              :min="zoomCaps.min"
+              :max="zoomCaps.max"
+              :step="zoomCaps.step || 0.1"
+              v-model.number="zoomValue"
+              @input="applyZoom"
+              class="range range-xs range-primary flex-1"
+            />
+            <span class="text-xs font-mono text-slate-300 w-8 text-right">{{ zoomValue.toFixed(1) }}x</span>
+          </div>
         </div>
 
-        <!-- Tap-to-focus reticle -->
-        <div v-if=" focusPoint "
-          class="absolute w-12 h-12 border-2 border-yellow-300 rounded-full pointer-events-none z-20 focus-ping"
-          :style=" { left: focusPoint.x + 'px', top: focusPoint.y + 'px', transform: 'translate(-50%, -50%)' } "></div>
-      </template>
+        <!-- MANUAL BARCODE ENTRY BOX -->
+        <div class="card bg-white border border-slate-100 shadow-sm p-4 rounded-2xl space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2 text-xs font-bold text-slate-700 uppercase tracking-wider">
+              <QrCode class="w-4 h-4 text-slate-500" />
+              <span>Manual Barcode Input</span>
+            </div>
+            <span class="text-[11px] text-slate-400">Can't scan? Type code directly</span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input
+              v-model="manualBarcodeInput"
+              @keyup.enter="handleManualAdd"
+              type="text"
+              placeholder="e.g. CA-001 or AC-002"
+              class="input input-sm sm:input-md input-bordered w-full rounded-xl text-sm focus:border-success focus:ring-1 focus:ring-success"
+            />
+            <button
+              @click="handleManualAdd"
+              class="btn btn-sm sm:btn-md bg-[#14A44D] hover:bg-[#14A44D]/90 text-white rounded-xl gap-1.5 px-4"
+            >
+              <Plus class="w-4 h-4" />
+              <span>Add</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: Product Selector & Scanned Queue (5 cols) -->
+      <div class="lg:col-span-5 space-y-4">
+
+        <!-- 1. PRODUCT SELECTOR CARD -->
+        <div class="card bg-white border border-slate-100 shadow-sm p-5 rounded-3xl space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2 text-sm font-bold text-slate-800">
+              <Package class="w-4 h-4 text-[#14A44D]" />
+              <span>Target Product</span>
+            </div>
+            <span class="text-xs text-slate-400">Step 1</span>
+          </div>
+
+          <!-- Product Picker Dropdown -->
+          <div class="relative">
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">Select Product *</label>
+
+            <div
+              @click="isProductDropdownOpen = !isProductDropdownOpen"
+              class="border border-slate-200 hover:border-slate-300 rounded-2xl p-3 bg-slate-50/60 cursor-pointer flex items-center justify-between gap-3 transition-colors"
+            >
+              <div v-if="selectedProduct" class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 overflow-hidden flex-shrink-0 flex items-center justify-center">
+                  <img
+                    v-if="selectedProduct.thumbnail || (selectedProduct.productImages && selectedProduct.productImages[0]?.url)"
+                    :src="selectedProduct.thumbnail || selectedProduct.productImages[0]?.url"
+                    :alt="selectedProduct.name"
+                    class="w-full h-full object-cover"
+                  />
+                  <Package v-else class="w-5 h-5 text-slate-400" />
+                </div>
+                <div class="min-w-0">
+                  <p class="font-bold text-slate-800 text-sm truncate">{{ selectedProduct.name }}</p>
+                  <p class="text-xs text-slate-400 truncate font-mono">ID: {{ selectedProduct.id.slice(0, 14) }}...</p>
+                </div>
+              </div>
+              <div v-else class="text-slate-400 text-sm">
+                {{ isLoadingProducts ? 'Loading products...' : 'Choose a product to assign barcodes' }}
+              </div>
+              <ChevronDown class="w-4 h-4 text-slate-400 flex-shrink-0 transition-transform" :class="{ 'rotate-180': isProductDropdownOpen }" />
+            </div>
+
+            <!-- Dropdown Menu -->
+            <div
+              v-if="isProductDropdownOpen"
+              class="absolute top-full left-0 right-0 mt-2 bg-white border border-slate-100 rounded-2xl shadow-xl z-50 p-2 space-y-2 max-h-72 overflow-y-auto"
+            >
+              <div class="relative">
+                <Search class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                <input
+                  v-model="productSearchQuery"
+                  type="text"
+                  placeholder="Search product by name or ID..."
+                  class="input input-xs sm:input-sm input-bordered w-full pl-9 rounded-xl text-xs"
+                />
+              </div>
+
+              <div class="space-y-1">
+                <div
+                  v-for="p in filteredProducts"
+                  :key="p.id"
+                  @click="selectProduct(p)"
+                  class="flex items-center gap-3 p-2 rounded-xl hover:bg-slate-50 cursor-pointer transition-colors"
+                  :class="{ 'bg-emerald-50/70 border border-emerald-200': p.id === selectedProductId }"
+                >
+                  <div class="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden flex-shrink-0 flex items-center justify-center">
+                    <img
+                      v-if="p.thumbnail || (p.productImages && p.productImages[0]?.url)"
+                      :src="p.thumbnail || p.productImages[0]?.url"
+                      class="w-full h-full object-cover"
+                    />
+                    <Package v-else class="w-4 h-4 text-slate-400" />
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-xs font-bold text-slate-800 truncate">{{ p.name }}</p>
+                    <p class="text-[10px] text-slate-400 font-mono truncate">{{ p.id }}</p>
+                  </div>
+                  <Check v-if="p.id === selectedProductId" class="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                </div>
+
+                <div v-if="filteredProducts.length === 0" class="text-center py-4 text-xs text-slate-400">
+                  No products found.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Or Manual Product ID input -->
+          <div class="pt-1">
+            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+              <span>Product ID (UUID):</span>
+              <button
+                v-if="selectedProductId"
+                @click="selectedProductId = ''"
+                class="text-primary hover:underline"
+              >
+                Clear
+              </button>
+            </div>
+            <input
+              v-model="selectedProductId"
+              type="text"
+              placeholder="e.g. b972dfed-96ad-42bb-bf5b-e0c08345ac89"
+              class="input input-sm input-bordered w-full rounded-xl font-mono text-xs focus:border-success focus:ring-1 focus:ring-success"
+            />
+          </div>
+        </div>
+
+        <!-- 2. SCANNED BARCODES QUEUE CARD -->
+        <div class="card bg-white border border-slate-100 shadow-sm p-5 rounded-3xl space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold text-slate-800">Scanned Barcodes</span>
+              <span class="badge badge-sm font-bold" :class="barcodeList.length > 0 ? 'bg-[#14A44D] text-white' : 'badge-ghost text-slate-400'">
+                {{ barcodeList.length }}
+              </span>
+            </div>
+
+            <button
+              v-if="barcodeList.length > 0"
+              @click="clearAllBarcodes"
+              class="btn btn-ghost btn-xs text-slate-400 hover:text-error gap-1"
+            >
+              <Trash2 class="w-3.5 h-3.5" />
+              <span>Clear</span>
+            </button>
+          </div>
+
+          <!-- Empty State -->
+          <div
+            v-if="barcodeList.length === 0"
+            class="py-8 px-4 border-2 border-dashed border-slate-100 rounded-2xl flex flex-col items-center justify-center text-center space-y-2 text-slate-400"
+          >
+            <QrCode class="w-8 h-8 text-slate-300" />
+            <p class="text-xs font-medium text-slate-600">No barcodes scanned yet</p>
+            <p class="text-[11px] text-slate-400">
+              Point camera at product barcodes or enter them above.
+            </p>
+          </div>
+
+          <!-- Barcode Chips Grid -->
+          <div v-else class="space-y-2 max-h-56 overflow-y-auto pr-1">
+            <div
+              v-for="(code, idx) in barcodeList"
+              :key="code + idx"
+              class="flex items-center justify-between p-2.5 bg-slate-50 border border-slate-100 rounded-xl hover:border-slate-200 transition-colors group"
+            >
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-mono text-[10px] flex items-center justify-center font-bold flex-shrink-0">
+                  {{ idx + 1 }}
+                </span>
+                <span class="font-mono text-xs font-bold text-slate-800 truncate">{{ code }}</span>
+              </div>
+
+              <button
+                @click="removeBarcode(idx)"
+                class="btn btn-circle btn-ghost btn-xs text-slate-400 hover:text-error hover:bg-error/10"
+                title="Remove barcode"
+              >
+                <X class="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+
+          <!-- SUBMIT ACTION BUTTON -->
+          <div class="pt-2">
+            <button
+              @click="handleSubmit"
+              :disabled="isSubmitting || !selectedProductId || barcodeList.length === 0"
+              class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white w-full rounded-2xl shadow-lg hover:shadow-[#14A44D]/25 transition-all text-sm gap-2"
+            >
+              <RefreshCw v-if="isSubmitting" class="w-4 h-4 animate-spin" />
+              <Send v-else class="w-4 h-4" />
+              <span>
+                {{ isSubmitting ? 'Submitting to /barCodeScan...' : `Assign ${barcodeList.length} Barcode(s)` }}
+              </span>
+            </button>
+
+            <!-- Error Banner -->
+            <div v-if="submitError" class="alert bg-red-50 border border-red-200 text-red-800 text-xs py-2.5 px-3 rounded-xl flex items-center gap-2 mt-3">
+              <AlertCircle class="w-4 h-4 text-red-600 flex-shrink-0" />
+              <span>{{ submitError }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. EXPANDABLE JSON REQUEST PREVIEW -->
+        <div class="collapse collapse-arrow bg-white border border-slate-100 shadow-sm rounded-3xl">
+          <input type="checkbox" />
+          <div class="collapse-title text-xs font-bold text-slate-700 flex items-center gap-2">
+            <Sparkles class="w-3.5 h-3.5 text-[#14A44D]" />
+            <span>API Request Preview ({ "productId", "barcode": [...] })</span>
+          </div>
+          <div class="collapse-content text-xs space-y-2">
+            <div class="flex items-center justify-between pb-1">
+              <span class="text-[11px] text-slate-400 font-mono">POST {{ route.path ? '/barCodeScan' : '' }}</span>
+              <button @click="copyPayload" class="btn btn-ghost btn-xs text-slate-500 hover:text-primary gap-1">
+                <Check v-if="copied" class="w-3 h-3 text-emerald-500" />
+                <Copy v-else class="w-3 h-3" />
+                <span>{{ copied ? 'Copied' : 'Copy JSON' }}</span>
+              </button>
+            </div>
+            <pre class="p-3 bg-slate-900 text-emerald-300 rounded-xl text-[11px] font-mono overflow-x-auto select-all">{{ JSON.stringify(payloadPreview, null, 2) }}</pre>
+          </div>
+        </div>
+
+      </div>
+
     </div>
 
-    <!-- DEBUG: shows exactly what OCR is reading, so crop alignment can be verified on a real device -->
-    <div v-if=" debugMode && ocrDebugImage " class="border rounded-lg p-2 bg-gray-50">
-      <p class="text-xs text-gray-500 mb-1">OCR crop (what Tesseract sees):</p>
-      <img fetchpriority="high" :src=" ocrDebugImage " class="w-full rounded border" style="image-rendering: pixelated" alt="ocrDebugImage" />
-      <p v-if=" ocrLastRawText " class="text-xs text-gray-400 mt-1 break-all">Raw OCR text: "{{ ocrLastRawText }}"</p>
+    <!-- SUCCESS MODAL -->
+    <div v-if="submitSuccess" class="modal modal-open">
+      <div class="modal-box max-w-sm bg-white p-6 rounded-3xl text-center space-y-4 shadow-2xl">
+        <div class="w-16 h-16 rounded-full bg-emerald-100 text-[#14A44D] flex items-center justify-center mx-auto shadow-inner">
+          <CheckCircle2 class="w-8 h-8" />
+        </div>
+
+        <div>
+          <h3 class="font-extrabold text-lg text-slate-800">Scan Complete!</h3>
+          <p class="text-xs text-slate-500 mt-1">
+            {{ submitMessage || 'Barcodes have been successfully assigned to the product.' }}
+          </p>
+        </div>
+
+        <div class="p-3 bg-slate-50 rounded-2xl border border-slate-100 text-left space-y-1">
+          <p class="text-[11px] text-slate-400 font-bold uppercase">Submitted Barcodes:</p>
+          <div class="flex flex-wrap gap-1">
+            <span v-for="b in barcodeList" :key="b" class="badge badge-sm font-mono bg-white border border-slate-200">
+              {{ b }}
+            </span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-center gap-3 pt-2">
+          <button @click="handleDoneSuccess" class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white btn-sm rounded-xl px-6">
+            Continue Scanning
+          </button>
+        </div>
+      </div>
     </div>
 
-    <!-- ZOOM SLIDER (only shown if the device/browser exposes zoom capability) -->
-    <div v-if=" isRunning && zoomCaps " class="flex items-center gap-2">
-      <span class="text-xs text-gray-500">Zoom</span>
-      <input aria-label="Zoom" type="range" class="flex-1" :min=" zoomCaps.min " :max=" zoomCaps.max " :step=" zoomCaps.step || 0.1 "
-        v-model.number=" zoomValue " @input=" applyZoom " />
-    </div>
-
-    <!-- BUTTONS -->
-    <div class="flex gap-2">
-      <button @click=" startCamera " :disabled=" isRunning " aria-label="Start Camera"
-        class="flex-1 bg-green-600 disabled:bg-gray-400 text-white py-2 rounded transition-colors">
-        {{ scanFailed ? "Try Again" : "Start Camera" }}
-      </button>
-      <button @click=" stopCamera " :disabled=" !isRunning " aria-label="Stop Camera" aria-describedby="stop-camera-button"
-        class="flex-1 bg-red-600 disabled:bg-gray-400 text-white py-2 rounded transition-colors">
-        Stop Camera
-      </button>
-    </div>
-
-    <!-- STATUS -->
-    <p v-if=" status " class="text-center text-sm" :class=" scanFailed ? 'text-red-500 font-medium' : 'text-gray-500' ">
-      {{ status }}
-    </p>
-
-    <!-- DEBUG TOGGLE -->
-    <label class="flex items-center justify-center gap-2 text-xs text-gray-400">
-      <input type="checkbox" v-model=" debugMode " />
-      Show OCR debug preview
-    </label>
-
-    <!-- RESULT -->
-    <div v-if=" barcode " class="border rounded-lg p-4 text-center bg-green-50">
-      <p class="text-gray-500 text-sm">Barcode</p>
-      <p class="text-2xl font-bold">{{ barcode }}</p>
-      <p class="text-xs text-gray-400 mt-1">EAN-13{{ source === "ocr" ? " · read from printed digits" : "" }}</p>
-    </div>
   </div>
 </template>
 
-<script setup lang="ts">
-import { Camera, AlertCircle } from "lucide-vue-next";
-import { ref, onUnmounted } from "vue";
-
-// ---------- Config ----------
-const SCAN_TIMEOUT_SECONDS = 10;
-// Once the bar-pattern scan has been running this long with no luck, start
-// taking OCR snapshots in parallel rather than waiting for the full timeout.
-const OCR_START_AFTER_SECONDS = 4;
-const OCR_INTERVAL_MS = 900;
-
-// OCR crop region as fractions of the video frame. Tuned against the
-// reference label (digits sit in roughly the bottom fifth of a barcode
-// box with some margin), but kept generous so a slightly different
-// label layout on a real device still lands inside the crop.
-const OCR_CROP_X = 0.08;
-const OCR_CROP_Y = 0.62;
-const OCR_CROP_W = 0.84;
-const OCR_CROP_H = 0.3;
-
-// ---------- State ----------
-const barcode = ref( "" );
-const isRunning = ref( false );
-const status = ref( "" );
-const videoEl = ref<HTMLVideoElement | null>( null );
-const canvasEl = ref<HTMLCanvasElement | null>( null );
-const focusPoint = ref<{ x: number; y: number } | null>( null );
-const scanFailed = ref( false );
-const secondsLeft = ref( SCAN_TIMEOUT_SECONDS );
-const ocrRunning = ref( false );
-const source = ref<"barcode" | "ocr" | "">( "" );
-const debugMode = ref( false );
-const ocrDebugImage = ref( "" );
-const ocrLastRawText = ref( "" );
-
-const zoomCaps = ref<{ min: number; max: number; step?: number } | null>( null );
-const zoomValue = ref( 1 );
-
-let mediaStream: MediaStream | null = null;
-let usingNative = false;
-let nativeDetectionLoopId: number | null = null;
-let detector: any = null; // window.BarcodeDetector instance
-
-// ZXing fallback handles
-let zxingReader: any = null;
-let zxingControls: any = null;
-
-// Tesseract worker (loaded lazily, only once OCR is actually needed)
-let tesseractWorker: any = null;
-let ocrIntervalId: ReturnType<typeof setInterval> | null = null;
-let ocrInFlight = false;
-
-// Timeout handles
-let timeoutId: ReturnType<typeof setTimeout> | null = null;
-let countdownId: ReturnType<typeof setInterval> | null = null;
-let ocrStartTimeoutId: ReturnType<typeof setTimeout> | null = null;
-
-// Vote-based debounce: require N consistent reads before accepting a code.
-// This filters out the occasional misread caused by blur, glare, or motion.
-const votes: Record<string, number> = {};
-const REQUIRED_VOTES = 5;
-// OCR misreads single characters more often than a real barcode decoder
-// misreads whole codes, so require more agreeing reads before trusting it.
-const OCR_REQUIRED_VOTES = 3;
-
-function resetVotes ()
-{
-  for ( const k of Object.keys( votes ) ) delete votes[ k ];
-}
-
-function isValidEan13 ( code: string ): boolean
-{
-  if ( !/^\d{13}$/.test( code ) ) return false;
-  // EAN-13 checksum validation
-  const digits = code.split( "" ).map( Number );
-  const checkDigit = digits.pop()!;
-  let sum = 0;
-  digits.forEach( ( d, i ) =>
-  {
-    sum += i % 2 === 0 ? d : d * 3;
-  } );
-  const calculated = ( 10 - ( sum % 10 ) ) % 10;
-  return calculated === checkDigit;
-}
-
-function acceptCode ( code: string, src: "barcode" | "ocr" )
-{
-  barcode.value = code;
-  source.value = src;
-  status.value = src === "ocr" ? "✅ Read from printed digits" : "✅ Scan successful";
-  scanFailed.value = false;
-  clearAllTimers();
-  stopCamera();
-}
-
-function registerCandidate ( code: string, format?: string )
-{
-  if ( !code ) return;
-  if ( format && !/ean_13|ean-13/i.test( format ) ) return;
-  if ( !isValidEan13( code ) ) return;
-
-  votes[ code ] = ( votes[ code ] || 0 ) + 1;
-
-  if ( votes[ code ] >= REQUIRED_VOTES )
-  {
-    acceptCode( code, "barcode" );
-  }
-}
-
-// ---------- OCR fallback (Tesseract.js) ----------
-// Loaded dynamically so the (~2MB) library and language data are never
-// fetched unless the bar-pattern scanner is actually struggling.
-function loadTesseract (): Promise<any>
-{
-  return new Promise( ( resolve, reject ) =>
-  {
-    if ( ( window as any ).Tesseract )
-    {
-      resolve( ( window as any ).Tesseract );
-      return;
-    }
-    const script = document.createElement( "script" );
-    script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-    script.onload = () => resolve( ( window as any ).Tesseract );
-    script.onerror = reject;
-    document.head.appendChild( script );
-  } );
-}
-
-async function ensureTesseractWorker ()
-{
-  if ( tesseractWorker ) return tesseractWorker;
-  const Tesseract = await loadTesseract();
-  tesseractWorker = await Tesseract.createWorker( "eng", 1, {
-    // Use jsDelivr-hosted core/lang files — avoids needing local assets.
-    workerPath: "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js",
-    corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core.wasm.js",
-  } );
-  // Restrict recognition to digits — the EAN-13 human-readable line is
-  // digits only, so this drastically cuts misreads vs. full alphabet OCR.
-  await tesseractWorker.setParameters( {
-    tessedit_char_whitelist: "0123456789",
-  } );
-  return tesseractWorker;
-}
-
-// Crops the lower band of the live video frame (where EAN-13 prints its
-// digits beneath the bars), upscales it, and converts to high-contrast
-// black/white — this is the single biggest lever for OCR accuracy on a
-// small, glare-prone printed strip. Also stores a debug preview so the
-// crop alignment can be visually verified on a real device.
-function captureDigitStrip (): string | null
-{
-  const video = videoEl.value;
-  const canvas = canvasEl.value;
-  if ( !video || !canvas || video.videoWidth === 0 ) return null;
-
-  const vw = video.videoWidth;
-  const vh = video.videoHeight;
-
-  const cropX = vw * OCR_CROP_X;
-  const cropY = vh * OCR_CROP_Y;
-  const cropW = vw * OCR_CROP_W;
-  const cropH = vh * OCR_CROP_H;
-
-  const SCALE = 3; // upscale for OCR — small printed digits need more pixels
-  canvas.width = cropW * SCALE;
-  canvas.height = cropH * SCALE;
-
-  const ctx = canvas.getContext( "2d" );
-  if ( !ctx ) return null;
-
-  ctx.drawImage( video, cropX, cropY, cropW, cropH, 0, 0, canvas.width, canvas.height );
-
-  // Grayscale + threshold to pure black/white — removes color glare bands
-  // and gives Tesseract a much cleaner edge to work with.
-  const imgData = ctx.getImageData( 0, 0, canvas.width, canvas.height );
-  const d = imgData.data;
-  for ( let i = 0; i < d.length; i += 4 )
-  {
-    const gray = 0.299 * d[ i ] + 0.587 * d[ i + 1 ] + 0.114 * d[ i + 2 ];
-    const bw = gray > 130 ? 255 : 0;
-    d[ i ] = d[ i + 1 ] = d[ i + 2 ] = bw;
-  }
-  ctx.putImageData( imgData, 0, 0 );
-
-  const dataUrl = canvas.toDataURL( "image/png" );
-  if ( debugMode.value ) ocrDebugImage.value = dataUrl;
-  return dataUrl;
-}
-
-function extractEan13Candidates ( rawText: string ): string[]
-{
-  // OCR can merge/split digit groups, so just pull every run of digits and
-  // keep ones that are exactly 13 long after stripping whitespace.
-  const compact = rawText.replace( /\s+/g, "" );
-  const matches = compact.match( /\d{13,}/g ) || [];
-  const results: string[] = [];
-  for ( const m of matches )
-  {
-    // If a run is longer than 13 (extra noise digit glued on), try sliding
-    // a 13-digit window rather than discarding it outright.
-    for ( let i = 0; i + 13 <= m.length; i++ )
-    {
-      results.push( m.slice( i, i + 13 ) );
-    }
-  }
-  return results;
-}
-
-async function runOcrPass ()
-{
-  if ( ocrInFlight || barcode.value ) return;
-  ocrInFlight = true;
-  try
-  {
-    const dataUrl = captureDigitStrip();
-    if ( !dataUrl ) return;
-
-    const worker = await ensureTesseractWorker();
-    const { data } = await worker.recognize( dataUrl );
-    if ( debugMode.value ) ocrLastRawText.value = data.text || "(empty)";
-
-    const candidates = extractEan13Candidates( data.text || "" );
-
-    for ( const code of candidates )
-    {
-      if ( !isValidEan13( code ) ) continue;
-      votes[ code ] = ( votes[ code ] || 0 ) + 1;
-      if ( votes[ code ] >= OCR_REQUIRED_VOTES )
-      {
-        acceptCode( code, "ocr" );
-        return;
-      }
-    }
-  } catch ( err )
-  {
-    console.warn( "OCR pass failed:", err );
-  } finally
-  {
-    ocrInFlight = false;
-  }
-}
-
-function startOcrFallback ()
-{
-  if ( ocrRunning.value || barcode.value ) return;
-  ocrRunning.value = true;
-  status.value = "Bars unclear — reading printed digits...";
-  // Run immediately, then on an interval until timeout or success.
-  runOcrPass();
-  ocrIntervalId = setInterval( runOcrPass, OCR_INTERVAL_MS );
-}
-
-function stopOcrFallback ()
-{
-  if ( ocrIntervalId !== null )
-  {
-    clearInterval( ocrIntervalId );
-    ocrIntervalId = null;
-  }
-  ocrRunning.value = false;
-}
-
-// ---------- Timeout / countdown ----------
-function clearAllTimers ()
-{
-  if ( timeoutId !== null )
-  {
-    clearTimeout( timeoutId );
-    timeoutId = null;
-  }
-  if ( countdownId !== null )
-  {
-    clearInterval( countdownId );
-    countdownId = null;
-  }
-  if ( ocrStartTimeoutId !== null )
-  {
-    clearTimeout( ocrStartTimeoutId );
-    ocrStartTimeoutId = null;
-  }
-  stopOcrFallback();
-}
-
-function startScanTimer ()
-{
-  secondsLeft.value = SCAN_TIMEOUT_SECONDS;
-
-  countdownId = setInterval( () =>
-  {
-    secondsLeft.value -= 1;
-    if ( secondsLeft.value <= 0 && countdownId !== null )
-    {
-      clearInterval( countdownId );
-      countdownId = null;
-    }
-  }, 1000 );
-
-  // Give the fast bar-pattern path a head start, then bring in OCR as a
-  // parallel fallback rather than waiting for total failure first.
-  ocrStartTimeoutId = setTimeout( () =>
-  {
-    if ( !barcode.value ) startOcrFallback();
-  }, OCR_START_AFTER_SECONDS * 1000 );
-
-  timeoutId = setTimeout( () =>
-  {
-    // Only fire the "failed" path if we haven't already found a barcode.
-    if ( !barcode.value )
-    {
-      onScanTimeout();
-    }
-  }, SCAN_TIMEOUT_SECONDS * 1000 );
-}
-
-function onScanTimeout ()
-{
-  status.value = "❌ No barcode detected — try again";
-  scanFailed.value = true;
-  stopCamera();
-}
-
-// ---------- Camera acquisition (shared by both paths) ----------
-async function acquireStream (): Promise<MediaStream>
-{
-  const stream = await navigator.mediaDevices.getUserMedia( {
-    audio: false,
-    video: {
-      facingMode: "environment",
-      width: { ideal: 1920 },
-      height: { ideal: 1080 },
-      // Some Android/Chrome devices honor advanced focus/zoom constraints here.
-      advanced: [ { focusMode: "continuous" } as any ],
-    },
-  } );
-  return stream;
-}
-
-function readZoomCapabilities ( track: MediaStreamTrack )
-{
-  const caps: any = track.getCapabilities ? track.getCapabilities() : {};
-  if ( caps && typeof caps.zoom !== "undefined" && caps.zoom )
-  {
-    zoomCaps.value = { min: caps.zoom.min, max: caps.zoom.max, step: caps.zoom.step };
-    const settings: any = track.getSettings ? track.getSettings() : {};
-    zoomValue.value = settings.zoom || caps.zoom.min;
-  } else
-  {
-    zoomCaps.value = null;
-  }
-}
-
-async function applyZoom ()
-{
-  const track = mediaStream?.getVideoTracks()[ 0 ];
-  if ( !track ) return;
-  try
-  {
-    await track.applyConstraints( { advanced: [ { zoom: zoomValue.value } as any ] } );
-  } catch ( err )
-  {
-    console.warn( "Zoom constraint failed:", err );
-  }
-}
-
-// Forces a fresh focus pass right after the camera starts. Some phones lock
-// onto an initial focus distance before the user has positioned the package
-// in frame — re-triggering continuous (or single-shot) focus a beat later
-// gives the lens a chance to refocus on what's actually in view.
-async function nudgeFocus ()
-{
-  const track = mediaStream?.getVideoTracks()[ 0 ];
-  if ( !track ) return;
-  try
-  {
-    const caps: any = track.getCapabilities ? track.getCapabilities() : {};
-    if ( caps.focusMode?.includes( "continuous" ) )
-    {
-      await track.applyConstraints( { advanced: [ { focusMode: "continuous" } as any ] } );
-    } else if ( caps.focusMode?.includes( "single-shot" ) )
-    {
-      await track.applyConstraints( { advanced: [ { focusMode: "single-shot" } as any ] } );
-    }
-  } catch ( err )
-  {
-    console.warn( "Focus nudge not supported:", err );
-  }
-}
-
-// Tap-to-focus: re-applies a continuous-focus constraint and shows a reticle.
-// Most mobile browsers don't expose true point-of-interest focus via the web
-// platform, so this nudges the focus mode rather than picking an exact point.
-async function handleTapToFocus ( e: MouseEvent )
-{
-  if ( !isRunning.value || !mediaStream ) return;
-  const rect = ( e.currentTarget as HTMLElement ).getBoundingClientRect();
-  focusPoint.value = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-  setTimeout( () => ( focusPoint.value = null ), 600 );
-  await nudgeFocus();
-}
-
-// ---------- Native BarcodeDetector path ----------
-async function startNativeDetector ()
-{
-  detector = new ( window as any ).BarcodeDetector( { formats: [ "ean_13" ] } );
-
-  const loop = async () =>
-  {
-    if ( !isRunning.value || !videoEl.value ) return;
-    try
-    {
-      const codes = await detector.detect( videoEl.value );
-      for ( const c of codes )
-      {
-        registerCandidate( c.rawValue, c.format );
-      }
-    } catch ( err )
-    {
-      // Detection errors on individual frames are non-fatal — keep looping.
-    }
-    if ( isRunning.value )
-    {
-      nativeDetectionLoopId = requestAnimationFrame( loop );
-    }
-  };
-
-  nativeDetectionLoopId = requestAnimationFrame( loop );
-}
-
-function stopNativeDetector ()
-{
-  if ( nativeDetectionLoopId !== null )
-  {
-    cancelAnimationFrame( nativeDetectionLoopId );
-    nativeDetectionLoopId = null;
-  }
-  detector = null;
-}
-
-// ---------- ZXing fallback path (loaded dynamically, only if needed) ----------
-function loadZXing (): Promise<any>
-{
-  return new Promise( ( resolve, reject ) =>
-  {
-    if ( ( window as any ).ZXingBrowser )
-    {
-      resolve( ( window as any ).ZXingBrowser );
-      return;
-    }
-    const script = document.createElement( "script" );
-    // UMD build exposing window.ZXingBrowser
-    script.src = "https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js";
-    script.onload = () => resolve( ( window as any ).ZXingBrowser );
-    script.onerror = reject;
-    document.head.appendChild( script );
-  } );
-}
-
-async function startZXingFallback ()
-{
-  status.value = "Loading scanner (fallback mode)...";
-  const ZXingBrowser = await loadZXing();
-
-  // BrowserMultiFormatReader can decode continuously from a <video> element.
-  zxingReader = new ZXingBrowser.BrowserMultiFormatReader();
-
-  zxingControls = await zxingReader.decodeFromStream( mediaStream, videoEl.value, ( result: any, err: any ) =>
-  {
-    if ( result )
-    {
-      const text = result.getText ? result.getText() : result.text;
-      const formatName = result.getBarcodeFormat ? String( result.getBarcodeFormat() ) : "EAN_13";
-      registerCandidate( text, formatName );
-    }
-    // Per-frame decode errors (NotFoundException) are expected when no code
-    // is in view — ignore them, only log unexpected errors.
-    if ( err && err.name && err.name !== "NotFoundException" && err.name !== "ChecksumException" && err.name !== "FormatException" )
-    {
-      console.warn( "ZXing decode error:", err );
-    }
-  } );
-}
-
-function stopZXingFallback ()
-{
-  try
-  {
-    zxingControls?.stop?.();
-  } catch ( err )
-  {
-    // ignore
-  }
-  zxingReader = null;
-  zxingControls = null;
-}
-
-// ---------- Public controls ----------
-const startCamera = async () =>
-{
-  if ( isRunning.value ) return;
-  status.value = "Loading camera...";
-  barcode.value = "";
-  source.value = "";
-  scanFailed.value = false;
-  ocrDebugImage.value = "";
-  ocrLastRawText.value = "";
-  resetVotes();
-
-  try
-  {
-    mediaStream = await acquireStream();
-
-    if ( videoEl.value )
-    {
-      videoEl.value.srcObject = mediaStream;
-      await videoEl.value.play();
-    }
-
-    const track = mediaStream.getVideoTracks()[ 0 ];
-    if ( track ) readZoomCapabilities( track );
-
-    isRunning.value = true;
-
-    // Give the camera a moment to settle on the package, then nudge focus.
-    setTimeout( nudgeFocus, 800 );
-
-    if ( "BarcodeDetector" in window )
-    {
-      usingNative = true;
-      status.value = "Scanning...";
-      await startNativeDetector();
-    } else
-    {
-      usingNative = false;
-      await startZXingFallback();
-      status.value = "Scanning...";
-    }
-
-    startScanTimer();
-  } catch ( err )
-  {
-    console.error( err );
-    status.value = "❌ Camera error — check permissions";
-    isRunning.value = false;
-  }
-};
-
-const stopCamera = () =>
-{
-  clearAllTimers();
-
-  if ( usingNative )
-  {
-    stopNativeDetector();
-  } else
-  {
-    stopZXingFallback();
-  }
-
-  if ( mediaStream )
-  {
-    mediaStream.getTracks().forEach( ( t ) => t.stop() );
-    mediaStream = null;
-  }
-  if ( videoEl.value )
-  {
-    videoEl.value.srcObject = null;
-  }
-
-  isRunning.value = false;
-  zoomCaps.value = null;
-};
-
-onUnmounted( () =>
-{
-  stopCamera();
-  // Release the Tesseract worker's memory/thread once the component is gone.
-  if ( tesseractWorker )
-  {
-    tesseractWorker.terminate?.();
-    tesseractWorker = null;
-  }
-} );
-</script>
-
 <style scoped>
-.scan-line {
-  animation: scan 2s linear infinite;
+/* Laser Scanning Line Animation */
+.laser-line {
+  animation: laserSweep 2s ease-in-out infinite alternate;
 }
 
-@keyframes scan {
+@keyframes laserSweep {
   0% {
-    top: 10%;
+    top: 8%;
   }
-
-  50% {
-    top: 85%;
-  }
-
   100% {
-    top: 10%;
+    top: 92%;
   }
 }
 
+/* Tap to focus reticle ping */
 .focus-ping {
-  animation: focus-pulse 0.6s ease-out;
+  animation: focusPulse 0.5s ease-out;
 }
 
-@keyframes focus-pulse {
+@keyframes focusPulse {
   0% {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1.3);
+    transform: translate(-50%, -50%) scale(1.4);
   }
-
   100% {
     opacity: 0;
     transform: translate(-50%, -50%) scale(1);
   }
 }
+
+/* Darkened vignette around camera view */
+.bg-radial-gradient {
+  background: radial-gradient(circle at center, transparent 35%, rgba(0, 0, 0, 0.65) 90%);
+}
+
 </style>
