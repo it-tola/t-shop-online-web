@@ -6,7 +6,7 @@ settings:
 
 patchedDependencies:
   '@codetrix-studio/capacitor-google-auth@3.4.0-rc.4':
-    hash: dywa25lgi2bfmf3xxmsgbornqu
+    hash: bci74znhzxx3m657aygiq3mepm
     path: patches/@codetrix-studio__capacitor-google-auth@3.4.0-rc.4.patch
 
 importers:
@@ -54,7 +54,7 @@ importers:
         version: 8.0.1(@capacitor/core@8.5.1)
       '@codetrix-studio/capacitor-google-auth':
         specifier: ^3.4.0-rc.4
-        version: 3.4.0-rc.4(patch_hash=dywa25lgi2bfmf3xxmsgbornqu)(@capacitor/core@8.5.1)
+        version: 3.4.0-rc.4(patch_hash=bci74znhzxx3m657aygiq3mepm)(@capacitor/core@8.5.1)
       '@ionic/vue':
         specifier: ^9.0.8
         version: 9.0.8(@stencil/core@4.45.2)(vue-router@4.6.4(vue@3.5.42(typescript@6.0.3)))(vue@3.5.42(typescript@6.0.3))
@@ -2268,7 +2268,7 @@ snapshots:
     dependencies:
       '@capacitor/core': 8.5.1
 
-  '@codetrix-studio/capacitor-google-auth@3.4.0-rc.4(patch_hash=dywa25lgi2bfmf3xxmsgbornqu)(@capacitor/core@8.5.1)':
+  '@codetrix-studio/capacitor-google-auth@3.4.0-rc.4(patch_hash=bci74znhzxx3m657aygiq3mepm)(@capacitor/core@8.5.1)':
     dependencies:
       '@capacitor/core': 8.5.1
 

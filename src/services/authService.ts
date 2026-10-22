@@ -1,8 +1,9 @@
 import { useAuthStore } from "../stores/auth.store"
 import { api } from "./api"
 import type { AuthResponse, LoginRequest, RegisterRequest, SingleResponse } from "../types/auth"
-import type { User } from "../types/user"
+import type { User, UserContent } from "../types/user"
 import type { AuthResponses } from "../types"
+import type { MultipleResponse } from "../types/auth"
 import { encryptData } from "../utils/decryptData"
 
 export async function login(request: LoginRequest): Promise<AuthResponse> {
@@ -152,4 +153,11 @@ export async function googleSignIn(token: string): Promise<SingleResponse<AuthRe
   if (!response) throw new Error("Google login failed")
   return response
 
+}
+
+export async function fetchAllUsers(page: number = 0, size: number = 10): Promise<MultipleResponse<UserContent>> {
+  const query = `page=${page}&size=${size}`
+  const response = await api<MultipleResponse<UserContent>>(`/auth/viewAll?${query}`)
+  if (!response) throw new Error("Failed to fetch users")
+  return response
 }
