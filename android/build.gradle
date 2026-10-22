@@ -22,6 +22,11 @@ allprojects {
         google()
         mavenCentral()
     }
+    configurations.all {
+        resolutionStrategy {
+            force 'com.google.android.gms:play-services-auth:18.1.0'
+        }
+    }
 }
 
 task clean(type: Delete) {
