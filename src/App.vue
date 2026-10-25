@@ -22,6 +22,7 @@ import type { NavItem } from './types/types.ts'
 import { useProductStore } from './stores/product.store.ts'
 import NavSkeleton from './utils/NavSkeleton.vue'
 import { orderNotificationService } from './services/orderNotificationService'
+import { hasAnyRole } from './utils/security'
 import { registerPush } from './composables/usePushNotifications'
 
 function toggleDesktopCollapse() {
@@ -176,36 +177,36 @@ const toggleMenu = (label: any) => {
 
 
 const navItems: NavItem[] = [
-  { icon: ChartColumnIncreasing, label: 'ការគ្រប់គ្រងទូទៅ', route: '/dashboard' },
-  { icon: Users, label: 'ការគ្រប់គ្រងអ្នកប្រើប្រាស់', route: '/control-user' },
-  { icon: User, label: 'ការគ្រប់គ្រងអ្នកផ្គត់ផ្គង់', route: '/suppliers' },
-  { icon: Tag, label: 'ការគ្រប់គ្រងក្រុមហ៊ុន', route: '/brands' },
+  { icon: ChartColumnIncreasing, label: 'ការគ្រប់គ្រងទូទៅ', route: '/dashboard', roles: ['ADMIN', 'SUPERVISOR', 'MANAGER', 'DBA'] },
+  { icon: Users, label: 'ការគ្រប់គ្រងអ្នកប្រើប្រាស់', route: '/control-user', roles: ['ADMIN', 'DBA'] },
+  { icon: User, label: 'ការគ្រប់គ្រងអ្នកផ្គត់ផ្គង់', route: '/suppliers', roles: ['ADMIN', 'MANAGER'] },
+  { icon: Tag, label: 'ការគ្រប់គ្រងក្រុមហ៊ុន', route: '/brands', roles: ['ADMIN', 'MANAGER'] },
 
   {
     icon: Package,
     label: 'ការគ្រប់គ្រងផលិតផល',
+    roles: ['ADMIN', 'MANAGER'],
     children: [
-      { label: 'ការគ្រប់គ្រងប្រភេទផលិតផល', route: '/categories' },
-      { label: 'ការបង្កើតពណ័ផលិតផល', route: '/colours' },
-      { label: 'ការគ្រប់គ្រងផលិតផល', route: '/products/create' },
-      { label: 'ការនាំចូលផលិតផល', route: '/products/import' },
-      { label: 'ការដាក់រូបភាពផលិតផល', route: '/product-images' }
+      { label: 'ការគ្រប់គ្រងប្រភេទផលិតផល', route: '/categories', roles: ['ADMIN', 'MANAGER'] },
+      { label: 'ការបង្កើតពណ័ផលិតផល', route: '/colours', roles: ['ADMIN', 'MANAGER'] },
+      { label: 'ការគ្រប់គ្រងផលិតផល', route: '/products/create', roles: ['ADMIN', 'MANAGER'] },
+      { label: 'ការនាំចូលផលិតផល', route: '/products/import', roles: ['ADMIN', 'MANAGER'] },
+      { label: 'ការដាក់រូបភាពផលិតផល', route: '/product-images', roles: ['ADMIN', 'MANAGER'] }
     ]
   },
-  { icon: ScanBarcode, label: 'ការស្កេនបាកូដនាំចូលផលិតផល', route: '/scan-barcode' },
-  { icon: BadgePercent, label: 'ការលក់រហ័ស', route: '/sales', roles: ['ROLE_SALE', 'ROLE_ADMIN'] },
-  { icon: LayoutGrid, label: 'ការបញ្ជាទិញពីអតិថិជន', route: '/report-order-prodcut' },
+  { icon: ScanBarcode, label: 'ការស្កេនបាកូដនាំចូលផលិតផល', route: '/scan-barcode', roles: ['ADMIN', 'SALE', 'MANAGER'] },
+  { icon: BadgePercent, label: 'ការលក់រហ័ស', route: '/sales', roles: ['ADMIN', 'SALE', 'SUPERVISOR', 'MANAGER'] },
+  { icon: LayoutGrid, label: 'ការបញ្ជាទិញពីអតិថិជន', route: '/report-order-prodcut', roles: ['ADMIN', 'SUPERVISOR', 'MANAGER', 'AUDIT'] },
   { icon: MessageSquare, label: 'ការជជែកផ្ទាល់', route: '/chart' },
-  { icon: DollarSign, label: 'ការទូទាត់ប្រាក់', route: '/pricing' },
-  { icon: TrendingUp, label: 'ការរាយការណ៍', route: '/reports' },
-  { icon: Logs, label: 'រដ្ឋបាលប្រព័ន្ធ', route: '/audit' }
+  { icon: DollarSign, label: 'ការទូទាត់ប្រាក់', route: '/pricing', roles: ['ADMIN', 'SUPERVISOR', 'MANAGER'] },
+  { icon: TrendingUp, label: 'ការរាយការណ៍', route: '/reports', roles: ['ADMIN', 'SUPERVISOR', 'MANAGER', 'AUDIT'] },
+  { icon: Logs, label: 'រដ្ឋបាលប្រព័ន្ធ', route: '/audit', roles: ['ADMIN', 'AUDIT', 'DBA'] }
 
 ]
-const userRole = computed(() => authSession.user?.role ?? 'ROE_USER')
+
 function canView(item: { roles?: string[] }) {
   if (!item.roles?.length) return true
-  const role = String(userRole.value).toUpperCase()
-  return role === 'ROLE_ADMIN' || item.roles.includes(role)
+  return hasAnyRole(authSession.role, item.roles, true)
 }
 
 const filteredNavItems = computed(() => {

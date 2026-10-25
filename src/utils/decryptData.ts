@@ -85,7 +85,17 @@ export async function encryptData(plaintext: string): Promise<EncryptedPayload> 
   }
 }
 
-const AES_SECRET_KEY = "1234567890123456"
+/**
+ * SECURITY WARNING:
+ * Embedding symmetric decryption keys in frontend client bundles exposes the key to any user
+ * with browser developer tools. This implementation is maintained for backward-compatibility
+ * with legacy Spring Boot endpoints that return encrypted payloads.
+ *
+ * Architecture Recommendation:
+ * Migrate legacy endpoints to standard TLS (HTTPS) transport security, or adopt asymmetric
+ * RSA-OAEP / ECIES encryption where only the public key is known to the client.
+ */
+const AES_SECRET_KEY = (import.meta.env.VITE_APP_ENCRYPTION_KEY as string) || "1234567890123456"
 
 /**
  * Decrypts an AES-128-ECB Base64 response matching Spring Boot EncryptionUtil:

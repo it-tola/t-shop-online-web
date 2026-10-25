@@ -184,8 +184,7 @@ async function loadAll() {
     loadError.value = null
     await Promise.all([getCategory(), loadProducts(true)])
 
-    const session = sessionStorage.getItem('auth_session') || localStorage.getItem('auth_session')
-    const resolvedUserId = authStore.user?.id || (session ? JSON.parse(session)?.user?.id : '')
+    const resolvedUserId = authStore.user?.id || ''
     if (resolvedUserId) {
         userId.value = resolvedUserId
         await cartStore.fetchCart(resolvedUserId)
@@ -231,9 +230,7 @@ function clearFilters() {
 }
 
 async function addToCart(id: string) {
-    const currentUserId = userId.value ||
-        authStore.user?.id ||
-        JSON.parse(localStorage.getItem('auth_session') || sessionStorage.getItem('auth_session') || '{}')?.user?.id
+    const currentUserId = userId.value || authStore.user?.id
 
     if (!currentUserId) {
         notify('error', 'Please sign in to add items to your cart.')

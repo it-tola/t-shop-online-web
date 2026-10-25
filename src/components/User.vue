@@ -22,6 +22,7 @@ Copy,
 Check,
 AlertCircle
 } from 'lucide-vue-next'
+import { normalizeRole, VALID_ROLES } from '../utils/security'
 
 const authStore = useAuthStore()
 
@@ -140,7 +141,27 @@ async function fetchUsers(page = currentPage.value - 1, size = pageSize.value) {
 // Stats computed properties
 const totalUsersCount = computed(() => totalElements.value || users.value.length)
 const activeUsersCount = computed(() => users.value.filter(u => u.status === 'ACTIVE').length)
-const adminUsersCount = computed(() => users.value.filter(u => u.role === 'ROLE_ADMIN').length)
+const adminUsersCount = computed(() => users.value.filter(u => normalizeRole(u.role) === 'ADMIN').length)
+
+function getRoleBadgeMeta(roleStr: string) {
+  const norm = normalizeRole(roleStr) || 'USER'
+  switch (norm) {
+    case 'ADMIN':
+      return { label: 'Admin', class: 'bg-purple-50 text-purple-700 border-purple-200' }
+    case 'SUPERVISOR':
+      return { label: 'Supervisor', class: 'bg-indigo-50 text-indigo-700 border-indigo-200' }
+    case 'MANAGER':
+      return { label: 'Manager', class: 'bg-blue-50 text-blue-700 border-blue-200' }
+    case 'AUDIT':
+      return { label: 'Audit', class: 'bg-amber-50 text-amber-700 border-amber-200' }
+    case 'DBA':
+      return { label: 'DBA', class: 'bg-teal-50 text-teal-700 border-teal-200' }
+    case 'SALE':
+      return { label: 'Sales', class: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+    default:
+      return { label: 'User', class: 'bg-slate-100 text-slate-700 border-slate-200' }
+  }
+}
 
 // Filtered users for search & local filters
 const filteredUsers = computed(() => {
@@ -155,7 +176,7 @@ const filteredUsers = computed(() => {
 
     const matchesRole =
       selectedRole.value === 'All' ||
-      u.role === selectedRole.value
+      normalizeRole(u.role) === normalizeRole(selectedRole.value)
 
     const matchesStatus =
       selectedStatus.value === 'All' ||
@@ -402,8 +423,7 @@ onMounted(() => {
           <span class="text-xs font-medium text-slate-500">Role:</span>
           <select v-model="selectedRole" class="select select-bordered select-sm rounded-xl text-xs">
             <option value="All">All Roles</option>
-            <option value="ROLE_ADMIN">Admin (ROLE_ADMIN)</option>
-            <option value="ROLE_USER">User (ROLE_USER)</option>
+            <option v-for="r in VALID_ROLES" :key="r" :value="r">{{ r }}</option>
           </select>
         </div>
 
@@ -504,15 +524,11 @@ onMounted(() => {
 
               <!-- Role -->
               <td class="py-3.5 px-4">
-                <span v-if="user.role === 'ROLE_ADMIN'"
-                  class="badge bg-purple-50 text-purple-700 border-purple-200 gap-1 text-xs font-semibold px-2.5 py-1">
-                  <ShieldCheck class="w-3.5 h-3.5 text-purple-600" />
-                  Admin
-                </span>
-                <span v-else
-                  class="badge bg-slate-100 text-slate-700 border-slate-200 gap-1 text-xs font-medium px-2.5 py-1">
-                  <UserIcon class="w-3.5 h-3.5 text-slate-500" />
-                  User
+                <span class="badge border gap-1 text-xs font-semibold px-2.5 py-1"
+                  :class="getRoleBadgeMeta(user.role).class">
+                  <ShieldCheck v-if="normalizeRole(user.role) === 'ADMIN'" class="w-3.5 h-3.5 text-purple-600" />
+                  <UserIcon v-else class="w-3.5 h-3.5 opacity-70" />
+                  {{ getRoleBadgeMeta(user.role).label }}
                 </span>
               </td>
 
@@ -661,9 +677,9 @@ onMounted(() => {
             <h3 class="font-extrabold text-xl text-slate-800">{{ getFullName(selectedUser) }}</h3>
             <p class="text-xs text-slate-400 mt-0.5">{{ selectedUser.email }}</p>
             <div class="flex items-center gap-2 mt-2">
-              <span class="badge text-xs font-bold px-2 py-0.5"
-                :class="selectedUser.role === 'ROLE_ADMIN' ? 'bg-purple-50 text-purple-700 border-purple-200' : 'bg-slate-100 text-slate-700 border-slate-200'">
-                {{ selectedUser.role === 'ROLE_ADMIN' ? 'Administrator' : 'Standard User' }}
+              <span class="badge text-xs font-bold px-2 py-0.5 border"
+                :class="getRoleBadgeMeta(selectedUser.role).class">
+                {{ getRoleBadgeMeta(selectedUser.role).label }}
               </span>
               <span class="badge text-xs font-bold px-2 py-0.5"
                 :class="selectedUser.status === 'ACTIVE' ? 'badge-success text-white' : 'badge-ghost text-slate-400'">
@@ -706,20 +722,7 @@ onMounted(() => {
             <span class="font-semibold text-slate-800">{{ selectedUser.provider || 'Direct / Password' }}</span>
           </div>
 
-          <!-- Token Preview (if present) -->
-          <div v-if="selectedUser.accessToken" class="pt-2">
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-slate-400 font-medium">Access Token</span>
-              <button @click="copyToClipboard(selectedUser.accessToken!)"
-                class="btn btn-ghost btn-xs text-primary gap-1">
-                <Copy class="w-3 h-3" /> Copy
-              </button>
-            </div>
-            <div
-              class="p-2.5 bg-slate-50 border border-slate-100 rounded-xl font-mono text-[11px] text-slate-500 break-all select-all">
-              {{ selectedUser.accessToken.slice(0, 48) }}...
-            </div>
-          </div>
+
         </div>
 
         <div class="mt-6 pt-4 border-t border-slate-100 flex justify-end">
@@ -782,8 +785,7 @@ onMounted(() => {
           <div class="form-control">
             <label class="label pb-1"><span class="label-text text-xs font-bold text-slate-600">Role</span></label>
             <select v-model="formRole" class="select select-bordered select-sm w-full rounded-xl text-sm">
-              <option value="ROLE_USER">User (ROLE_USER)</option>
-              <option value="ROLE_ADMIN">Admin (ROLE_ADMIN)</option>
+              <option v-for="r in VALID_ROLES" :key="r" :value="r">{{ r }}</option>
             </select>
           </div>
 

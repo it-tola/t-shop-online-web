@@ -1,117 +1,1232 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import type { OrderLine, OrderTotals } from '../types/menu'
-import type { ProductResponse } from '../types/Product'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useProductStore } from '../stores/product.store'
-import MenuGrid from '../composables/MenuGrid.vue'
-import OrderPanel from '../composables/OrderPanel.vue'
+import { useAuthStore } from '../stores/auth.store'
+import { findProductByBarcode } from '../services/barcodeService'
+import type { ProductResponse } from '../types/Product'
+import QRCode from 'qrcode'
+import khqrLogo from '../assets/KHQR_Logo.svg.png'
+import {
+  Camera,
+  CameraOff,
+  Scan,
+  QrCode,
+  Flashlight,
+  FlashlightOff,
+  RefreshCw,
+  Plus,
+  Minus,
+  Trash2,
+  Check,
+  CheckCircle2,
+  DollarSign,
+  CreditCard,
+  Banknote,
+  Printer,
+  X,
+  ShoppingBag,
+  ArrowRight,
+  AlertCircle,
+  ShoppingCart,
+  User,
+  Phone,
+  Receipt
+} from 'lucide-vue-next'
 
 const productStore = useProductStore()
+const authStore = useAuthStore()
 
+// Tax & Discount constants
 const DISCOUNT_RATE = 0.08
-const SERVICE_CHARGE_RATE = 0.08
 const TAX_RATE = 0.15
 
-const products = computed<ProductResponse[]>(() => {
-    return productStore.productResponse
+// Item in the sales report list
+interface ScannedSaleItem {
+  id: string
+  productId: string
+  name: string
+  barcode: string
+  status: string
+  price: number
+  quantity: number
+  thumbnail?: string
+}
+
+const scannedItems = ref<ScannedSaleItem[]>([])
+const lastScannedItem = ref<ScannedSaleItem | null>(null)
+
+// Manual Barcode Input
+const barcodeInput = ref('')
+const isSearching = ref(false)
+
+// Toast feedback
+const toastMessage = ref<string | null>(null)
+function showToast(msg: string) {
+  toastMessage.value = msg
+  setTimeout(() => {
+    if (toastMessage.value === msg) toastMessage.value = null
+  }, 2500)
+}
+
+function playBeep() {
+  try {
+    const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext
+    if (!AudioContextClass) return
+    const ctx = new AudioContextClass()
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = 'sine'
+    osc.frequency.setValueAtTime(880, ctx.currentTime)
+    gain.gain.setValueAtTime(0.15, ctx.currentTime)
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.12)
+    osc.connect(gain)
+    gain.connect(ctx.destination)
+    osc.start()
+    osc.stop(ctx.currentTime + 0.12)
+  } catch {}
+}
+
+function triggerHaptic() {
+  if (navigator.vibrate) {
+    navigator.vibrate([45])
+  }
+}
+
+// Totals Calculation
+const subtotal = computed(() => {
+  return scannedItems.value.reduce((sum, item) => sum + item.price * item.quantity, 0)
 })
 
-const orderLines = ref<OrderLine[]>([])
+const discount = computed(() => {
+  return subtotal.value * DISCOUNT_RATE
+})
+
+const tax = computed(() => {
+  return (subtotal.value - discount.value) * TAX_RATE
+})
+
+const grandTotal = computed(() => {
+  return Math.max(0, subtotal.value - discount.value + tax.value)
+})
+
+const totalUnitsCount = computed(() => {
+  return scannedItems.value.reduce((sum, item) => sum + item.quantity, 0)
+})
+
+// ---------- Scan & Lookup (/barCodeScan/find/{barcode}) ----------
+async function handleScanBarcode(barcode: string) {
+  const clean = barcode.trim()
+  if (!clean) return
+
+  isSearching.value = true
+  try {
+    const res = await findProductByBarcode(clean)
+    if (res && res.data) {
+      const data = res.data
+      const code = (data.barcode && data.barcode[0]) || clean
+
+      // Look up matching product to obtain actual price & image
+      const allProducts = productStore.productResponse
+      const matched = allProducts.find(
+        (p) => p.id === data.productId || p.name.toLowerCase() === data.productName.toLowerCase()
+      )
+
+      const unitPrice = matched?.discountPrice ?? matched?.salePrice ?? 25.0
+      const thumb = matched?.thumbnail || (matched?.productImages && matched?.productImages[0]?.url)
+
+      // Check if already in scanned list
+      const existingIdx = scannedItems.value.findIndex(
+        (it) => it.barcode === code || (data.productId && it.productId === data.productId)
+      )
+
+      if (existingIdx !== -1) {
+        scannedItems.value[existingIdx].quantity += 1
+        lastScannedItem.value = scannedItems.value[existingIdx]
+        showToast(`Increased quantity: ${data.productName} (x${scannedItems.value[existingIdx].quantity})`)
+      } else {
+        const newItem: ScannedSaleItem = {
+          id: data.id || `${data.productId}-${Date.now()}`,
+          productId: data.productId,
+          name: data.productName,
+          barcode: code,
+          status: data.status || 'unsold',
+          price: unitPrice,
+          quantity: 1,
+          thumbnail: thumb
+        }
+        scannedItems.value.push(newItem)
+        lastScannedItem.value = newItem
+        showToast(`Added: ${data.productName}`)
+      }
+
+      playBeep()
+      triggerHaptic()
+      return true
+    } else {
+      showToast(`No product found for barcode: ${clean}`)
+      return false
+    }
+  } catch (err: any) {
+    console.error('Barcode find failed:', err)
+    showToast(`Barcode "${clean}" not found`)
+    return false
+  } finally {
+    isSearching.value = false
+  }
+}
+
+// Manual Barcode Submit (Keyboard or USB scanner gun)
+async function submitManualBarcode() {
+  if (!barcodeInput.value.trim()) return
+  const code = barcodeInput.value.trim()
+  const ok = await handleScanBarcode(code)
+  if (ok) {
+    barcodeInput.value = ''
+  }
+}
+
+// Quantity Stepper
+function updateItemQuantity(index: number, delta: number) {
+  const item = scannedItems.value[index]
+  if (!item) return
+  const next = item.quantity + delta
+  if (next <= 0) {
+    removeItem(index)
+  } else {
+    item.quantity = next
+  }
+}
+
+function removeItem(index: number) {
+  const removed = scannedItems.value[index]
+  scannedItems.value.splice(index, 1)
+  if (lastScannedItem.value?.barcode === removed.barcode) {
+    lastScannedItem.value = scannedItems.value[scannedItems.value.length - 1] || null
+  }
+  showToast(`Removed "${removed.name}"`)
+}
+
+function clearAllScanned() {
+  if (scannedItems.value.length === 0) return
+  scannedItems.value = []
+  lastScannedItem.value = null
+  showToast('Cleared all items')
+}
+
+// ---------- CAMERA SCANNER IMPLEMENTATION ----------
+const videoEl = ref<HTMLVideoElement | null>(null)
+const isCameraRunning = ref(false)
+const cameraError = ref<string | null>(null)
+const hasTorch = ref(false)
+const isTorchOn = ref(false)
+const facingMode = ref<'environment' | 'user'>('environment')
+const scanFlash = ref(false)
+
+let mediaStream: MediaStream | null = null
+let animationFrameId: number | null = null
+let barcodeDetector: any = null
+let zxingReader: any = null
+let zxingControls: any = null
+let lastScannedCode = ''
+let lastScannedTime = 0
+
+async function startCamera() {
+  if (isCameraRunning.value) return
+  cameraError.value = null
+
+  try {
+    mediaStream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: {
+        facingMode: facingMode.value,
+        width: { ideal: 1920 },
+        height: { ideal: 1080 }
+      }
+    })
+
+    if (videoEl.value) {
+      videoEl.value.srcObject = mediaStream
+      await videoEl.value.play()
+    }
+
+    const track = mediaStream.getVideoTracks()[0]
+    if (track) {
+      const caps: any = track.getCapabilities ? track.getCapabilities() : {}
+      hasTorch.value = !!caps.torch
+    }
+
+    isCameraRunning.value = true
+
+    if ('BarcodeDetector' in window) {
+      await startNativeDetector()
+    } else {
+      await startZXingFallback()
+    }
+  } catch (err: any) {
+    console.error('Camera startup error:', err)
+    cameraError.value = err?.message || 'Unable to access camera.'
+    isCameraRunning.value = false
+  }
+}
+
+function stopCamera() {
+  if (animationFrameId !== null) {
+    cancelAnimationFrame(animationFrameId)
+    animationFrameId = null
+  }
+  if (zxingControls) {
+    try {
+      zxingControls.stop()
+    } catch {}
+    zxingControls = null
+    zxingReader = null
+  }
+  if (mediaStream) {
+    mediaStream.getTracks().forEach((t) => t.stop())
+    mediaStream = null
+  }
+  if (videoEl.value) {
+    videoEl.value.srcObject = null
+  }
+  isCameraRunning.value = false
+  isTorchOn.value = false
+}
+
+async function toggleTorch() {
+  const track = mediaStream?.getVideoTracks()[0]
+  if (!track || !hasTorch.value) return
+  try {
+    isTorchOn.value = !isTorchOn.value
+    await (track as any).applyConstraints({
+      advanced: [{ torch: isTorchOn.value }]
+    })
+  } catch (err) {
+    console.warn('Torch failed:', err)
+  }
+}
+
+async function toggleFacingMode() {
+  facingMode.value = facingMode.value === 'environment' ? 'user' : 'environment'
+  if (isCameraRunning.value) {
+    stopCamera()
+    await startCamera()
+  }
+}
+
+async function onCodeDetected(code: string) {
+  if (!code) return
+  const now = Date.now()
+  if (code === lastScannedCode && now - lastScannedTime < 2000) {
+    return // debounce continuous frames
+  }
+  lastScannedCode = code
+  lastScannedTime = now
+
+  scanFlash.value = true
+  setTimeout(() => (scanFlash.value = false), 500)
+
+  await handleScanBarcode(code)
+}
+
+async function startNativeDetector() {
+  try {
+    const formats = [
+      'code_128',
+      'code_39',
+      'ean_13',
+      'ean_8',
+      'upc_a',
+      'upc_e',
+      'qr_code',
+      'data_matrix'
+    ]
+    barcodeDetector = new (window as any).BarcodeDetector({ formats })
+  } catch {
+    barcodeDetector = new (window as any).BarcodeDetector()
+  }
+
+  const loop = async () => {
+    if (!isCameraRunning.value || !videoEl.value) return
+    try {
+      if (videoEl.value.readyState >= 2) {
+        const barcodes = await barcodeDetector.detect(videoEl.value)
+        for (const item of barcodes) {
+          if (item && item.rawValue) {
+            onCodeDetected(item.rawValue)
+          }
+        }
+      }
+    } catch {}
+    if (isCameraRunning.value) {
+      animationFrameId = requestAnimationFrame(loop)
+    }
+  }
+  animationFrameId = requestAnimationFrame(loop)
+}
+
+function loadZXing(): Promise<any> {
+  return new Promise((resolve, reject) => {
+    if ((window as any).ZXingBrowser) {
+      resolve((window as any).ZXingBrowser)
+      return
+    }
+    const script = document.createElement('script')
+    script.src = 'https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js'
+    script.onload = () => resolve((window as any).ZXingBrowser)
+    script.onerror = reject
+    document.head.appendChild(script)
+  })
+}
+
+async function startZXingFallback() {
+  const ZXingBrowser = await loadZXing()
+  zxingReader = new ZXingBrowser.BrowserMultiFormatReader()
+  zxingControls = await zxingReader.decodeFromStream(
+    mediaStream,
+    videoEl.value,
+    (result: any) => {
+      if (result) {
+        const text = result.getText ? result.getText() : result.text
+        if (text) onCodeDetected(text)
+      }
+    }
+  )
+}
+
+// ---------- PAYMENT MODAL STATE ----------
+type PaymentMethod = 'CASH' | 'KHQR' | 'CARD'
+const isPaymentModalOpen = ref(false)
+const selectedPaymentMethod = ref<PaymentMethod>('CASH')
+const customerName = ref('Walk-in Customer')
+const customerPhone = ref('')
+const cashReceived = ref<number>(0)
+const khqrDataUrl = ref<string>('')
+const cardRefNo = ref('')
+
+const quickCashSuggestions = computed(() => {
+  const t = Math.ceil(grandTotal.value)
+  return [t, Math.ceil(t / 10) * 10, Math.ceil(t / 20) * 20, 50, 100].filter(
+    (v, i, a) => v >= t && a.indexOf(v) === i
+  )
+})
+
+const changeDue = computed(() => {
+  if (selectedPaymentMethod.value !== 'CASH') return 0
+  const diff = (cashReceived.value || 0) - grandTotal.value
+  return diff > 0 ? diff : 0
+})
+
+const isPaymentValid = computed(() => {
+  if (selectedPaymentMethod.value === 'CASH') {
+    return (cashReceived.value || 0) >= grandTotal.value
+  }
+  return true
+})
+
+function openPaymentModal() {
+  if (scannedItems.value.length === 0) {
+    showToast('Please scan at least one product before payment')
+    return
+  }
+  cashReceived.value = Math.ceil(grandTotal.value)
+  generateKhqr()
+  isPaymentModalOpen.value = true
+}
+
+async function generateKhqr() {
+  try {
+    const rawQrString = `KHQR:PAY:MERCHANT=LUMIERE:AMOUNT=${grandTotal.value.toFixed(
+      2
+    )}:CURRENCY=USD:TXN=${Date.now()}`
+    khqrDataUrl.value = await QRCode.toDataURL(rawQrString, {
+      width: 260,
+      margin: 1,
+      color: {
+        dark: '#0a1a3a',
+        light: '#ffffff'
+      }
+    })
+  } catch (err) {
+    console.warn('KHQR generate error:', err)
+  }
+}
+
+// ---------- PRINTABLE TRANSCRIPT / RECEIPT STATE ----------
+const isTranscriptModalOpen = ref(false)
+const invoiceNumber = ref('')
+const transactionTime = ref('')
+const recordedPaymentMethod = ref<PaymentMethod>('CASH')
+const recordedAmountPaid = ref(0)
+const recordedChange = ref(0)
+const printableItems = ref<ScannedSaleItem[]>([])
+const printableTotals = ref({
+  subtotal: 0,
+  discount: 0,
+  tax: 0,
+  grandTotal: 0
+})
+
+function confirmPayment() {
+  if (!isPaymentValid.value) {
+    showToast('Please enter sufficient cash received')
+    return
+  }
+
+  // Freeze state for receipt
+  invoiceNumber.value = `INV-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(
+    1000 + Math.random() * 9000
+  )}`
+  transactionTime.value = new Date().toLocaleString()
+  recordedPaymentMethod.value = selectedPaymentMethod.value
+  recordedAmountPaid.value =
+    selectedPaymentMethod.value === 'CASH' ? cashReceived.value : grandTotal.value
+  recordedChange.value = changeDue.value
+  printableItems.value = JSON.parse(JSON.stringify(scannedItems.value))
+  printableTotals.value = {
+    subtotal: subtotal.value,
+    discount: discount.value,
+    tax: tax.value,
+    grandTotal: grandTotal.value
+  }
+
+  isPaymentModalOpen.value = false
+  isTranscriptModalOpen.value = true
+  playBeep()
+  showToast('Payment successful! Receipt generated.')
+}
+
+function printReceipt() {
+  setTimeout(() => {
+    window.print()
+  }, 150)
+}
+
+function startNewSale() {
+  scannedItems.value = []
+  lastScannedItem.value = null
+  isTranscriptModalOpen.value = false
+  customerName.value = 'Walk-in Customer'
+  customerPhone.value = ''
+  cashReceived.value = 0
+  showToast('Ready for new sale')
+}
 
 onMounted(async () => {
-    await productStore.fetchAllProduct()
+  await productStore.fetchAllProduct()
+  // Automatically activate camera for seamless scanning
+  await startCamera()
 })
 
-const totals = computed<OrderTotals>(() => {
-    const subtotal = orderLines.value.reduce(
-        (sum, line) => sum + line.price,
-        0
-    )
-
-    const discount = subtotal * DISCOUNT_RATE
-
-    const serviceCharge = subtotal * SERVICE_CHARGE_RATE
-
-    const taxable = subtotal - discount + serviceCharge
-
-    const tax = taxable * TAX_RATE
-
-    const total =
-        subtotal -
-        discount +
-        serviceCharge +
-        tax
-
-    return {
-        subtotal,
-        discount,
-        serviceCharge,
-        tax,
-        total
-    }
+onUnmounted(() => {
+  stopCamera()
 })
-
-function addToOrder(product: ProductResponse) {
-    const price =
-        product.discountPrice ??
-        product.salePrice ??
-        0
-
-    const orderLine: OrderLine = {
-        id: `${product.id}-${Date.now()}`,
-        name: product.name,
-        price
-    }
-
-    orderLines.value = [
-        ...orderLines.value,
-        orderLine
-    ]
-
-}
-
-function handlePrint() {
-    window.print()
-}
-
-function handleCharge() {
-    console.info(
-        'Charging total:',
-        totals.value.total
-    )
-}
-
-const handleRemove = (id: string | number) => {
-    orderLines.value = orderLines.value.filter(
-        (line) => String(line.id) !== String(id)
-    )
-}
-
-function getCartQuantity(productId: string | number) {
-    const line = orderLines.value.find((l) => String(l.id) === String(productId))
-    return line ? 1 : 0
-}
 </script>
 
 <template>
-    <div class="h-screen overflow-hidden bg-cream-100 p-4 sm:p-6">
-        <div class="mx-auto flex h-full max-w-7xl gap-6">
-            <main class="min-w-0 flex-1 overflow-y-auto space-y-6 pr-2 no-scrollbar">
-                <!-- Loading -->
-                <div v-if="productStore.loading" class="flex min-h-[300px] items-center justify-center">
-                    <span class="loading loading-spinner loading-lg"></span>
-                </div>
-                <!-- Products -->
-                <MenuGrid v-else title="Special Menu for you" :items="products" @add="addToOrder" :cart-quantity="getCartQuantity(productStore.$id)" />
+  <div class="h-screen overflow-hidden bg-slate-50 flex flex-col">
 
-            </main>
-            <div class="hidden w-[320px] flex-shrink-0 lg:block">
-                <div class="sticky top-0">
-
-                    <OrderPanel table-name="Austin King" :lines="orderLines" :totals="totals" @print="handlePrint"
-                        @charge="handleCharge" @remove="handleRemove" />
-                </div>
-            </div>
-        </div>
+    <!-- Toast Notification -->
+    <div v-if="toastMessage" class="toast toast-top toast-end z-50">
+      <div class="alert alert-info bg-slate-900 text-white shadow-xl text-sm py-2 px-4 rounded-xl flex items-center gap-2">
+        <Check class="w-4 h-4 text-emerald-400" />
+        <span>{{ toastMessage }}</span>
+      </div>
     </div>
+
+    <!-- TOP HEADER -->
+    <header class="no-print bg-white border-b border-slate-200 px-4 py-3 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 flex-shrink-0 shadow-xs">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-[#14A44D]/10 text-[#14A44D] flex items-center justify-center font-bold shadow-xs">
+          <Scan class="w-5 h-5" />
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-800 tracking-tight">
+              Barcode POS & Sales Checkout
+            </h1>
+            <span class="badge badge-sm bg-emerald-50 text-emerald-700 border-emerald-200 font-mono text-[11px] font-semibold">
+              /barCodeScan/find
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Scan barcodes to create itemized sale report, charge payment, and print customer receipt.</p>
+        </div>
+      </div>
+
+      <!-- Quick Action Controls -->
+      <div class="flex items-center gap-2.5">
+        <button
+          v-if="!isCameraRunning"
+          @click="startCamera"
+          class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white btn-sm gap-2 rounded-xl shadow-xs"
+        >
+          <Camera class="w-4 h-4" />
+          <span>Start Camera</span>
+        </button>
+        <button
+          v-else
+          @click="stopCamera"
+          class="btn btn-error btn-outline btn-sm gap-2 rounded-xl"
+        >
+          <CameraOff class="w-4 h-4" />
+          <span>Pause Camera</span>
+        </button>
+
+        <button
+          @click="openPaymentModal"
+          :disabled="scannedItems.length === 0"
+          class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white btn-sm gap-2 rounded-xl shadow-sm disabled:opacity-40"
+        >
+          <CreditCard class="w-4 h-4" />
+          <span>Payment (${{ grandTotal.toFixed(2) }})</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN BODY: Two-Column Scanning & Scanned Report Workstation -->
+    <div class="no-print flex-1 overflow-hidden p-4 sm:p-6">
+      <div class="mx-auto flex flex-col lg:flex-row h-full max-w-7xl gap-6">
+
+        <!-- LEFT COLUMN: Clean Camera Scanner & Barcode Input (5 cols) -->
+        <div class="lg:w-5/12 flex flex-col gap-4 overflow-y-auto no-scrollbar">
+
+          <!-- 1. HIGH-TECH CAMERA VIEWPORT -->
+          <div class="card bg-slate-950 border border-slate-800 shadow-xl rounded-3xl overflow-hidden relative flex-shrink-0">
+            <div class="relative w-full h-[280px] sm:h-[320px] bg-black flex items-center justify-center overflow-hidden">
+              <video
+                ref="videoEl"
+                v-show="isCameraRunning"
+                class="absolute inset-0 w-full h-full object-cover"
+                autoplay
+                muted
+                playsinline
+              />
+
+              <!-- Overlay Vignette -->
+              <div class="absolute inset-0 pointer-events-none bg-radial-gradient"></div>
+
+              <!-- Reticle Scanner Box -->
+              <div
+                v-if="isCameraRunning"
+                class="relative w-60 sm:w-72 h-40 sm:h-48 rounded-2xl border transition-all duration-200 z-10 pointer-events-none flex items-center justify-center"
+                :class="scanFlash ? 'border-emerald-400 shadow-[0_0_35px_rgba(52,211,153,0.7)] bg-emerald-500/15' : 'border-white/35'"
+              >
+                <!-- Reticle Corners -->
+                <span class="absolute -top-1 -left-1 w-6 h-6 border-t-4 border-l-4 rounded-tl-xl border-emerald-400"></span>
+                <span class="absolute -top-1 -right-1 w-6 h-6 border-t-4 border-r-4 rounded-tr-xl border-emerald-400"></span>
+                <span class="absolute -bottom-1 -left-1 w-6 h-6 border-b-4 border-l-4 rounded-bl-xl border-emerald-400"></span>
+                <span class="absolute -bottom-1 -right-1 w-6 h-6 border-b-4 border-r-4 rounded-br-xl border-emerald-400"></span>
+
+                <!-- Animated Laser Scan Line -->
+                <div class="absolute left-2 right-2 h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent laser-line shadow-[0_0_8px_#34d399]"></div>
+              </div>
+
+              <!-- Inactive or Error State -->
+              <div v-if="!isCameraRunning" class="text-center p-6 space-y-2 z-10 text-slate-400">
+                <Camera class="w-10 h-10 mx-auto text-slate-500" />
+                <p class="text-xs text-white font-bold">Camera is paused</p>
+                <p class="text-[11px] text-slate-400">{{ cameraError || 'Tap "Start Camera" above to resume real-time scanning' }}</p>
+                <button @click="startCamera" class="btn btn-xs bg-[#14A44D] text-white rounded-lg mt-2 px-4">
+                  Activate
+                </button>
+              </div>
+
+              <!-- Top Bar Overlay inside Camera -->
+              <div class="absolute top-3 inset-x-3 flex items-center justify-between z-20 pointer-events-auto">
+                <div class="flex items-center gap-2 bg-slate-900/80 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10 text-[11px] text-white">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span>Scanning Live</span>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  <button
+                    v-if="hasTorch"
+                    @click="toggleTorch"
+                    class="btn btn-circle btn-xs bg-slate-900/80 backdrop-blur-md border border-white/10 text-white hover:bg-slate-800"
+                    :class="{ 'text-yellow-400': isTorchOn }"
+                    title="Torch"
+                  >
+                    <Flashlight v-if="!isTorchOn" class="w-3.5 h-3.5" />
+                    <FlashlightOff v-else class="w-3.5 h-3.5" />
+                  </button>
+
+                  <button
+                    @click="toggleFacingMode"
+                    class="btn btn-circle btn-xs bg-slate-900/80 backdrop-blur-md border border-white/10 text-white hover:bg-slate-800"
+                    title="Switch Camera"
+                  >
+                    <RefreshCw class="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. MANUAL BARCODE SEARCH (GUN OR KEYBOARD) -->
+          <div class="card bg-white border border-slate-200/80 shadow-sm p-4 rounded-3xl space-y-3 flex-shrink-0">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2 text-xs font-bold text-slate-700 uppercase tracking-wider">
+                <QrCode class="w-4 h-4 text-[#14A44D]" />
+                <span>Barcode Gun / Manual Search</span>
+              </div>
+              <span class="text-[11px] text-slate-400">Press Enter</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <div class="relative flex-1">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
+                  <Scan class="w-4 h-4" />
+                </span>
+                <input
+                  v-model="barcodeInput"
+                  @keyup.enter="submitManualBarcode"
+                  type="text"
+                  placeholder="e.g. 8935430162627"
+                  class="input input-sm input-bordered w-full pl-9 rounded-xl font-mono text-xs focus:border-success focus:ring-1 focus:ring-success"
+                  :disabled="isSearching"
+                />
+              </div>
+
+              <button
+                @click="submitManualBarcode"
+                :disabled="isSearching || !barcodeInput.trim()"
+                class="btn btn-sm bg-[#14A44D] hover:bg-[#14A44D]/90 text-white rounded-xl px-4 gap-1 disabled:opacity-40"
+              >
+                <RefreshCw v-if="isSearching" class="w-3.5 h-3.5 animate-spin" />
+                <Plus v-else class="w-3.5 h-3.5" />
+                <span>Find</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. LAST SCANNED PREVIEW CARD -->
+          <div v-if="lastScannedItem" class="card bg-emerald-50/70 border border-emerald-200 p-3.5 rounded-2xl flex items-center justify-between gap-3 flex-shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-white border border-emerald-200 flex items-center justify-center font-bold text-emerald-700 flex-shrink-0">
+                <Check class="w-5 h-5" />
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-800 truncate">{{ lastScannedItem.name }}</p>
+                <p class="text-[11px] font-mono text-slate-500">Barcode: {{ lastScannedItem.barcode }} · ${{ lastScannedItem.price.toFixed(2) }}</p>
+              </div>
+            </div>
+            <span class="badge badge-sm bg-emerald-600 text-white font-mono font-bold">x{{ lastScannedItem.quantity }}</span>
+          </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN: Clean Scanned Report List & Checkout Summary (7 cols) -->
+        <div class="lg:w-7/12 flex flex-col h-full bg-white border border-slate-200/80 rounded-3xl shadow-sm overflow-hidden">
+
+          <!-- List Header -->
+          <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between flex-shrink-0">
+            <div class="flex items-center gap-2">
+              <ShoppingCart class="w-4 h-4 text-[#14A44D]" />
+              <h2 class="text-sm font-bold text-slate-800">Scanned Sales List</h2>
+              <span class="badge badge-sm font-bold" :class="scannedItems.length > 0 ? 'bg-[#14A44D] text-white' : 'badge-ghost text-slate-400'">
+                {{ totalUnitsCount }} item(s)
+              </span>
+            </div>
+
+            <button
+              v-if="scannedItems.length > 0"
+              @click="clearAllScanned"
+              class="btn btn-ghost btn-xs text-slate-400 hover:text-error gap-1"
+            >
+              <Trash2 class="w-3.5 h-3.5" />
+              <span>Clear List</span>
+            </button>
+          </div>
+
+          <!-- Scanned Items Table / Scrollable Area -->
+          <div class="flex-1 overflow-y-auto p-4 space-y-2.5">
+
+            <!-- Empty State -->
+            <div
+              v-if="scannedItems.length === 0"
+              class="h-full min-h-[260px] flex flex-col items-center justify-center text-center p-6 border-2 border-dashed border-slate-100 rounded-2xl text-slate-400 space-y-2"
+            >
+              <div class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400">
+                <Scan class="w-6 h-6" />
+              </div>
+              <p class="text-sm font-bold text-slate-700">No products scanned yet</p>
+              <p class="text-xs text-slate-400 max-w-xs">
+                Hold product barcode in front of the camera or enter barcode number to look up and add items.
+              </p>
+            </div>
+
+            <!-- Scanned Item Rows -->
+            <div
+              v-else
+              v-for="(item, idx) in scannedItems"
+              :key="item.id + idx"
+              class="p-3 bg-slate-50/70 border border-slate-200/60 rounded-2xl hover:border-slate-300 transition-colors flex items-center justify-between gap-3"
+            >
+              <div class="flex items-center gap-3 min-w-0 flex-1">
+                <span class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-slate-600 font-mono text-xs flex items-center justify-center font-bold flex-shrink-0">
+                  {{ idx + 1 }}
+                </span>
+
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-bold text-slate-800 truncate">{{ item.name }}</p>
+                  <div class="flex items-center gap-2 mt-0.5">
+                    <span class="badge badge-xs font-mono bg-white border border-slate-200 text-slate-500">
+                      #{{ item.barcode }}
+                    </span>
+                    <span class="text-[11px] text-slate-400 font-mono">
+                      @ ${{ item.price.toFixed(2) }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quantity Controls & Line Total -->
+              <div class="flex items-center gap-3 flex-shrink-0">
+                <!-- Stepper -->
+                <div class="flex items-center bg-white border border-slate-200 rounded-xl px-1 py-0.5 shadow-2xs">
+                  <button
+                    type="button"
+                    @click="updateItemQuantity(idx, -1)"
+                    class="w-6 h-6 flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 transition-colors"
+                  >
+                    <Minus class="w-3 h-3" />
+                  </button>
+                  <span class="w-7 text-center font-mono font-bold text-xs text-slate-800">{{ item.quantity }}</span>
+                  <button
+                    type="button"
+                    @click="updateItemQuantity(idx, 1)"
+                    class="w-6 h-6 flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 transition-colors"
+                  >
+                    <Plus class="w-3 h-3" />
+                  </button>
+                </div>
+
+                <!-- Total -->
+                <span class="w-16 text-right font-mono text-xs font-bold text-slate-900">
+                  ${{ (item.price * item.quantity).toFixed(2) }}
+                </span>
+
+                <!-- Remove -->
+                <button
+                  type="button"
+                  @click="removeItem(idx)"
+                  class="btn btn-ghost btn-circle btn-xs text-slate-400 hover:text-error hover:bg-error/10"
+                >
+                  <Trash2 class="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- SUMMARY & CHECKOUT FOOTER -->
+          <div class="p-5 border-t border-slate-100 bg-slate-50/50 flex-shrink-0 space-y-3">
+            <!-- Calculation Breakdown -->
+            <div class="space-y-1.5 text-xs text-slate-600 font-mono">
+              <div class="flex justify-between">
+                <span>Subtotal ({{ totalUnitsCount }} units):</span>
+                <span class="font-bold text-slate-800">${{ subtotal.toFixed(2) }}</span>
+              </div>
+              <div class="flex justify-between text-amber-700">
+                <span>Store Discount (8%):</span>
+                <span>-${{ discount.toFixed(2) }}</span>
+              </div>
+              <div class="flex justify-between text-slate-500">
+                <span>Tax (15%):</span>
+                <span>+${{ tax.toFixed(2) }}</span>
+              </div>
+              <div class="flex justify-between text-base font-extrabold text-slate-900 pt-2 border-t border-slate-200">
+                <span class="font-sans">Grand Total:</span>
+                <span>${{ grandTotal.toFixed(2) }}</span>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-3 pt-1">
+              <button
+                @click="openPaymentModal"
+                :disabled="scannedItems.length === 0"
+                class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white w-full rounded-2xl shadow-lg hover:shadow-[#14A44D]/25 transition-all text-sm gap-2"
+              >
+                <CreditCard class="w-4 h-4" />
+                <span>Continue for Payment (${{ grandTotal.toFixed(2) }})</span>
+                <ArrowRight class="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- PAYMENT MODAL (Cash, KHQR, Card)                               -->
+    <!-- ============================================================== -->
+    <div v-if="isPaymentModalOpen" class="modal modal-open no-print">
+      <div class="modal-box max-w-md bg-white p-6 rounded-3xl relative shadow-2xl space-y-4">
+        <button
+          @click="isPaymentModalOpen = false"
+          class="btn btn-sm btn-circle btn-ghost absolute right-4 top-4 text-slate-400 hover:text-slate-600"
+        >
+          <X class="w-5 h-5" />
+        </button>
+
+        <!-- Header -->
+        <div class="text-center space-y-1">
+          <p class="text-xs uppercase font-bold text-slate-400 tracking-wider">Checkout Payment</p>
+          <h3 class="text-3xl font-extrabold text-slate-900 font-mono">
+            ${{ grandTotal.toFixed(2) }}
+          </h3>
+          <p class="text-xs text-slate-500">
+            {{ totalUnitsCount }} item(s) scanned
+          </p>
+        </div>
+
+        <!-- Payment Method Tabs -->
+        <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1 rounded-2xl">
+          <button
+            type="button"
+            @click="selectedPaymentMethod = 'CASH'"
+            class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
+            :class="selectedPaymentMethod === 'CASH' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'"
+          >
+            <Banknote class="w-4 h-4 text-emerald-600" />
+            <span>Cash</span>
+          </button>
+
+          <button
+            type="button"
+            @click="selectedPaymentMethod = 'KHQR'"
+            class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
+            :class="selectedPaymentMethod === 'KHQR' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'"
+          >
+            <QrCode class="w-4 h-4 text-red-600" />
+            <span>KHQR</span>
+          </button>
+
+          <button
+            type="button"
+            @click="selectedPaymentMethod = 'CARD'"
+            class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
+            :class="selectedPaymentMethod === 'CARD' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'"
+          >
+            <CreditCard class="w-4 h-4 text-blue-600" />
+            <span>Card</span>
+          </button>
+        </div>
+
+        <!-- CASH METHOD -->
+        <div v-if="selectedPaymentMethod === 'CASH'" class="space-y-3.5">
+          <div class="form-control">
+            <label class="label pb-1"><span class="label-text text-xs font-bold text-slate-600">Cash Received ($)</span></label>
+            <input
+              v-model.number="cashReceived"
+              type="number"
+              step="0.01"
+              class="input input-bordered w-full rounded-xl font-mono text-lg font-bold text-slate-800"
+            />
+          </div>
+
+          <!-- Quick Cash Chips -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button
+              v-for="amt in quickCashSuggestions"
+              :key="amt"
+              type="button"
+              @click="cashReceived = amt"
+              class="btn btn-xs rounded-lg font-mono"
+              :class="cashReceived === amt ? 'bg-[#14A44D] text-white' : 'btn-outline border-slate-200 text-slate-600'"
+            >
+              ${{ amt }}
+            </button>
+          </div>
+
+          <!-- Change Due -->
+          <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-800">Change Due:</span>
+            <span class="font-mono text-xl font-extrabold text-emerald-700">
+              ${{ changeDue.toFixed(2) }}
+            </span>
+          </div>
+        </div>
+
+        <!-- KHQR METHOD -->
+        <div v-else-if="selectedPaymentMethod === 'KHQR'" class="text-center space-y-3">
+          <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100 flex flex-col items-center justify-center">
+            <div class="flex items-center gap-2 mb-2">
+              <img :src="khqrLogo" alt="KHQR Logo" class="h-5 object-contain" />
+              <span class="font-bold text-xs text-slate-800">Scan to Pay</span>
+            </div>
+            <img v-if="khqrDataUrl" :src="khqrDataUrl" alt="KHQR Code" class="w-48 h-48 rounded-xl shadow-md border border-white" />
+            <p class="text-xs font-mono font-bold text-slate-700 mt-2">${{ grandTotal.toFixed(2) }}</p>
+          </div>
+        </div>
+
+        <!-- CARD METHOD -->
+        <div v-else class="space-y-3">
+          <div class="form-control">
+            <label class="label pb-1"><span class="label-text text-xs font-bold text-slate-600">Card Reference No</span></label>
+            <input
+              v-model="cardRefNo"
+              type="text"
+              placeholder="e.g. TXN-893412"
+              class="input input-bordered input-sm w-full rounded-xl font-mono text-xs"
+            />
+          </div>
+          <div class="p-3 bg-blue-50 border border-blue-100 rounded-2xl text-xs text-blue-700">
+            Swipe or insert card on POS terminal, then click Confirm.
+          </div>
+        </div>
+
+        <!-- Customer info -->
+        <div class="form-control">
+          <label class="label pb-1"><span class="label-text text-xs font-bold text-slate-600">Customer Name</span></label>
+          <input
+            v-model="customerName"
+            type="text"
+            placeholder="Walk-in Customer"
+            class="input input-sm input-bordered w-full rounded-xl text-xs"
+          />
+        </div>
+
+        <!-- Confirm Button -->
+        <button
+          type="button"
+          @click="confirmPayment"
+          :disabled="!isPaymentValid"
+          class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white w-full rounded-2xl shadow-lg text-sm gap-2 disabled:opacity-50"
+        >
+          <CheckCircle2 class="w-4 h-4" />
+          <span>Confirm Payment & Print Transcript</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- SALES TRANSCRIPT / RECEIPT MODAL (PRINTABLE)                    -->
+    <!-- ============================================================== -->
+    <div v-if="isTranscriptModalOpen" class="modal modal-open">
+      <div class="modal-box max-w-md bg-white p-6 rounded-3xl relative shadow-2xl space-y-4">
+
+        <!-- Top Actions Bar (Hidden when printing) -->
+        <div class="no-print flex items-center justify-between border-b border-slate-100 pb-3">
+          <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+            <Receipt class="w-4 h-4 text-[#14A44D]" />
+            <span>Sales Receipt / Transcript</span>
+          </h3>
+
+          <div class="flex items-center gap-2">
+            <button
+              @click="printReceipt"
+              class="btn btn-sm bg-[#14A44D] hover:bg-[#14A44D]/90 text-white rounded-xl gap-1.5"
+            >
+              <Printer class="w-3.5 h-3.5" />
+              <span>Print</span>
+            </button>
+            <button
+              @click="isTranscriptModalOpen = false"
+              class="btn btn-sm btn-circle btn-ghost text-slate-400"
+            >
+              <X class="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- CLEAN PRINTABLE RECEIPT (#printable-receipt)                   -->
+        <!-- ============================================================== -->
+        <div id="printable-receipt" class="receipt-paper font-mono text-xs text-slate-800 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
+
+          <!-- Store Header -->
+          <div class="text-center space-y-0.5 border-b border-dashed border-slate-300 pb-3">
+            <h2 class="text-base font-extrabold uppercase tracking-wider text-slate-900">
+              LUMIÈRE SKIN CARE
+            </h2>
+            <p class="text-[11px] text-slate-500">Retail & Admin POS Terminal</p>
+            <p class="text-[10px] text-slate-400">Tel: +855 12 345 678 · Phnom Penh</p>
+          </div>
+
+          <!-- Invoice Metadata -->
+          <div class="space-y-1 text-[11px] border-b border-dashed border-slate-300 pb-2.5">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Transcript No:</span>
+              <span class="font-bold">{{ invoiceNumber }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Date:</span>
+              <span>{{ transactionTime }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Cashier:</span>
+              <span>{{ authStore.user?.firstName || 'Admin POS' }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Customer:</span>
+              <span>{{ customerName || 'Walk-in Customer' }}</span>
+            </div>
+          </div>
+
+          <!-- Scanned Products Table -->
+          <div class="border-b border-dashed border-slate-300 pb-2.5">
+            <table class="w-full text-[11px]">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="text-left py-1">Item / Barcode</th>
+                  <th class="text-center py-1">Qty</th>
+                  <th class="text-right py-1">Price</th>
+                  <th class="text-right py-1">Total</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr v-for="item in printableItems" :key="item.id" class="py-1">
+                  <td class="py-1 pr-1">
+                    <div class="font-bold text-slate-900">{{ item.name }}</div>
+                    <div class="text-[9px] text-slate-400">#{{ item.barcode }}</div>
+                  </td>
+                  <td class="text-center py-1">{{ item.quantity }}</td>
+                  <td class="text-right py-1">${{ item.price.toFixed(2) }}</td>
+                  <td class="text-right py-1 font-bold">
+                    ${{ (item.price * item.quantity).toFixed(2) }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Financial Breakdown -->
+          <div class="space-y-1 text-[11px] border-b border-dashed border-slate-300 pb-2.5">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Subtotal:</span>
+              <span>${{ printableTotals.subtotal.toFixed(2) }}</span>
+            </div>
+            <div class="flex justify-between text-amber-700">
+              <span>Discount (8%):</span>
+              <span>-${{ printableTotals.discount.toFixed(2) }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Tax (15%):</span>
+              <span>+${{ printableTotals.tax.toFixed(2) }}</span>
+            </div>
+            <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-1 border-t border-slate-200">
+              <span>TOTAL PAID:</span>
+              <span>${{ printableTotals.grandTotal.toFixed(2) }}</span>
+            </div>
+          </div>
+
+          <!-- Payment Details -->
+          <div class="space-y-1 text-[11px] border-b border-dashed border-slate-300 pb-2.5">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Payment Method:</span>
+              <span class="font-bold">{{ recordedPaymentMethod }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Amount Received:</span>
+              <span>${{ recordedAmountPaid.toFixed(2) }}</span>
+            </div>
+            <div v-if="recordedPaymentMethod === 'CASH'" class="flex justify-between font-bold text-emerald-700">
+              <span>Change Returned:</span>
+              <span>${{ recordedChange.toFixed(2) }}</span>
+            </div>
+          </div>
+
+          <!-- Footer Message -->
+          <div class="text-center space-y-1.5 pt-1">
+            <p class="text-[10px] text-slate-600 font-bold">THANK YOU FOR YOUR PURCHASE!</p>
+            <p class="text-[9px] text-slate-400">Please keep receipt for warranty & returns within 7 days.</p>
+            <div class="font-mono text-[9px] text-slate-400 tracking-widest pt-1">
+              *{{ invoiceNumber }}*
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Bottom Actions (Hidden when printing) -->
+        <div class="no-print flex items-center justify-between pt-2">
+          <button
+            type="button"
+            @click="startNewSale"
+            class="btn btn-outline btn-sm rounded-xl text-xs gap-1.5"
+          >
+            <Plus class="w-3.5 h-3.5" />
+            <span>New Sale</span>
+          </button>
+
+          <button
+            type="button"
+            @click="printReceipt"
+            class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white btn-sm rounded-xl px-5 text-xs gap-1.5 shadow-md"
+          >
+            <Printer class="w-3.5 h-3.5" />
+            <span>Print Receipt</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
 </template>
+
+<style scoped>
+/* Laser sweep animation for camera */
+.laser-line {
+  animation: laserSweep 2s ease-in-out infinite alternate;
+}
+
+@keyframes laserSweep {
+  0% {
+    top: 10%;
+  }
+  100% {
+    top: 90%;
+  }
+}
+
+/* Hide scrollbars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Radial darkened vignette around camera */
+.bg-radial-gradient {
+  background: radial-gradient(circle at center, transparent 35%, rgba(0, 0, 0, 0.7) 90%);
+}
+
+/* ============================================================== */
+/* PRINT MEDIA RULES (Print Only The Clean Thermal Receipt)       */
+/* ============================================================== */
+@media print {
+  /* Hide all app UI */
+  body * {
+    visibility: hidden;
+  }
+  .no-print {
+    display: none !important;
+  }
+
+  /* Only receipt is visible */
+  #printable-receipt,
+  #printable-receipt * {
+    visibility: visible;
+  }
+
+  #printable-receipt {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 80mm !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    padding: 6mm 4mm !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: none !important;
+    box-shadow: none !important;
+    font-size: 11px !important;
+  }
+}
+</style>

@@ -24,6 +24,9 @@ export interface OrderLine {
   id: string
   name: string
   price: number
+  quantity?: number
+  barcode?: string
+  productId?: string
   badge?: OrderLineBadge
 }
 

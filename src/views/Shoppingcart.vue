@@ -23,25 +23,14 @@ import { useAuthStore } from '../stores/auth.store.ts'
 const router = useRouter()
 const authStore = useAuthStore()
 
-const getUserId = () => {
-	return authStore.user?.id ||
-		JSON.parse(localStorage.getItem("auth_session") || sessionStorage.getItem("auth_session") || "{}")?.user?.id ||
-		""
-}
-
-const getStoredUser = () => {
-	return authStore.user ||
-		JSON.parse(localStorage.getItem("auth_session") || sessionStorage.getItem("auth_session") || "{}")?.user ||
-		{}
-}
-
+const getUserId = () => authStore.user?.id || ""
 const orderIteamStore = useOrderIteamStore()
 const deliverySetting = useDeliverySettingStore()
 const deliverySettingResponse = ref<DeliverySettingResponse[]>([])
-const email = computed(() => authStore.user?.email || getStoredUser()?.email || '');
 const id = computed(() => getUserId());
-const firstName = computed(() => authStore.user?.firstName || getStoredUser()?.firstName || '');
-const lastName = computed(() => authStore.user?.lastName || getStoredUser()?.lastName || '');
+const email = computed(() => authStore.user?.email || '');
+const firstName = computed(() => authStore.user?.firstName || '');
+const lastName = computed(() => authStore.user?.lastName || '');
 const userName = computed(() => `${firstName.value} ${lastName.value}`.trim() || 'Valued Customer');
 const qrPaymentStore = useQrPaymentStore()
 const cartStore = useCartStore()

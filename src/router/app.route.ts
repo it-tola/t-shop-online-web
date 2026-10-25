@@ -1,6 +1,7 @@
-
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '../stores/auth.store'
+import { hasAnyRole, isTokenExpired } from '../utils/security'
+import type { AppRole } from '../types/user'
 
 const router = createRouter({
 	history: createWebHistory(),
@@ -58,7 +59,6 @@ const router = createRouter({
 					name: 'TopUpWallet',
 					component: () => import('../views/TopUpWallet.vue'),
 					meta: { requiresAuth: true },
-
 				},
 				{
 					path: 'favourite',
@@ -75,13 +75,13 @@ const router = createRouter({
 					path: 'chart',
 					name: 'chart',
 					component: () => import('../utils/MainChart.vue'),
-					meta: { lockViewport: true } // 👈 Locks the view only for the Chat Component
+					meta: { lockViewport: true }
 				},
 				{
 					path: 'product-detail/:id',
 					name: 'product-detail',
 					component: () => import('../views/Productdetail.vue'),
-					meta: { isProductDetail: true } // 👈 Signals natural overflow logic
+					meta: { isProductDetail: true }
 				},
 				{
 					path: 'add-to-cart',
@@ -114,107 +114,108 @@ const router = createRouter({
 			component: () => import('../composables/Otp.vue'),
 			meta: { hideLayout: true, requiresGuest: true },
 		},
+		// ─── Staff / Administration Protected Routes ─────────────────────────────
 		{
 			path: '/dashboard',
 			name: 'dashboard',
 			component: () => import('../components/DashboardAdminPage.vue'),
-			meta: { requiresAuth: true, role: 'ROLE_ADMIN' },
+			meta: { requiresAuth: true, roles: ['ADMIN', 'SUPERVISOR', 'MANAGER', 'DBA'] as AppRole[] },
 		},
 		{
 			path: '/scan-barcode',
 			name: 'scan-barcode',
 			component: () => import('../components/BarCodeScanner.vue'),
-			meta: { requiresAuth: true },
+			meta: { requiresAuth: true, roles: ['ADMIN', 'SALE', 'MANAGER'] as AppRole[] },
 		},
 		{
 			path: '/product-images',
 			name: 'product-images',
 			component: () => import('../components/ProductImageDetail.vue'),
-			meta: { requiresAuth: true },
+			meta: { requiresAuth: true, roles: ['ADMIN', 'MANAGER'] as AppRole[] },
 		},
 		{
 			path: '/colours',
 			name: 'colours',
 			component: () => import('../components/ColourAdminPage.vue'),
-			meta: { requiresAuth: true },
+			meta: { requiresAuth: true, roles: ['ADMIN', 'MANAGER'] as AppRole[] },
 		},
 		{
 			path: '/products/import',
 			name: 'products-import',
 			component: () => import('../components/ImportProduct.vue'),
-			meta: { requiresAuth: true },
+			meta: { requiresAuth: true, roles: ['ADMIN', 'MANAGER'] as AppRole[] },
 		},
 		{
 			path: '/chart',
 			name: '/chart',
 			component: () => import('../utils/MainChart.vue'),
-			meta: { lockViewport: true } // 👈 Locks the view only for the Chat Component
+			meta: { lockViewport: true }
 		},
 		{
 			path: '/suppliers',
 			name: 'suppliers',
 			component: () => import('../components/SupplierControlPage.vue'),
-			meta: { requiresAuth: true },
+			meta: { requiresAuth: true, roles: ['ADMIN', 'MANAGER'] as AppRole[] },
 		},
 		{
 			path: '/categories',
 			name: 'categories',
 			component: () => import('../components/CategoryAdminPage.vue'),
-			meta: { requiresAuth: true },
+			meta: { requiresAuth: true, roles: ['ADMIN', 'MANAGER'] as AppRole[] },
 		},
 		{
 			path: '/brands',
 			name: 'brands',
 			component: () => import('../components/Brand.vue'),
-			meta: { requiresAuth: true },
+			meta: { requiresAuth: true, roles: ['ADMIN', 'MANAGER'] as AppRole[] },
 		},
 		{
 			path: '/pricing',
 			name: 'pricing',
 			component: () => import('../components/DashboardAdminPage.vue'),
-			meta: { requiresAuth: true },
+			meta: { requiresAuth: true, roles: ['ADMIN', 'SUPERVISOR', 'MANAGER'] as AppRole[] },
 		},
 		{
 			path: '/sales',
 			name: 'sales',
 			component: () => import('../components/SaleProductAdmin.vue'),
-			meta: { requiresAuth: true },
+			meta: { requiresAuth: true, roles: ['ADMIN', 'SALE', 'SUPERVISOR', 'MANAGER'] as AppRole[] },
 		},
 		{
 			path: '/products/create',
 			name: 'product-create',
 			component: () => import('../components/ProductAdminPage.vue'),
-			meta: { requiresAuth: true },
+			meta: { requiresAuth: true, roles: ['ADMIN', 'MANAGER'] as AppRole[] },
 		},
 		{
 			path: '/reports',
 			name: 'reports',
 			component: () => import('../components/ReportPage.vue'),
-			meta: { requiresAuth: true },
+			meta: { requiresAuth: true, roles: ['ADMIN', 'SUPERVISOR', 'MANAGER', 'AUDIT'] as AppRole[] },
 		},
 		{
 			path: '/order-history',
 			name: 'order-history',
 			component: () => import('../components/OrderHistoryPanel.vue'),
-			meta: { requiresAuth: true },
+			meta: { requiresAuth: true, roles: ['ADMIN', 'SUPERVISOR', 'MANAGER', 'AUDIT', 'SALE'] as AppRole[] },
 		},
 		{
 			path: '/audit',
 			name: 'audit',
 			component: () => import('../composables/AuditPage.vue'),
-			meta: { requiresAuth: true, role: 'ROLE_ADMIN' },
+			meta: { requiresAuth: true, roles: ['ADMIN', 'AUDIT', 'DBA'] as AppRole[] },
 		},
 		{
 			path: '/delivery-setting',
 			name: 'delivery-setting',
 			component: () => import('../components/SettingDelivery.vue'),
-			meta: { requiresAuth: true, role: 'ROLE_ADMIN' },
+			meta: { requiresAuth: true, roles: ['ADMIN', 'MANAGER'] as AppRole[] },
 		},
 		{
 			path: '/report-order-prodcut',
 			name: 'report-order-prodcut',
 			component: () => import('../components/ReportOrderProducts.vue'),
-			meta: { requiresAuth: true, role: 'ROLE_ADMIN' },
+			meta: { requiresAuth: true, roles: ['ADMIN', 'SUPERVISOR', 'MANAGER', 'AUDIT'] as AppRole[] },
 		},
 		{
 			path: '/search-product',
@@ -222,6 +223,13 @@ const router = createRouter({
 			component: () => import('../views/productFilterResponse.vue'),
 			meta: { requiresAuth: true }
 		},
+		{
+			path: '/control-user',
+			name: 'control-user',
+			component: () => import('../components/User.vue'),
+			meta: { requiresAuth: true, roles: ['ADMIN', 'DBA'] as AppRole[] },
+		},
+		// ─── Utility & Error Routes ──────────────────────────────────────────────
 		{
 			path: '/403',
 			name: '403',
@@ -234,34 +242,54 @@ const router = createRouter({
 			component: () => import('../utils/PageNotFound.vue'),
 			meta: { hideLayout: true },
 		},
-		{
-			path: '/control-user',
-			name: 'control-user',
-			component: () => import('../components/User.vue'),
-			meta: { requiresAuth: true, role: 'ROLE_ADMIN' },
-		},
 	],
 })
 
+/**
+ * Global Navigation Guard:
+ * - Ensures auth session initialization.
+ * - Enforces guest-only and auth-required routes.
+ * - Enforces RBAC permissions across all 7 supported roles.
+ */
 router.beforeEach((to) => {
 	const auth = useAuthStore()
 
-	// Make sure auth is initialized (reads from localStorage/sessionStorage)
+	// Ensure auth is initialized from storage
 	if (!auth.authReady) {
 		auth.initAuth()
 	}
 
-	if (to.meta.requiresAuth && !auth.isLoggedIn) {
-		return { name: 'register' }
+	// 1. Check if route requires authentication
+	if (to.meta.requiresAuth) {
+		if (!auth.isLoggedIn) {
+			return { name: 'register', query: { redirect: to.fullPath } }
+		}
+
+		// Check if token is expired and no refresh token exists
+		if (isTokenExpired(auth.token, 0) && (!auth.refreshToken || isTokenExpired(auth.refreshToken, 0))) {
+			auth.logout()
+			return { name: 'register', query: { redirect: to.fullPath } }
+		}
 	}
 
+	// 2. Check if route is guest-only (e.g. login/register)
 	if (to.meta.requiresGuest && auth.isLoggedIn) {
 		return auth.isAdmin ? { name: 'dashboard' } : { path: '/inventory' }
 	}
 
-	// Role check: only block if the route requires a specific role
-	if (to.meta.role && auth.isLoggedIn && auth.role !== to.meta.role) {
-		return { path: '/403' }
+	// 3. Centralized Role-Based Access Control (RBAC) Guard
+	const requiredRoles = (to.meta.roles as string[]) || (to.meta.role ? [to.meta.role as string] : null)
+
+	if (requiredRoles && requiredRoles.length > 0) {
+		if (!auth.isLoggedIn) {
+			return { name: 'register', query: { redirect: to.fullPath } }
+		}
+
+		const hasAccess = hasAnyRole(auth.role, requiredRoles, true)
+		if (!hasAccess) {
+			console.warn(`[Security Guard] Access denied to ${to.path} for role ${auth.role}`)
+			return { path: '/403' }
+		}
 	}
 })
 

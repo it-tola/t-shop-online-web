@@ -8,6 +8,7 @@
     "build": "vue-tsc -b && vite build",
     "build:android": "vue-tsc -b && vite build && npx cap sync android",
     "android": "npm run build:android && npx cap run android",
+    "test": "node --test tests/security.test.ts",
     "preview": "vite preview"
   },
   "dependencies": {

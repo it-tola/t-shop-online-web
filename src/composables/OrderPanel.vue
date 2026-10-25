@@ -15,9 +15,10 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{
-    print: []
-    charge: []
-    remove: [id: string | number] 
+    (e: 'print'): void
+    (e: 'charge'): void
+    (e: 'remove', id: string | number): void
+    (e: 'updateQuantity', id: string | number, delta: number): void
 }>()
 
 const activeTab = ref<PanelTab>('order')
@@ -55,28 +56,44 @@ const money = (value: number) => {
         </div>
 
         <ul class="mt-5 flex-1 space-y-4 overflow-y-auto pr-1">
-            <li v-for="line in lines" :key="line.id" class="group flex items-start justify-between gap-3">
-                <div class="flex-1">
-                    <p class="font-body text-sm font-medium text-charcoal-900">
+            <li v-for="line in lines" :key="line.id" class="group flex items-start justify-between gap-3 border-b border-slate-50 pb-3 last:border-none">
+                <div class="flex-1 min-w-0">
+                    <p class="font-body text-sm font-medium text-charcoal-900 truncate">
                         {{ line.name }}
                     </p>
-                    <span v-if="line.badge"
-                        class="badge badge-sm mt-1 border-none font-body text-[10px] font-semibold normal-case" :class="line.badge.tone === 'discount'
-                            ? 'bg-ember-500/10 text-ember-600'
-                            : 'bg-mustard-400/20 text-mustard-600'
-                            ">
-                        {{ line.badge.label }}
-                    </span>
+                    <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                        <span v-if="line.barcode" class="badge badge-xs font-mono bg-slate-100 text-slate-500 border-none">
+                            #{{ line.barcode }}
+                        </span>
+                        <span v-if="line.badge"
+                            class="badge badge-sm border-none font-body text-[10px] font-semibold normal-case" :class="line.badge.tone === 'discount'
+                                ? 'bg-ember-500/10 text-ember-600'
+                                : 'bg-mustard-400/20 text-mustard-600'
+                                ">
+                            {{ line.badge.label }}
+                        </span>
+                    </div>
+
+                    <!-- Quantity Stepper -->
+                    <div class="flex items-center gap-1.5 mt-2 bg-slate-100/70 w-fit px-1.5 py-0.5 rounded-lg">
+                        <button type="button" aria-label="Decrease quantity"
+                            class="h-5 w-5 rounded flex items-center justify-center text-xs font-bold text-slate-500 hover:bg-white transition-colors"
+                            @click="emit('updateQuantity', line.id, -1)">-</button>
+                        <span class="text-xs font-mono font-bold text-slate-800 px-1">{{ line.quantity || 1 }}</span>
+                        <button type="button" aria-label="Increase quantity"
+                            class="h-5 w-5 rounded flex items-center justify-center text-xs font-bold text-slate-500 hover:bg-white transition-colors"
+                            @click="emit('updateQuantity', line.id, 1)">+</button>
+                    </div>
                 </div>
 
-                <div class="flex items-center gap-2">
-                    <span class="font-mono text-sm font-medium text-charcoal-900">
-                        {{ money(line.price) }}
+                <div class="flex flex-col items-end justify-between self-stretch">
+                    <span class="font-mono text-sm font-bold text-charcoal-900">
+                        {{ money(line.price * (line.quantity || 1)) }}
                     </span>
 
                     <!-- Remove Button -->
                     <button type="button" aria-label="Remove item"
-                        class="rounded-lg p-1 text-gray-400 hover:bg-ember-500/10 hover:text-ember-600 transition-colors"
+                        class="rounded-lg p-1 text-gray-400 hover:bg-ember-500/10 hover:text-ember-600 transition-colors mt-2"
                         title="Remove item" @click="emit('remove', line.id)">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor" stroke-width="2">

@@ -1,6 +1,7 @@
 import { defineStore } from "pinia"
 import type { AddToCartResponse, AddToCartRequest } from "../types/addToCart"
 import * as AddToCartService from "../services/addToCartService"
+import { useAuthStore } from "./auth.store"
 
 export const useCartStore = defineStore( "cart", {
 	state: () => ( {
@@ -27,18 +28,8 @@ export const useCartStore = defineStore( "cart", {
 
 		async addToCart ( productId: string, quantity = 1, userId?: string )
 		{
-			let resolvedUserId = userId
-			if ( !resolvedUserId )
-			{
-				const raw = localStorage.getItem( "auth_session" ) || sessionStorage.getItem( "auth_session" )
-				if ( raw )
-				{
-					try
-					{
-						resolvedUserId = JSON.parse( raw )?.user?.id
-					} catch {}
-				}
-			}
+			const auth = useAuthStore()
+			const resolvedUserId = userId || auth.user?.id
 
 			if ( !resolvedUserId )
 			{

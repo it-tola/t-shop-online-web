@@ -1,6 +1,15 @@
 import { defineStore } from "pinia"
-import type { User, UserRole } from "../types/user"
+import type { User, UserRole, AppRole } from "../types/user"
 import * as AuthService from "../services/authService"
+import {
+  normalizeRole,
+  isStaffRole,
+  hasAnyRole,
+  isTokenExpired,
+  extractTokenClaims,
+  verifyRoleIntegrity,
+} from "../utils/security"
+
 const SESSION_KEY = "auth_session"
 
 export const useAuthStore = defineStore("auth", {
@@ -15,27 +24,91 @@ export const useAuthStore = defineStore("auth", {
   }),
 
   getters: {
+    /**
+     * Checks if a user is currently logged in with a present token.
+     * Note: Access tokens can expire; api() will handle silent refresh.
+     */
     isLoggedIn: (state) => !!state.accessToken,
+
     token: (state) => state.accessToken,
+
+    /**
+     * Raw role string as stored on the user object.
+     */
     role: (state) => state.user?.role,
-    isAdmin: (state) => {
-      const role = state.user?.role
-      if (!role) return false
-      // compare against allowed admin roles
-      return ["ROLE_ADMIN", "ROLE_SUPER_ADMIN", "ROLE_MANAGER", "ROLE_SALES"].includes(role as any)
+
+    /**
+     * Clean, normalized AppRole (e.g. 'ADMIN', 'USER', 'MANAGER', 'SALE').
+     */
+    normalizedRole: (state): AppRole | null => {
+      return normalizeRole(state.user?.role)
     },
-    isUser: (state) => state.user?.role === "ROLE_USER",
+
+    /**
+     * Checks if the user holds staff/administrative privileges.
+     * Supports: ADMIN, SUPERVISOR, MANAGER, AUDIT, DBA, SALE.
+     */
+    isAdmin: (state): boolean => {
+      return isStaffRole(state.user?.role)
+    },
+
+    /**
+     * Checks if the user is a standard customer.
+     */
+    isUser: (state): boolean => {
+      return normalizeRole(state.user?.role) === "USER"
+    },
+
+    /**
+     * Helper to test if user has any of the specified roles.
+     */
+    hasRole: (state) => {
+      return (roles: Array<string | AppRole>, adminInherits = true): boolean => {
+        return hasAnyRole(state.user?.role, roles, adminInherits)
+      }
+    },
   },
 
   actions: {
     setAuth(user: User, accessToken: string, refreshToken: string) {
+      // Cross-verify role integrity from the signed JWT
+      const integrity = verifyRoleIntegrity(accessToken, user.role)
+      if (integrity.authoritativeRole) {
+        user.role = integrity.authoritativeRole
+      }
+
       this.user = user
       this.accessToken = accessToken
       this.refreshToken = refreshToken
       this.isOtpVerified = true
+      this.authReady = true
       this._persistSession()
     },
 
+    /**
+     * Updates tokens after a successful silent refresh without wiping user profile.
+     */
+    updateAccessToken(newAccessToken: string, newRefreshToken?: string) {
+      this.accessToken = newAccessToken
+      if (newRefreshToken) {
+        this.refreshToken = newRefreshToken
+      }
+
+      // Re-verify role against newly issued token claims
+      if (this.user) {
+        const integrity = verifyRoleIntegrity(newAccessToken, this.user.role)
+        if (integrity.authoritativeRole) {
+          this.user.role = integrity.authoritativeRole
+        }
+      }
+
+      this._persistSession()
+    },
+
+    /**
+     * Initializes authentication state from browser storage.
+     * Validates session data against token claims and detects client-side tampering.
+     */
     initAuth() {
       if (this.authReady) return
 
@@ -43,28 +116,69 @@ export const useAuthStore = defineStore("auth", {
         const raw = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY)
         if (raw) {
           const session = JSON.parse(raw)
-          this.user = session.user ?? null
-          this.accessToken = session.accessToken ?? null
-          this.refreshToken = session.refreshToken ?? null
+          const storedToken: string | null = session.accessToken ?? null
+          const storedRefreshToken: string | null = session.refreshToken ?? null
+          const storedUser: User | null = session.user ?? null
+
+          // If no token exists at all, wipe
+          if (!storedToken && !storedRefreshToken) {
+            this.logout()
+            return
+          }
+
+          // Check if access token is present
+          if (storedToken) {
+            // Check for client-side role tampering:
+            // Compare the stored role in localStorage against the signed JWT claim
+            if (storedUser) {
+              const integrity = verifyRoleIntegrity(storedToken, storedUser.role)
+              if (!integrity.isValid) {
+                console.warn("[Security] LocalStorage role tampering detected! Resetting to token claim.")
+                if (integrity.authoritativeRole) {
+                  storedUser.role = integrity.authoritativeRole
+                } else {
+                  // Cannot determine authoritative role -> wipe session
+                  this.logout()
+                  return
+                }
+              }
+            }
+
+            // Check if both accessToken and refreshToken are expired
+            const accessExpired = isTokenExpired(storedToken, 0)
+            const refreshExpired = storedRefreshToken ? isTokenExpired(storedRefreshToken, 0) : true
+
+            if (accessExpired && refreshExpired) {
+              // Complete session expiration
+              this.logout()
+              return
+            }
+          }
+
+          this.user = storedUser
+          this.accessToken = storedToken
+          this.refreshToken = storedRefreshToken
           this.isOtpVerified = session.isOtpVerified ?? false
           this.phoneNumber = session.phoneNumber ?? null
         }
-      } catch {
-        // Corrupted data — wipe and force re-login
-        localStorage.removeItem(SESSION_KEY)
-        sessionStorage.removeItem(SESSION_KEY)
+      } catch (err) {
+        console.warn("[Security] Corrupted or invalid session data detected. Purging session.")
+        this.logout()
       } finally {
         this.authReady = true
       }
     },
 
+    /**
+     * Clears all session credentials, Pinia state, and browser storage on logout.
+     */
     logout() {
       this.user = null
       this.phoneNumber = null
       this.isOtpVerified = false
       this.accessToken = null
       this.refreshToken = null
-      this.authReady = false
+      this.authReady = true
       localStorage.removeItem(SESSION_KEY)
       sessionStorage.removeItem(SESSION_KEY)
     },
@@ -78,12 +192,14 @@ export const useAuthStore = defineStore("auth", {
           isOtpVerified: this.isOtpVerified,
           phoneNumber: this.phoneNumber,
         })
+        // Save to localStorage so native apps & tabs persist, and sessionStorage as fallback
         localStorage.setItem(SESSION_KEY, payload)
         sessionStorage.setItem(SESSION_KEY, payload)
       } catch (err) {
         console.error("Failed to persist session:", err)
       }
     },
+
     async loginWithGoogle(googleToken: string) {
       const data = await AuthService.googleSignIn(googleToken)
 
@@ -103,9 +219,10 @@ export const useAuthStore = defineStore("auth", {
       this.setAuth(user, data.data.accessToken, data.data.refreshToken)
       return data.message
     },
+
     async fetchAllUsers(page: number = 0, size: number = 10) {
       const data = await AuthService.fetchAllUsers(page, size)
       return data
-    }
+    },
   },
 })

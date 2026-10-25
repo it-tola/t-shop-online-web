@@ -36,8 +36,7 @@ const userRefreshKey = ref(0)
 
 const handleRefresh = async (event: CustomEvent | RefresherCustomEvent) => {
 	try {
-		const userId = authStore.user?.id ||
-			JSON.parse(localStorage.getItem('auth_session') || sessionStorage.getItem('auth_session') || '{}')?.user?.id
+		const userId = authStore.user?.id
 		if (userId) {
 			await cartStore.fetchCart(userId)
 		}
@@ -54,8 +53,7 @@ const handleRefresh = async (event: CustomEvent | RefresherCustomEvent) => {
 }
 
 onMounted(async () => {
-	const userId = authStore.user?.id ||
-		JSON.parse(localStorage.getItem('auth_session') || sessionStorage.getItem('auth_session') || '{}')?.user?.id
+	const userId = authStore.user?.id
 	if (!userId) return
 	cartStore.fetchCart(userId)
 });
@@ -76,17 +74,11 @@ const activeNav = computed(() => {
 })
 
 const navItems = computed(() => [
-	{ id: 'home', label: t('nav.home'), icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`, path: '/inventory' },
-	{ id: 'orders', label: t('nav.orders'), icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>`, path: '/orders' },
-	{
-		id: 'scan',
-		label: '',
-		isCenter: true,
-		icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M20 8V5a1 1 0 0 0-1-1h-3"/><path d="M4 16v3a1 1 0 0 0 1 1h3"/><path d="M20 16v3a1 1 0 0 1-1 1h-3"/><path d="M6 12h12"/></svg>`,
-		path: '/prices'
-	},
-	{ id: 'ai', label: t('nav.ai'), icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.287 1.288L3 12l5.8 1.9a2 2 0 0 1 1.288 1.287L12 21l1.9-5.8a2 2 0 0 1 1.287-1.288L21 12l-5.8-1.9a2 2 0 0 1-1.288-1.287Z"/></svg>`, path: '/ai' },
-	{ id: 'me', label: t('nav.me'), icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`, path: '/profile' },
+	{ id: 'home', label: t('nav.home'), path: '/inventory' },
+	{ id: 'orders', label: t('nav.orders'), path: '/orders' },
+	{ id: 'scan', label: '', isCenter: true, path: '/prices' },
+	{ id: 'ai', label: t('nav.ai'), path: '/ai' },
+	{ id: 'me', label: t('nav.me'), path: '/profile' },
 ])
 
 const navigateTo = (path: string) => {
@@ -263,7 +255,14 @@ const navigateToSearch = (search: string) => {
 					activeNav === nav.id
 						? nav.isCenter ? 'text-white' : 'text-emerald-600'
 						: nav.isCenter ? 'text-white' : 'text-slate-400'
-				]" v-html="nav.icon" />
+				]">
+					<!-- Safe native SVG rendering instead of vulnerable v-html -->
+					<svg v-if="nav.id === 'home'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+					<svg v-else-if="nav.id === 'orders'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+					<svg v-else-if="nav.id === 'scan'" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M20 8V5a1 1 0 0 0-1-1h-3"/><path d="M4 16v3a1 1 0 0 0 1 1h3"/><path d="M20 16v3a1 1 0 0 1-1 1h-3"/><path d="M6 12h12"/></svg>
+					<svg v-else-if="nav.id === 'ai'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.287 1.288L3 12l5.8 1.9a2 2 0 0 1 1.288 1.287L12 21l1.9-5.8a2 2 0 0 1 1.287-1.288L21 12l-5.8-1.9a2 2 0 0 1-1.288-1.287Z"/></svg>
+					<svg v-else-if="nav.id === 'me'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+				</span>
 
 				<span :class="[
 					'text-[10px] font-bold tracking-wide transition-all duration-500 ease-out',
