@@ -276,6 +276,22 @@ onBeforeUnmount(() => {
 
 const showCheckoutForm = ref(false)
 
+const handlePaymentSuccess = async (data: any) => {
+	console.log('Payment verified and saved as PAID in database:', data)
+	Swal.fire({
+		icon: 'success',
+		title: 'Payment Successful!',
+		text: 'Your order has been paid and confirmed in our system.',
+		confirmButtonColor: '#005477',
+	})
+	// Reset cart view & clear cart data
+	addToCartData.value = []
+	showCheckoutForm.value = false
+	if (authStore.user?.id) {
+		await cartStore.fetchCart(authStore.user.id)
+	}
+}
+
 const goToCheckout = () => {
 	if (addToCartData.value.length === 0) return
 	showCheckoutForm.value = true
@@ -710,7 +726,9 @@ const handlePlaceOrder = async () => {
 	</div>
 
 	<ImagegenerateQrCode ref="qrModalRef" :qr-string="qrData?.qr" :amount="total"
+		:order-id="createdOrderId || ''"
 		:label="qrData?.label || (isAbaSelected ? 'ABA Mobile Payment' : 'KHQR Payment')"
 		:transaction-id="qrData?.transactionId" :deeplink="qrData?.deeplink"
-		:payment-method="qrData?.paymentMethod || (isAbaSelected ? 'ABA Pay' : 'KHQR')" />
+		:payment-method="qrData?.paymentMethod || (isAbaSelected ? 'ABA Pay' : 'KHQR')"
+		@payment-success="handlePaymentSuccess" />
 </template>

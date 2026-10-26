@@ -1,183 +1,103 @@
 <template>
-    <div class="checkout-container">
-        <h2>SkinCare Store - ABA PayWay Checkout</h2>
+  <div class="min-h-screen bg-slate-100 flex flex-col justify-between">
+    <!-- Top Nav bar -->
+    <header class="bg-white border-b border-slate-200 px-6 py-4 shadow-sm flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center text-white font-black">
+          S
+        </div>
+        <div>
+          <h1 class="text-base font-bold text-slate-900 leading-tight">SkinCare Store - ABA PayWay</h1>
+          <p class="text-xs text-slate-500">Official Merchant Integration Guideline v2.11</p>
+        </div>
+      </div>
 
-        <div v-if="abaStore.errorMessage" class="error-banner">
-            {{ abaStore.errorMessage }}
+      <div class="flex items-center gap-2">
+        <button
+          @click="showPaywayModal = true"
+          class="px-4 py-2 rounded-xl bg-[#005477] hover:bg-[#003d57] text-white text-xs font-bold transition shadow-sm"
+        >
+          Open PayWay Modal
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 flex items-center justify-center p-4 sm:p-6">
+      <AbaPaywayModal
+        v-if="showPaywayModal"
+        v-model="showPaywayModal"
+        :order-id="orderId"
+        :amount="amount"
+        store-name="Shopping Store"
+        currency="USD"
+        @close="handleModalClose"
+        @success="handlePaymentSuccess"
+      />
+
+      <!-- Fallback placeholder when modal is closed -->
+      <div v-else class="max-w-md w-full bg-white rounded-3xl p-6 shadow-xl border border-slate-200 text-center">
+        <div class="w-16 h-16 rounded-2xl bg-sky-50 text-[#005477] flex items-center justify-center mx-auto mb-4">
+          <CreditCard class="w-8 h-8" />
+        </div>
+        <h2 class="text-xl font-black text-slate-900">ABA PayWay Checkout Ready</h2>
+        <p class="text-sm text-slate-500 mt-1 mb-6">
+          Compliant with the official ABA Merchant Integration Guidelines v2.11 featuring ABA PAY, ABA KHQR, Cards, Alipay, and WeChat Pay.
+        </p>
+
+        <div class="bg-slate-50 rounded-2xl p-4 text-left text-xs space-y-2 mb-6 border border-slate-200">
+          <div class="flex justify-between">
+            <span class="text-slate-500">Order ID:</span>
+            <span class="font-mono font-medium text-slate-800">{{ orderId.substring(0, 18) }}...</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Sample Amount:</span>
+            <span class="font-bold text-slate-900">${{ amount.toFixed(2) }} USD</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Channels:</span>
+            <span class="text-slate-700 font-semibold">ABA PAY, KHQR, Cards, Alipay, WeChat</span>
+          </div>
         </div>
 
-        <div class="form-group">
-            <label>Order ID (UUID):</label>
-            <input type="text" v-model="abaStore.form.orderId" placeholder="e.g. c3b33..." />
-        </div>
+        <button
+          @click="showPaywayModal = true"
+          class="w-full py-3.5 px-4 rounded-xl bg-[#005477] hover:bg-[#003d57] text-white font-bold text-sm shadow-lg transition active:scale-98"
+        >
+          Launch ABA PayWay Checkout
+        </button>
+      </div>
+    </main>
 
-        <div class="form-group">
-            <label>Amount ($):</label>
-            <input type="number" step="0.01" v-model.number="abaStore.form.amount" />
-        </div>
-
-        <div class="button-group">
-            <!-- Option A: Standard Checkout Flow (Web modal / SDK) -->
-            <button @click="handleStandardCheckout" :disabled="abaStore.loading" class="btn primary">
-                {{ abaStore.loading ? 'Processing...' : 'Pay via Web Checkout' }}
-            </button>
-
-            <!-- Option B: Direct App Switch Flow (Calls /purchase/qr to open ABA App) -->
-            <button @click="handleAppSwitchPayment" :disabled="abaStore.loading" class="btn aba-app">
-                {{ abaStore.loading ? 'Opening ABA App...' : 'Pay Directly in ABA Mobile App' }}
-            </button>
-        </div>
-
-        <!-- Hidden form for PayWay JS SDK script execution -->
-        <form id="aba_merchant_request" method="POST" target="aba_ePay_iframe" action="">
-            <input type="hidden" name="hash" :value="abaStore.purchaseData?.hash" />
-            <input type="hidden" name="tran_id" :value="abaStore.purchaseData?.tran_id" />
-            <input type="hidden" name="amount" :value="abaStore.purchaseData?.amount" />
-        </form>
-
-        <!-- Modal for Web View Checkout -->
-        <div class="aba-modal" v-if="showModal">
-            <div class="aba-modal-content">
-                <span class="close" @click="showModal = false">&times;</span>
-                <iframe name="aba_ePay_iframe" id="aba_ePay_iframe" width="100%" height="450px"></iframe>
-            </div>
-        </div>
-    </div>
+    <!-- Footer -->
+    <footer class="py-4 text-center text-xs text-slate-400">
+      SkinCare Store &bull; Powered by ABA Bank PayWay Merchant Integration
+    </footer>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
+import { CreditCard } from 'lucide-vue-next';
+import AbaPaywayModal from '../components/AbaPaywayModal.vue';
 import { useAbaStore } from '../stores/useAbaStore';
 
 const abaStore = useAbaStore();
-const showModal = ref(false);
+const showPaywayModal = ref(true);
+
+const orderId = ref<string>('');
+const amount = ref<number>(25.0);
 
 onMounted(() => {
-    if (!abaStore.form.orderId) {
-        abaStore.form.orderId = crypto.randomUUID ? crypto.randomUUID() : '123e4567-e89b-12d3-a456-426614174000';
-    }
+  orderId.value = crypto.randomUUID ? crypto.randomUUID() : 'c3b33e21-507c-4735-9f5b-11c750b7194f';
+  abaStore.initOrder(orderId.value, amount.value);
 });
 
-const handleStandardCheckout = async () => {
-    try {
-        await abaStore.payStandard();
-        showModal.value = true;
-
-        const win = window as Window & { KhmerPayway?: { checkout: () => void } };
-        if (win.KhmerPayway && typeof win.KhmerPayway.checkout === 'function') {
-            win.KhmerPayway.checkout();
-        } else {
-            const formEl = document.getElementById('aba_merchant_request') as HTMLFormElement;
-            if (formEl) formEl.submit();
-        }
-    } catch (err) {
-        console.error('Standard checkout failed', err);
-    }
+const handleModalClose = () => {
+  showPaywayModal.value = false;
 };
 
-const handleAppSwitchPayment = async () => {
-    try {
-        const res = await abaStore.payWithAppSwitch();
-
-        // Depending on what your backend returns (abapay_url or deeplink)
-        const deepLinkUrl = res?.abapay_url || res?.qr_string;
-
-        if (deepLinkUrl && (deepLinkUrl.startsWith('http') || deepLinkUrl.startsWith('abapay://'))) {
-            // Switches the context directly to open the ABA Mobile App
-            window.location.href = deepLinkUrl;
-        } else {
-            console.error('Invalid deep link URL received:', res);
-            alert('Could not find a valid ABA mobile app deep link.');
-        }
-    } catch (err) {
-        console.error('App switch payment failed', err);
-    }
+const handlePaymentSuccess = (data: any) => {
+  console.log('Payment completed successfully:', data);
 };
 </script>
-
-<style scoped>
-.checkout-container {
-    max-width: 450px;
-    margin: 30px auto;
-    padding: 24px;
-    background: #f9f9f9;
-    border-radius: 8px;
-    font-family: sans-serif;
-}
-
-.form-group {
-    margin-bottom: 15px;
-    display: flex;
-    flex-direction: column;
-}
-
-.form-group input {
-    padding: 8px;
-    margin-top: 5px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-}
-
-.button-group {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: 20px;
-}
-
-.btn {
-    padding: 12px;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    font-size: 16px;
-    cursor: pointer;
-}
-
-.btn.primary {
-    background-color: #007aff;
-}
-
-.btn.aba-app {
-    background-color: #00a651;
-}
-
-.btn:disabled {
-    background-color: #ccc;
-}
-
-.error-banner {
-    color: #d90429;
-    background-color: #ffe3e6;
-    padding: 10px;
-    border-radius: 4px;
-    margin-bottom: 15px;
-}
-
-.aba-modal {
-    position: fixed;
-    z-index: 9999;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.5);
-}
-
-.aba-modal-content {
-    background-color: #fff;
-    margin: 15% auto;
-    padding: 20px;
-    width: 90%;
-    max-width: 500px;
-    border-radius: 8px;
-}
-
-.close {
-    color: #aaa;
-    float: right;
-    font-size: 28px;
-    font-weight: bold;
-    cursor: pointer;
-}
-</style>
