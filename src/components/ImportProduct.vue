@@ -1,6 +1,6 @@
 <template>
 	<div class="p-2 animate-fade-in animation-delay-1700">
-		<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 px-2 pb-2">
+		<div class="grid grid-cols-3 gap-2 sm:gap-4 px-1 sm:px-2 pb-2">
 			<StatCard v-for="(stat, i) in stats" :key="stat.label" :stat="stat" :delay="i * 80" />
 		</div>
 		<!-- Header -->

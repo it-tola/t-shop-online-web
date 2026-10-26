@@ -5,14 +5,17 @@ import UserAvatar from "../composables/UserAvatar.vue"
 import { logout } from "../services/authService.ts"
 import LogoStore from "../assets/LogoStore.png"
 import type { UserProfile, MenuItem, StatusItem } from "../types/UserDropDown.ts"
-import { LogOut, Activity, Settings, Bell, Star, Gift, Download, ExternalLink, User, ArrowLeftRight, Focus, MoonIcon, Smile } from "lucide-vue-next"
+import { LogOut, Activity, Settings, Bell, Star, Gift, Download, ExternalLink, User, ArrowLeftRight, Focus, MoonIcon, Smile, Globe } from "lucide-vue-next"
 import { useRouter } from "vue-router"
 import Swal from "sweetalert2"
-
+import { useI18n } from "vue-i18n"
 import { useAuthStore } from "../stores/auth.store"
+import { useLanguageStore } from "../stores/language.store"
 
 const router = useRouter()
 const authStore = useAuthStore()
+const languageStore = useLanguageStore()
+const { t } = useI18n()
 
 function navigateTo ( action: string )
 {
@@ -32,6 +35,10 @@ function navigateTo ( action: string )
 	else if ( action === "switch" )
 	{
 		router.push( { name: "register" } )
+	}
+	else if ( action === "language" )
+	{
+		languageStore.toggleLocale()
 	}
 	// other actions (appearance, upgrade, referrals, download, whats-new, help) — no-op for now
 }
@@ -92,12 +99,12 @@ function handleStatusChange ( value: string )
 const handleLogout = async () =>
 {
 	await Swal.fire( {
-		title: "តើអ្នកពិតជាចង់ចាកចេញពីកម្មវិធីនេះមែនទេ?",
+		title: t('profile.logout_confirm.title'),
 		icon: "question",
 		confirmButtonColor: '#14A44D',
 		cancelButtonColor: '#ef4444',
-		confirmButtonText: "Logout",
-		cancelButtonText: "Cancel",
+		confirmButtonText: t('profile.logout_confirm.confirm'),
+		cancelButtonText: t('profile.logout_confirm.cancel'),
 		showCancelButton: true,
 		showLoaderOnConfirm: true,
 		preConfirm: async () =>
@@ -119,19 +126,28 @@ const statusColor = computed( () =>
 )
 
 
-const STATUS_ITEMS: StatusItem[] = [
-	{ value: "focus", icon: Focus, label: "ផ្តោតអារម្មណ៍" },
-	{ value: "offline", icon: MoonIcon, label: "អត់នៅទេ" },
-]
+const STATUS_ITEMS = computed<StatusItem[]>(() => [
+	{ value: "focus", icon: Focus, label: languageStore.currentLocale === 'km' ? "ផ្តោតអារម្មណ៍" : "Focus" },
+	{ value: "offline", icon: MoonIcon, label: languageStore.currentLocale === 'km' ? "អត់នៅទេ" : "Offline" },
+])
 
-const MENU_SECTIONS: { key: string; items: MenuItem[] }[] = [
+const MENU_SECTIONS = computed<{ key: string; items: MenuItem[] }[]>(() => [
 	{
 		key: "profile",
 		items: [
-			{ icon: User, label: "Your profile", action: "profile" },
-			{ icon: Activity, label: "Appearance", action: "appearance" },
-			{ icon: Settings, label: "ការកំណត់", action: "settings" },
-			{ icon: Bell, label: "ការជូនដំណឹង", action: "notifications" },
+			{ icon: User, label: languageStore.currentLocale === 'km' ? "ប្រវត្តិរូបរបស់អ្នក" : "Your profile", action: "profile" },
+			{ icon: Activity, label: languageStore.currentLocale === 'km' ? "រូបរាង" : "Appearance", action: "appearance" },
+			{ icon: Settings, label: t('admin.header.settings'), action: "settings" },
+			{ icon: Bell, label: t('admin.header.notifications'), action: "notifications" },
+			{
+				icon: Globe,
+				label: languageStore.currentLocale === 'km' ? "ភាសា (English)" : "Language (ខ្មែរ)",
+				action: "language",
+				badge: {
+					text: languageStore.currentLocale === 'km' ? "🇰🇭 ខ្មែរ" : "🇺🇸 EN",
+					className: "bg-emerald-600 text-white"
+				}
+			},
 		],
 	},
 	{
@@ -139,25 +155,25 @@ const MENU_SECTIONS: { key: string; items: MenuItem[] }[] = [
 		items: [
 			{
 				icon: Star,
-				label: "Upgrade to Pro",
+				label: languageStore.currentLocale === 'km' ? "ដំឡើងទៅ Pro" : "Upgrade to Pro",
 				action: "upgrade",
 				iconClass: "text-amber-500",
 				badge: { text: props.promoDiscount, className: "bg-amber-600 text-white" },
 			},
-			{ icon: Gift, label: "Referrals", action: "referrals" },
+			{ icon: Gift, label: languageStore.currentLocale === 'km' ? "ការណែនាំ" : "Referrals", action: "referrals" },
 		],
 	},
 	{
 		key: "support",
 		items: [
-			{ icon: Download, label: "Download app", action: "download" },
-			{ icon: ExternalLink, label: "What's new?", action: "whats-new", rightIcon: "↗" },
-			{ icon: Gift, label: "Get help?", action: "help", rightIcon: "↗" },
-			{ icon: ArrowLeftRight, label: "ប្ដូរគណនី", action: "switch" },
-			{ icon: LogOut, label: "ចាកចេញ", action: "logout" }
+			{ icon: Download, label: languageStore.currentLocale === 'km' ? "ទាញយកកម្មវិធី" : "Download app", action: "download" },
+			{ icon: ExternalLink, label: languageStore.currentLocale === 'km' ? "អ្វីដែលថ្មី?" : "What's new?", action: "whats-new", rightIcon: "↗" },
+			{ icon: Gift, label: languageStore.currentLocale === 'km' ? "ត្រូវការជំនួយ?" : "Get help?", action: "help", rightIcon: "↗" },
+			{ icon: ArrowLeftRight, label: languageStore.currentLocale === 'km' ? "ប្ដូរគណនី" : "Switch account", action: "switch" },
+			{ icon: LogOut, label: t('profile.logout'), action: "logout" }
 		],
 	},
-]
+])
 </script>
 
 <template>

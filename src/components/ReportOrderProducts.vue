@@ -1,6 +1,6 @@
 <template>
 	<div class="p-4 animate-fade-in animation-delay-1700">
-		<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-5" :class="{ hidden: isActiveForm }">
+		<div class="grid grid-cols-3 gap-2 sm:gap-4 pt-3 sm:pt-5" :class="{ hidden: isActiveForm }">
 			<StatCard v-for="(stat, i) in stats" :key="stat.label" :stat="stat" :delay="i * 80" />
 		</div>
 		<div class="hidden sm:block overflow-x-auto pt-5" v-show="!isActiveForm">

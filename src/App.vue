@@ -11,10 +11,12 @@ import * as AddToCartService from "./services/addToCartService.js"
 import { useRouter, useRoute } from 'vue-router'
 import Logo from "../src/assets/LogoStore.png"
 import SplashScreen from './utils/SplashScreen.vue'
-import { Menu, X, ChartColumnIncreasing, Logs, Tag, LayoutGrid, Package, DollarSign, TrendingUp, Bell, Settings, User, Users, Search, ScanBarcode, RefreshCw, BadgePercent, ChevronsLeft, ChevronsRight, MessageSquare } from 'lucide-vue-next'
+import { Menu, X, ChartColumnIncreasing, Logs, Tag, LayoutGrid, Package, DollarSign, TrendingUp, Bell, Settings, User, Users, Search, ScanBarcode, RefreshCw, BadgePercent, ChevronsLeft, ChevronsRight, MessageSquare, Globe } from 'lucide-vue-next'
 import UserDropdown from "./composables/UserDropDown.vue"
 import type { UserStatus } from "@/types/UserDropDown.ts"
 import { useAuthStore } from "./stores/auth.store.ts"
+import { useLanguageStore } from "./stores/language.store"
+import { useI18n } from 'vue-i18n'
 import { App as CapacitorApp } from "@capacitor/app"
 import { Toast } from "@capacitor/toast"
 import type { Product, ProductFilterResponse } from './types/ProductFilter.ts'
@@ -30,6 +32,8 @@ function toggleDesktopCollapse() {
 }
 
 const authSession = useAuthStore()
+const languageStore = useLanguageStore()
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const isSidebarOpen = ref(false)
@@ -176,33 +180,32 @@ const toggleMenu = (label: any) => {
 
 
 
-const navItems: NavItem[] = [
-  { icon: ChartColumnIncreasing, label: 'ការគ្រប់គ្រងទូទៅ', route: '/dashboard', roles: ['ADMIN', 'SUPERVISOR', 'MANAGER', 'DBA'] },
-  { icon: Users, label: 'ការគ្រប់គ្រងអ្នកប្រើប្រាស់', route: '/control-user', roles: ['ADMIN', 'DBA'] },
-  { icon: User, label: 'ការគ្រប់គ្រងអ្នកផ្គត់ផ្គង់', route: '/suppliers', roles: ['ADMIN', 'MANAGER'] },
-  { icon: Tag, label: 'ការគ្រប់គ្រងក្រុមហ៊ុន', route: '/brands', roles: ['ADMIN', 'MANAGER'] },
+const navItems = computed<NavItem[]>(() => [
+  { icon: ChartColumnIncreasing, label: t('admin.nav.dashboard'), route: '/dashboard', roles: ['ADMIN', 'SUPERVISOR', 'MANAGER', 'DBA'] },
+  { icon: Users, label: t('admin.nav.userControl'), route: '/control-user', roles: ['ADMIN', 'DBA'] },
+  { icon: User, label: t('admin.nav.suppliers'), route: '/suppliers', roles: ['ADMIN', 'MANAGER'] },
+  { icon: Tag, label: t('admin.nav.brands'), route: '/brands', roles: ['ADMIN', 'MANAGER'] },
 
   {
     icon: Package,
-    label: 'ការគ្រប់គ្រងផលិតផល',
+    label: t('admin.nav.products'),
     roles: ['ADMIN', 'MANAGER'],
     children: [
-      { label: 'ការគ្រប់គ្រងប្រភេទផលិតផល', route: '/categories', roles: ['ADMIN', 'MANAGER'] },
-      { label: 'ការបង្កើតពណ័ផលិតផល', route: '/colours', roles: ['ADMIN', 'MANAGER'] },
-      { label: 'ការគ្រប់គ្រងផលិតផល', route: '/products/create', roles: ['ADMIN', 'MANAGER'] },
-      { label: 'ការនាំចូលផលិតផល', route: '/products/import', roles: ['ADMIN', 'MANAGER'] },
-      { label: 'ការដាក់រូបភាពផលិតផល', route: '/product-images', roles: ['ADMIN', 'MANAGER'] }
+      { label: t('admin.nav.categories'), route: '/categories', roles: ['ADMIN', 'MANAGER'] },
+      { label: t('admin.nav.colours'), route: '/colours', roles: ['ADMIN', 'MANAGER'] },
+      { label: t('admin.nav.createProduct'), route: '/products/create', roles: ['ADMIN', 'MANAGER'] },
+      { label: t('admin.nav.importProduct'), route: '/products/import', roles: ['ADMIN', 'MANAGER'] },
+      { label: t('admin.nav.productImages'), route: '/product-images', roles: ['ADMIN', 'MANAGER'] }
     ]
   },
-  { icon: ScanBarcode, label: 'ការស្កេនបាកូដនាំចូលផលិតផល', route: '/scan-barcode', roles: ['ADMIN', 'SALE', 'MANAGER'] },
-  { icon: BadgePercent, label: 'ការលក់រហ័ស', route: '/sales', roles: ['ADMIN', 'SALE', 'SUPERVISOR', 'MANAGER'] },
-  { icon: LayoutGrid, label: 'ការបញ្ជាទិញពីអតិថិជន', route: '/report-order-prodcut', roles: ['ADMIN', 'SUPERVISOR', 'MANAGER', 'AUDIT'] },
-  { icon: MessageSquare, label: 'ការជជែកផ្ទាល់', route: '/chart' },
-  { icon: DollarSign, label: 'ការទូទាត់ប្រាក់', route: '/pricing', roles: ['ADMIN', 'SUPERVISOR', 'MANAGER'] },
-  { icon: TrendingUp, label: 'ការរាយការណ៍', route: '/reports', roles: ['ADMIN', 'SUPERVISOR', 'MANAGER', 'AUDIT'] },
-  { icon: Logs, label: 'រដ្ឋបាលប្រព័ន្ធ', route: '/audit', roles: ['ADMIN', 'AUDIT', 'DBA'] }
-
-]
+  { icon: ScanBarcode, label: t('admin.nav.scanBarcode'), route: '/scan-barcode', roles: ['ADMIN', 'SALE', 'MANAGER'] },
+  { icon: BadgePercent, label: t('admin.nav.quickSales'), route: '/sales', roles: ['ADMIN', 'SALE', 'SUPERVISOR', 'MANAGER'] },
+  { icon: LayoutGrid, label: t('admin.nav.customerOrders'), route: '/report-order-prodcut', roles: ['ADMIN', 'SUPERVISOR', 'MANAGER', 'AUDIT'] },
+  { icon: MessageSquare, label: t('admin.nav.liveChat'), route: '/chart' },
+  { icon: DollarSign, label: t('admin.nav.pricing'), route: '/pricing', roles: ['ADMIN', 'SUPERVISOR', 'MANAGER'] },
+  { icon: TrendingUp, label: t('admin.nav.reports'), route: '/reports', roles: ['ADMIN', 'SUPERVISOR', 'MANAGER', 'AUDIT'] },
+  { icon: Logs, label: t('admin.nav.audit'), route: '/audit', roles: ['ADMIN', 'AUDIT', 'DBA'] }
+])
 
 function canView(item: { roles?: string[] }) {
   if (!item.roles?.length) return true
@@ -210,7 +213,7 @@ function canView(item: { roles?: string[] }) {
 }
 
 const filteredNavItems = computed(() => {
-  return navItems
+  return navItems.value
     .filter(canView)
     .map(item => {
       if (!item.children) return item
@@ -364,7 +367,7 @@ function handleStatusChange(newStatus: string) {
           <form @submit.prevent="handleSearchSubmit" class="relative w-72 max-w-full">
             <Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input aria-label="search" v-model="searchQuery" type="search" enterkeyhint="search"
-              placeholder="ស្វែងរកផលិតផល..." id="site-search" @input="onSearchInput"
+              :placeholder="t('admin.header.searchPlaceholder')" id="site-search" @input="onSearchInput"
               class="w-full pl-10 pr-10 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent" />
             <button type="submit" aria-label="Submit search" aria-describedby="search-button"
               class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-teal-600 transition-colors">
@@ -379,20 +382,37 @@ function handleStatusChange(newStatus: string) {
             <Search class="w-5 h-5" />
           </button>
         </div>
-        <button @click="router.push('/chart')" aria-label="chat" title="ការជជែកផ្ទាល់ (Chat)"
+        <button @click="router.push('/chart')" aria-label="chat" :title="t('admin.header.chat')"
           class="relative text-slate-400 hover:text-slate-600 transition-colors cursor-pointer p-1">
           <MessageSquare class="w-5 h-5" />
         </button>
-        <button @click="router.push('/reports')" aria-label="router"
+        <button @click="router.push('/reports')" aria-label="router" :title="t('admin.header.notifications')"
           class="relative text-slate-400 hover:text-slate-600 transition-colors cursor-pointer p-1">
           <Bell class="w-5 h-5" />
           <span class="absolute top-0 right-0 w-2 h-2 bg-teal-500 rounded-full"></span>
         </button>
         <button @click="router.push('/delivery-setting')"
           class="text-slate-400 hover:text-slate-600 transition-colors cursor-pointer p-1"
-          aria-label="delivery-setting">
+          aria-label="delivery-setting" :title="t('admin.header.settings')">
           <Settings class="w-5 h-5" />
         </button>
+
+        <!-- Language Switcher Toggle Pill (Khmer <-> English) -->
+        <button
+          @click="languageStore.toggleLocale()"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-400 text-xs font-semibold text-slate-700 transition-all cursor-pointer shadow-xs active:scale-95"
+          :title="languageStore.currentLocale === 'km' ? 'ប្ដូរទៅជាភាសា English' : 'Switch to Khmer (ភាសាខ្មែរ)'"
+          aria-label="Toggle language">
+          <Globe class="w-4 h-4 text-emerald-600" />
+          <span class="font-bold tracking-tight text-slate-800">
+            {{ languageStore.currentLocale === 'km' ? 'ខ្មែរ' : 'EN' }}
+          </span>
+          <span class="text-[11px] leading-none">
+            {{ languageStore.currentLocale === 'km' ? '🇰🇭' : '🇺🇸' }}
+          </span>
+        </button>
+
         <UserDropdown :user="{
           name: 'Ayman Echakar',
           username: '@aymanch-03',
@@ -422,7 +442,7 @@ function handleStatusChange(newStatus: string) {
         <div class="relative w-full">
           <Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input aria-label="search" v-model="searchQuery" type="search" enterkeyhint="search"
-            placeholder="ស្វែងរកផលិតផល..."
+            :placeholder="t('admin.header.searchPlaceholder')"
             class="w-full pl-10 pr-16 py-2 text-sm rounded-lg focus:outline-none border-b border-gray-500 text-slate-800 bg-transparent"
             @input="onSearchInput" />
           <button type="submit" aria-label="Search" aria-describedby="search-button"
