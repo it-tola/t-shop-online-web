@@ -304,7 +304,8 @@ const isAdding = ref(false)
 async function addToCart(id?: string) {
 	if (!id) return
 
-	if (!authStore.user?.id) {
+	const userId = authStore.userId || authStore.user?.id || (authStore.user as any)?.userId
+	if (!userId) {
 		Swal.fire({
 			toast: true,
 			position: 'top-end',
@@ -320,30 +321,23 @@ async function addToCart(id?: string) {
 		addedToCart.value.add(id)
 		isAdding.value = true
 
-		const payload: AddToCartRequest = {
-			userId: authStore.user.id,
-			productId: id,
-			quantity: 1
-		}
-
-		const response = await AddToCartService.AddToCart(payload)
+		const response = await cartStore.addToCart(id, 1, userId)
 		Swal.fire({
 			toast: true,
 			position: 'top-end',
 			icon: 'success',
-			title: response.message,
+			title: response?.message || 'Item added to cart successfully',
 			timer: 3000,
 			showConfirmButton: false
 		})
 
-		await cartStore.fetchCart(authStore.user.id)
 		setTimeout(() => addedToCart.value.delete(id), 1500)
 	} catch (error: any) {
 		Swal.fire({
 			toast: true,
 			position: 'top-end',
 			icon: 'error',
-			title: error.message,
+			title: error?.message || 'Failed to add item to cart',
 			timer: 3000,
 			showConfirmButton: false
 		})

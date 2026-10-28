@@ -55,6 +55,12 @@ const router = createRouter({
 					meta: { requiresAuth: true },
 				},
 				{
+					path: 'account-security',
+					name: 'account-security',
+					component: () => import('../views/Accountsecurityview.vue'),
+					meta: { requiresAuth: true },
+				},
+				{
 					path: 'TopUpWallet',
 					name: 'TopUpWallet',
 					component: () => import('../views/TopUpWallet.vue'),
@@ -98,7 +104,7 @@ const router = createRouter({
 				{
 					path: 'checkout',
 					name: 'checkout',
-					component: () => import('../views/Checkoutpage.vue'),
+					redirect: { name: 'add-to-cart', query: { checkout: 'true' } },
 				},
 			],
 		},

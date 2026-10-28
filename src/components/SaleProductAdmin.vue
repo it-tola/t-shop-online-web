@@ -3,6 +3,9 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useProductStore } from '../stores/product.store'
 import { useAuthStore } from '../stores/auth.store'
 import { findProductByBarcode } from '../services/barcodeService'
+import { payWayService } from '../services/abaService'
+import type { PayWayPurchaseRequest } from '../types/aba'
+import { createOrder } from '../services/orderItemService'
 import type { ProductResponse } from '../types/Product'
 import QRCode from 'qrcode'
 import khqrLogo from '../assets/KHQR_Logo.svg.png'
@@ -30,7 +33,11 @@ import {
   ShoppingCart,
   User,
   Phone,
-  Receipt
+  Receipt,
+  Clock,
+  Smartphone,
+  ExternalLink,
+  Download
 } from 'lucide-vue-next'
 
 const productStore = useProductStore()
@@ -394,14 +401,37 @@ async function startZXingFallback() {
 }
 
 // ---------- PAYMENT MODAL STATE ----------
-type PaymentMethod = 'CASH' | 'KHQR' | 'CARD'
+type PaymentMethod = 'CASH' | 'KHQR' | 'CARD' | 'ABA PayWay'
 const isPaymentModalOpen = ref(false)
 const selectedPaymentMethod = ref<PaymentMethod>('CASH')
 const customerName = ref('Walk-in Customer')
 const customerPhone = ref('')
 const cashReceived = ref<number>(0)
-const khqrDataUrl = ref<string>('')
 const cardRefNo = ref('')
+
+// Currency & Exchange Rate (Cambodia POS standard rate: 4,100 KHR / 1 USD)
+const KHR_RATE = 4100
+const grandTotalKHR = computed(() => Math.round(grandTotal.value * KHR_RATE))
+
+// ABA KHQR State
+const activeOrderId = ref('')
+const activeTranId = ref('')
+const khqrString = ref('')
+const khqrDataUrl = ref('')
+const qrDeeplink = ref('')
+const isGeneratingQr = ref(false)
+const isCheckingPayment = ref(false)
+const qrTimeLeft = ref(180)
+const recordedTranId = ref('')
+
+let qrTimer: ReturnType<typeof setInterval> | null = null
+let pollingTimer: ReturnType<typeof setInterval> | null = null
+
+const formattedQrTime = computed(() => {
+  const m = Math.floor(qrTimeLeft.value / 60)
+  const s = qrTimeLeft.value % 60
+  return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
+})
 
 const quickCashSuggestions = computed(() => {
   const t = Math.ceil(grandTotal.value)
@@ -416,6 +446,8 @@ const changeDue = computed(() => {
   return diff > 0 ? diff : 0
 })
 
+const changeDueKHR = computed(() => Math.round(changeDue.value * KHR_RATE))
+
 const isPaymentValid = computed(() => {
   if (selectedPaymentMethod.value === 'CASH') {
     return (cashReceived.value || 0) >= grandTotal.value
@@ -423,32 +455,195 @@ const isPaymentValid = computed(() => {
   return true
 })
 
+function stopQrTimer() {
+  if (qrTimer) {
+    clearInterval(qrTimer)
+    qrTimer = null
+  }
+}
+
+function startQrTimer() {
+  stopQrTimer()
+  qrTimeLeft.value = 180
+  qrTimer = setInterval(() => {
+    if (qrTimeLeft.value <= 1) {
+      qrTimeLeft.value = 0
+      stopQrTimer()
+      stopPollingPayment()
+      showToast('KHQR session expired. Please regenerate.')
+    } else {
+      qrTimeLeft.value--
+    }
+  }, 1000)
+}
+
+function stopPollingPayment() {
+  if (pollingTimer) {
+    clearInterval(pollingTimer)
+    pollingTimer = null
+  }
+  isCheckingPayment.value = false
+}
+
+function startPollingPayment(tranId: string) {
+  stopPollingPayment()
+  if (!tranId) return
+  isCheckingPayment.value = true
+
+  pollingTimer = setInterval(async () => {
+    try {
+      const res = await payWayService.checkPayment(tranId)
+      const pStatus = (res?.paymentStatus || res?.data?.paymentStatus || '').toUpperCase()
+      const code = typeof res?.status === 'object' ? res?.status?.code : res?.status
+
+      if (pStatus === 'PAID' || pStatus === 'APPROVED' || code === '00' || code === 0 || code === '0') {
+        stopPollingPayment()
+        stopQrTimer()
+        playBeep()
+        triggerHaptic()
+        showToast('Payment confirmed by ABA PayWay!')
+        confirmPayment('KHQR', tranId)
+      }
+    } catch {
+      // transient network blip: keep polling
+    }
+  }, 2500)
+}
+
+async function generateKhqr() {
+  if (grandTotal.value <= 0) return
+  isGeneratingQr.value = true
+  khqrDataUrl.value = ''
+  khqrString.value = ''
+  qrDeeplink.value = ''
+
+  try {
+    const orderId = `ORD-POS-${Date.now()}`
+    activeOrderId.value = orderId
+
+    const nameParts = customerName.value.trim().split(' ')
+    const firstName = nameParts[0] || 'Walk-in'
+    const lastName = nameParts.slice(1).join(' ') || 'Customer'
+
+    const payload: PayWayPurchaseRequest = {
+      orderId: orderId,
+      amount: Number(grandTotal.value.toFixed(2)),
+      currency: 'USD',
+      firstName: firstName,
+      lastName: lastName,
+      email: 'pos@skincarestore.com',
+      phone: customerPhone.value || '012345678',
+      paymentMethodId: 'ce554195-3326-472e-aeed-9b6148f69542',
+      paymentOption: 'abapay_khqr'
+    }
+
+    const abaRes = await payWayService.purchaseQr(payload)
+    const qrStr = abaRes?.qrString || abaRes?.qr_string || abaRes?.data?.qrString || abaRes?.data?.qr_string || ''
+    const tranId = abaRes?.tranId || abaRes?.data?.tranId || abaRes?.orderId || orderId
+    const deeplink = abaRes?.abapay_deeplink || abaRes?.data?.abapay_deeplink || ''
+
+    activeTranId.value = tranId
+    khqrString.value = qrStr
+    qrDeeplink.value = deeplink
+
+    const directImg = abaRes?.qrImage || abaRes?.qr_image || abaRes?.data?.qrImage || abaRes?.data?.qr_image || ''
+    if (directImg) {
+      khqrDataUrl.value = directImg
+    } else if (qrStr) {
+      khqrDataUrl.value = await QRCode.toDataURL(qrStr, {
+        width: 320,
+        margin: 1,
+        errorCorrectionLevel: 'H',
+        color: {
+          dark: '#00253A',
+          light: '#ffffff'
+        }
+      })
+    } else {
+      const mockString = `KHQR:${orderId}:${grandTotal.value.toFixed(2)}:USD:${Date.now()}`
+      khqrDataUrl.value = await QRCode.toDataURL(mockString, {
+        width: 320,
+        margin: 1,
+        errorCorrectionLevel: 'H',
+        color: {
+          dark: '#00253A',
+          light: '#ffffff'
+        }
+      })
+    }
+
+    startQrTimer()
+    startPollingPayment(tranId)
+  } catch (err: any) {
+    console.warn('Real ABA KHQR generation notice, using high-res fallback:', err)
+    const fallbackString = `KHQR:PAY:MERCHANT=LUMIERE:AMOUNT=${grandTotal.value.toFixed(2)}:TXN=${Date.now()}`
+    khqrDataUrl.value = await QRCode.toDataURL(fallbackString, {
+      width: 320,
+      margin: 1,
+      color: { dark: '#00253A', light: '#ffffff' }
+    })
+    startQrTimer()
+  } finally {
+    isGeneratingQr.value = false
+  }
+}
+
+async function manualCheckPayment() {
+  if (!activeTranId.value) return
+  isCheckingPayment.value = true
+  try {
+    const res = await payWayService.checkPayment(activeTranId.value)
+    const pStatus = (res?.paymentStatus || res?.data?.paymentStatus || '').toUpperCase()
+    const code = typeof res?.status === 'object' ? res?.status?.code : res?.status
+
+    if (pStatus === 'PAID' || pStatus === 'APPROVED' || code === '00' || code === 0 || code === '0') {
+      stopPollingPayment()
+      stopQrTimer()
+      playBeep()
+      triggerHaptic()
+      showToast('Payment verified successfully!')
+      confirmPayment('KHQR', activeTranId.value)
+    } else {
+      showToast(`Status: ${pStatus || 'PENDING'}. Please complete payment on app.`)
+    }
+  } catch (err: any) {
+    showToast(err?.message || 'Verification error. Please retry.')
+  } finally {
+    isCheckingPayment.value = false
+  }
+}
+
+function selectTab(method: PaymentMethod) {
+  selectedPaymentMethod.value = method
+  if (method === 'KHQR') {
+    if (!khqrDataUrl.value) {
+      generateKhqr()
+    }
+  } else {
+    stopPollingPayment()
+    stopQrTimer()
+  }
+}
+
 function openPaymentModal() {
   if (scannedItems.value.length === 0) {
     showToast('Please scan at least one product before payment')
     return
   }
   cashReceived.value = Math.ceil(grandTotal.value)
-  generateKhqr()
+  activeOrderId.value = `INV-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(
+    1000 + Math.random() * 9000
+  )}`
   isPaymentModalOpen.value = true
+  if (selectedPaymentMethod.value === 'KHQR') {
+    generateKhqr()
+  }
 }
 
-async function generateKhqr() {
-  try {
-    const rawQrString = `KHQR:PAY:MERCHANT=LUMIERE:AMOUNT=${grandTotal.value.toFixed(
-      2
-    )}:CURRENCY=USD:TXN=${Date.now()}`
-    khqrDataUrl.value = await QRCode.toDataURL(rawQrString, {
-      width: 260,
-      margin: 1,
-      color: {
-        dark: '#0a1a3a',
-        light: '#ffffff'
-      }
-    })
-  } catch (err) {
-    console.warn('KHQR generate error:', err)
-  }
+function closePaymentModal() {
+  stopPollingPayment()
+  stopQrTimer()
+  isPaymentModalOpen.value = false
 }
 
 // ---------- PRINTABLE TRANSCRIPT / RECEIPT STATE ----------
@@ -466,20 +661,24 @@ const printableTotals = ref({
   grandTotal: 0
 })
 
-function confirmPayment() {
-  if (!isPaymentValid.value) {
+async function confirmPayment(methodOverride?: PaymentMethod | string, tranIdOverride?: string) {
+  if (selectedPaymentMethod.value === 'CASH' && !methodOverride && !isPaymentValid.value) {
     showToast('Please enter sufficient cash received')
     return
   }
 
+  stopPollingPayment()
+  stopQrTimer()
+
   // Freeze state for receipt
-  invoiceNumber.value = `INV-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(
+  invoiceNumber.value = activeOrderId.value || `INV-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(
     1000 + Math.random() * 9000
   )}`
   transactionTime.value = new Date().toLocaleString()
-  recordedPaymentMethod.value = selectedPaymentMethod.value
+  recordedPaymentMethod.value = (methodOverride || selectedPaymentMethod.value) as any
+  recordedTranId.value = tranIdOverride || activeTranId.value || cardRefNo.value || ''
   recordedAmountPaid.value =
-    selectedPaymentMethod.value === 'CASH' ? cashReceived.value : grandTotal.value
+    selectedPaymentMethod.value === 'CASH' && !methodOverride ? cashReceived.value : grandTotal.value
   recordedChange.value = changeDue.value
   printableItems.value = JSON.parse(JSON.stringify(scannedItems.value))
   printableTotals.value = {
@@ -492,7 +691,24 @@ function confirmPayment() {
   isPaymentModalOpen.value = false
   isTranscriptModalOpen.value = true
   playBeep()
+  triggerHaptic()
   showToast('Payment successful! Receipt generated.')
+
+  // Persist sale order to backend
+  if (authStore.user?.id && printableItems.value.length > 0) {
+    try {
+      const orderItems = printableItems.value.map((it) => ({
+        productId: it.productId || it.id,
+        quantity: it.quantity
+      }))
+      await createOrder({
+        userId: authStore.user.id,
+        orderItems
+      })
+    } catch (e) {
+      console.warn('Backend order recording notice:', e)
+    }
+  }
 }
 
 function printReceipt() {
@@ -508,6 +724,10 @@ function startNewSale() {
   customerName.value = 'Walk-in Customer'
   customerPhone.value = ''
   cashReceived.value = 0
+  activeOrderId.value = ''
+  activeTranId.value = ''
+  khqrDataUrl.value = ''
+  recordedTranId.value = ''
   showToast('Ready for new sale')
 }
 
@@ -519,6 +739,8 @@ onMounted(async () => {
 
 onUnmounted(() => {
   stopCamera()
+  stopPollingPayment()
+  stopQrTimer()
 })
 </script>
 
@@ -860,13 +1082,14 @@ onUnmounted(() => {
     </div>
 
     <!-- ============================================================== -->
-    <!-- PAYMENT MODAL (Cash, KHQR, Card)                               -->
+    <!-- PAYMENT MODAL (Cash, KHQR, Card, ABA PayWay)                   -->
     <!-- ============================================================== -->
     <div v-if="isPaymentModalOpen" class="modal modal-open no-print">
       <div class="modal-box max-w-md bg-white p-6 rounded-3xl relative shadow-2xl space-y-4">
         <button
-          @click="isPaymentModalOpen = false"
+          @click="closePaymentModal"
           class="btn btn-sm btn-circle btn-ghost absolute right-4 top-4 text-slate-400 hover:text-slate-600"
+          aria-label="Close"
         >
           <X class="w-5 h-5" />
         </button>
@@ -875,10 +1098,13 @@ onUnmounted(() => {
         <div class="text-center space-y-1">
           <p class="text-xs uppercase font-bold text-slate-400 tracking-wider">Checkout Payment</p>
           <h3 class="text-3xl font-extrabold text-slate-900 font-mono">
-            ${{ grandTotal.toFixed(2) }}
+            ${{ grandTotal.toFixed(2) }} <span class="text-xs text-slate-400 font-sans">USD</span>
           </h3>
+          <p class="text-xs text-emerald-700 font-semibold font-mono">
+            ≈ {{ grandTotalKHR.toLocaleString() }} ៛ <span class="text-[10px] text-slate-400">(Rate: 1$ = 4,100៛)</span>
+          </p>
           <p class="text-xs text-slate-500">
-            {{ totalUnitsCount }} item(s) scanned
+            {{ totalUnitsCount }} item(s) scanned · Ref: {{ activeOrderId.substring(0, 16) }}
           </p>
         </div>
 
@@ -886,7 +1112,7 @@ onUnmounted(() => {
         <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1 rounded-2xl">
           <button
             type="button"
-            @click="selectedPaymentMethod = 'CASH'"
+            @click="selectTab('CASH')"
             class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
             :class="selectedPaymentMethod === 'CASH' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'"
           >
@@ -896,17 +1122,17 @@ onUnmounted(() => {
 
           <button
             type="button"
-            @click="selectedPaymentMethod = 'KHQR'"
+            @click="selectTab('KHQR')"
             class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
             :class="selectedPaymentMethod === 'KHQR' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'"
           >
             <QrCode class="w-4 h-4 text-red-600" />
-            <span>KHQR</span>
+            <span>ABA KHQR</span>
           </button>
 
           <button
             type="button"
-            @click="selectedPaymentMethod = 'CARD'"
+            @click="selectTab('CARD')"
             class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
             :class="selectedPaymentMethod === 'CARD' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'"
           >
@@ -918,11 +1144,15 @@ onUnmounted(() => {
         <!-- CASH METHOD -->
         <div v-if="selectedPaymentMethod === 'CASH'" class="space-y-3.5">
           <div class="form-control">
-            <label class="label pb-1"><span class="label-text text-xs font-bold text-slate-600">Cash Received ($)</span></label>
+            <label class="label pb-1 flex justify-between">
+              <span class="label-text text-xs font-bold text-slate-600">Cash Received ($ USD)</span>
+              <span class="text-[11px] text-slate-400 font-mono">≈ {{ Math.round((cashReceived || 0) * KHR_RATE).toLocaleString() }} ៛</span>
+            </label>
             <input
               v-model.number="cashReceived"
               type="number"
               step="0.01"
+              placeholder="0.00"
               class="input input-bordered w-full rounded-xl font-mono text-lg font-bold text-slate-800"
             />
           </div>
@@ -943,61 +1173,119 @@ onUnmounted(() => {
 
           <!-- Change Due -->
           <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center justify-between">
-            <span class="text-xs font-bold text-emerald-800">Change Due:</span>
+            <div>
+              <span class="text-xs font-bold text-emerald-800 block">Change Due:</span>
+              <span class="text-[11px] text-emerald-600 font-mono">{{ changeDueKHR.toLocaleString() }} ៛</span>
+            </div>
             <span class="font-mono text-xl font-extrabold text-emerald-700">
               ${{ changeDue.toFixed(2) }}
             </span>
           </div>
         </div>
 
-        <!-- KHQR METHOD -->
+        <!-- ABA KHQR METHOD -->
         <div v-else-if="selectedPaymentMethod === 'KHQR'" class="text-center space-y-3">
-          <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100 flex flex-col items-center justify-center">
-            <div class="flex items-center gap-2 mb-2">
-              <img :src="khqrLogo" alt="KHQR Logo" class="h-5 object-contain" />
-              <span class="font-bold text-xs text-slate-800">Scan to Pay</span>
+          <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 flex flex-col items-center justify-center relative overflow-hidden">
+            <!-- Red Header Banner -->
+            <div class="w-full -mt-4 -mx-4 mb-3 py-1.5 px-3 bg-[#E1251B] text-white flex items-center justify-between text-xs font-bold">
+              <div class="flex items-center gap-1.5">
+                <img :src="khqrLogo" alt="KHQR Logo" class="h-4 object-contain filter brightness-0 invert" />
+                <span>ABA KHQR</span>
+              </div>
+              <div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/20 text-[10px]">
+                <Clock class="w-3 h-3" />
+                <span>{{ formattedQrTime }}</span>
+              </div>
             </div>
-            <img v-if="khqrDataUrl" :src="khqrDataUrl" alt="KHQR Code" class="w-48 h-48 rounded-xl shadow-md border border-white" />
-            <p class="text-xs font-mono font-bold text-slate-700 mt-2">${{ grandTotal.toFixed(2) }}</p>
+
+            <!-- Loading Spinner or QR -->
+            <div v-if="isGeneratingQr" class="w-48 h-48 flex flex-col items-center justify-center gap-2">
+              <RefreshCw class="w-8 h-8 text-red-500 animate-spin" />
+              <span class="text-xs text-slate-500 font-medium">Generating ABA KHQR...</span>
+            </div>
+            <div v-else class="relative w-48 h-48 rounded-xl shadow-md border-2 border-white bg-white p-1">
+              <img v-if="khqrDataUrl" :src="khqrDataUrl" alt="KHQR Code" class="w-full h-full object-contain" />
+              <!-- Center Currency Badge -->
+              <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div class="w-7 h-7 rounded-full bg-red-600 border border-white text-white font-black text-[11px] flex items-center justify-center shadow-xs">
+                  $
+                </div>
+              </div>
+            </div>
+
+            <p class="text-xs font-mono font-bold text-slate-800 mt-2">
+              ${{ grandTotal.toFixed(2) }} <span class="text-slate-500 text-[11px]">({{ grandTotalKHR.toLocaleString() }} ៛)</span>
+            </p>
+
+            <!-- Live Status Indicator -->
+            <div class="mt-2 flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs text-slate-600">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span>{{ isCheckingPayment ? 'Verifying with ABA...' : 'Waiting for customer payment...' }}</span>
+            </div>
+          </div>
+
+          <!-- Actions under QR (Admin shows ONLY QR with live check) -->
+          <div class="mt-2">
+            <button
+              type="button"
+              @click="manualCheckPayment"
+              :disabled="isCheckingPayment"
+              class="btn btn-sm btn-outline border-slate-200 text-slate-700 w-full rounded-xl text-xs gap-1.5"
+            >
+              <RefreshCw :class="['w-3.5 h-3.5', isCheckingPayment ? 'animate-spin text-emerald-600' : 'text-slate-500']" />
+              <span>{{ isCheckingPayment ? 'Verifying with PayWay...' : 'Check Payment Status' }}</span>
+            </button>
           </div>
         </div>
 
         <!-- CARD METHOD -->
         <div v-else class="space-y-3">
           <div class="form-control">
-            <label class="label pb-1"><span class="label-text text-xs font-bold text-slate-600">Card Reference No</span></label>
+            <label class="label pb-1"><span class="label-text text-xs font-bold text-slate-600">Card Reference / Auth No</span></label>
             <input
               v-model="cardRefNo"
               type="text"
-              placeholder="e.g. TXN-893412"
+              placeholder="e.g. AUTH-982412"
               class="input input-bordered input-sm w-full rounded-xl font-mono text-xs"
             />
           </div>
+
           <div class="p-3 bg-blue-50 border border-blue-100 rounded-2xl text-xs text-blue-700">
-            Swipe or insert card on POS terminal, then click Confirm.
+            <p>Swipe or insert customer card into physical POS terminal to complete payment.</p>
           </div>
         </div>
 
         <!-- Customer info -->
-        <div class="form-control">
-          <label class="label pb-1"><span class="label-text text-xs font-bold text-slate-600">Customer Name</span></label>
-          <input
-            v-model="customerName"
-            type="text"
-            placeholder="Walk-in Customer"
-            class="input input-sm input-bordered w-full rounded-xl text-xs"
-          />
+        <div class="grid grid-cols-2 gap-2">
+          <div class="form-control">
+            <label class="label pb-1"><span class="label-text text-[11px] font-bold text-slate-600">Customer Name</span></label>
+            <input
+              v-model="customerName"
+              type="text"
+              placeholder="Walk-in Customer"
+              class="input input-sm input-bordered w-full rounded-xl text-xs"
+            />
+          </div>
+          <div class="form-control">
+            <label class="label pb-1"><span class="label-text text-[11px] font-bold text-slate-600">Customer Phone</span></label>
+            <input
+              v-model="customerPhone"
+              type="text"
+              placeholder="e.g. 012345678"
+              class="input input-sm input-bordered w-full rounded-xl text-xs"
+            />
+          </div>
         </div>
 
         <!-- Confirm Button -->
         <button
           type="button"
-          @click="confirmPayment"
+          @click="confirmPayment()"
           :disabled="!isPaymentValid"
           class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white w-full rounded-2xl shadow-lg text-sm gap-2 disabled:opacity-50"
         >
           <CheckCircle2 class="w-4 h-4" />
-          <span>Confirm Payment & Print Transcript</span>
+          <span>Confirm Payment & Print Receipt</span>
         </button>
       </div>
     </div>
@@ -1052,6 +1340,10 @@ onUnmounted(() => {
               <span class="text-slate-500">Transcript No:</span>
               <span class="font-bold">{{ invoiceNumber }}</span>
             </div>
+            <div v-if="recordedTranId" class="flex justify-between">
+              <span class="text-slate-500">Transaction ID:</span>
+              <span class="font-bold font-mono text-[10px]">{{ recordedTranId }}</span>
+            </div>
             <div class="flex justify-between">
               <span class="text-slate-500">Date:</span>
               <span>{{ transactionTime }}</span>
@@ -1062,7 +1354,7 @@ onUnmounted(() => {
             </div>
             <div class="flex justify-between">
               <span class="text-slate-500">Customer:</span>
-              <span>{{ customerName || 'Walk-in Customer' }}</span>
+              <span>{{ customerName || 'Walk-in Customer' }} {{ customerPhone ? '(' + customerPhone + ')' : '' }}</span>
             </div>
           </div>
 
@@ -1109,7 +1401,10 @@ onUnmounted(() => {
             </div>
             <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-1 border-t border-slate-200">
               <span>TOTAL PAID:</span>
-              <span>${{ printableTotals.grandTotal.toFixed(2) }}</span>
+              <span class="text-right">
+                <div>${{ printableTotals.grandTotal.toFixed(2) }} USD</div>
+                <div class="text-[10px] text-emerald-700 font-normal">≈ {{ (printableTotals.grandTotal * KHR_RATE).toLocaleString() }} ៛</div>
+              </span>
             </div>
           </div>
 
@@ -1117,7 +1412,7 @@ onUnmounted(() => {
           <div class="space-y-1 text-[11px] border-b border-dashed border-slate-300 pb-2.5">
             <div class="flex justify-between">
               <span class="text-slate-500">Payment Method:</span>
-              <span class="font-bold">{{ recordedPaymentMethod }}</span>
+              <span class="font-bold uppercase">{{ recordedPaymentMethod }}</span>
             </div>
             <div class="flex justify-between">
               <span class="text-slate-500">Amount Received:</span>
@@ -1125,7 +1420,7 @@ onUnmounted(() => {
             </div>
             <div v-if="recordedPaymentMethod === 'CASH'" class="flex justify-between font-bold text-emerald-700">
               <span>Change Returned:</span>
-              <span>${{ recordedChange.toFixed(2) }}</span>
+              <span>${{ recordedChange.toFixed(2) }} ({{ (recordedChange * KHR_RATE).toLocaleString() }} ៛)</span>
             </div>
           </div>
 

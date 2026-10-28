@@ -9,19 +9,39 @@ body {
   height: 100%;
   margin: 0;
   padding: 0;
+  font-family: 'Roboto', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 #app {
   height: 100%;
   height: 100dvh;
+  font-family: 'Roboto', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+/* Form controls inherit the active font stack */
+input,
+button,
+textarea,
+select,
+optgroup {
+  font-family: inherit;
+}
+
+/* Base font stack: English/Latin in Roboto, Khmer glyphs automatically render in Kantumruy Pro */
 * {
-  font-family: 'Kantumruy Pro', sans-serif;
+  font-family: 'Roboto', 'Kantumruy Pro', sans-serif;
 }
 
 /* Theme variables */
 @theme {
+  --font-sans: 'Roboto', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-roboto: 'Roboto', sans-serif;
+  --font-kantumruy: 'Kantumruy Pro', sans-serif;
+  --font-inter: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
   --color-stamp-teal: #0f766e;
   --color-stamp-amber: #b45309;
 
@@ -45,8 +65,47 @@ body {
 :root {
   --bg: white;
   --text: black;
+  --ion-font-family: 'Roboto', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Roboto', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+}
 
-  font-family: 'Kantumruy Pro', sans-serif;
+/* Explicit Language Rules */
+:lang(km),
+html[lang="km"],
+[lang="km"] {
+  font-family: 'Kantumruy Pro', 'Roboto', sans-serif;
+}
+
+:lang(en),
+html[lang="en"],
+[lang="en"] {
+  font-family: 'Roboto', 'Kantumruy Pro', sans-serif;
+}
+
+/* Dedicated Font Utility Classes */
+.font-roboto,
+.roboto {
+  font-family: 'Roboto', sans-serif !important;
+  font-style: normal;
+}
+
+.font-kantumruy,
+.kantumruy-pro {
+  font-family: 'Kantumruy Pro', sans-serif !important;
+  font-optical-sizing: auto;
+  font-style: normal;
+}
+
+.font-inter,
+.inter {
+  font-family: 'Inter', sans-serif !important;
+  font-optical-sizing: auto;
+  font-style: normal;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace !important;
+  font-style: normal;
 }
 
 .dark {

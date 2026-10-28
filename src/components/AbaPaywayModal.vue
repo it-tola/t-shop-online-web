@@ -42,6 +42,7 @@ const props = withDefaults(
 const emit = defineEmits<{
   (e: 'update:modelValue', value: boolean): void;
   (e: 'success', data: any): void;
+  (e: 'payment-success', data: any): void;
   (e: 'close'): void;
 }>();
 
@@ -112,13 +113,30 @@ const generateQr = async (val: string) => {
   }
 };
 
-// Watch for QR string change
+// Watch for QR string change or direct QR image
 watch(
-  () => abaStore.qrData?.qr_string,
-  (newVal) => {
-    generateQr(newVal || '');
+  () => [
+    abaStore.qrData?.qr_string,
+    abaStore.qrData?.qrString,
+    abaStore.qrData?.qrImage,
+    abaStore.qrData?.qr_image,
+    (abaStore.qrData as any)?.data?.qr_string,
+    (abaStore.qrData as any)?.data?.qrString,
+    (abaStore.qrData as any)?.data?.qrImage,
+    (abaStore.qrData as any)?.data?.qr_image,
+  ],
+  ([qrStr, qrStrCamel, directImg, directImgSnake, dqs, dqsCamel, dqi, dqiSnake]) => {
+    const img = (directImg || directImgSnake || dqi || dqiSnake) as string | undefined;
+    if (img && typeof img === 'string' && (img.startsWith('data:image') || img.startsWith('http'))) {
+      qrImage.value = img;
+      return;
+    }
+    const val = (qrStr || qrStrCamel || dqs || dqsCamel) as string | undefined;
+    if (val) {
+      generateQr(val);
+    }
   },
-  { immediate: true }
+  { immediate: true, deep: true }
 );
 
 // Watch for payment completion
@@ -127,6 +145,7 @@ watch(
   (newStep) => {
     if (newStep === 'success') {
       emit('success', abaStore.verifiedData);
+      emit('payment-success', abaStore.verifiedData);
     }
   }
 );
@@ -135,13 +154,18 @@ watch(
 const handleSelectMethod = async (method: AbaPaymentMethod) => {
   abaStore.selectPaymentMethod(method);
   try {
-    await abaStore.proceedToPayment();
-    if (!abaStore.qrData?.qr_string) {
+    const res = await abaStore.proceedToPayment();
+    const directImg = res?.qrImage || res?.qr_image || res?.data?.qrImage || res?.data?.qr_image;
+    const directStr = res?.qrString || res?.qr_string || res?.data?.qrString || res?.data?.qr_string;
+    if (directImg && typeof directImg === 'string' && (directImg.startsWith('data:image') || directImg.startsWith('http'))) {
+      qrImage.value = directImg;
+    } else if (directStr) {
+      await generateQr(directStr);
+    } else if (!qrImage.value) {
       await generateQr('');
     }
   } catch (err) {
     console.warn('Proceed to payment generated fallback for display:', err);
-    // If backend returns error in dev mode, we still allow viewing Figma preview
     if (!qrImage.value) {
       await generateQr('');
     }
@@ -246,8 +270,23 @@ onUnmounted(() => {
     <!-- Card Frame (Strictly matching Figma 2.11 Guidelines) -->
     <div class="relative w-full max-w-[420px] bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100 flex flex-col min-h-[580px] my-auto">
       
-      <!-- TOP APP BAR -->
-      <header class="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-white sticky top-0 z-20">
+      <!-- TOP ABA' PAYWAY OFFICIAL APP BAR -->
+      <div class="pt-3 pb-2 bg-[#00253A] flex flex-col items-center justify-center border-b border-[#003855]">
+        <div class="w-10 h-1 rounded-full bg-slate-500/70 mb-2"></div>
+        <div class="w-full px-5 flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-[11px] font-bold text-slate-300 uppercase tracking-widest">SECURE CHECKOUT</span>
+          </div>
+          <div class="flex items-center gap-1 text-white font-black text-sm tracking-tight">
+            <span>ABA'</span>
+            <span class="text-sky-400 font-black text-xs tracking-wider">PAYWAY</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MERCHANT HEADER -->
+      <header class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 bg-white sticky top-0 z-20">
         <button
           type="button"
           @click="handleBack"
@@ -416,108 +455,9 @@ onUnmounted(() => {
       </div>
 
       <!-- ======================================================== -->
-      <!-- SCREEN 2A: PAY VIA ABA PAY (Figma Flow 1)               -->
+      <!-- SCREEN 2: PAY VIA ABA KHQR (QR Code Payment)             -->
       <!-- ======================================================== -->
-      <div v-else-if="abaStore.step === 'payment' && abaStore.selectedMethod === 'abapay'" class="flex-1 flex flex-col justify-between bg-gradient-to-b from-[#003147] to-[#001f2e] text-white p-5">
-        <div>
-          <!-- Header -->
-          <div class="flex items-center justify-between mb-6">
-            <div class="w-10 h-10 rounded-xl bg-white/10 backdrop-blur flex items-center justify-center text-white font-black text-sm">
-              ABA
-            </div>
-            <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-xs">
-              <Clock class="w-3.5 h-3.5 text-amber-400" />
-              <span>{{ abaStore.formattedCountdown }}</span>
-            </div>
-          </div>
-
-          <div class="text-center my-4">
-            <p class="text-xs uppercase tracking-widest text-sky-200/70 font-semibold">{{ storeName }}</p>
-            <h2 class="text-3xl font-black mt-1 text-white tracking-tight">${{ Number(abaStore.form.amount).toFixed(2) }} <span class="text-sm font-medium text-sky-300">USD</span></h2>
-          </div>
-
-          <!-- Account Selector / PIN pad -->
-          <div class="bg-white/10 backdrop-blur rounded-2xl p-4 border border-white/10 mt-6">
-            <p class="text-xs uppercase text-sky-200/80 mb-2 font-medium">Select ABA Account</p>
-            <select v-model="selectedAccount" class="w-full bg-[#00253A] border border-white/20 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400">
-              <option value="001 234 567 (USD)">001 234 567 | Savings (USD) - $2,450.00</option>
-              <option value="002 987 654 (USD)">002 987 654 | Current (USD) - $1,120.00</option>
-            </select>
-
-            <!-- PIN Code Simulation Box -->
-            <div class="mt-4 pt-3 border-t border-white/10">
-              <p class="text-xs text-sky-200/80 mb-2 font-medium text-center">Enter 4-Digit ABA PIN</p>
-              <div class="flex justify-center gap-3 my-2">
-                <div v-for="i in 4" :key="i" class="w-4 h-4 rounded-full border-2 border-sky-400 flex items-center justify-center">
-                  <div v-if="pinInput.length >= i" class="w-2.5 h-2.5 rounded-full bg-white"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Keypad Simulation -->
-          <div class="grid grid-cols-3 gap-2 mt-4 max-w-[280px] mx-auto">
-            <button
-              v-for="digit in ['1','2','3','4','5','6','7','8','9']"
-              :key="digit"
-              @click="enterPin(digit)"
-              type="button"
-              class="h-11 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 font-bold text-base transition flex items-center justify-center"
-            >
-              {{ digit }}
-            </button>
-            <button
-              @click="abaStore.cancelCurrentPayment"
-              type="button"
-              class="h-11 rounded-xl bg-white/5 text-xs text-slate-300 hover:bg-white/10 active:scale-95 transition flex items-center justify-center font-medium"
-            >
-              Cancel
-            </button>
-            <button
-              @click="enterPin('0')"
-              type="button"
-              class="h-11 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 font-bold text-base transition flex items-center justify-center"
-            >
-              0
-            </button>
-            <button
-              @click="backspacePin"
-              type="button"
-              class="h-11 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 transition flex items-center justify-center"
-            >
-              ⌫
-            </button>
-          </div>
-        </div>
-
-        <!-- Deeplink Action Button -->
-        <div class="mt-4 space-y-2">
-          <a
-            v-if="abaStore.qrData?.abapay_deeplink"
-            :href="abaStore.qrData.abapay_deeplink"
-            target="_blank"
-            class="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition active:scale-98"
-          >
-            <Smartphone class="w-4 h-4" />
-            <span>Open in ABA Mobile App</span>
-          </a>
-
-          <button
-            type="button"
-            @click="abaStore.verifyNow"
-            :disabled="abaStore.verifying"
-            class="w-full py-3 px-4 rounded-xl bg-[#007399] hover:bg-[#0088b3] text-white font-bold text-sm flex items-center justify-center gap-2 transition active:scale-98"
-          >
-            <RefreshCw :class="['w-4 h-4', abaStore.verifying ? 'animate-spin' : '']" />
-            <span>{{ abaStore.verifying ? 'Verifying payment...' : 'Confirm & Pay Now' }}</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- ======================================================== -->
-      <!-- SCREEN 2B: PAY VIA ABA KHQR (Figma Flow 2)              -->
-      <!-- ======================================================== -->
-      <div v-else-if="abaStore.step === 'payment' && abaStore.selectedMethod === 'khqr'" class="flex-1 flex flex-col justify-between p-0 bg-white">
+      <div v-else-if="abaStore.step === 'payment' && (abaStore.selectedMethod === 'khqr' || abaStore.selectedMethod === 'abapay')" class="flex-1 flex flex-col justify-between p-0 bg-white">
         <div>
           <!-- RED KHQR TOP BANNER -->
           <div class="bg-[#E1251B] text-white px-5 py-3 flex items-center justify-between shadow-sm">

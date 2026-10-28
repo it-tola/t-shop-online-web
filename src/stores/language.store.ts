@@ -11,10 +11,20 @@ export const useLanguageStore = defineStore('language', () => {
     (i18n.global.locale as any).value = initialLocale
   }
 
+  // Sync document element lang attribute for proper font and accessibility inheritance
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = initialLocale
+    document.documentElement.setAttribute('lang', initialLocale)
+  }
+
   function setLocale(locale: SupportedLocale) {
     currentLocale.value = locale
     localStorage.setItem('app-locale', locale)
     ;(i18n.global.locale as any).value = locale
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = locale
+      document.documentElement.setAttribute('lang', locale)
+    }
   }
 
   function toggleLocale() {

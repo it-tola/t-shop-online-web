@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, provide, onMounted } from 'vue'
+import { ref, computed, provide, onMounted, watch } from 'vue'
 import { ArrowLeft, Share2, ShoppingCart, Bell, Search, MessageSquare } from 'lucide-vue-next'
 import {
   IonContent,
@@ -36,7 +36,7 @@ const userRefreshKey = ref(0)
 
 const handleRefresh = async (event: CustomEvent | RefresherCustomEvent) => {
 	try {
-		const userId = authStore.user?.id
+		const userId = authStore.userId || authStore.user?.id || (authStore.user as any)?.userId
 		if (userId) {
 			await cartStore.fetchCart(userId)
 		}
@@ -53,10 +53,19 @@ const handleRefresh = async (event: CustomEvent | RefresherCustomEvent) => {
 }
 
 onMounted(async () => {
-	const userId = authStore.user?.id
+	const userId = authStore.userId || authStore.user?.id || (authStore.user as any)?.userId
 	if (!userId) return
 	cartStore.fetchCart(userId)
 });
+
+watch(
+	() => authStore.userId || authStore.user?.id || (authStore.user as any)?.userId,
+	(newId) => {
+		if (newId) {
+			cartStore.fetchCart(newId)
+		}
+	}
+)
 
 const openModal = () => {
 	searchModal.value?.showModal()
@@ -87,7 +96,12 @@ const navigateTo = (path: string) => {
 
 // Only hide bottom nav on product-detail and chart — keep it visible on AI
 const showBottomNav = computed(() => {
-	return route.name !== 'product-detail' && route.name !== 'chart'
+	const hiddenRoutes = ['product-detail', 'chart', 'add-to-cart', 'checkout', 'aba', 'paywatchout']
+	const name = String(route.name || '')
+	const path = String(route.path || '')
+	if (hiddenRoutes.includes(name)) return false
+	if (path.includes('add-to-cart') || path.includes('checkout') || path.includes('aba')) return false
+	return true
 })
 
 // Show the normal top header (with search/cart/bell) unless on product-detail

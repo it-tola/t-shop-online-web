@@ -40,6 +40,15 @@ export default {
       privacySubtitle: 'How we protect your account details',
     },
 
+      account: {
+      faq: 'Account Settings',
+      faqSubtitle: 'Payments, shipping, and return policies',
+      terms: 'Account Settings',
+      termsSubtitle: 'Read our store rules and conditions',
+      privacy: 'Account Settings',
+      privacySubtitle: 'How we protect your account details',
+    },
+
     logout_confirm: {
       title: 'Are you sure you want to log out?',
       confirm: 'Log Out',

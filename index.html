@@ -8,12 +8,20 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://checkout-sandbox.payway.com.kh https://checkout.payway.com.kh; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src 'self' https://cdnjs.cloudflare.com data:; img-src 'self' data: blob: https:; connect-src 'self' http: https: ws: wss:; frame-src https://accounts.google.com https://checkout-sandbox.payway.com.kh https://checkout.payway.com.kh; object-src 'none';" />
-  <title>skin-care-store</title>
+    content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://checkout-sandbox.payway.com.kh https://checkout.payway.com.kh; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://checkout-sandbox.payway.com.kh https://checkout.payway.com.kh https://fonts.googleapis.com; font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' http: https: ws: wss:; frame-src https://accounts.google.com https://checkout-sandbox.payway.com.kh https://checkout.payway.com.kh; object-src 'none';" />
+  <title>shopKh</title>
+
+  <!-- Google Fonts: Kantumruy Pro (Khmer), Roboto (English), Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Kantumruy+Pro:ital,wght@0,100..700;1,100..700&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+
   <link href="/src/style.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <!-- Official ABA PayWay Popup CSS -->
+  <link rel="stylesheet" href="https://checkout-sandbox.payway.com.kh/checkout-popup.html?file=css" />
 
-  <meta property="og:title" content="Skin Care Store" />
+  <meta property="og:title" content="shopKh" />
   <meta property="og:description" content="Buy premium skincare products." />
   <meta property="og:image" content="https://yourdomain.com/images/banner.jpg" />
   <meta property="og:type" content="website" />
@@ -25,12 +33,15 @@
 
 <body>
   <div id="app"></div>
-  <script type="module" src="/src/main.ts"></script>
-  <!-- For Sandbox -->
-  <script src="https://checkout-sandbox.payway.com.kh/plugins/checkout-v2.js"></script>
+  <!-- ABA PayWay Popup Checkout Containers (Required by checkout2-0.js) -->
+  <div id="aba-checkout"></div>
+  <div id="aba_main_modal" class="aba-modal">
+    <div class="aba-modal-content"></div>
+  </div>
 
-  <!-- For Production (Switch when going live) -->
-  <!-- <script src="https://checkout.payway.com.kh/plugins/checkout-v2.js"></script> -->
+  <script type="module" src="/src/main.ts"></script>
+  <!-- ABA PayWay Official Checkout Plugin (v2.0) -->
+  <script src="https://checkout.payway.com.kh/plugins/checkout2-0.js"></script>
 </body>
 
 </html>

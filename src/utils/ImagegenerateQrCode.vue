@@ -11,6 +11,7 @@ interface Props
 	amount?: number
 	currencySymbol?: string
 	qrString?: string
+	qrImage?: string
 	transactionId?: string
 	deeplink?: string
 	paymentMethod?: string
@@ -18,11 +19,12 @@ interface Props
 }
 
 const props = withDefaults( defineProps<Props>(), {
-	label: 'Skin Care Store',
+	label: 'shopKh',
 	amount: 10,
 	currencySymbol: '',
 	transactionId: '',
 	qrString: '',
+	qrImage: '',
 	deeplink: '',
 	paymentMethod: 'KHQR',
 	orderId: ''
@@ -58,10 +60,14 @@ const generateQr = async ( value: string ) =>
 }
 
 watch(
-	() => props.qrString,
-	( val ) =>
+	() => [props.qrString, props.qrImage],
+	([valStr, valImg]) =>
 	{
-		generateQr( val )
+		if ( valImg && (valImg.startsWith('data:image') || valImg.startsWith('http')) ) {
+			qrImage.value = valImg
+		} else if ( valStr ) {
+			generateQr( valStr )
+		}
 	},
 	{ immediate: true }
 )
@@ -78,6 +84,19 @@ const openModal = () =>
 	} catch (e) {}
 	startTimer()
 	startPolling()
+
+	// If user is on a mobile device and deeplink is available, auto-open ABA app
+	if ( props.deeplink && typeof window !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ) {
+		setTimeout(() => {
+			openAbaApp()
+		}, 600)
+	}
+}
+
+const openAbaApp = () => {
+	if ( props.deeplink && typeof window !== 'undefined' ) {
+		window.location.href = props.deeplink
+	}
 }
 
 const closeModal = () =>
@@ -263,6 +282,24 @@ defineExpose( { openModal, closeModal, checkPaymentStatus } )
 							</div>
 						</div>
 
+						<!-- Open in ABA Mobile App Button -->
+						<div v-if="deeplink" class="mb-4">
+							<button
+								type="button"
+								@click="openAbaApp"
+								class="w-full py-3.5 px-4 rounded-2xl bg-[#005477] hover:bg-[#003d57] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#005477]/25 transition active:scale-[0.98]"
+							>
+								<svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg>
+								<span>Pay in ABA Mobile App</span>
+							</button>
+
+							<div class="relative flex py-3 items-center">
+								<div class="flex-grow border-t border-slate-200"></div>
+								<span class="flex-shrink mx-2 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">or scan KHQR below</span>
+								<div class="flex-grow border-t border-slate-200"></div>
+							</div>
+						</div>
+
 						<!-- QR -->
 						<div class="flex justify-center">
 							<div class="relative w-[220px] h-[220px] p-2 border rounded-xl bg-white shadow-inner">
@@ -292,14 +329,6 @@ defineExpose( { openModal, closeModal, checkPaymentStatus } )
 						<div class="mt-3 flex items-center justify-center gap-2 py-1 px-3 bg-slate-50 border border-slate-200/60 rounded-full text-[11px] text-slate-500 max-w-fit mx-auto">
 							<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
 							<span>Auto-verifying payment with ABA...</span>
-						</div>
-
-						<!-- Deep link button if available (e.g. for ABA Mobile) -->
-						<div v-if="deeplink" class="mt-3">
-							<a :href="deeplink" target="_blank"
-								class="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-[#0a3d5c] hover:bg-[#082f48] text-white text-sm font-semibold transition active:scale-[0.98] shadow-sm">
-								<span>Open in ABA Mobile App</span>
-							</a>
 						</div>
 
 						<!-- Manual Check Button -->

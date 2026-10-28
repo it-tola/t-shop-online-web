@@ -40,6 +40,9 @@ export interface PayWayQrPurchaseResponse {
     tranId?: string;
     tran_id?: string;
     qr_string?: string;
+    qrString?: string;
+    qrImage?: string;
+    qr_image?: string;
     abapay_deeplink?: string;
     checkout_qr_url?: string | null;
     status?: {

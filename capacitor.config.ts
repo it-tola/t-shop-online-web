@@ -21,7 +21,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.skin.care.store',
-  appName: 'skin-care-store',
+  appName: 'shopKh',
   webDir: 'dist',
   server: {
     androidScheme: 'http', // Changed to https (better for Google Auth)

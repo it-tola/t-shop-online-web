@@ -7,8 +7,29 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
 export default defineConfig({
-  plugins: [vue(), tailwindcss(),], define: {
+  plugins: [vue(), tailwindcss()],
+  define: {
     global: 'globalThis',
+  },
+  build: {
+    chunkSizeWarningLimit: 1200,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('@ionic') || id.includes('ionicons')) {
+              return 'vendor-ionic'
+            }
+            if (id.includes('chart.js') || id.includes('vue-chartjs')) {
+              return 'vendor-charts'
+            }
+            if (id.includes('sweetalert2')) {
+              return 'vendor-swal'
+            }
+          }
+        },
+      },
+    },
   },
 })
 

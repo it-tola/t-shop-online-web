@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, computed } from 'vue'
+import { ref, onMounted, onUnmounted, computed, watch } from 'vue'
 import {
   IonContent,
   IonRefresher,
@@ -7,13 +7,12 @@ import {
   type RefresherCustomEvent,
 } from '@ionic/vue';
 import type { AddToCartResponse } from './types/addToCart.ts'
-import * as AddToCartService from "./services/addToCartService.js"
+import { useCartStore } from './stores/cartStore'
 import { useRouter, useRoute } from 'vue-router'
 import Logo from "../src/assets/LogoStore.png"
 import SplashScreen from './utils/SplashScreen.vue'
 import { Menu, X, ChartColumnIncreasing, Logs, Tag, LayoutGrid, Package, DollarSign, TrendingUp, Bell, Settings, User, Users, Search, ScanBarcode, RefreshCw, BadgePercent, ChevronsLeft, ChevronsRight, MessageSquare, Globe } from 'lucide-vue-next'
 import UserDropdown from "./composables/UserDropDown.vue"
-import type { UserStatus } from "@/types/UserDropDown.ts"
 import { useAuthStore } from "./stores/auth.store.ts"
 import { useLanguageStore } from "./stores/language.store"
 import { useI18n } from 'vue-i18n'
@@ -32,6 +31,7 @@ function toggleDesktopCollapse() {
 }
 
 const authSession = useAuthStore()
+const cartStore = useCartStore()
 const languageStore = useLanguageStore()
 const { t } = useI18n()
 const route = useRoute()
@@ -92,12 +92,12 @@ const handleSearchSubmit = () => {
 const refreshKey = ref(0)
 
 async function refreshCurrentPage() {
-  const userId = authSession.user?.id
+  const userId = authSession.userId || authSession.user?.id || (authSession.user as any)?.userId
   if (userId) {
     try {
-      const response = await AddToCartService.retrievedData(userId)
-      addToCartResponse.value = response.data
-      count.value = response.data.length
+      await cartStore.fetchCart(userId)
+      addToCartResponse.value = cartStore.items
+      count.value = cartStore.items.length
     } catch (e) {
       console.warn('Cart refresh failed', e)
     }
@@ -132,15 +132,26 @@ onMounted(() => {
 })
 
 onMounted(async () => {
-  const userId = authSession.user?.id
+  const userId = authSession.userId || authSession.user?.id || (authSession.user as any)?.userId
   if (!userId) {
     console.warn("No userId yet — skipping cart fetch")
     return
   }
-  const response = await AddToCartService.retrievedData(userId);
-  addToCartResponse.value = response.data;
-  count.value = response.data.length;
+  await cartStore.fetchCart(userId)
+  addToCartResponse.value = cartStore.items
+  count.value = cartStore.items.length
 });
+
+watch(
+  () => authSession.userId || authSession.user?.id || (authSession.user as any)?.userId,
+  async (newId) => {
+    if (newId) {
+      await cartStore.fetchCart(newId)
+      addToCartResponse.value = cartStore.items
+      count.value = cartStore.items.length
+    }
+  }
+)
 
 let lastBackPress = 0
 let listener: any
@@ -225,11 +236,6 @@ const filteredNavItems = computed(() => {
     })
     .filter(item => !item.children || item.children.length > 0)
 })
-const status = ref<UserStatus>("online")
-
-function handleStatusChange(newStatus: string) {
-  status.value = newStatus as UserStatus
-}
 </script>
 
 <template>
@@ -354,71 +360,131 @@ function handleStatusChange(newStatus: string) {
           </template>
         </div>
       </nav>
+
+      <!-- Bottom Pinned Section in Sidebar: Settings & Profile -->
+      <div class="p-2 border-t border-white/10 space-y-1.5 shrink-0 bg-black/10">
+        <!-- Settings Link (Moved from Navbar to Sidebar) -->
+        <router-link
+          to="/delivery-setting"
+          @click="isSidebarOpen = false"
+          :title="t('admin.header.settings')"
+          class="flex items-center gap-3 py-2.5 rounded-xl text-sm font-medium transition-all group relative cursor-pointer"
+          :class="[
+            isDesktopCollapsed ? 'justify-center px-0' : 'px-3',
+            route.path === '/delivery-setting'
+              ? 'bg-white text-[#14A44D] shadow-sm font-semibold'
+              : 'text-neutral-50 hover:bg-[#0f8a3f] hover:text-white'
+          ]"
+        >
+          <Settings class="w-5 h-5 shrink-0" />
+          <span v-if="!isDesktopCollapsed" class="truncate">
+            {{ t('admin.header.settings') }}
+          </span>
+
+          <!-- Tooltip on collapsed desktop hover -->
+          <div
+            v-if="isDesktopCollapsed"
+            class="hidden md:group-hover:block absolute left-full ml-3 px-3 py-1.5 bg-slate-800 text-white text-xs font-medium rounded-lg whitespace-nowrap shadow-lg z-50 pointer-events-none"
+          >
+            {{ t('admin.header.settings') }}
+          </div>
+        </router-link>
+
+        <!-- User Profile Trigger & Modal in Sidebar -->
+        <UserDropdown
+          is-sidebar-bottom
+          :collapsed="isDesktopCollapsed"
+          @close-sidebar="isSidebarOpen = false"
+        />
+      </div>
     </aside>
 
     <div class="flex-1 flex flex-col overflow-hidden no-scrollbar">
 
-      <header class="bg-white px-4 md:px-6 py-3 flex items-center gap-4 shrink-0 shadow-sm z-30">
-        <button @click="isSidebarOpen = true" aria-label="sidebar"
-          class="md:hidden p-1.5 -ml-2 text-slate-500 hover:text-teal-600 hover:bg-slate-50 rounded-lg focus:outline-none transition-colors">
+      <!-- Top Navbar (Ultra-clean, Modern & Mobile-Responsive) -->
+      <header class="bg-white/95 backdrop-blur-md px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 shrink-0 border-b border-slate-100 shadow-xs z-30">
+        <!-- Mobile hamburger drawer toggle -->
+        <button
+          @click="isSidebarOpen = true"
+          aria-label="Toggle Sidebar"
+          class="md:hidden p-2 -ml-1 text-slate-600 hover:text-emerald-600 hover:bg-slate-100 rounded-xl transition-all active:scale-95 touch-manipulation cursor-pointer"
+        >
           <Menu class="w-5 h-5" />
         </button>
+
+        <!-- Desktop Search Bar -->
         <div class="flex-1 hidden md:block">
-          <form @submit.prevent="handleSearchSubmit" class="relative w-72 max-w-full">
+          <form @submit.prevent="handleSearchSubmit" class="relative w-72 lg:w-80 max-w-full">
             <Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input aria-label="search" v-model="searchQuery" type="search" enterkeyhint="search"
-              :placeholder="t('admin.header.searchPlaceholder')" id="site-search" @input="onSearchInput"
-              class="w-full pl-10 pr-10 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent" />
-            <button type="submit" aria-label="Submit search" aria-describedby="search-button"
-              class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-teal-600 transition-colors">
-              <Search class="w-4 h-4" />
+            <input
+              aria-label="search"
+              v-model="searchQuery"
+              type="search"
+              enterkeyhint="search"
+              :placeholder="t('admin.header.searchPlaceholder')"
+              id="site-search"
+              @input="onSearchInput"
+              class="w-full pl-9 pr-8 py-2 text-xs font-medium bg-slate-50 hover:bg-slate-100/80 focus:bg-white border border-slate-200/90 rounded-xl text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+            />
+            <button
+              type="submit"
+              aria-label="Submit search"
+              class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-emerald-600 transition-colors"
+            >
+              <Search class="w-3.5 h-3.5" />
             </button>
           </form>
         </div>
 
-        <div class="flex-1 flex justify-end">
-          <button class="md:hidden text-slate-400 hover:text-slate-600 transition-colors p-1" aria-label="Search"
-            aria-describedby="search-button" @click="openAdminSearch">
+        <!-- Right Action Items (Search on mobile, Chat, Notifications, Language, Profile) -->
+        <div class="flex items-center gap-1 sm:gap-2 ml-auto">
+          <!-- Mobile Search Trigger -->
+          <button
+            class="md:hidden text-slate-500 hover:text-emerald-600 p-2 rounded-xl hover:bg-slate-100 transition active:scale-95 touch-manipulation"
+            aria-label="Search"
+            @click="openAdminSearch"
+          >
             <Search class="w-5 h-5" />
           </button>
+
+          <!-- Chat -->
+          <button
+            @click="router.push('/chart')"
+            aria-label="Live Chat"
+            :title="t('admin.header.chat')"
+            class="p-2 text-slate-500 hover:text-emerald-600 hover:bg-slate-100 rounded-xl transition active:scale-95 cursor-pointer touch-manipulation"
+          >
+            <MessageSquare class="w-5 h-5" />
+          </button>
+
+          <!-- Notifications -->
+          <button
+            @click="router.push('/reports')"
+            aria-label="Reports & Notifications"
+            :title="t('admin.header.notifications')"
+            class="relative p-2 text-slate-500 hover:text-emerald-600 hover:bg-slate-100 rounded-xl transition active:scale-95 cursor-pointer touch-manipulation"
+          >
+            <Bell class="w-5 h-5" />
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-emerald-500 rounded-full ring-2 ring-white"></span>
+          </button>
+
+          <!-- Language Switcher Toggle Pill (Khmer <-> English) -->
+          <button
+            @click="languageStore.toggleLocale()"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-400 text-xs font-semibold text-slate-700 transition-all cursor-pointer shadow-xs active:scale-95 touch-manipulation"
+            :title="languageStore.currentLocale === 'km' ? 'ប្ដូរទៅជាភាសា English' : 'Switch to Khmer (ភាសាខ្មែរ)'"
+            aria-label="Toggle language"
+          >
+            <Globe class="w-3.5 h-3.5 text-emerald-600" />
+            <span class="font-bold tracking-tight text-slate-800 text-[11px]">
+              {{ languageStore.currentLocale === 'km' ? 'ខ្មែរ' : 'EN' }}
+            </span>
+          </button>
+
+          <!-- Clean Profile Avatar Dropdown in Navbar -->
+          <UserDropdown placement="bottom-end" />
         </div>
-        <button @click="router.push('/chart')" aria-label="chat" :title="t('admin.header.chat')"
-          class="relative text-slate-400 hover:text-slate-600 transition-colors cursor-pointer p-1">
-          <MessageSquare class="w-5 h-5" />
-        </button>
-        <button @click="router.push('/reports')" aria-label="router" :title="t('admin.header.notifications')"
-          class="relative text-slate-400 hover:text-slate-600 transition-colors cursor-pointer p-1">
-          <Bell class="w-5 h-5" />
-          <span class="absolute top-0 right-0 w-2 h-2 bg-teal-500 rounded-full"></span>
-        </button>
-        <button @click="router.push('/delivery-setting')"
-          class="text-slate-400 hover:text-slate-600 transition-colors cursor-pointer p-1"
-          aria-label="delivery-setting" :title="t('admin.header.settings')">
-          <Settings class="w-5 h-5" />
-        </button>
-
-        <!-- Language Switcher Toggle Pill (Khmer <-> English) -->
-        <button
-          @click="languageStore.toggleLocale()"
-          type="button"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-400 text-xs font-semibold text-slate-700 transition-all cursor-pointer shadow-xs active:scale-95"
-          :title="languageStore.currentLocale === 'km' ? 'ប្ដូរទៅជាភាសា English' : 'Switch to Khmer (ភាសាខ្មែរ)'"
-          aria-label="Toggle language">
-          <Globe class="w-4 h-4 text-emerald-600" />
-          <span class="font-bold tracking-tight text-slate-800">
-            {{ languageStore.currentLocale === 'km' ? 'ខ្មែរ' : 'EN' }}
-          </span>
-          <span class="text-[11px] leading-none">
-            {{ languageStore.currentLocale === 'km' ? '🇰🇭' : '🇺🇸' }}
-          </span>
-        </button>
-
-        <UserDropdown :user="{
-          name: 'Ayman Echakar',
-          username: '@aymanch-03',
-          avatar: Logo,
-          status,
-        }" :selected-status="status" promo-discount="20% off" @status-change="handleStatusChange" />
       </header>
 
       <ion-content class="flex-1 h-full" :scroll-y="true" style="--background: transparent;">

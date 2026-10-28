@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import type { ProfileMenuItem } from '../types/UserDropDown'
 import { useAuthStore } from '../stores/auth.store'
 import { useLanguageStore } from '../stores/language.store'
-import { LogOut, Wallet, ChevronRight, Heart, Settings, Info, BookCheck, BadgeCheck, Camera } from 'lucide-vue-next'
+import { LogOut, Wallet, ChevronRight, Heart, Settings, Info, BookCheck, BadgeCheck, Camera, ShieldCheck } from 'lucide-vue-next'
 import Swal from 'sweetalert2'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
 
@@ -118,6 +118,13 @@ const legalItems = computed<ProfileMenuItem[]>( () => [
 		iconBg: 'rgba(20, 184, 166, 0.1)',
 		route: ''
 	},
+		{
+		label: t( 'profile.account.terms' ) || 'Account & Security',
+		subtitle: t( 'profile.account.termsSubtitle' ) || 'Passwords, biometric & credentials',
+		icon: ShieldCheck,
+		iconBg: 'rgba(20, 164, 77, 0.1)',
+		route: '/account-security'
+	},
 ] )
 
 function handleMenuClick ( item: ProfileMenuItem )
@@ -205,7 +212,7 @@ function handleMenuClick ( item: ProfileMenuItem )
 			</p>
 
 			<div class="bg-white rounded border border-slate-100 shadow-sm overflow-hidden">
-				<div v-for=" ( item, index ) in legalItems " :key=" item.label "
+				<div v-for=" ( item, index ) in legalItems " :key=" item.label " @click="navigate( item.route )"
 					class="flex items-center justify-between px-5 py-4 hover:bg-slate-50 cursor-pointer transition-colors group"
 					:class=" { 'border-b border-slate-100': index < legalItems.length - 1 } ">
 					<div class="flex items-center gap-1">

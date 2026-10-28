@@ -62,7 +62,14 @@ export async function fetchMe(): Promise<User> {
     const auth = useAuthStore()
 
     if (auth.user) {
-      auth.user = { ...auth.user, ...data.data }
+      const mergedUser = { ...auth.user, ...data.data } as any
+      if (!mergedUser.id && mergedUser.userId) {
+        mergedUser.id = mergedUser.userId
+      }
+      if (!mergedUser.userId && mergedUser.id) {
+        mergedUser.userId = mergedUser.id
+      }
+      auth.user = mergedUser
       auth._persistSession()
     }
 

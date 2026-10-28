@@ -1,193 +1,380 @@
 <template>
-	<div class="p-4 animate-fade-in animation-delay-1700">
-		<div class="grid grid-cols-3 gap-2 sm:gap-4 pt-3 sm:pt-5" :class="{ hidden: isActiveForm }">
+	<div class="p-4 animate-fade-in animation-delay-1700 space-y-4">
+		<!-- Summary Stat Cards -->
+		<div class="grid grid-cols-3 gap-2 sm:gap-4 pt-2" :class="{ hidden: isActiveForm }">
 			<StatCard v-for="(stat, i) in stats" :key="stat.label" :stat="stat" :delay="i * 80" />
 		</div>
-		<div class="hidden sm:block overflow-x-auto pt-5" v-show="!isActiveForm">
-			<table class="table">
-				<thead>
-					<tr>
-						<th>No</th>
-						<th>OrderDate</th>
-						<th>OrderNumber</th>
-						<th>Thumbnail</th>
-						<th>ProductName</th>
-						<th>OrderStatus</th>
-						<th>PaymentMethod</th>
-						<th>PaymentStatus</th>
-						<th>TotalAmount</th>
-						<th>Quantity</th>
-						<th>CustomerName</th>
-						<th>OrderDate</th>
-						<th>Action</th>
-					</tr>
-				</thead>
-				<tbody>
-					<SkealatonMore v-if="isLoading" :rows="5" :columns="orderColumns" />
-					<tr v-else-if="retrievedCategory?.data.length == 0">
-						<td colspan="13" class="text-center py-8 text-base-content/50">
-							No data available
-						</td>
-					</tr>
-					<tr v-else v-for="(od, index) in reportOrderProduct" :key="od.orderId">
-						<td>{{ index + 1 }}</td>
-						<td>
-							{{ new Date(od.orderDate).toLocaleDateString('en-US', {
-								year: 'numeric', month: 'short',
-								day: 'numeric'
-							}) }}
-						</td>
-						<td>{{ od.orderNumber }}</td>
-						<td><img fetchpriority="high" class="w-12 h-12 object-cover" :src="od.imageUrl"
-								:alt="od.productName">
-						</td>
-						<td class="text-xs max-w-[150px] truncate">{{ od.productName }}</td>
-						<td class="px-6 py-4">
-							<span
-								class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full"
-								:class="statusClass(od.orderStatus)">
-								<span class="w-1.5 h-1.5 rounded-full" :class="statusDot(od.orderStatus)"></span>
-								{{ od.orderStatus }}
-							</span>
-						</td>
-						<td>{{ od.paymentMethodName }}</td>
-						<td class="px-6 py-4">
-							<span
-								class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full"
-								:class="statusClass(od.paymentStatus)">
-								<span class="w-1.5 h-1.5 rounded-full" :class="statusDot(od.paymentStatus)"></span>
-								{{ od.paymentStatus }}
-							</span>
-						</td>
-						<td>{{ od.totalPrice }}</td>
-						<td>{{ od.quantity }}</td>
-						<td>{{ od.username }}</td>
-						<td>{{ new Date(od.orderDate).toLocaleDateString("en-CA").replaceAll("-", "/") }}</td>
-						<td>
-							<div class="flex items-center gap-2 mt-2">
-								<select :value="od.orderStatus"
+
+		<!-- Search & Filter Bar (Matching Products Feature) -->
+		<div class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-100 shadow-xs flex flex-wrap items-center justify-between gap-3">
+			<div class="flex flex-wrap items-center gap-2 flex-1 max-w-2xl">
+				<div class="relative flex-1 min-w-[200px]">
+					<input
+						v-model="searchQuery"
+						type="search"
+						placeholder="Search order #, product name, customer..."
+						class="input input-bordered input-sm w-full rounded-xl pl-9 text-xs bg-slate-50/80 focus:bg-white"
+					/>
+					<Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+				</div>
+				<select v-model="filterStatus" class="select select-bordered select-sm rounded-xl text-xs bg-slate-50/80">
+					<option value="">All Statuses</option>
+					<option v-for="s in orderStatusOptions" :key="s" :value="s">{{ s }}</option>
+				</select>
+			</div>
+			<div class="text-xs text-slate-500 font-medium">
+				Total Orders: <span class="font-bold text-[#14A44D]">{{ totalElements }}</span>
+			</div>
+		</div>
+
+		<!-- Desktop Table (hidden on mobile) -->
+		<div class="hidden sm:block bg-white rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
+			<div class="overflow-x-auto">
+				<table class="table">
+					<thead>
+						<tr class="bg-slate-50/70 text-slate-600 text-xs border-b border-slate-100">
+							<th>No</th>
+							<th>Order Date</th>
+							<th>Order #</th>
+							<th>Thumbnail</th>
+							<th>Product Name</th>
+							<th>Order Status</th>
+							<th>Payment Method</th>
+							<th>Payment Status</th>
+							<th>Total Amount</th>
+							<th>Quantity</th>
+							<th>Customer</th>
+							<th>Action</th>
+						</tr>
+					</thead>
+					<tbody>
+						<SkealatonMore v-if="isLoading" :rows="5" :columns="orderColumns" />
+						<tr v-else-if="filteredOrders.length === 0">
+							<td colspan="12" class="text-center py-10 text-slate-400 text-sm">
+								No orders available
+							</td>
+						</tr>
+						<tr v-else v-for="(od, index) in paginatedOrders" :key="od.orderId" class="hover:bg-slate-50/50 transition-colors">
+							<td class="font-medium text-slate-500 text-xs">
+								{{ (currentPage - 1) * pageSize + index + 1 }}
+							</td>
+							<td class="text-xs text-slate-600">
+								{{ formatDate(od.orderDate) }}
+							</td>
+							<td class="font-mono text-xs font-semibold text-slate-700">
+								#{{ od.orderNumber }}
+							</td>
+							<td>
+								<div
+									@click="goToProduct(od.productId)"
+									class="w-11 h-11 rounded-lg overflow-hidden bg-slate-100 border border-slate-200/80 shrink-0 cursor-pointer hover:opacity-80 transition"
+									title="Click to view product detail"
+								>
+									<img
+										v-if="od.imageUrl"
+										fetchpriority="high"
+										class="w-full h-full object-cover"
+										:src="od.imageUrl"
+										:alt="od.productName"
+									/>
+									<div v-else class="w-full h-full flex items-center justify-center text-slate-400 text-[10px] font-bold">
+										{{ (od.productName || 'Order').slice(0, 2).toUpperCase() }}
+									</div>
+								</div>
+							</td>
+							<td
+								class="text-xs font-medium text-slate-900 max-w-[160px] truncate cursor-pointer hover:text-[#14A44D] hover:underline transition"
+								:title="od.productName"
+								@click="goToProduct(od.productId)"
+							>
+								{{ od.productName }}
+							</td>
+							<td>
+								<span
+									class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-tight"
+									:class="statusClass(od.orderStatus)">
+									<span class="w-1.5 h-1.5 rounded-full" :class="statusDot(od.orderStatus)"></span>
+									{{ od.orderStatus }}
+								</span>
+							</td>
+							<td class="text-xs text-slate-600">{{ od.paymentMethodName || 'ABA Pay' }}</td>
+							<td>
+								<span
+									class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-tight"
+									:class="statusClass(od.paymentStatus)">
+									<span class="w-1.5 h-1.5 rounded-full" :class="statusDot(od.paymentStatus)"></span>
+									{{ od.paymentStatus }}
+								</span>
+							</td>
+							<td class="font-bold text-xs text-slate-900">${{ Number(od.totalPrice || 0).toFixed(2) }}</td>
+							<td class="text-xs font-medium text-slate-600">{{ od.quantity }}</td>
+							<td class="text-xs font-semibold text-slate-800">{{ od.username || 'Customer' }}</td>
+							<td>
+								<select
+									:value="normalizeStatus(od.orderStatus)"
 									@change="updateStatus(od, ($event.target as HTMLSelectElement).value as UpdateOrderStatusRequest['orderStatus'])"
-									class="select select-xs text-xs w-full cursor-pointer" title="Update Status">
+									class="select select-bordered select-xs text-xs font-semibold rounded-lg bg-white cursor-pointer"
+									title="Update Order Status">
 									<option v-for="opt in orderStatusOptions" :key="opt" :value="opt">
 										{{ opt }}
 									</option>
 								</select>
-								<!-- <button
-									class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
-									title="លុប">
-									<Trash :size="13" />
-								</button> -->
-							</div>
-						</td>
-					</tr>
-				</tbody>
-			</table>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+			<!-- Desktop Pagination Bar -->
+			<div v-if="totalPages > 1" class="px-6 py-3 border-t border-slate-100 flex items-center justify-between">
+				<span class="text-xs text-slate-500 font-medium">
+					Showing {{ (currentPage - 1) * pageSize + 1 }} - {{ Math.min(currentPage * pageSize, totalElements) }} of {{ totalElements }}
+				</span>
+				<div class="flex items-center gap-1">
+					<button
+						class="btn btn-xs rounded-lg"
+						:disabled="currentPage === 1"
+						@click="goToPage(currentPage - 1)">
+						Prev
+					</button>
+					<button
+						v-for="p in displayedPages"
+						:key="p"
+						class="btn btn-xs rounded-lg min-w-[28px]"
+						:class="p === currentPage ? 'btn-active bg-[#14A44D] text-white' : ''"
+						:disabled="p === '…'"
+						@click="typeof p === 'number' && goToPage(p)">
+						{{ p }}
+					</button>
+					<button
+						class="btn btn-xs rounded-lg"
+						:disabled="currentPage === totalPages"
+						@click="goToPage(currentPage + 1)">
+						Next
+					</button>
+				</div>
+			</div>
 		</div>
-		<!-- mobile responsive -->
-		<div class="sm:hidden p-1 mt-5">
-			<div v-if="isLoading" class="col-span-2">
+
+		<!-- Mobile Responsive View (Made like Feature Products) -->
+		<div class="sm:hidden mt-2 mb-4">
+			<div v-if="isLoading" class="py-4">
 				<AnimatedLoadingSkeleton />
 			</div>
-			<div v-else class="grid grid-cols-2 gap-3 sm:gap-4">
-				<!-- Filtered v-for loop directly on the grid item -->
-				<template v-for="item in reportOrderProduct" :key="item.orderId">
-					<div v-if="item.orderStatus === 'Delivered' || item.orderStatus === 'PAID' || item.orderStatus === 'PROCESSING'"
-						class="bg-white rounded-lg shadow-sm hover:shadow border border-gray-200 text-xs overflow-hidden flex flex-col justify-between transition">
-						<!-- Image Wrapper -->
-						<div class="relative w-full h-32 sm:h-40 overflow-hidden bg-gray-100 group shrink-0">
-							<img fetchpriority="high" :src="item.imageUrl" :alt="item.productName"
-								class="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+			<div v-else-if="filteredOrders.length === 0" class="text-center py-12 text-slate-400 text-sm bg-white rounded-2xl border border-slate-100">
+				No orders available
+			</div>
+			<div v-else class="mx-auto max-w-md flex flex-col space-y-3">
+				<article
+					v-for="item in paginatedOrders"
+					:key="item.orderId"
+					class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-100 flex flex-col gap-3 transition-all hover:shadow-sm">
+					<div class="flex gap-3">
+						<!-- Thumbnail & Quantity Badge -->
+						<div
+							@click="goToProduct(item.productId)"
+							class="relative w-20 h-20 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-100 cursor-pointer hover:opacity-90 transition"
+							title="Click to view product detail"
+						>
+							<img
+								v-if="item.imageUrl"
+								class="w-full h-full object-cover"
+								:src="item.imageUrl"
+								:alt="item.productName"
+								loading="lazy"
+							/>
+							<div v-else class="w-full h-full flex items-center justify-center bg-slate-100 text-slate-400 font-bold text-xs uppercase">
+								{{ (item.productName || 'Order').slice(0, 2).toUpperCase() }}
+							</div>
+							<span class="absolute top-1 left-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold shadow-xs bg-slate-900/80 text-white tracking-tight">
+								x{{ item.quantity }}
+							</span>
 						</div>
 
-						<!-- Card Content -->
-						<div class="p-2.5 flex flex-col justify-between grow space-y-2">
-							<div class="space-y-1">
-								<!-- Date & Order Number -->
-								<div class="flex items-center justify-between font-semibold text-gray-800">
-									<span class="first-letter:uppercase truncate">{{ item.orderDate }}</span>
-									<span class="text-gray-400 font-mono text-[11px] shrink-0">#{{ item.orderNumber
-									}}</span>
-								</div>
-
-								<!-- Product Name -->
-								<div class="font-medium text-gray-900 truncate" :title="item.productName">
-									{{ item.productName }}
-								</div>
-
-								<!-- Status Badges -->
-								<div class="flex flex-wrap items-center gap-1 pt-1">
-									<span
-										class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full"
-										:class="statusClass(item.orderStatus)">
-										<span class="w-1.5 h-1.5 rounded-full"
-											:class="statusDot(item.orderStatus)"></span>
-										{{ item.orderStatus }}
+						<!-- Details Column -->
+						<div class="flex flex-col justify-between flex-1 min-w-0">
+							<div class="flex items-start justify-between gap-1">
+								<div class="min-w-0 pr-1">
+									<span class="text-[11px] text-[#14A44D] font-bold uppercase tracking-tight block truncate">
+										{{ item.username || 'Customer' }}
 									</span>
-
-									<span
-										class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full"
-										:class="statusClass(item.paymentStatus)">
-										<span class="w-1.5 h-1.5 rounded-full"
-											:class="statusDot(item.paymentStatus)"></span>
-										{{ item.paymentStatus }}
-									</span>
+									<h3
+										class="text-sm font-bold text-slate-800 truncate leading-snug cursor-pointer hover:text-[#14A44D] transition"
+										:title="item.productName"
+										@click="goToProduct(item.productId)"
+									>
+										{{ item.productName }}
+									</h3>
 								</div>
-
-								<!-- Payment Method -->
-								<div class="text-[11px] text-gray-500 pt-0.5">
-									Payment: <span class="font-medium text-gray-700">{{ item.paymentMethodName }}</span>
-								</div>
+								<!-- Order Status Badge (Shows DELIVERED, PAID, etc.) -->
+								<span
+									class="inline-flex items-center gap-1 text-[10px] font-bold shrink-0 uppercase tracking-wide px-2 py-0.5 rounded-full"
+									:class="statusClass(item.orderStatus)">
+									<span class="w-1.5 h-1.5 rounded-full" :class="statusDot(item.orderStatus)"></span>
+									{{ item.orderStatus }}
+								</span>
 							</div>
 
-							<!-- Action Select Dropdown -->
-							<div class="pt-1.5 border-t border-gray-100">
-								<select :value="item.orderStatus"
-									@change="updateStatus(item, ($event.target as HTMLSelectElement).value as UpdateOrderStatusRequest['orderStatus'])"
-									class="select select-xs text-[11px] w-full cursor-pointer bg-gray-50 border-gray-200 rounded px-1.5 py-1"
-									title="Update Status">
-									<option v-for="opt in orderStatusOptions" :key="opt" :value="opt">
-										{{ opt }}
-									</option>
-								</select>
+							<div class="flex items-center gap-1.5 text-slate-400 text-xs font-medium truncate mt-0.5">
+								<span class="font-mono">#{{ item.orderNumber }}</span>
+								<span>•</span>
+								<span class="truncate">{{ formatDate(item.orderDate) }}</span>
+							</div>
+
+							<div class="flex items-baseline justify-between mt-1">
+								<div class="flex items-baseline gap-1.5">
+									<span class="text-sm font-extrabold text-slate-900">
+										${{ Number(item.totalPrice || 0).toFixed(2) }}
+									</span>
+									<span class="text-[11px] text-slate-400 truncate">
+										({{ item.paymentMethodName || 'ABA Pay' }})
+									</span>
+								</div>
+								<span
+									class="inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase"
+									:class="statusClass(item.paymentStatus)">
+									{{ item.paymentStatus || 'UNPAID' }}
+								</span>
 							</div>
 						</div>
 					</div>
-				</template>
+
+					<!-- Action Row: Update Status Dropdown (identical to feature products pattern) -->
+					<div class="flex items-center justify-between gap-2 bg-slate-50/90 rounded-xl p-2 border border-slate-100">
+						<span class="text-xs font-semibold text-slate-600 shrink-0">
+							Status:
+						</span>
+						<select
+							:value="normalizeStatus(item.orderStatus)"
+							@change="updateStatus(item, ($event.target as HTMLSelectElement).value as UpdateOrderStatusRequest['orderStatus'])"
+							class="select select-bordered select-xs text-xs font-semibold w-auto flex-1 max-w-[200px] cursor-pointer bg-white rounded-lg border-slate-200 shadow-2xs"
+							title="Update Order Status">
+							<option v-for="opt in orderStatusOptions" :key="opt" :value="opt">
+								{{ opt }}
+							</option>
+						</select>
+					</div>
+				</article>
+
+				<!-- Mobile Pagination (matching Products feature) -->
+				<div v-if="totalPages > 1" class="flex justify-center items-center gap-2 pt-2 pb-4">
+					<button
+						class="btn btn-xs rounded-lg"
+						:disabled="currentPage === 1"
+						@click="goToPage(currentPage - 1)">
+						Prev
+					</button>
+					<span class="text-xs text-slate-500 font-medium">
+						{{ currentPage }} / {{ totalPages }}
+					</span>
+					<button
+						class="btn btn-xs rounded-lg"
+						:disabled="currentPage === totalPages"
+						@click="goToPage(currentPage + 1)">
+						Next
+					</button>
+				</div>
 			</div>
 		</div>
 	</div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { Trash, CircleDollarSign, DollarSign, Users } from 'lucide-vue-next'
-import type { ReportOrderProduct, UpdateOrderStatusRequest } from '../types/orderProduct.ts';
-import type { SingleResponse } from '@/types/auth.ts';
-import type { CategoryResponse } from '../types/category.ts';
-import { useOrderIteamStore } from '../stores/OrderIteam.store.ts';
+import { ref, onMounted, computed, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import { CircleDollarSign, DollarSign, Users, Search } from 'lucide-vue-next'
+import Swal from 'sweetalert2'
+import type { ReportOrderProduct, UpdateOrderStatusRequest, OrderStatus } from '../types/orderProduct.ts'
+import { useOrderIteamStore } from '../stores/OrderIteam.store.ts'
 import StatCard from './ThreeStatCard.vue'
 import type { StatCard as StatCardType } from '../types'
-import AnimatedLoadingSkeleton from '../utils/AnimatedLoadingSkeleton.vue';
-import SkealatonMore from '../utils/SkealatonMore.vue';
-import type { SkeletonColumn } from '../types/types.ts';
-import { orderNotificationService } from '../services/orderNotificationService';
+import AnimatedLoadingSkeleton from '../utils/AnimatedLoadingSkeleton.vue'
+import SkealatonMore from '../utils/SkealatonMore.vue'
+import type { SkeletonColumn } from '../types/types.ts'
 
-const isActiveForm = ref(false);
-const retrievedCategory = ref<SingleResponse<CategoryResponse[]> | null>(null);
+const router = useRouter()
+function goToProduct(productId?: string) {
+	if (!productId) return
+	router.push(`/product-detail/${productId}`)
+}
+
+const isActiveForm = ref(false)
 const isLoading = ref(false)
-const reportOrderProduct = ref<ReportOrderProduct[]>([]);
-const orderReportProduct = useOrderIteamStore();
+const reportOrderProduct = ref<ReportOrderProduct[]>([])
+const orderReportProduct = useOrderIteamStore()
 
-// must match backend enum: com.tola.rupp.kh.store.SkinCareStore.common.enums.OrderStatus
-const orderStatusOptions: UpdateOrderStatusRequest["orderStatus"][] = [
+// Enum matching backend: com.tola.rupp.kh.store.SkinCareStore.common.enums.OrderStatus
+const orderStatusOptions: OrderStatus[] = [
 	'PENDING',
-	'PAID',
+	// 'PAID',
 	'PROCESSING',
 	'SHIPPING',
 	'DELIVERED',
 	'CANCELLED',
 	'REFUNDED'
 ]
+
+// Search, Filter & Pagination states
+const searchQuery = ref('')
+const filterStatus = ref('')
+const currentPage = ref(1)
+const pageSize = ref(10)
+
+const filteredOrders = computed(() => {
+	let list = reportOrderProduct.value || []
+
+	if (searchQuery.value.trim()) {
+		const q = searchQuery.value.toLowerCase().trim()
+		list = list.filter(item =>
+			item.orderNumber?.toLowerCase().includes(q) ||
+			item.productName?.toLowerCase().includes(q) ||
+			item.username?.toLowerCase().includes(q) ||
+			item.paymentMethodName?.toLowerCase().includes(q)
+		)
+	}
+
+	if (filterStatus.value) {
+		const target = filterStatus.value.toUpperCase()
+		list = list.filter(item => (item.orderStatus || '').toUpperCase() === target)
+	}
+
+	return list
+})
+
+const totalElements = computed(() => filteredOrders.value.length)
+const totalPages = computed(() => Math.max(1, Math.ceil(totalElements.value / pageSize.value)))
+
+const paginatedOrders = computed(() => {
+	const start = (currentPage.value - 1) * pageSize.value
+	return filteredOrders.value.slice(start, start + pageSize.value)
+})
+
+const displayedPages = computed(() => {
+	const total = totalPages.value
+	const cur = currentPage.value
+	if (total <= 5) {
+		return Array.from({ length: total }, (_, i) => i + 1)
+	}
+	const pages: (number | string)[] = [1]
+	if (cur > 3) pages.push('…')
+	const start = Math.max(2, cur - 1)
+	const end = Math.min(total - 1, cur + 1)
+	for (let i = start; i <= end; i++) {
+		pages.push(i)
+	}
+	if (cur < total - 2) pages.push('…')
+	pages.push(total)
+	return pages
+})
+
+watch([searchQuery, filterStatus, pageSize], () => {
+	currentPage.value = 1
+})
+
+function goToPage(page: number) {
+	if (page < 1 || page > totalPages.value || page === currentPage.value) return
+	currentPage.value = page
+}
 
 const stats = ref<StatCardType[]>([
 	{
@@ -212,91 +399,128 @@ const stats = ref<StatCardType[]>([
 		value: 0,
 		decimals: 0,
 		icon: Users,
-		change: -10,
-		trend: 'down'
+		change: 8,
+		trend: 'up'
 	}
 ])
+
+function normalizeStatus(status: string | undefined): OrderStatus {
+	const s = (status || '').toUpperCase()
+	if (orderStatusOptions.includes(s as OrderStatus)) {
+		return s as OrderStatus
+	}
+	return 'PENDING'
+}
+
+function formatDate(dateValue: any): string {
+	if (!dateValue) return 'NA'
+	try {
+		return new Date(dateValue).toLocaleDateString('en-US', {
+			year: 'numeric',
+			month: 'short',
+			day: 'numeric'
+		})
+	} catch {
+		return String(dateValue)
+	}
+}
 
 const updateStatus = async (
 	order: ReportOrderProduct,
 	status: UpdateOrderStatusRequest["orderStatus"]
 ) => {
-	const previousStatus = order.orderStatus;
+	const previousStatus = order.orderStatus
 	try {
-		// optimistic update so the select reflects the choice immediately
-		order.orderStatus = status;
+		// Optimistic update
+		order.orderStatus = status
 
 		await orderReportProduct.handleUpdateStatusOrderProduct(
 			order.orderId,
 			{
 				orderStatus: status
 			}
-		);
+		)
 
-		console.log("Order status updated");
+		Swal.fire({
+			toast: true,
+			position: 'top-end',
+			icon: 'success',
+			title: `Order #${order.orderNumber} updated to ${status}`,
+			timer: 2000,
+			showConfirmButton: false,
+		})
 	} catch (error) {
-		// revert on failure
-		order.orderStatus = previousStatus;
-		console.error("Update status failed:", error);
+		// Revert on failure
+		order.orderStatus = previousStatus
+		console.error("Update status failed:", error)
+		Swal.fire({
+			toast: true,
+			position: 'top-end',
+			icon: 'error',
+			title: 'Failed to update order status',
+			timer: 2500,
+			showConfirmButton: false,
+		})
 	}
-};
+}
 
 function statusClass(status: string): string {
+	const s = (status || '').toUpperCase()
 	const map: Record<string, string> = {
-		PENDING: 'bg-amber-50 text-amber-700',
-		PAID: 'bg-emerald-50 text-emerald-700',
-		PROCESSING: 'bg-indigo-50 text-indigo-700',
-		SHIPPING: 'bg-cyan-50 text-cyan-700',
-		DELIVERED: 'bg-blue-300 text-primary',
-		CANCELLED: 'bg-rose-50 text-rose-600',
-		REFUNDED: 'bg-gray-100 text-gray-600'
+		PENDING: 'bg-amber-50 text-amber-700 border border-amber-200/60',
+		// PAID: 'bg-emerald-50 text-emerald-700 border border-emerald-200/60',
+		PROCESSING: 'bg-indigo-50 text-indigo-700 border border-indigo-200/60',
+		SHIPPING: 'bg-cyan-50 text-cyan-700 border border-cyan-200/60',
+		DELIVERED: 'bg-teal-50 text-teal-700 border border-teal-200/60',
+		CANCELLED: 'bg-rose-50 text-rose-600 border border-rose-200/60',
+		REFUNDED: 'bg-slate-100 text-slate-600 border border-slate-200/60'
 	}
-	return map[status] ?? 'bg-slate-100 text-slate-600'
+	return map[s] ?? 'bg-slate-100 text-slate-600 border border-slate-200/60'
 }
 
 function statusDot(status: string): string {
+	const s = (status || '').toUpperCase()
 	const map: Record<string, string> = {
 		PENDING: 'bg-amber-500',
-		PAID: 'bg-emerald-500',
+		// PAID: 'bg-emerald-500',
 		PROCESSING: 'bg-indigo-500',
 		SHIPPING: 'bg-cyan-500',
-		DELIVERED: 'bg-blue-800',
+		DELIVERED: 'bg-teal-500',
 		CANCELLED: 'bg-rose-500',
-		REFUNDED: 'bg-gray-400'
+		REFUNDED: 'bg-slate-400'
 	}
-	return map[status] ?? 'bg-slate-400'
+	return map[s] ?? 'bg-slate-400'
 }
 
 onMounted(async () => {
-	isLoading.value = true; 
+	isLoading.value = true
 	try {
-		await orderReportProduct.handleReportOrderProduct();
-		reportOrderProduct.value = orderReportProduct.reportOrderProduct
+		await orderReportProduct.handleReportOrderProduct()
+		reportOrderProduct.value = orderReportProduct.reportOrderProduct || []
 
-		const active = orderReportProduct.reportOrderProduct.filter(item => item.orderStatus).length;
-		const inactive = orderReportProduct.reportOrderProduct.filter(item => item.paymentStatus).length
-		const totalCount = orderReportProduct.reportOrderProduct.reduce((sum, item) => sum + item.totalPrice, 0)
-		stats.value[0].value = Number(totalCount.toFixed(2));
-		stats.value[1].value = Number(inactive);
-		stats.value[2].value = Number(active);
+		const totalCount = reportOrderProduct.value.reduce((sum, item) => sum + (Number(item.totalPrice) || 0), 0)
+		const uniqueCustomers = new Set(reportOrderProduct.value.map(item => item.username || item.userId)).size
+
+		stats.value[0].value = Number(totalCount.toFixed(2))
+		stats.value[1].value = reportOrderProduct.value.length
+		stats.value[2].value = uniqueCustomers
 	} finally {
-		isLoading.value = false; // 2. Turn skeleton loader OFF when done (success or error)
+		isLoading.value = false
 	}
-});
+})
 
 const orderColumns = ref<SkeletonColumn[]>([
 	{ type: 'text', class: 'h-4 w-6' },       // Index
 	{ type: 'text', class: 'h-4 w-20' },      // Date
 	{ type: 'text', class: 'h-4 w-24' },      // Order Number
-	{ type: 'image', class: 'h-12 w-12' },    // Image
+	{ type: 'image', class: 'h-11 w-11' },    // Image
 	{ type: 'text', class: 'h-4 w-32' },      // Product Name
 	{ type: 'badge', class: 'h-6 w-20' },     // Order Status
 	{ type: 'text', class: 'h-4 w-20' },      // Payment Method
 	{ type: 'badge', class: 'h-6 w-20' },     // Payment Status
 	{ type: 'text', class: 'h-4 w-12' },      // Total Price
 	{ type: 'text', class: 'h-4 w-8' },       // Quantity
-	{ type: 'text', class: 'h-4 w-20' },      // Username
-	{ type: 'text', class: 'h-4 w-20' },      // Formatted Date
-	{ type: 'actions', count: 1 }             // Actions (Select dropdown)
+	{ type: 'text', class: 'h-4 w-20' },      // Customer Name
+	{ type: 'actions', count: 1 }             // Action
 ])
 </script>

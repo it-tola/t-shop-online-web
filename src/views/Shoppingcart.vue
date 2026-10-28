@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, nextTick, onBeforeUnmount, watch } from 'vue'
 import { Trash, Truck, Bike, Lock, ShieldCheck, CircleOff } from 'lucide-vue-next'
 import image from "../assets/LogoStore.png"
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { useHead } from "@vueuse/head"
 import type { AddToCartResponse } from '../types/addToCart'
 import Swal from 'sweetalert2'
@@ -21,9 +21,18 @@ import { useOrderIteamStore } from '../stores/OrderIteam.store.ts'
 import { useAuthStore } from '../stores/auth.store.ts'
 
 const router = useRouter()
+const route = useRoute()
 const authStore = useAuthStore()
+if (!authStore.authReady) {
+	authStore.initAuth()
+}
 
-const getUserId = () => authStore.user?.id || ""
+const getUserId = () => {
+	if (!authStore.authReady) {
+		authStore.initAuth()
+	}
+	return authStore.userId || authStore.user?.id || (authStore.user as any)?.userId || ""
+}
 const orderIteamStore = useOrderIteamStore()
 const deliverySetting = useDeliverySettingStore()
 const deliverySettingResponse = ref<DeliverySettingResponse[]>([])
@@ -34,7 +43,7 @@ const lastName = computed(() => authStore.user?.lastName || '');
 const userName = computed(() => `${firstName.value} ${lastName.value}`.trim() || 'Valued Customer');
 const qrPaymentStore = useQrPaymentStore()
 const cartStore = useCartStore()
-const addToCartData = ref<AddToCartResponse[]>([])
+const addToCartData = ref<AddToCartResponse[]>([...cartStore.items])
 const selectedWallet = ref<string>('ce554195-3326-472e-aeed-9b6148f69542')
 const isAbaSelected = computed(() => {
 	return selectedWallet.value === 'ce554195-3326-472e-aeed-9b6148f69542' ||
@@ -59,6 +68,17 @@ watch(() => cartStore.items, (newItems: AddToCartResponse[]) => {
 	}
 }, { immediate: true, deep: true })
 
+// Watch for auth changes so cart items are immediately loaded for customers or admins
+watch(
+	() => authStore.userId || authStore.user?.id || (authStore.user as any)?.userId,
+	async (newUserId) => {
+		if (newUserId) {
+			await cartStore.fetchCart(newUserId)
+		}
+	},
+	{ immediate: true }
+)
+
 const createOrderRequest = computed<CreateOrderRequest>(() => ({
 	userId: id.value,
 	orderItems: addToCartData.value.map((items) => ({
@@ -68,15 +88,15 @@ const createOrderRequest = computed<CreateOrderRequest>(() => ({
 }))
 
 useHead({
-	title: "Checkout | Skin Care Store",
+	title: "Checkout | shopKh",
 	meta: [
 		{
 			property: "og:title",
-			content: "Checkout | Skin Care Store",
+			content: "Checkout | shopKh",
 		},
 		{
 			property: "og:description",
-			content: "Complete your skincare order securely.",
+			content: "Complete your order securely.",
 		},
 		{
 			property: "og:image",
@@ -90,12 +110,13 @@ useHead({
 })
 
 onMounted(async () => {
+	if (route.query.checkout === 'true') {
+		showCheckoutForm.value = true
+	}
 	const userId = getUserId()
-	if (userId) {
-		await cartStore.fetchCart(userId)
-		if (cartStore.items.length > 0) {
-			addToCartData.value = cartStore.items.map(item => ({ ...item }))
-		}
+	await cartStore.fetchCart(userId)
+	if (cartStore.items.length > 0) {
+		addToCartData.value = cartStore.items.map(item => ({ ...item }))
 	}
 	await deliverySetting.getDeliveryMethodUserViewerStore()
 	deliverySettingResponse.value = deliverySetting.item
@@ -105,11 +126,11 @@ onMounted(async () => {
 })
 
 function increment(item: AddToCartResponse) {
-	// If availableStock is undefined, allow incrementing up to a safe default (e.g., 10)
-	const stockLimit = item.availableStock ?? 10
+	const stockLimit = item.availableStock ?? 99
 
 	if (stockLimit > item.quantity) {
 		item.quantity++
+		cartStore.updateItemQuantity(item.id || item.cartItemId || item.productId, item.quantity)
 	} else {
 		Swal.fire({
 			toast: true,
@@ -123,11 +144,15 @@ function increment(item: AddToCartResponse) {
 }
 
 function decrement(item: AddToCartResponse) {
-	if (item.quantity > 1) item.quantity -= 1
+	if (item.quantity > 1) {
+		item.quantity -= 1
+		cartStore.updateItemQuantity(item.id || item.cartItemId || item.productId, item.quantity)
+	}
 }
 
 function removeItem(id: string) {
-	addToCartData.value = addToCartData.value.filter((i) => i.id !== id)
+	addToCartData.value = addToCartData.value.filter((i) => i.id !== id && i.cartItemId !== id && i.productId !== id)
+	cartStore.removeItem(id)
 }
 
 const navigate = (path: string): void => {
@@ -222,19 +247,21 @@ const requestQrPayment = async () => {
 			}
 
 			const abaRes = await payWayService.purchaseQr(abaPayload)
-			const qrString = abaRes?.qr_string || abaRes?.data?.qr_string || ''
+			const qrString = abaRes?.qrString || abaRes?.qr_string || abaRes?.data?.qrString || abaRes?.data?.qr_string || ''
+			const qrImg = abaRes?.qrImage || abaRes?.qr_image || abaRes?.data?.qrImage || abaRes?.data?.qr_image || ''
 			const tranId = abaRes?.tranId || abaRes?.data?.tranId || abaRes?.orderId || ''
-			const deeplink = abaRes?.abapay_deeplink || abaRes?.data?.abapay_deeplink || ''
+			const deeplink = abaRes?.abapay_deeplink || abaRes?.data?.abapay_deeplink || abaRes?.abapay_url || abaRes?.data?.abapay_url || ''
 
 			qrData.value = {
 				qr: qrString,
+				qrImage: qrImg,
 				transactionId: tranId,
 				deeplink: deeplink,
 				paymentMethod: 'ABA Pay',
 				label: 'ABA Mobile Payment',
 			}
 
-			if (qrString) {
+			if (qrString || qrImg || deeplink) {
 				await nextTick()
 				qrModalRef.value?.openModal()
 			}
@@ -286,18 +313,17 @@ const handlePaymentSuccess = async (data: any) => {
 	})
 	// Reset cart view & clear cart data
 	addToCartData.value = []
+	cartStore.clearCart()
 	showCheckoutForm.value = false
-	if (authStore.user?.id) {
-		await cartStore.fetchCart(authStore.user.id)
+	const userId = getUserId()
+	if (userId) {
+		await cartStore.fetchCart(userId)
 	}
 }
 
 const goToCheckout = () => {
 	if (addToCartData.value.length === 0) return
 	showCheckoutForm.value = true
-	if (typeof window !== 'undefined') {
-		window.scrollTo({ top: 0, behavior: 'smooth' })
-	}
 }
 
 const handlePlaceOrder = async () => {
@@ -379,19 +405,21 @@ const handlePlaceOrder = async () => {
 			const abaRes = await payWayService.purchaseQr(abaPayload)
 			console.log("ABA response received:", abaRes)
 
-			const qrString = abaRes?.qr_string || abaRes?.data?.qr_string || ''
+			const qrString = abaRes?.qrString || abaRes?.qr_string || abaRes?.data?.qrString || abaRes?.data?.qr_string || ''
+			const qrImg = abaRes?.qrImage || abaRes?.qr_image || abaRes?.data?.qrImage || abaRes?.data?.qr_image || ''
 			const tranId = abaRes?.tranId || abaRes?.data?.tranId || abaRes?.orderId || orderId
-			const deeplink = abaRes?.abapay_deeplink || abaRes?.data?.abapay_deeplink || ''
+			const deeplink = abaRes?.abapay_deeplink || abaRes?.data?.abapay_deeplink || abaRes?.abapay_url || abaRes?.data?.abapay_url || ''
 
 			qrData.value = {
 				qr: qrString,
+				qrImage: qrImg,
 				transactionId: tranId,
 				deeplink: deeplink,
 				paymentMethod: 'ABA Pay',
 				label: 'ABA Mobile Payment',
 			}
 
-			if (qrString) {
+			if (qrString || qrImg || deeplink) {
 				await nextTick()
 				qrModalRef.value?.openModal()
 			} else {
@@ -456,7 +484,7 @@ const handlePlaceOrder = async () => {
 </script>
 
 <template>
-	<div class="w-full max-w-none mx-0 py-1">
+	<div class="w-full max-w-none mx-0 py-1 pb-24 lg:pb-6">
 		<p v-if="formError"
 			class="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
 			role="alert">
@@ -465,63 +493,180 @@ const handlePlaceOrder = async () => {
 
 		<div
 			:class="['grid gap-6', showCheckoutForm ? 'grid-cols-1 lg:grid-cols-[1fr_380px]' : 'max-w-3xl mx-auto w-full']">
-			<div class="w-full space-y-1">
-				<!-- Shipping address -->
-				<section v-if="showCheckoutForm" class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-					<h2 class="mb-5 flex items-center gap-2 text-base font-semibold text-slate-900">
+			<div class="w-full space-y-4">
+				
+				<!-- Loading Skeleton -->
+				<div v-if="cartStore.isLoading && addToCartData.length === 0" class="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm space-y-4 animate-pulse">
+					<div class="h-5 bg-slate-200 rounded w-1/3"></div>
+					<div class="flex gap-4 items-center">
+						<div class="w-20 h-20 bg-slate-200 rounded-xl"></div>
+						<div class="flex-1 space-y-2">
+							<div class="h-4 bg-slate-200 rounded w-2/3"></div>
+							<div class="h-4 bg-slate-200 rounded w-1/4"></div>
+						</div>
+					</div>
+					<div class="flex gap-4 items-center">
+						<div class="w-20 h-20 bg-slate-200 rounded-xl"></div>
+						<div class="flex-1 space-y-2">
+							<div class="h-4 bg-slate-200 rounded w-1/2"></div>
+							<div class="h-4 bg-slate-200 rounded w-1/4"></div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Empty Bag -->
+				<div v-else-if="addToCartData.length === 0" class="rounded-2xl border border-slate-100 bg-white p-10 text-center text-sm text-slate-500 shadow-sm flex flex-col items-center justify-center gap-3">
+					<div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+						<CircleOff class="w-8 h-8" />
+					</div>
+					<p class="font-bold text-base text-slate-800">Your bag is empty</p>
+					<p class="text-xs text-slate-400 max-w-xs">No items currently in your shopping cart. Browse products to add items.</p>
+					<button type="button" @click="router.push('/dashboard/defaultpageuser/inventory')" class="mt-2 px-5 py-2.5 rounded-xl bg-[#005477] text-white text-xs font-bold shadow-md hover:bg-[#003d57] transition">
+						Explore Products
+					</button>
+				</div>
+
+				<!-- Items List (Always at top of cart) -->
+				<section v-else
+					class="w-full bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 shadow-sm">
+					<div class="w-full">
+						<!-- Header -->
+						<div class="flex items-center justify-between mb-4">
+							<h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+								<span>Your items</span>
+								<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">
+									{{ addToCartData.length }}
+								</span>
+							</h2>
+
+							<span class="text-xs text-slate-500">
+								Subtotal: <strong class="text-slate-900 font-bold">{{ currency(subtotal) }}</strong>
+							</span>
+						</div>
+
+						<!-- Cart items list -->
+						<div class="space-y-3">
+							<div v-for="item in addToCartData" :key="item.id || item.cartItemId || item.productId"
+								class="w-full flex gap-3 sm:gap-4 items-center rounded-xl border border-slate-100 bg-slate-50/50 p-3 sm:p-4 shadow-sm hover:bg-slate-50 transition">
+								<!-- Product image -->
+								<div class="h-20 w-20 sm:h-24 sm:w-24 rounded-xl overflow-hidden bg-white border border-slate-200 shrink-0 shadow-xs">
+									<img loading="lazy" :src="item.thumbnail" :alt="item.productName"
+										class="w-full h-full object-cover" />
+								</div>
+
+								<!-- Product information -->
+								<div class="flex-1 min-w-0">
+									<!-- Name + remove -->
+									<div class="flex items-start justify-between gap-2">
+										<h3
+											class="font-semibold text-sm sm:text-base text-slate-900 leading-snug line-clamp-2 min-w-0">
+											{{ item.productName }}
+										</h3>
+
+										<button type="button"
+											class="rounded-lg p-1.5 shrink-0 text-slate-400 hover:text-red-500 hover:bg-red-50 active:bg-red-100 transition"
+											aria-label="Remove item" @click="removeItem(item.id || item.cartItemId || item.productId)">
+											<Trash class="h-4 w-4" />
+										</button>
+									</div>
+
+									<!-- Quantity + price -->
+									<div class="flex flex-wrap items-center justify-between gap-3 mt-3">
+										<!-- Quantity counter -->
+										<div
+											class="inline-flex rounded-lg border border-slate-200 bg-white overflow-hidden shrink-0 shadow-xs">
+											<button type="button"
+												class="px-2.5 py-1 text-sm text-slate-600 hover:bg-slate-100 active:bg-slate-200 transition"
+												@click="decrement(item)" aria-label="Decrease quantity">
+												−
+											</button>
+
+											<span
+												class="min-w-8 text-center px-2 py-1 text-xs font-bold text-slate-800 border-x border-slate-200 flex items-center justify-center">
+												{{ item.quantity }}
+											</span>
+
+											<button type="button"
+												class="px-2.5 py-1 text-sm text-slate-600 hover:bg-slate-100 active:bg-slate-200 transition"
+												@click="increment(item)" aria-label="Increase quantity">
+												+
+											</button>
+										</div>
+
+										<!-- Price -->
+										<p class="text-sm sm:text-base font-bold text-emerald-600 whitespace-nowrap">
+											{{ currency(item.salePrice * item.quantity) }}
+										</p>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<!-- Desktop Checkout Button when not showing checkout form -->
+						<div v-if="!showCheckoutForm" class="mt-5 flex justify-end pb-1 hidden sm:flex">
+							<button type="button" :disabled="addToCartData.length === 0" @click="goToCheckout"
+								class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white shadow-md transition active:scale-[0.98] hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70">
+								<Lock class="h-4 w-4" />
+								Proceed to Checkout
+							</button>
+						</div>
+					</div>
+				</section>
+
+				<!-- Shipping address (Shown beneath items during checkout) -->
+				<section v-if="showCheckoutForm" class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
+					<h2 class="mb-4 flex items-center gap-2 text-base font-bold text-slate-900">
 						<Truck class="h-5 w-5 text-indigo-600" />
 						Shipping address
 					</h2>
 
-					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+					<div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
 						<div>
-							<label for="firstName" class="mb-1.5 block text-xs font-medium text-slate-500">First
-								name</label>
+							<label for="firstName" class="mb-1 block text-xs font-medium text-slate-500">First name</label>
 							<input aria-label="First Name" id="firstName" v-model="shipping.firstName" type="text"
 								autocomplete="given-name" placeholder="Jon"
-								class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
+								class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
 						</div>
 						<div>
-							<label for="lastName" class="mb-1.5 block text-xs font-medium text-slate-500">Last
-								name</label>
+							<label for="lastName" class="mb-1 block text-xs font-medium text-slate-500">Last name</label>
 							<input aria-label="Last Name" id="lastName" placeholder="Doe" v-model="shipping.lastName"
 								type="text" autocomplete="family-name"
-								class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
+								class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
 						</div>
 
 						<div>
-							<label for="phone" class="mb-1.5 block text-xs font-medium text-slate-500">Phone</label>
+							<label for="phone" class="mb-1 block text-xs font-medium text-slate-500">Phone</label>
 							<input aria-label="Phone" id="phone" placeholder="012345678" v-model="shipping.phone"
 								type="tel" autocomplete="tel"
-								class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
+								class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
 						</div>
 
 						<div class="sm:col-span-2">
-							<label for="address" class="mb-1.5 block text-xs font-medium text-slate-500">Address</label>
-							<input aria-label="Address" id="address" placeholder="address" v-model="shipping.address"
+							<label for="address" class="mb-1 block text-xs font-medium text-slate-500">Address</label>
+							<input aria-label="Address" id="address" placeholder="Street, house number, area" v-model="shipping.address"
 								type="text" autocomplete="street-address"
-								class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
+								class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
 						</div>
 					</div>
 				</section>
 
 				<!-- Delivery method -->
-				<section v-if="showCheckoutForm" class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-					<h2 class="mb-5 flex items-center gap-2 text-base font-semibold text-slate-900">
+				<section v-if="showCheckoutForm" class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
+					<h2 class="mb-4 flex items-center gap-2 text-base font-bold text-slate-900">
 						<Bike class="h-5 w-5 text-indigo-600" />
 						Delivery method
 					</h2>
 
-					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+					<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 						<button v-for="method in deliverySettingResponse" :key="method.id" type="button"
 							@click="selectedDelivery = method.id"
-							class="flex items-start justify-between rounded-lg border p-4 text-left transition" :class="selectedDelivery === method.id
-								? 'border-indigo-500 bg-indigo-50/60 ring-1 ring-indigo-200'
-								: 'border-slate-200 hover:border-slate-300'">
+							class="flex items-start justify-between rounded-xl border p-3.5 text-left transition" :class="selectedDelivery === method.id
+								? 'border-indigo-500 bg-indigo-50/50 ring-1 ring-indigo-200 shadow-xs'
+								: 'border-slate-200 hover:border-slate-300 bg-white'">
 							<div>
-								<p class="text-sm font-semibold text-slate-900">{{ method.settingKey }}</p>
-								<p class="mt-1 text-xs text-slate-500">Express Delivery</p>
-								<p class="mt-2 text-sm font-semibold text-slate-900">
+								<p class="text-sm font-bold text-slate-900">{{ method.settingKey }}</p>
+								<p class="mt-0.5 text-xs text-slate-500">Express Delivery</p>
+								<p class="mt-1.5 text-sm font-bold text-emerald-600">
 									{{ method.settingValue === 0 ? 'Free' : currency(method.settingValue) }}
 								</p>
 							</div>
@@ -534,100 +679,34 @@ const handlePlaceOrder = async () => {
 						</button>
 					</div>
 				</section>
-
-				<!-- Items -->
-				<div v-if="addToCartData.length === 0" class="rounded-lg p-10 text-center text-sm text-slate-500">
-					<CircleOff /> Your bag is empty. No items for check out !!
-				</div>
-				<section v-else
-					class="w-full bg-white px-0 py-3 sm:px-2 sm:py-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-					<div class="w-full max-w-5xl mx-auto">
-						<!-- Header -->
-						<div class="flex items-center justify-between mb-4 sm:mb-5">
-							<h2 class="text-base sm:text-lg font-semibold text-slate-900">
-								Your items
-							</h2>
-
-							<span class="text-xs sm:text-sm text-slate-500">
-								{{ addToCartData.length }} item{{ addToCartData.length > 1 ? 's' : '' }}
-							</span>
-						</div>
-
-						<!-- Cart items -->
-						<div class="space-y-3 sm:space-y-4">
-							<div v-for="item in addToCartData" :key="item.id"
-								class="w-full flex gap-3 sm:gap-4 items-start rounded-xl border border-slate-100 bg-white p-3 sm:p-4 shadow-sm">
-								<!-- Product image -->
-								<div class="h-20 w-20 sm:h-24 sm:w-24 rounded-lg overflow-hidden bg-slate-200 shrink-0">
-									<img loading="lazy" :src="item.thumbnail" :alt="item.productName"
-										class="w-full h-full object-cover" />
-								</div>
-
-								<!-- Product information -->
-								<div class="flex-1 min-w-0">
-									<!-- Name + remove -->
-									<div class="flex items-start justify-between gap-2">
-										<h3
-											class="font-semibold text-sm sm:text-base text-slate-900 leading-5 line-clamp-2 min-w-0">
-											{{ item.productName }}
-										</h3>
-
-										<button type="button"
-											class="rounded-md p-1.5 shrink-0 hover:bg-red-50 active:bg-red-100"
-											aria-label="Remove item" @click="removeItem(item.id)">
-											<Trash class="h-4 w-4 text-red-500" />
-										</button>
-									</div>
-
-									<!-- Quantity + price -->
-									<div class="flex flex-wrap items-center justify-between gap-3 mt-4">
-										<!-- Quantity -->
-										<div
-											class="inline-flex rounded-lg border border-slate-200 overflow-hidden shrink-0">
-											<button type="button"
-												class="px-3 py-1.5 text-sm hover:bg-slate-50 active:bg-slate-100"
-												@click="decrement(item)" aria-label="Decrease quantity">
-												−
-											</button>
-
-											<span
-												class="min-w-9 text-center px-2 py-1.5 text-sm border-x border-slate-200">
-												{{ item.quantity }}
-											</span>
-
-											<button type="button"
-												class="px-3 py-1.5 text-sm hover:bg-slate-50 active:bg-slate-100"
-												@click="increment(item)" aria-label="Increase quantity">
-												+
-											</button>
-										</div>
-
-										<!-- Price -->
-										<p class="text-sm sm:text-base font-semibold text-indigo-600 whitespace-nowrap">
-											{{ currency(item.salePrice * item.quantity) }}
-										</p>
-									</div>
-								</div>
-							</div>
-						</div>
-
-						<!-- Checkout -->
-						<div class="mt-5 sm:mt-6 flex justify-end pb-2">
-							<button type="button" :disabled="addToCartData.length === 0" @click="goToCheckout"
-								class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-color px-6 py-3 text-sm font-semibold text-white shadow-sm transition active:scale-[0.98] hover:bg-green-400 disabled:cursor-not-allowed disabled:opacity-70">
-								<Lock class="h-4 w-4" />
-								Check out
-							</button>
-						</div>
-					</div>
-				</section>
 			</div>
 
 			<!-- Right column: summary + payment, only when checking out -->
 			<div v-if="showCheckoutForm" class="space-y-1">
 				<!-- Order summary -->
 				<section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-					<h2 class="mb-4 text-base font-semibold text-slate-900">Order summary</h2>
+					<div class="flex items-center justify-between mb-3">
+						<h2 class="text-base font-semibold text-slate-900">Order summary</h2>
+						<span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+							{{ addToCartData.length }} items
+						</span>
+					</div>
+
+					<!-- Items list in Checkout View -->
+					<div class="mb-4 space-y-2.5 max-h-56 overflow-y-auto pr-1">
+						<div v-for="item in addToCartData" :key="item.id || item.cartItemId || item.productId"
+							class="flex items-center gap-3 rounded-xl bg-slate-50 p-2.5 border border-slate-100">
+							<img loading="lazy" :src="item.thumbnail" :alt="item.productName"
+								class="h-12 w-12 rounded-lg object-cover bg-white border border-slate-200 shrink-0" />
+							<div class="flex-1 min-w-0 text-xs">
+								<p class="font-bold text-slate-900 line-clamp-1">{{ item.productName }}</p>
+								<p class="text-slate-500">Qty: <span class="font-semibold text-slate-800">{{ item.quantity }}</span> &bull; {{ currency(item.salePrice) }}</p>
+							</div>
+							<span class="text-xs font-bold text-emerald-600 shrink-0">
+								{{ currency((item.salePrice || 0) * item.quantity) }}
+							</span>
+						</div>
+					</div>
 
 					<dl class="space-y-2 text-sm">
 						<div class="flex justify-between text-slate-500">
@@ -725,10 +804,31 @@ const handlePlaceOrder = async () => {
 		</div>
 	</div>
 
-	<ImagegenerateQrCode ref="qrModalRef" :qr-string="qrData?.qr" :amount="total"
+	<ImagegenerateQrCode ref="qrModalRef" :qr-string="qrData?.qr" :qr-image="qrData?.qrImage" :amount="total"
 		:order-id="createdOrderId || ''"
 		:label="qrData?.label || (isAbaSelected ? 'ABA Mobile Payment' : 'KHQR Payment')"
 		:transaction-id="qrData?.transactionId" :deeplink="qrData?.deeplink"
 		:payment-method="qrData?.paymentMethod || (isAbaSelected ? 'ABA Pay' : 'KHQR')"
 		@payment-success="handlePaymentSuccess" />
+
+	<!-- Sticky Mobile Bottom Checkout Bar -->
+	<div v-if="addToCartData.length > 0"
+		class="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3 z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] flex items-center justify-between pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+		<div>
+			<span class="text-[11px] text-slate-500 block font-medium">Total ({{ addToCartData.length }} items)</span>
+			<span class="text-lg font-black text-slate-900 leading-tight">{{ currency(total) }}</span>
+		</div>
+
+		<button v-if="!showCheckoutForm" type="button" @click="goToCheckout"
+			class="px-5 py-2.5 rounded-xl bg-color text-white font-bold text-sm shadow-md hover:bg-green-500 active:scale-95 flex items-center gap-1.5 transition">
+			<Lock class="w-4 h-4" />
+			<span>Check out</span>
+		</button>
+
+		<button v-else type="button" :disabled="isPlacingOrder" @click="handlePlaceOrder"
+			class="px-5 py-2.5 rounded-xl bg-green-600 text-white font-bold text-sm shadow-md hover:bg-green-700 active:scale-95 flex items-center gap-1.5 transition disabled:opacity-60">
+			<Lock class="w-4 h-4" />
+			<span>{{ isPlacingOrder ? 'Processing...' : 'Pay with ABA' }}</span>
+		</button>
+	</div>
 </template>

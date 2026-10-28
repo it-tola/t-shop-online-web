@@ -15,7 +15,7 @@ export const useAbaStore = defineStore('aba', () => {
   const verifying = ref<boolean>(false);
   const errorMessage = ref<string | null>(null);
 
-  const selectedMethod = ref<AbaPaymentMethod>('abapay');
+  const selectedMethod = ref<AbaPaymentMethod>('khqr');
   const step = ref<'select' | 'payment' | 'success' | 'cancelled'>('select');
 
   const purchaseData = ref<PayWayPurchaseResponse | null>(null);
@@ -38,7 +38,7 @@ export const useAbaStore = defineStore('aba', () => {
     email: 'customer@example.com',
     phone: '012345678',
     paymentMethodId: '',
-    paymentOption: 'abapay',
+    paymentOption: 'abapay_khqr',
   });
 
   const cardForm = reactive<CardPaymentForm>({
@@ -164,13 +164,7 @@ export const useAbaStore = defineStore('aba', () => {
         const tranId = res?.tranId || res?.tran_id;
         startPolling(tranId, form.orderId);
 
-        // If mobile app switch and ABA PAY is selected
-        if (selectedMethod.value === 'abapay' && res?.abapay_deeplink) {
-          const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-          if (isMobile) {
-            window.location.href = res.abapay_deeplink;
-          }
-        }
+        // Stay on page with QR code displayed (do not auto-redirect or open external app)
         return res;
       }
     } catch (err: any) {

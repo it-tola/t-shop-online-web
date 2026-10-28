@@ -146,7 +146,8 @@ function orderNumberSortKey(orderNumber?: string): number {
 /* ------------------------------------------------------------------ */
 /*  Order Selection                                                    */
 /*  The API returns every order row for the user. Pick one by route    */
-/*  param, otherwise the most recent order.                            */
+/*  param, otherwise the most recent order. Orders with status         */
+/*  "DELIVERED" are considered complete and excluded from active view. */
 /* ------------------------------------------------------------------ */
 
 const requestedOrderKey = computed(() => {
@@ -154,9 +155,16 @@ const requestedOrderKey = computed(() => {
 	return typeof p === 'string' ? p : Array.isArray(p) ? p[0] : undefined
 })
 
+const manualSelectedOrderId = ref<string | null>(null)
+
+// Exclude orders with status DELIVERED
+const activeRows = computed(() => {
+	return allRows.value.filter((r) => (r.orderStatus || '').toUpperCase() !== 'DELIVERED')
+})
+
 const ordersById = computed(() => {
 	const map = new Map<string, ReportOrderProduct[]>()
-	for (const row of allRows.value) {
+	for (const row of activeRows.value) {
 		if (!map.has(row.orderId)) map.set(row.orderId, [])
 		map.get(row.orderId)!.push(row)
 	}
@@ -170,7 +178,7 @@ const ordersById = computed(() => {
 // not the true most recent one. Now uses safe timestamps + a numeric orderNumber tiebreaker.
 const mostRecentOrderId = computed(() => {
 	let latest: ReportOrderProduct | undefined
-	for (const row of allRows.value) {
+	for (const row of activeRows.value) {
 		if (!latest) {
 			latest = row
 			continue
@@ -188,17 +196,36 @@ const mostRecentOrderId = computed(() => {
 })
 
 const selectedOrderRows = computed<ReportOrderProduct[]>(() => {
-	if (!allRows.value.length) return []
+	if (!activeRows.value.length) return []
+
+	if (manualSelectedOrderId.value) {
+		const byManual = ordersById.value.get(manualSelectedOrderId.value)
+		if (byManual?.length) return byManual
+	}
 
 	if (requestedOrderKey.value) {
 		const byId = ordersById.value.get(requestedOrderKey.value)
 		if (byId?.length) return byId
-		const byNumber = allRows.value.filter((r) => r.orderNumber === requestedOrderKey.value)
+		const byNumber = activeRows.value.filter((r) => r.orderNumber === requestedOrderKey.value)
 		if (byNumber.length) return byNumber
 	}
 
 	const fallbackId = mostRecentOrderId.value
 	return fallbackId ? ordersById.value.get(fallbackId) ?? [] : []
+})
+
+const activeOrderList = computed(() => {
+	const list: { orderId: string; orderNumber: string; status: OrderStatus }[] = []
+	for (const [orderId, rows] of ordersById.value.entries()) {
+		if (rows.length > 0) {
+			list.push({
+				orderId,
+				orderNumber: rows[0].orderNumber || orderId,
+				status: rows[0].orderStatus,
+			})
+		}
+	}
+	return list
 })
 
 const firstRow = computed(() => selectedOrderRows.value[0])
@@ -216,10 +243,10 @@ const paymentMethodName = computed(() => firstRow.value?.paymentMethodName ?? nu
 const orderDate = computed(() => firstRow.value?.orderDate)
 
 const orderTotal = computed(() =>
-	allRows.value.reduce((sum, r) => sum + (Number(r.totalPrice) || 0), 0)
+	selectedOrderRows.value.reduce((sum, r) => sum + (Number(r.totalPrice) || 0), 0)
 )
 const itemCount = computed(() =>
-	allRows.value.reduce((sum, r) => sum + (Number(r.quantity) || 0), 0)
+	selectedOrderRows.value.reduce((sum, r) => sum + (Number(r.quantity) || 0), 0)
 )
 
 
@@ -381,13 +408,118 @@ function getStatusDescription(status: OrderStatus | null): string {
 }
 
 /* ------------------------------------------------------------------ */
+/*  Product Status & Information Modal Handler                         */
+/* ------------------------------------------------------------------ */
+
+interface ProductStatusInfo {
+	productId: string
+	productName: string
+	imageUrl: string
+	quantity: number
+	totalPrice: number
+	orderNumber: string
+	orderStatus: OrderStatus
+	paymentStatus: string | null
+	paymentMethodName: string | null
+	orderDate: string
+	username: string
+}
+
+const isProductInfoModalOpen = ref(false)
+const selectedProductInfo = ref<ProductStatusInfo | null>(null)
+
+function openProductInfoModal(item: OrderItem) {
+	const matchingRow = selectedOrderRows.value.find((r) => r.productId === item.productId)
+	selectedProductInfo.value = {
+		productId: item.productId,
+		productName: item.productName,
+		imageUrl: item.imageUrl,
+		quantity: item.quantity,
+		totalPrice: item.totalPrice,
+		orderNumber: matchingRow?.orderNumber || orderNumber.value || '—',
+		orderStatus: matchingRow?.orderStatus || orderStatus.value || 'PENDING',
+		paymentStatus: matchingRow?.paymentStatus || paymentStatus.value || 'PAID',
+		paymentMethodName: matchingRow?.paymentMethodName || paymentMethodName.value || 'ABA Pay',
+		orderDate: matchingRow?.orderDate || orderDate.value || '',
+		username: matchingRow?.username || customerName.value || 'Customer',
+	}
+	isProductInfoModalOpen.value = true
+}
+
+function closeProductInfoModal() {
+	isProductInfoModalOpen.value = false
+	selectedProductInfo.value = null
+}
+
+function getProductStatusMeta(status?: OrderStatus | null) {
+	switch ((status || '').toUpperCase()) {
+		case 'PENDING':
+			return {
+				title: 'Pending Confirmation',
+				description: 'Order placed and awaiting verification.',
+				badgeClasses: 'bg-amber-50 text-amber-800 border-amber-200',
+				step: 1,
+			}
+		case 'PAID':
+			return {
+				title: 'Payment Confirmed',
+				description: 'Payment verified. Preparing items for packaging.',
+				badgeClasses: 'bg-blue-50 text-blue-800 border-blue-200',
+				step: 1,
+			}
+		case 'PROCESSING':
+			return {
+				title: 'Processing Order',
+				description: 'Item is being inspected, packaged, and labeled for dispatch.',
+				badgeClasses: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+				step: 2,
+			}
+		case 'SHIPPING':
+			return {
+				title: 'Out for Delivery / In Transit',
+				description: 'Courier has picked up your package and is on the way to you.',
+				badgeClasses: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+				step: 3,
+			}
+		case 'DELIVERED':
+			return {
+				title: 'Delivered',
+				description: 'Package has been signed and received.',
+				badgeClasses: 'bg-green-50 text-green-800 border-green-200',
+				step: 4,
+			}
+		case 'CANCELLED':
+			return {
+				title: 'Order Cancelled',
+				description: 'This item order was cancelled.',
+				badgeClasses: 'bg-rose-50 text-rose-800 border-rose-200',
+				step: 0,
+			}
+		case 'REFUNDED':
+			return {
+				title: 'Refund Processed',
+				description: 'Amount refunded to original payment method.',
+				badgeClasses: 'bg-purple-50 text-purple-800 border-purple-200',
+				step: 0,
+			}
+		default:
+			return {
+				title: 'Active Order',
+				description: 'Order details and current status.',
+				badgeClasses: 'bg-slate-50 text-slate-800 border-slate-200',
+				step: 1,
+			}
+	}
+}
+
+/* ------------------------------------------------------------------ */
 /*  Main Order Computed Object                                         */
 /* ------------------------------------------------------------------ */
 
 const order = computed<OrderView>(() => {
 	const status = orderStatus.value
 
-	const items: OrderItem[] = allRows.value.map((row) => ({
+	const items: OrderItem[] = selectedOrderRows.value.map((row) => ({
 		productId: row.productId,
 		productName: row.productName,
 		imageUrl: row.imageUrl,
@@ -583,18 +715,43 @@ onUnmounted(() => {
 			</div>
 		</header>
 
+		<!-- Multiple Active Orders Selector Pill Bar -->
+		<div v-if="activeOrderList.length > 1" class="px-4 py-2 bg-white border-b border-slate-100 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
+			<span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">Active Orders:</span>
+			<button
+				v-for="ord in activeOrderList"
+				:key="ord.orderId"
+				type="button"
+				@click="manualSelectedOrderId = ord.orderId"
+				class="px-2.5 py-1 rounded-full text-xs font-bold transition shrink-0 cursor-pointer"
+				:class="(firstRow?.orderId === ord.orderId) ? 'bg-[#14A44D] text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+			>
+				#{{ ord.orderNumber }}
+			</button>
+		</div>
+
 		<!-- Loading -->
 		<div v-if="isLoading" class="flex-1 flex flex-col items-center justify-center gap-2 text-slate-400">
 			<Loader2 class="h-6 w-6 animate-spin text-green-600" />
 			<p class="text-xs font-medium">Loading order…</p>
 		</div>
 
-		<!-- Not found -->
+		<!-- Not found or No Active Orders -->
 		<div v-else-if="!selectedOrderRows.length"
-			class="flex-1 flex flex-col items-center justify-center gap-2 text-slate-400 px-6 text-center">
-			<AlertTriangle class="h-8 w-8 text-slate-300" />
-			<p class="text-sm font-semibold text-slate-500">Order not found</p>
-			<p class="text-xs text-slate-400">We couldn't find this order for your account.</p>
+			class="flex-1 flex flex-col items-center justify-center gap-3 text-slate-400 px-6 text-center py-16">
+			<div class="w-14 h-14 rounded-2xl bg-emerald-50 text-[#14A44D] flex items-center justify-center shadow-xs">
+				<Package class="h-7 w-7 text-[#14A44D]" />
+			</div>
+			<div class="space-y-1 max-w-xs">
+				<p class="text-sm font-bold text-slate-800">No Active Orders</p>
+				<p class="text-xs text-slate-400 leading-relaxed">
+					Orders with status "DELIVERED" are completed and hidden from active tracking.
+				</p>
+			</div>
+			<button @click="navigate('/inventory')"
+				class="mt-2 btn btn-sm bg-[#14A44D] hover:bg-[#0f8a3f] text-white rounded-xl text-xs font-bold px-4 shadow-xs cursor-pointer active:scale-95 transition">
+				Browse Products
+			</button>
 		</div>
 
 		<!-- Interactive Scroll Workspace Content Blocks Grid Layout -->
@@ -643,27 +800,40 @@ onUnmounted(() => {
 
 			<!-- Package Details Grid Container Frame Block -->
 			<div class="space-y-3">
-				<!-- Product Cards -->
-				<button v-for="item in order.items" :key="item.productId"
-					class="w-full bg-white rounded-xl border border-slate-100 shadow-xs px-3 py-2.5 flex items-center gap-3 text-left hover:shadow-sm transition">
+				<!-- Product Cards (Click to view product status & information modal) -->
+				<button
+					v-for="item in order.items"
+					:key="item.productId"
+					type="button"
+					@click="openProductInfoModal(item)"
+					class="w-full bg-white rounded-xl border border-slate-100 shadow-xs px-3 py-2.5 flex items-center gap-3 text-left hover:shadow-sm hover:border-emerald-200 transition group cursor-pointer active:scale-[0.99]"
+					title="Click to view product status & information"
+				>
 					<!-- Thumbnail with fallback placeholder -->
-					<div class="relative h-12 w-12 shrink-0">
-						<img fetchpriority="high" :src="item.imageUrl" :alt="item.productName"
-							class="h-12 w-12 rounded-lg object-cover bg-slate-50 border border-slate-100"
+					<div class="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg">
+						<img
+							fetchpriority="high"
+							:src="item.imageUrl"
+							:alt="item.productName"
+							class="h-12 w-12 rounded-lg object-cover bg-slate-50 border border-slate-100 group-hover:scale-105 transition-transform duration-200"
 							:class="{ hidden: imageFailed[item.productId] }"
-							@error="onThumbnailError(item.productId)" />
+							@error="onThumbnailError(item.productId)"
+						/>
 					</div>
 
 					<div class="flex-1 min-w-0">
-						<p class="text-[9px] font-bold tracking-wider text-indigo-600 uppercase">Product</p>
-						<p class="text-xs font-bold text-slate-900 truncate leading-snug mt-0.5">
+						<div class="flex items-center gap-1.5">
+							<p class="text-[9px] font-bold tracking-wider text-emerald-600 uppercase">Product</p>
+							<span class="text-[10px] text-slate-400 font-medium">• Status & Info</span>
+						</div>
+						<p class="text-xs font-bold text-slate-900 group-hover:text-emerald-700 transition truncate leading-snug mt-0.5">
 							{{ item.productName }}
 						</p>
-						<p class="text-[11px] text-slate-400 truncate leading-none">
+						<p class="text-[11px] text-slate-400 truncate leading-none mt-0.5">
 							${{ money(item.totalPrice) }} &middot; Qty {{ item.quantity }}
 						</p>
 					</div>
-					<ChevronRight class="h-4 w-4 text-slate-300 shrink-0" />
+					<ChevronRight class="h-4 w-4 text-slate-300 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition shrink-0" />
 				</button>
 
 				<!-- Delivery Info Banner (SHIPPING / DELIVERED only) -->
@@ -711,5 +881,163 @@ onUnmounted(() => {
 				</li>
 			</ul>
 		</nav>
+
+		<!-- Product Status & Information Modal Sheet -->
+		<Teleport to="body">
+			<Transition
+				enter-active-class="transition duration-200 ease-out"
+				enter-from-class="opacity-0"
+				enter-to-class="opacity-100"
+				leave-active-class="transition duration-150 ease-in"
+				leave-from-class="opacity-100"
+				leave-to-class="opacity-0"
+			>
+				<div
+					v-if="isProductInfoModalOpen && selectedProductInfo"
+					class="fixed inset-0 z-[120] bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+					@click.self="closeProductInfoModal"
+				>
+					<div
+						class="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[90vh] animate-slide-up"
+					>
+						<!-- Modal Header -->
+						<div class="px-5 pt-3.5 pb-3 border-b border-slate-100 flex items-center justify-between shrink-0 bg-slate-50/60">
+							<div class="flex items-center gap-2">
+								<span class="w-2 h-2 rounded-full bg-[#14A44D]"></span>
+								<h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">
+									Product Status & Info
+								</h3>
+							</div>
+							<button
+								type="button"
+								@click="closeProductInfoModal"
+								class="w-7 h-7 rounded-full bg-slate-200/80 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition cursor-pointer text-xs font-bold leading-none"
+								aria-label="Close"
+							>
+								✕
+							</button>
+						</div>
+
+						<div class="p-5 overflow-y-auto space-y-4 no-scrollbar">
+							<!-- Product Card Hero -->
+							<div class="flex items-center gap-3.5 bg-slate-50/80 p-3.5 rounded-2xl border border-slate-100">
+								<img
+									v-if="selectedProductInfo.imageUrl"
+									:src="selectedProductInfo.imageUrl"
+									:alt="selectedProductInfo.productName"
+									class="w-16 h-16 rounded-xl object-cover bg-white border border-slate-200 shadow-2xs shrink-0"
+								/>
+								<div
+									v-else
+									class="w-16 h-16 rounded-xl bg-slate-200 flex items-center justify-center text-slate-500 font-bold text-sm shrink-0 uppercase"
+								>
+									{{ selectedProductInfo.productName.slice(0, 2) }}
+								</div>
+
+								<div class="min-w-0 flex-1">
+									<h4 class="text-sm font-bold text-slate-900 line-clamp-2 leading-snug">
+										{{ selectedProductInfo.productName }}
+									</h4>
+									<div class="flex items-center gap-2 mt-1">
+										<span class="text-xs font-bold text-[#14A44D]">
+											${{ money(selectedProductInfo.totalPrice) }}
+										</span>
+										<span class="text-[11px] text-slate-400 font-medium">
+											Qty: {{ selectedProductInfo.quantity }}
+										</span>
+									</div>
+								</div>
+							</div>
+
+							<!-- Status Alert Box -->
+							<div
+								class="p-3.5 rounded-2xl border flex flex-col gap-1.5"
+								:class="getProductStatusMeta(selectedProductInfo.orderStatus).badgeClasses"
+							>
+								<div class="flex items-center justify-between">
+									<span class="text-xs font-extrabold uppercase tracking-wide">
+										{{ getProductStatusMeta(selectedProductInfo.orderStatus).title }}
+									</span>
+									<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/90 shadow-2xs">
+										{{ selectedProductInfo.orderStatus }}
+									</span>
+								</div>
+								<p class="text-xs leading-relaxed opacity-90">
+									{{ getProductStatusMeta(selectedProductInfo.orderStatus).description }}
+								</p>
+							</div>
+
+							<!-- 4-Stage Progress Tracker -->
+							<div class="py-1">
+								<p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Order Progress</p>
+								<div class="grid grid-cols-4 gap-1.5 text-center">
+									<div
+										v-for="(st, idx) in ['Confirmed', 'Processing', 'Shipping', 'Delivered']"
+										:key="st"
+										class="flex flex-col items-center gap-1"
+									>
+										<div
+											class="w-full h-1.5 rounded-full transition-colors"
+											:class="idx + 1 <= getProductStatusMeta(selectedProductInfo.orderStatus).step ? 'bg-[#14A44D]' : 'bg-slate-200'"
+										></div>
+										<span
+											class="text-[9px] font-semibold truncate"
+											:class="idx + 1 <= getProductStatusMeta(selectedProductInfo.orderStatus).step ? 'text-[#14A44D]' : 'text-slate-400'"
+										>
+											{{ st }}
+										</span>
+									</div>
+								</div>
+							</div>
+
+							<!-- Information Breakdown List -->
+							<div class="space-y-1.5 pt-1">
+								<p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Order Information</p>
+								<div class="bg-slate-50/80 rounded-2xl p-3 border border-slate-100 divide-y divide-slate-100 text-xs">
+									<div class="flex items-center justify-between py-1.5">
+										<span class="text-slate-500 font-medium">Order Number</span>
+										<span class="font-mono font-bold text-slate-800">#{{ selectedProductInfo.orderNumber }}</span>
+									</div>
+									<div class="flex items-center justify-between py-1.5">
+										<span class="text-slate-500 font-medium">Order Date</span>
+										<span class="text-slate-700 font-semibold">{{ formatDate(selectedProductInfo.orderDate) }}</span>
+									</div>
+									<div class="flex items-center justify-between py-1.5">
+										<span class="text-slate-500 font-medium">Payment Method</span>
+										<span class="text-slate-700 font-semibold">{{ selectedProductInfo.paymentMethodName || 'ABA Pay' }}</span>
+									</div>
+									<div class="flex items-center justify-between py-1.5">
+										<span class="text-slate-500 font-medium">Payment Status</span>
+										<span class="inline-flex items-center gap-1 font-bold text-emerald-700">
+											<span class="w-1.5 h-1.5 rounded-full bg-[#14A44D]"></span>
+											{{ selectedProductInfo.paymentStatus || 'PAID' }}
+										</span>
+									</div>
+									<div class="flex items-center justify-between py-1.5">
+										<span class="text-slate-500 font-medium">Quantity</span>
+										<span class="text-slate-800 font-bold">{{ selectedProductInfo.quantity }} item(s)</span>
+									</div>
+									<div class="flex items-center justify-between py-1.5">
+										<span class="text-slate-500 font-medium">Subtotal</span>
+										<span class="text-sm font-extrabold text-slate-900">${{ money(selectedProductInfo.totalPrice) }}</span>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<!-- Modal Footer -->
+						<div class="p-4 bg-white border-t border-slate-100 shrink-0">
+							<button
+								type="button"
+								@click="closeProductInfoModal"
+								class="w-full btn btn-sm bg-[#14A44D] hover:bg-[#0f8a3f] text-white rounded-xl font-bold text-xs shadow-xs cursor-pointer active:scale-[0.99] transition"
+							>
+								Close
+							</button>
+						</div>
+					</div>
+				</div>
+			</Transition>
+		</Teleport>
 	</div>
 </template>

@@ -88,6 +88,7 @@ export async function api<T>(
   const isFormData = options.body instanceof FormData
 
   const headers: Record<string, string> = {
+    Accept: "application/json, text/plain, */*",
     ...(isFormData ? {} : { "Content-Type": "application/json" }),
     "X-Requested-With": "XMLHttpRequest",
     ...(options.headers as Record<string, string>),

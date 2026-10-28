@@ -33,6 +33,14 @@ export const useAuthStore = defineStore("auth", {
     token: (state) => state.accessToken,
 
     /**
+     * Reliable user ID getter checking both id and userId fields.
+     */
+    userId: (state): string => {
+      const u = state.user as any
+      return u?.id || u?.userId || ""
+    },
+
+    /**
      * Raw role string as stored on the user object.
      */
     role: (state) => state.user?.role,
@@ -71,6 +79,16 @@ export const useAuthStore = defineStore("auth", {
 
   actions: {
     setAuth(user: User, accessToken: string, refreshToken: string) {
+      if (user) {
+        const u = user as any
+        if (!u.id && u.userId) {
+          u.id = u.userId
+        }
+        if (!u.userId && u.id) {
+          u.userId = u.id
+        }
+      }
+
       // Cross-verify role integrity from the signed JWT
       const integrity = verifyRoleIntegrity(accessToken, user.role)
       if (integrity.authoritativeRole) {
@@ -128,6 +146,17 @@ export const useAuthStore = defineStore("auth", {
 
           // Check if access token is present
           if (storedToken) {
+            // Normalize user id fields
+            if (storedUser) {
+              const u = storedUser as any
+              if (!u.id && u.userId) {
+                u.id = u.userId
+              }
+              if (!u.userId && u.id) {
+                u.userId = u.id
+              }
+            }
+
             // Check for client-side role tampering:
             // Compare the stored role in localStorage against the signed JWT claim
             if (storedUser) {
