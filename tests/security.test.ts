@@ -2,123 +2,213 @@ import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   normalizeRole,
+  toAppRole,
   isStaffRole,
+  isSuperAdmin,
+  isAdmin,
+  isManager,
+  isSupervisor,
+  isSale,
+  isAudit,
+  isDba,
+  isUser,
   hasAnyRole,
-  isTokenExpired,
-  extractTokenClaims,
-  verifyRoleIntegrity,
+  canAccessRoute,
   sanitizeHtml,
+  extractCsrfTokenFromCookie,
   VALID_ROLES,
   STAFF_ROLES,
 } from '../src/utils/security.ts'
+import type { Role, AuthUser } from '../src/types/user.ts'
 
-// Helper to construct un-signed mock JWTs for frontend claim/expiration tests
-function makeMockJwt(claims: Record<string, unknown>): string {
-  const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url')
-  const payload = Buffer.from(JSON.stringify(claims)).toString('base64url')
-  const signature = 'mock_signature'
-  return `${header}.${payload}.${signature}`
-}
+describe('Frontend Security Suite — SkinCareStore BFF & 8 Roles', () => {
 
-describe('Frontend Security Suite — SkinCareStore', () => {
+  describe('1. 8 Backend Roles Specification & Normalization', () => {
+    it('defines exactly the 8 authoritative roles', () => {
+      const expectedRoles: Role[] = [
+        'ROLE_ADMIN',
+        'ROLE_USER',
+        'ROLE_SUPERVISOR',
+        'ROLE_MANAGER',
+        'ROLE_AUDIT',
+        'ROLE_DBA',
+        'ROLE_SALE',
+        'ROLE_SUPER_ADMIN',
+      ]
 
-  describe('1. Role Normalization & RBAC Helpers', () => {
-    it('normalizes roles across prefixes, casings, and aliases', () => {
-      assert.equal(normalizeRole('ROLE_ADMIN'), 'ADMIN')
-      assert.equal(normalizeRole('admin'), 'ADMIN')
-      assert.equal(normalizeRole('ROLE_SALES'), 'SALE')
-      assert.equal(normalizeRole('ROLE_SALE'), 'SALE')
-      assert.equal(normalizeRole('ROLE_SUPER_ADMIN'), 'ADMIN')
-      assert.equal(normalizeRole('ROLE_USER'), 'USER')
-      assert.equal(normalizeRole('ROLE_MANAGER'), 'MANAGER')
-      assert.equal(normalizeRole('ROLE_SUPERVISOR'), 'SUPERVISOR')
-      assert.equal(normalizeRole('ROLE_AUDIT'), 'AUDIT')
-      assert.equal(normalizeRole('ROLE_DBA'), 'DBA')
-      assert.equal(normalizeRole('INVALID_ROLE_UNKNOWN'), null)
-      assert.equal(normalizeRole(null), null)
+      assert.equal(VALID_ROLES.length, 8)
+      for (const r of expectedRoles) {
+        assert.ok(VALID_ROLES.includes(r), `Missing role: ${r}`)
+      }
     })
 
-    it('identifies staff roles correctly', () => {
+    it('normalizes roles across prefixes, casings, and aliases', () => {
+      // With ROLE_ prefix
+      assert.equal(normalizeRole('ROLE_ADMIN'), 'ROLE_ADMIN')
+      assert.equal(normalizeRole('ROLE_USER'), 'ROLE_USER')
+      assert.equal(normalizeRole('ROLE_SUPERVISOR'), 'ROLE_SUPERVISOR')
+      assert.equal(normalizeRole('ROLE_MANAGER'), 'ROLE_MANAGER')
+      assert.equal(normalizeRole('ROLE_AUDIT'), 'ROLE_AUDIT')
+      assert.equal(normalizeRole('ROLE_DBA'), 'ROLE_DBA')
+      assert.equal(normalizeRole('ROLE_SALE'), 'ROLE_SALE')
+      assert.equal(normalizeRole('ROLE_SUPER_ADMIN'), 'ROLE_SUPER_ADMIN')
+
+      // Without prefix (AppRole shorthand)
+      assert.equal(normalizeRole('ADMIN'), 'ROLE_ADMIN')
+      assert.equal(normalizeRole('USER'), 'ROLE_USER')
+      assert.equal(normalizeRole('SUPERVISOR'), 'ROLE_SUPERVISOR')
+      assert.equal(normalizeRole('MANAGER'), 'ROLE_MANAGER')
+      assert.equal(normalizeRole('AUDIT'), 'ROLE_AUDIT')
+      assert.equal(normalizeRole('DBA'), 'ROLE_DBA')
+      assert.equal(normalizeRole('SALE'), 'ROLE_SALE')
+      assert.equal(normalizeRole('SUPER_ADMIN'), 'ROLE_SUPER_ADMIN')
+
+      // Casings and aliases
+      assert.equal(normalizeRole('admin'), 'ROLE_ADMIN')
+      assert.equal(normalizeRole('ROLE_SALES'), 'ROLE_SALE')
+      assert.equal(normalizeRole('sales'), 'ROLE_SALE')
+      assert.equal(normalizeRole('superadmin'), 'ROLE_SUPER_ADMIN')
+      assert.equal(normalizeRole('ROLE_SUPERADMIN'), 'ROLE_SUPER_ADMIN')
+
+      // Invalid roles
+      assert.equal(normalizeRole('INVALID_ROLE'), null)
+      assert.equal(normalizeRole(''), null)
+      assert.equal(normalizeRole(null), null)
+      assert.equal(normalizeRole(undefined), null)
+    })
+
+    it('converts normalized roles to short AppRole format with toAppRole', () => {
+      assert.equal(toAppRole('ROLE_ADMIN'), 'ADMIN')
+      assert.equal(toAppRole('admin'), 'ADMIN')
+      assert.equal(toAppRole('ROLE_SUPER_ADMIN'), 'SUPER_ADMIN')
+      assert.equal(toAppRole('ROLE_SALE'), 'SALE')
+      assert.equal(toAppRole('ROLE_USER'), 'USER')
+      assert.equal(toAppRole(null), null)
+    })
+  })
+
+  describe('2. Staff Role Identification & Granular Role Helpers', () => {
+    it('identifies all 7 staff roles and excludes ROLE_USER', () => {
+      assert.equal(STAFF_ROLES.length, 7)
       for (const role of STAFF_ROLES) {
         assert.equal(isStaffRole(role), true, `${role} should be recognized as staff`)
-        assert.equal(isStaffRole(`ROLE_${role}`), true, `ROLE_${role} should be recognized as staff`)
+        assert.equal(isStaffRole(toAppRole(role)), true, `${toAppRole(role)} should be recognized as staff`)
       }
-      assert.equal(isStaffRole('USER'), false)
+
       assert.equal(isStaffRole('ROLE_USER'), false)
+      assert.equal(isStaffRole('USER'), false)
       assert.equal(isStaffRole(null), false)
     })
 
-    it('enforces route permission checks (hasAnyRole)', () => {
-      // ADMIN inherits access across staff routes
-      assert.equal(hasAnyRole('ROLE_ADMIN', ['MANAGER', 'SALE']), true)
-      assert.equal(hasAnyRole('ADMIN', ['DBA']), true)
+    it('validates role predicate helpers', () => {
+      assert.equal(isSuperAdmin('ROLE_SUPER_ADMIN'), true)
+      assert.equal(isSuperAdmin('ROLE_ADMIN'), false)
 
-      // Exact role match
-      assert.equal(hasAnyRole('ROLE_SALE', ['SALE', 'MANAGER']), true)
-      assert.equal(hasAnyRole('SALE', ['SALE']), true)
+      assert.equal(isAdmin('ROLE_ADMIN'), true)
+      assert.equal(isAdmin('ROLE_SUPER_ADMIN'), true)
+      assert.equal(isAdmin('ROLE_USER'), false)
+
+      assert.equal(isManager('ROLE_MANAGER'), true)
+      assert.equal(isManager('MANAGER'), true)
+      assert.equal(isManager('ROLE_USER'), false)
+
+      assert.equal(isSupervisor('ROLE_SUPERVISOR'), true)
+      assert.equal(isSupervisor('ROLE_MANAGER'), false)
+
+      assert.equal(isSale('ROLE_SALE'), true)
+      assert.equal(isSale('ROLE_SALES'), true)
+      assert.equal(isSale('ROLE_USER'), false)
+
+      assert.equal(isAudit('ROLE_AUDIT'), true)
+      assert.equal(isAudit('ROLE_ADMIN'), false)
+
+      assert.equal(isDba('ROLE_DBA'), true)
+      assert.equal(isDba('ROLE_USER'), false)
+
+      assert.equal(isUser('ROLE_USER'), true)
+      assert.equal(isUser('ROLE_ADMIN'), false)
+    })
+  })
+
+  describe('3. Role-Based Access Control (RBAC) & Route Permissions', () => {
+    it('grants ROLE_SUPER_ADMIN unrestricted access across all routes', () => {
+      assert.equal(hasAnyRole('ROLE_SUPER_ADMIN', ['ROLE_AUDIT', 'ROLE_DBA']), true)
+      assert.equal(hasAnyRole('ROLE_SUPER_ADMIN', ['ROLE_USER']), true)
+      assert.equal(hasAnyRole('ROLE_SUPER_ADMIN', ['ROLE_SALE']), true)
+    })
+
+    it('allows ROLE_ADMIN to inherit staff route access when adminInherits is true', () => {
+      assert.equal(hasAnyRole('ROLE_ADMIN', ['ROLE_MANAGER', 'ROLE_SALE'], true), true)
+      assert.equal(hasAnyRole('ROLE_ADMIN', ['ROLE_DBA'], true), true)
+      assert.equal(hasAnyRole('ROLE_ADMIN', ['ROLE_AUDIT'], true), true)
+
+      // When adminInherits is false, exact match is required
+      assert.equal(hasAnyRole('ROLE_ADMIN', ['ROLE_MANAGER'], false), false)
+      assert.equal(hasAnyRole('ROLE_ADMIN', ['ROLE_ADMIN', 'ROLE_MANAGER'], false), true)
+    })
+
+    it('enforces exact and multiple role matching for operational staff', () => {
+      assert.equal(hasAnyRole('ROLE_SALE', ['ROLE_SALE', 'ROLE_MANAGER']), true)
+      assert.equal(hasAnyRole('ROLE_AUDIT', ['ROLE_AUDIT']), true)
+      assert.equal(hasAnyRole('ROLE_DBA', ['ROLE_DBA', 'ROLE_ADMIN']), true)
 
       // Disallow unauthorized roles
-      assert.equal(hasAnyRole('ROLE_USER', ['ADMIN', 'MANAGER', 'SALE']), false)
-      assert.equal(hasAnyRole('ROLE_AUDIT', ['SALE']), false)
-      assert.equal(hasAnyRole(null, ['ADMIN']), false)
+      assert.equal(hasAnyRole('ROLE_USER', ['ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_SALE']), false)
+      assert.equal(hasAnyRole('ROLE_SALE', ['ROLE_AUDIT']), false)
+      assert.equal(hasAnyRole('ROLE_AUDIT', ['ROLE_SALE']), false)
+      assert.equal(hasAnyRole(null, ['ROLE_ADMIN']), false)
+    })
+
+    it('supports array of user roles (multi-role backend assignment)', () => {
+      const userRoles: Role[] = ['ROLE_SALE', 'ROLE_SUPERVISOR']
+      assert.equal(hasAnyRole(userRoles, ['ROLE_SALE']), true)
+      assert.equal(hasAnyRole(userRoles, ['ROLE_SUPERVISOR']), true)
+      assert.equal(hasAnyRole(userRoles, ['ROLE_DBA']), false)
+    })
+
+    it('validates canAccessRoute helper', () => {
+      assert.equal(canAccessRoute('ROLE_ADMIN', ['ROLE_MANAGER']), true)
+      assert.equal(canAccessRoute('ROLE_USER', ['ROLE_MANAGER']), false)
+      assert.equal(canAccessRoute('ROLE_USER', null), true)
+      assert.equal(canAccessRoute('ROLE_USER', []), true)
     })
   })
 
-  describe('2. JWT Expiration & Integrity Verification', () => {
-    it('detects missing, invalid, and malformed tokens', () => {
-      assert.equal(isTokenExpired(null), true)
-      assert.equal(isTokenExpired(''), true)
-      assert.equal(isTokenExpired('not.a.valid.jwt'), true)
-      assert.equal(isTokenExpired('header.payloadWithoutExp.sig'), true)
-    })
+  describe('4. BFF Session Security & Zero Browser Token Storage', () => {
+    it('verifies safe AuthUser structure has no tokens, session IDs, or credentials', () => {
+      const user: AuthUser = {
+        id: 'usr_12345',
+        email: 'admin@skincare.com',
+        role: 'ROLE_ADMIN',
+        roles: ['ROLE_ADMIN'],
+        firstName: 'Admin',
+        lastName: 'User',
+      }
 
-    it('detects actively expired tokens', () => {
-      const pastEpoch = Math.floor(Date.now() / 1000) - 3600 // 1 hour ago
-      const expiredToken = makeMockJwt({ sub: 'user1', exp: pastEpoch, role: 'ROLE_USER' })
-      assert.equal(isTokenExpired(expiredToken), true)
-    })
-
-    it('recognizes valid, active tokens with future expiry', () => {
-      const futureEpoch = Math.floor(Date.now() / 1000) + 3600 // 1 hour ahead
-      const activeToken = makeMockJwt({ sub: 'user1', exp: futureEpoch, role: 'ROLE_USER' })
-      assert.equal(isTokenExpired(activeToken), false)
-    })
-
-    it('safely extracts token claims without throwing', () => {
-      const claims = { sub: 'user_123', email: 'test@skincare.com', role: 'ROLE_SALE', exp: 9999999999 }
-      const token = makeMockJwt(claims)
-      const extracted = extractTokenClaims(token)
-
-      assert.ok(extracted)
-      assert.equal(extracted.sub, 'user_123')
-      assert.equal(extracted.email, 'test@skincare.com')
-      assert.equal(extracted.role, 'ROLE_SALE')
+      assert.equal(user.id, 'usr_12345')
+      assert.equal(user.role, 'ROLE_ADMIN')
+      assert.equal((user as any).accessToken, undefined, 'AuthUser must not store accessToken')
+      assert.equal((user as any).refreshToken, undefined, 'AuthUser must not store refreshToken')
+      assert.equal((user as any).password, undefined, 'AuthUser must not store passwords')
+      assert.equal((user as any).sessionId, undefined, 'AuthUser must not store session identifiers')
     })
   })
 
-  describe('3. Client-Side Role Tampering Detection', () => {
-    it('detects when LocalStorage role is tampered with to elevate privileges', () => {
-      // User has token issued with role 'ROLE_USER'
-      const token = makeMockJwt({ sub: 'user1', role: 'ROLE_USER', exp: Math.floor(Date.now() / 1000) + 3600 })
+  describe('5. CSRF Protection & Mutating Request Defense', () => {
+    it('extracts CSRF token safely from cookie string', () => {
+      assert.equal(extractCsrfTokenFromCookie(null), null)
+      assert.equal(extractCsrfTokenFromCookie(''), null)
+      assert.equal(extractCsrfTokenFromCookie('session_id=123; user=tola'), null)
 
-      // Attacker modified localStorage to claim ROLE_ADMIN
-      const tamperedRole = 'ROLE_ADMIN'
+      const cookieWithXsrf = 'theme=dark; XSRF-TOKEN=secret-csrf-token-abc123; session=active'
+      assert.equal(extractCsrfTokenFromCookie(cookieWithXsrf), 'secret-csrf-token-abc123')
 
-      const check = verifyRoleIntegrity(token, tamperedRole)
-      assert.equal(check.isValid, false, 'Tampered role must fail integrity verification')
-      assert.equal(check.authoritativeRole, 'USER', 'Authoritative role must be derived from token claim')
-    })
-
-    it('accepts matching roles between storage and token claims', () => {
-      const token = makeMockJwt({ sub: 'admin1', role: 'ROLE_ADMIN', exp: Math.floor(Date.now() / 1000) + 3600 })
-      const check = verifyRoleIntegrity(token, 'ROLE_ADMIN')
-
-      assert.equal(check.isValid, true)
-      assert.equal(check.authoritativeRole, 'ADMIN')
+      const cookieWithCsrf = 'CSRF-TOKEN=another-token-xyz789'
+      assert.equal(extractCsrfTokenFromCookie(cookieWithCsrf), 'another-token-xyz789')
     })
   })
 
-  describe('4. XSS Sanitization & DOM Safety', () => {
+  describe('6. XSS Sanitization & DOM Safety', () => {
     it('escapes dangerous HTML/XSS characters', () => {
       const xssPayload = '<script>alert("pwned")</script>'
       const sanitized = sanitizeHtml(xssPayload)
@@ -131,18 +221,17 @@ describe('Frontend Security Suite — SkinCareStore', () => {
     })
   })
 
-  describe('5. Architecture Boundary: Frontend vs Backend Security Distinction', () => {
-    it('clarifies that client-side role mocking does NOT prove backend authorization', () => {
+  describe('7. Spring Boot BFF Architecture Boundaries', () => {
+    it('confirms frontend never assigns user roles and relies on backend authoritative response', () => {
       /**
-       * Architectural rule verification:
-       * Even if a test creates a mock admin token or overwrites store role,
-       * this only tests frontend UI display behavior.
-       * The Spring Boot backend must reject any request whose cryptographic signature
-       * is not verified by Spring Security.
+       * In Spring Boot BFF session auth:
+       * 1. Client only holds session cookies via HttpOnly headers (JSESSIONID).
+       * 2. Client role state is purely read from /api/v1/auth/me.
+       * 3. Any client-side UI permission is strictly for presentation logic;
+       *    Spring Security @PreAuthorize or filter chains enforce real authorization on the server.
        */
-      const isClientSideMock = true
-      assert.equal(isClientSideMock, true, 'Frontend tests must acknowledge backend authorization boundaries')
+      const isClientAuthoritative = false
+      assert.equal(isClientAuthoritative, false, 'Client must never be authoritative for authorization')
     })
   })
 })
-

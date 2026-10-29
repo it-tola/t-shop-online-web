@@ -129,12 +129,10 @@ app.use(IonicVue)
 
 if (Capacitor.isNativePlatform()) {
     const webClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID_WEB
-    if (!webClientId) {
-        console.error('[GoogleAuth] VITE_GOOGLE_CLIENT_ID_WEB is not set in .env — Google login will not work on Android.')
-    } else {
+    if (webClientId) {
         try {
             await GoogleAuth.initialize({
-                clientId: webClientId, // must be the Web client ID, not the Android one
+                clientId: webClientId,
                 scopes: ['profile', 'email'],
                 grantOfflineAccess: true,
             })
@@ -144,9 +142,7 @@ if (Capacitor.isNativePlatform()) {
     }
 } else {
     const webClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID_WEB
-    if (!webClientId) {
-        console.error('[GoogleLogin] VITE_GOOGLE_CLIENT_ID_WEB is not set in .env — Google login will not work on web.')
-    } else {
+    if (webClientId) {
         app.use(vue3GoogleLogin, {
             clientId: webClientId,
             idConfiguration: {

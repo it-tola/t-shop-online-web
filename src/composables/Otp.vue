@@ -173,7 +173,6 @@ async function handleVerify(): Promise<void> {
 
 		if (authStore.user) {
 			authStore.user.isOtpVerified = true
-			authStore._persistSession()
 			if (authStore.user.role === 'ROLE_USER') {
 				router.push('/')
 			} else {

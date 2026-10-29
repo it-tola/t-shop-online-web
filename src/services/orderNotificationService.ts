@@ -47,15 +47,15 @@ class OrderNotificationService {
       authStore.initAuth()
     }
 
-    if (authStore.user?.id) {
-      this.connect(authStore.user.id, authStore.token)
+    if (authStore.user?.id && authStore.isAuthenticated) {
+      this.connect(authStore.user.id)
     }
 
     // Subscribe to Pinia auth state changes so connection is established as soon as user logs in
     authStore.$subscribe((_mutation, state) => {
-      if (state.user?.id && state.accessToken) {
-        this.connect(state.user.id, state.accessToken)
-      } else if (!state.accessToken) {
+      if (state.user?.id && state.isAuthenticated) {
+        this.connect(state.user.id)
+      } else if (!state.isAuthenticated) {
         this.disconnect()
       }
     })
@@ -91,8 +91,8 @@ class OrderNotificationService {
     }).catch(() => {})
   }
 
-  public connect(userId: string, token: string | null) {
-    if (!token || !userId) return
+  public connect(userId: string, token?: string | null) {
+    if (!userId) return
     if (this.connected && this.currentUserId === userId) return
 
     this.disconnect()
@@ -106,10 +106,12 @@ class OrderNotificationService {
     const isAdmin = authStore.isAdmin
 
     this.client = new Client({
-      webSocketFactory: () => new SockJS(env.wsUrl),
-      connectHeaders: {
-        Authorization: `Bearer ${token}`
+      webSocketFactory: () => {
+        // SockJS strictly requires 'http:' or 'https:', never 'ws:' or 'wss:'
+        const targetUrl = env.wsUrl.replace(/^ws:\/\//i, 'http://').replace(/^wss:\/\//i, 'https://')
+        return new SockJS(targetUrl)
       },
+      connectHeaders: token ? { Authorization: `Bearer ${token}` } : {},
       reconnectDelay: 5000,
       debug: (str) => {
         console.log('[Notification STOMP]', str)

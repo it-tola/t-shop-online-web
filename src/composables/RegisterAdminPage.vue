@@ -14,10 +14,10 @@
 					w-1/2
 					max-[870px]:w-full max-[870px]:left-1/2 max-[870px]:delay-[800ms]" :class="isSignUp
 						? 'left-[25%] max-[870px]:top-[0%] max-[870px]:translate-y-0'
-						: 'left-[75%] max-[870px]:top-[100%] max-[870px]:-translate-y-full'">
+						: 'left-[75%] max-[870px]:top-[98%] max-[870px]:-translate-y-full'">
 				<!-- Sign In Form -->
 				<form
-					class="col-start-1 col-end-2 row-start-1 row-end-2 flex flex-col items-center justify-center px-20 max-[570px]:px-6 overflow-hidden transition-all duration-200 delay-[700ms] py-4"
+					class="col-start-1 col-end-2 row-start-1 row-end-2 flex flex-col items-center justify-center px-20 max-[570px]:px-6 transition-all duration-200 delay-[700ms] py-4 pb-8 max-[870px]:pb-10"
 					:class="isSignUp ? 'opacity-0 z-[1] pointer-events-none' : 'opacity-100 z-[2] pointer-events-auto'">
 					<h2 class="text-[2.2rem] max-[870px]:text-[1.8rem] font-bold text-[#444] mb-2">Sign in</h2>
 
@@ -59,7 +59,7 @@
 
 					<p class="py-1 text-sm text-[#666]">Or sign in with social platforms</p>
 					<div class="flex justify-center gap-4 my-1">
-						<SocialIcons />
+						<SocialIcons v-if="!isSignUp" />
 					</div>
 				</form>
 
@@ -132,7 +132,7 @@
 
 					<p class="py-0.5 text-xs text-[#666]">Or sign up with social platforms</p>
 					<div class="flex justify-center gap-4 my-1 z-10">
-						<SocialIcons />
+						<SocialIcons v-if="isSignUp" />
 					</div>
 				</form>
 			</div>
@@ -179,7 +179,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { Mail, Lock, Phone, User, Eye, EyeOff } from 'lucide-vue-next'
-import SocialIcons from './SocialIcons.vue';
+import SocialIcons from './SocialIcons.vue'
 import Swal from 'sweetalert2';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '../stores/auth.store';
@@ -308,9 +308,9 @@ const handleLogin = async () => {
 		})
 
 		if (data.role === "ROLE_USER") {
-			router.push("/")
+			await router.replace("/")
 		} else {
-			router.push("/dashboard")
+			await router.replace("/dashboard")
 		}
 
 	} catch (error: any) {

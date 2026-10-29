@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '../stores/auth.store'
-import { hasAnyRole, isTokenExpired } from '../utils/security'
-import type { AppRole } from '../types/user'
+import { hasAnyRole } from '../utils/security'
+import type { Role } from '../types/user'
 
 const router = createRouter({
 	history: createWebHistory(),
@@ -125,31 +125,31 @@ const router = createRouter({
 			path: '/dashboard',
 			name: 'dashboard',
 			component: () => import('../components/DashboardAdminPage.vue'),
-			meta: { requiresAuth: true, roles: ['ADMIN', 'SUPERVISOR', 'MANAGER', 'DBA'] as AppRole[] },
+			meta: { requiresAuth: true, roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_MANAGER', 'ROLE_DBA'] as Role[] },
 		},
 		{
 			path: '/scan-barcode',
 			name: 'scan-barcode',
 			component: () => import('../components/BarCodeScanner.vue'),
-			meta: { requiresAuth: true, roles: ['ADMIN', 'SALE', 'MANAGER'] as AppRole[] },
+			meta: { requiresAuth: true, roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_SALE', 'ROLE_MANAGER'] as Role[] },
 		},
 		{
 			path: '/product-images',
 			name: 'product-images',
 			component: () => import('../components/ProductImageDetail.vue'),
-			meta: { requiresAuth: true, roles: ['ADMIN', 'MANAGER'] as AppRole[] },
+			meta: { requiresAuth: true, roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_MANAGER'] as Role[] },
 		},
 		{
 			path: '/colours',
 			name: 'colours',
 			component: () => import('../components/ColourAdminPage.vue'),
-			meta: { requiresAuth: true, roles: ['ADMIN', 'MANAGER'] as AppRole[] },
+			meta: { requiresAuth: true, roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_MANAGER'] as Role[] },
 		},
 		{
 			path: '/products/import',
 			name: 'products-import',
 			component: () => import('../components/ImportProduct.vue'),
-			meta: { requiresAuth: true, roles: ['ADMIN', 'MANAGER'] as AppRole[] },
+			meta: { requiresAuth: true, roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_MANAGER'] as Role[] },
 		},
 		{
 			path: '/chart',
@@ -161,67 +161,67 @@ const router = createRouter({
 			path: '/suppliers',
 			name: 'suppliers',
 			component: () => import('../components/SupplierControlPage.vue'),
-			meta: { requiresAuth: true, roles: ['ADMIN', 'MANAGER'] as AppRole[] },
+			meta: { requiresAuth: true, roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_MANAGER'] as Role[] },
 		},
 		{
 			path: '/categories',
 			name: 'categories',
 			component: () => import('../components/CategoryAdminPage.vue'),
-			meta: { requiresAuth: true, roles: ['ADMIN', 'MANAGER'] as AppRole[] },
+			meta: { requiresAuth: true, roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_MANAGER'] as Role[] },
 		},
 		{
 			path: '/brands',
 			name: 'brands',
 			component: () => import('../components/Brand.vue'),
-			meta: { requiresAuth: true, roles: ['ADMIN', 'MANAGER'] as AppRole[] },
+			meta: { requiresAuth: true, roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_MANAGER'] as Role[] },
 		},
 		{
 			path: '/pricing',
 			name: 'pricing',
 			component: () => import('../components/DashboardAdminPage.vue'),
-			meta: { requiresAuth: true, roles: ['ADMIN', 'SUPERVISOR', 'MANAGER'] as AppRole[] },
+			meta: { requiresAuth: true, roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_MANAGER'] as Role[] },
 		},
 		{
 			path: '/sales',
 			name: 'sales',
 			component: () => import('../components/SaleProductAdmin.vue'),
-			meta: { requiresAuth: true, roles: ['ADMIN', 'SALE', 'SUPERVISOR', 'MANAGER'] as AppRole[] },
+			meta: { requiresAuth: true, roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_SALE', 'ROLE_SUPERVISOR', 'ROLE_MANAGER'] as Role[] },
 		},
 		{
 			path: '/products/create',
 			name: 'product-create',
 			component: () => import('../components/ProductAdminPage.vue'),
-			meta: { requiresAuth: true, roles: ['ADMIN', 'MANAGER'] as AppRole[] },
+			meta: { requiresAuth: true, roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_MANAGER'] as Role[] },
 		},
 		{
 			path: '/reports',
 			name: 'reports',
 			component: () => import('../components/ReportPage.vue'),
-			meta: { requiresAuth: true, roles: ['ADMIN', 'SUPERVISOR', 'MANAGER', 'AUDIT'] as AppRole[] },
+			meta: { requiresAuth: true, roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_MANAGER', 'ROLE_AUDIT'] as Role[] },
 		},
 		{
 			path: '/order-history',
 			name: 'order-history',
 			component: () => import('../components/OrderHistoryPanel.vue'),
-			meta: { requiresAuth: true, roles: ['ADMIN', 'SUPERVISOR', 'MANAGER', 'AUDIT', 'SALE'] as AppRole[] },
+			meta: { requiresAuth: true, roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_MANAGER', 'ROLE_AUDIT', 'ROLE_SALE'] as Role[] },
 		},
 		{
 			path: '/audit',
 			name: 'audit',
 			component: () => import('../composables/AuditPage.vue'),
-			meta: { requiresAuth: true, roles: ['ADMIN', 'AUDIT', 'DBA'] as AppRole[] },
+			meta: { requiresAuth: true, roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_AUDIT', 'ROLE_DBA'] as Role[] },
 		},
 		{
 			path: '/delivery-setting',
 			name: 'delivery-setting',
 			component: () => import('../components/SettingDelivery.vue'),
-			meta: { requiresAuth: true, roles: ['ADMIN', 'MANAGER'] as AppRole[] },
+			meta: { requiresAuth: true, roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_MANAGER'] as Role[] },
 		},
 		{
 			path: '/report-order-prodcut',
 			name: 'report-order-prodcut',
 			component: () => import('../components/ReportOrderProducts.vue'),
-			meta: { requiresAuth: true, roles: ['ADMIN', 'SUPERVISOR', 'MANAGER', 'AUDIT'] as AppRole[] },
+			meta: { requiresAuth: true, roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_MANAGER', 'ROLE_AUDIT'] as Role[] },
 		},
 		{
 			path: '/search-product',
@@ -233,7 +233,7 @@ const router = createRouter({
 			path: '/control-user',
 			name: 'control-user',
 			component: () => import('../components/User.vue'),
-			meta: { requiresAuth: true, roles: ['ADMIN', 'DBA'] as AppRole[] },
+			meta: { requiresAuth: true, roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_DBA'] as Role[] },
 		},
 		// ─── Utility & Error Routes ──────────────────────────────────────────────
 		{
@@ -253,27 +253,21 @@ const router = createRouter({
 
 /**
  * Global Navigation Guard:
- * - Ensures auth session initialization.
+ * - Ensures server session initialization completes before routing decisions.
  * - Enforces guest-only and auth-required routes.
- * - Enforces RBAC permissions across all 7 supported roles.
+ * - Enforces centralized RBAC permissions across all 8 supported roles.
  */
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
 	const auth = useAuthStore()
 
-	// Ensure auth is initialized from storage
+	// Wait for server session initialization from HttpOnly cookie
 	if (!auth.authReady) {
-		auth.initAuth()
+		await auth.initAuth()
 	}
 
 	// 1. Check if route requires authentication
 	if (to.meta.requiresAuth) {
 		if (!auth.isLoggedIn) {
-			return { name: 'register', query: { redirect: to.fullPath } }
-		}
-
-		// Check if token is expired and no refresh token exists
-		if (isTokenExpired(auth.token, 0) && (!auth.refreshToken || isTokenExpired(auth.refreshToken, 0))) {
-			auth.logout()
 			return { name: 'register', query: { redirect: to.fullPath } }
 		}
 	}
@@ -284,14 +278,16 @@ router.beforeEach((to) => {
 	}
 
 	// 3. Centralized Role-Based Access Control (RBAC) Guard
-	const requiredRoles = (to.meta.roles as string[]) || (to.meta.role ? [to.meta.role as string] : null)
+	const requiredRoles = (to.meta.roles as Array<string | Role>) || (to.meta.role ? [to.meta.role as string | Role] : null)
 
 	if (requiredRoles && requiredRoles.length > 0) {
 		if (!auth.isLoggedIn) {
 			return { name: 'register', query: { redirect: to.fullPath } }
 		}
 
-		const hasAccess = hasAnyRole(auth.role, requiredRoles, true)
+		const userRoleOrRoles = auth.roles.length > 0 ? auth.roles : auth.role
+		const hasAccess = hasAnyRole(userRoleOrRoles, requiredRoles, true)
+
 		if (!hasAccess) {
 			console.warn(`[Security Guard] Access denied to ${to.path} for role ${auth.role}`)
 			return { path: '/403' }

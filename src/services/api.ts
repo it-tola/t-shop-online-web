@@ -1,84 +1,73 @@
 import { useAuthStore } from "../stores/auth.store"
 import { env } from "../environments/environment"
 import router from "../router/app.route"
-import { isTokenExpired } from "../utils/security"
+
+import { extractCsrfTokenFromCookie } from "../utils/security"
+
+let cachedCsrfToken: string | null = null
 
 /**
- * Concurrency mutex and subscriber queue to handle concurrent 401s
- * and prevent duplicate refresh requests or infinite retry loops.
+ * Fetches fresh CSRF token from GET /auth/csrf.
+ * Used automatically on mutating requests when document.cookie does not contain XSRF-TOKEN.
  */
-let isRefreshing = false
-let refreshSubscribers: Array<(token: string) => void> = []
-
-function subscribeTokenRefresh(callback: (token: string) => void) {
-  refreshSubscribers.push(callback)
-}
-
-function onTokenRefreshed(newToken: string) {
-  refreshSubscribers.forEach((callback) => callback(newToken))
-  refreshSubscribers = []
-}
-
-function onRefreshFailed() {
-  refreshSubscribers = []
+export async function fetchServerCsrf(): Promise<string | null> {
+  try {
+    const res = await fetch(env.apiBaseUrl + "/auth/csrf", {
+      credentials: "include",
+      headers: {
+        Accept: "application/json",
+        "X-Requested-With": "XMLHttpRequest",
+      },
+    })
+    if (res.ok) {
+      const data = await res.json()
+      cachedCsrfToken = data?.token || data?.data?.token || data?.csrfToken || (typeof data === "string" ? data : null)
+      return cachedCsrfToken
+    }
+  } catch {}
+  return null
 }
 
 /**
- * Attempts to silently refresh the access token using the stored refresh token.
+ * Extracts CSRF token from browser cookies (Spring Security standard XSRF-TOKEN)
+ * or from DOM meta tags for anti-CSRF protection on mutating requests.
  */
-async function performTokenRefresh(): Promise<string> {
-  const auth = useAuthStore()
-  const refreshToken = auth.refreshToken
+export function getCsrfToken(): string | null {
+  if (typeof document === "undefined") return null
 
-  if (!refreshToken || isTokenExpired(refreshToken, 0)) {
-    throw new Error("No valid refresh token available.")
+  // 1. Read standard Spring Security cookie 'XSRF-TOKEN' or 'CSRF-TOKEN'
+  const tokenFromCookie = extractCsrfTokenFromCookie(document.cookie)
+  if (tokenFromCookie) {
+    return tokenFromCookie
   }
 
-  const refreshPath = (import.meta.env.VITE_REFRESH_TOKEN_URL as string) || "/auth/refresh"
-  const refreshUrl = env.apiBaseUrl + refreshPath
-
-  const res = await fetch(refreshUrl, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Requested-With": "XMLHttpRequest",
-    },
-    body: JSON.stringify({ refreshToken }),
-    credentials: "include",
-  })
-
-  if (!res.ok) {
-    throw new Error(`Token refresh failed with status ${res.status}`)
+  // 2. Fallback to cached token retrieved via GET /auth/csrf
+  if (cachedCsrfToken) {
+    return cachedCsrfToken
   }
 
-  const data = await res.json()
-  // Handle various Spring Boot response wrappers: { data: { accessToken, refreshToken } } or { accessToken, refreshToken }
-  const payload = data?.data || data
-  const newAccessToken: string | undefined = payload?.accessToken
-  const newRefreshToken: string | undefined = payload?.refreshToken || refreshToken
-
-  if (!newAccessToken) {
-    throw new Error("Invalid refresh response: missing new accessToken.")
+  // 3. Fallback to HTML meta tags if provided by server-rendered template
+  const metaTag = document.querySelector('meta[name="_csrf"], meta[name="csrf-token"]') as HTMLMetaElement | null
+  if (metaTag && metaTag.content) {
+    return metaTag.content
   }
 
-  auth.updateAccessToken(newAccessToken, newRefreshToken)
-  return newAccessToken
+  return null
 }
 
 export interface ApiOptions extends RequestInit {
-  _retry?: boolean
   skipAuth?: boolean
+  _csrfRetried?: boolean
 }
 
 /**
- * Hardened Fetch API wrapper.
- * Features:
- * - Bearer token attachment with validity check.
- * - Concurrency-safe silent token refresh on 401.
- * - CSRF defense-in-depth header (X-Requested-With).
- * - Cache control headers for authenticated sensitive endpoints.
- * - Safe error logging (token/credential redaction).
- * - Prevention of duplicate payment/order retries.
+ * Hardened Fetch API wrapper designed for Spring Boot BFF session authentication.
+ *
+ * Key architecture principles:
+ * - Credentials included on all requests ('credentials: include') to send HttpOnly session cookies.
+ * - Anti-CSRF defense: Automatically attaches 'X-XSRF-TOKEN' on mutating methods and 'X-Requested-With'.
+ * - Zero token storage: No Bearer tokens or refresh tokens in browser storage.
+ * - Clean 401 & 403 handling without infinite redirect loops.
  */
 export async function api<T>(
   url: string,
@@ -86,6 +75,8 @@ export async function api<T>(
 ): Promise<T> {
   const auth = useAuthStore()
   const isFormData = options.body instanceof FormData
+  const method = (options.method || "GET").toUpperCase()
+  const mutatingMethods = ["POST", "PUT", "PATCH", "DELETE"]
 
   const headers: Record<string, string> = {
     Accept: "application/json, text/plain, */*",
@@ -94,13 +85,14 @@ export async function api<T>(
     ...(options.headers as Record<string, string>),
   }
 
-  // Attach token if present and not skipping auth
-  if (!options.skipAuth && auth.token) {
-    headers.Authorization = `Bearer ${auth.token}`
-    // Prevent browser caching of private/sensitive data
-    if (!headers["Cache-Control"]) {
-      headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
-      headers["Pragma"] = "no-cache"
+  // Attach CSRF token on state-changing requests
+  if (mutatingMethods.includes(method)) {
+    let csrf = getCsrfToken()
+    if (!csrf) {
+      csrf = await fetchServerCsrf()
+    }
+    if (csrf && !headers["X-XSRF-TOKEN"]) {
+      headers["X-XSRF-TOKEN"] = csrf
     }
   }
 
@@ -122,107 +114,87 @@ export async function api<T>(
       }
     }
 
-    // ─── 401 Unauthorized Handling & Silent Refresh ────────────────────────────
+    // ─── 401 Unauthorized Handling ──────────────────────────────────────────
     if (res.status === 401) {
-      const isAuthEndpoint = url.includes("/auth/")
-      const isRefreshEndpoint = url.includes("/auth/refresh")
+      const isAuthMe = url.includes("/auth/me")
+      const isLoginEndpoint = url.includes("/auth/login") || url.includes("/auth/google")
 
-      // If already retried or endpoint is an auth endpoint, do not attempt refresh
-      if (options._retry || isRefreshEndpoint) {
-        auth.logout()
-        router.push({ name: "register" })
-        throw new Error("Authentication failed or session expired.")
+      // If /auth/me returns 401, session is unauthenticated (guest / expired)
+      if (isAuthMe) {
+        auth.clearUserState()
+        throw new Error("Unauthenticated session.")
       }
 
-      // If a non-auth endpoint returned 401 and we have a refresh token, attempt silent refresh
-      if (!isAuthEndpoint && auth.refreshToken) {
-        if (!isRefreshing) {
-          isRefreshing = true
-
-          try {
-            const newToken = await performTokenRefresh()
-            isRefreshing = false
-            onTokenRefreshed(newToken)
-
-            // Retry original request with newly issued token
-            return api<T>(url, {
-              ...options,
-              _retry: true,
-              headers: {
-                ...options.headers,
-                Authorization: `Bearer ${newToken}`,
-              },
-            })
-          } catch (refreshErr) {
-            isRefreshing = false
-            onRefreshFailed()
-            auth.logout()
-            router.push({ name: "register" })
-            throw new Error("Session expired. Please log in again.")
-          }
-        } else {
-          // A refresh request is already in-flight: queue this request until refresh completes
-          return new Promise<T>((resolve, reject) => {
-            subscribeTokenRefresh((newToken: string) => {
-              api<T>(url, {
-                ...options,
-                _retry: true,
-                headers: {
-                  ...options.headers,
-                  Authorization: `Bearer ${newToken}`,
-                },
-              })
-                .then(resolve)
-                .catch(reject)
-            })
-          })
-        }
-      }
-
-      // No refresh token available -> standard logout
-      if (!isAuthEndpoint) {
-        const wasLoggedIn = auth.isLoggedIn
-        auth.logout()
-        if (wasLoggedIn) {
-          router.push({ name: "register" })
-        }
-        throw new Error("Session expired. Please log in again.")
-      } else {
+      // If login failed, surface invalid credentials message without redirecting
+      if (isLoginEndpoint) {
         let errorMessage = "Invalid username or password."
         try {
           const body = await res.json()
           errorMessage = body?.message || body?.error || errorMessage
-        } catch { }
+        } catch {}
         throw new Error(errorMessage)
       }
+
+      // For any other protected endpoint, session has expired
+      const wasLoggedIn = auth.isAuthenticated
+      auth.clearUserState()
+
+      // Redirect to login only if not already on guest auth pages to avoid redirect loops
+      const currentRouteName = router.currentRoute.value.name
+      if (currentRouteName !== "register" && currentRouteName !== "otp") {
+        router.push({
+          name: "register",
+          query: wasLoggedIn ? { redirect: router.currentRoute.value.fullPath } : undefined,
+        })
+      }
+
+      throw new Error("Session expired. Please log in again.")
     }
 
-    // ─── 403 Forbidden Handling ──────────────────────────────────────────────
+    // ─── 403 Forbidden Handling ────────────────────────────────────────────
     if (res.status === 403) {
-      console.warn(`[Security] 403 Forbidden encountered on ${url}. Access denied.`)
+      // If CSRF rejected on a mutating request, attempt a single refresh and retry
+      if (mutatingMethods.includes(method) && !options._csrfRetried) {
+        console.warn(`[Security] 403 Forbidden on ${method} ${url}. Retrying with refreshed CSRF token...`)
+        const refreshedToken = await fetchServerCsrf()
+        if (refreshedToken) {
+          return api<T>(url, {
+            ...options,
+            _csrfRetried: true,
+            headers: {
+              ...options.headers,
+              "X-XSRF-TOKEN": refreshedToken,
+            },
+          })
+        }
+      }
+
+      console.warn(`[Security] 403 Forbidden on ${url}. Access denied or CSRF rejected.`)
       let errorMessage = "Access denied. You do not have permission for this resource."
       try {
         const body = await res.json()
         errorMessage = body?.message || body?.error || errorMessage
-      } catch { }
+      } catch {}
+      // Note: We do NOT log the user out on 403.
       throw new Error(errorMessage)
     }
 
-    // ─── Other Errors (4xx, 5xx) ─────────────────────────────────────────────
+    // ─── Other Errors (4xx, 5xx) ───────────────────────────────────────────
     let errorMessage = `API error ${res.status} on ${url}`
     try {
       const body = await res.json()
       errorMessage = body?.message || body?.error || errorMessage
-    } catch { }
+    } catch {}
 
     throw new Error(errorMessage)
   } catch (err: any) {
-    // Redact sensitive details from console logs in production
-    const method = options.method || "GET"
-    if (import.meta.env.PROD) {
-      console.error(`[API Error] ${method} ${url}: ${err?.message || "Request failed"}`)
-    } else {
-      console.error(`[API Error] ${method} ${targetUrl}:`, err)
+    const isExpectedGuestAuth = url.includes("/auth/me") && err?.message === "Unauthenticated session."
+    if (!isExpectedGuestAuth) {
+      if (import.meta.env.PROD) {
+        console.error(`[API Error] ${method} ${url}: ${err?.message || "Request failed"}`)
+      } else {
+        console.error(`[API Error] ${method} ${targetUrl}:`, err)
+      }
     }
     throw err
   }

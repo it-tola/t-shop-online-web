@@ -47,20 +47,8 @@ export async function resolveTargetUserId(userId?: string): Promise<string> {
 		return candidate.trim()
 	}
 
-	// Try reading directly from localStorage session
-	try {
-		const raw = localStorage.getItem("auth_session") || sessionStorage.getItem("auth_session")
-		if (raw) {
-			const parsed = JSON.parse(raw)
-			const storedId = parsed?.user?.id || parsed?.user?.userId || parsed?.userId
-			if (storedId && isUuid(storedId)) {
-				return storedId.trim()
-			}
-		}
-	} catch {}
-
-	// If token exists, fetch profile from /auth/me to get the real UUID
-	if (auth.token) {
+	// If user is logged in, fetch profile from /auth/me to get the real UUID if candidate is not already a UUID
+	if (auth.isLoggedIn) {
 		try {
 			const me = await fetchMe()
 			const meId = me?.id || (me as any)?.userId

@@ -1,4 +1,6 @@
-import type { UserRole } from "./user"
+import type { Role, UserRole, AuthUser } from "./user"
+
+export type { Role, AuthUser }
 
 export interface SingleResponse<T>
 {
@@ -27,18 +29,23 @@ export interface MultipleResponse<T>
 export interface AuthResponse
 {
   userId: string
+  id?: string
   firstName: string
   lastName: string
   email: string
   phoneNumber: string
   avatar?: string
-  gender: number;
-  role: UserRole
+  gender: number
+  role: Role
+  roles?: Role[]
   isOtpVerified: boolean
-  accessToken: string
+  /**
+   * Tokens are not stored by the client in BFF session authentication.
+   * Retained as optional only for backward compatibility with legacy endpoints.
+   */
+  accessToken?: string
   refreshToken?: string
 }
-
 
 export interface LoginRequest
 {
@@ -54,7 +61,7 @@ export interface RegisterRequest
   email: string
   password: string
   gender?: number
-  role: string;
+  role: string
 }
 
 export interface VerifyOtpRequest
@@ -69,18 +76,8 @@ export interface SendEmailOtpRequest
   email: string
 }
 
-
 export interface AuthSession
 {
-  user: {
-    id: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-    phoneNumber: string;
-    role: string;
-  };
-  accessToken: string;
-  refreshToken: string;
-  isOtpVerified: boolean;
+  user: AuthUser
+  isOtpVerified: boolean
 }

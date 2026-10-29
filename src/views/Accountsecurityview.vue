@@ -180,22 +180,30 @@ const userAvatar = computed(() => {
   return authStore.userAvatar || authStore.user?.avatar || AVATAR_URL
 })
 
+const isGoogleProvider = computed(() => {
+  const prov = (authStore.user?.provider || '').toUpperCase()
+  return prov.includes('GOOGLE') || (Boolean(authStore.user?.email) && !authStore.user?.phoneNumber)
+})
+
 const credentialRows = computed<CredentialRow[]>(() => {
   const p = authStore.user?.phoneNumber
-  const phoneVal = p && p.length > 7 ? `${p.slice(0, 4)} •••• ${p.slice(-4)}` : '+62 812 •••• 8892'
+  const phoneVal = p && p.length > 7 ? `${p.slice(0, 4)} •••• ${p.slice(-4)}` : (isGoogleProvider.value ? 'Not configured' : '+62 812 •••• 8892')
 
-  const e = authStore.user?.email || 's••••••n@gmail.com'
+  const e = authStore.user?.email || 'sarah.tan@gmail.com'
   let emailVal = e
   if (e.includes('@')) {
     const [n, d] = e.split('@')
     emailVal = `${n.slice(0, 1)}••••••${n.slice(-1)}@${d}`
   }
 
+  const socialStatus = isGoogleProvider.value ? 'Google Connected' : (authStore.user?.provider || 'Google Linked')
+
   return [
-    { id: 'phone', icon: 'smartphone', title: 'Phone Number', value: phoneVal, verified: true },
+    { id: 'provider', icon: 'security', title: 'Login Provider', value: isGoogleProvider.value ? 'Google Account' : (authStore.user?.provider || 'Password / Direct'), verified: true },
+    { id: 'phone', icon: 'smartphone', title: 'Phone Number', value: phoneVal, verified: Boolean(p) },
     { id: 'email', icon: 'mail', title: 'Email Address', value: emailVal, verified: true },
-    { id: 'social', icon: 'hub', title: 'Social Media Accounts', value: 'Google Linked (2)', valueMuted: true },
-    { id: 'password', icon: 'password', title: 'Change Password', subtitle: 'Last updated 3 months ago' },
+    { id: 'social', icon: 'hub', title: 'Social Media Accounts', value: socialStatus, verified: isGoogleProvider.value },
+    { id: 'password', icon: 'password', title: 'Account Security', subtitle: isGoogleProvider.value ? 'Protected by Google OAuth' : 'Last updated 3 months ago' },
   ]
 })
 

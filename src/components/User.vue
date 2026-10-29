@@ -22,7 +22,7 @@ Copy,
 Check,
 AlertCircle
 } from 'lucide-vue-next'
-import { normalizeRole, VALID_ROLES } from '../utils/security'
+import { normalizeRole, toAppRole, VALID_ROLES } from '../utils/security'
 
 const authStore = useAuthStore()
 
@@ -141,11 +141,13 @@ async function fetchUsers(page = currentPage.value - 1, size = pageSize.value) {
 // Stats computed properties
 const totalUsersCount = computed(() => totalElements.value || users.value.length)
 const activeUsersCount = computed(() => users.value.filter(u => u.status === 'ACTIVE').length)
-const adminUsersCount = computed(() => users.value.filter(u => normalizeRole(u.role) === 'ADMIN').length)
+const adminUsersCount = computed(() => users.value.filter(u => toAppRole(u.role) === 'ADMIN' || toAppRole(u.role) === 'SUPER_ADMIN').length)
 
 function getRoleBadgeMeta(roleStr: string) {
-  const norm = normalizeRole(roleStr) || 'USER'
+  const norm = toAppRole(roleStr) || 'USER'
   switch (norm) {
+    case 'SUPER_ADMIN':
+      return { label: 'Super Admin', class: 'bg-rose-50 text-rose-700 border-rose-200' }
     case 'ADMIN':
       return { label: 'Admin', class: 'bg-purple-50 text-purple-700 border-purple-200' }
     case 'SUPERVISOR':
@@ -526,7 +528,7 @@ onMounted(() => {
               <td class="py-3.5 px-4">
                 <span class="badge border gap-1 text-xs font-semibold px-2.5 py-1"
                   :class="getRoleBadgeMeta(user.role).class">
-                  <ShieldCheck v-if="normalizeRole(user.role) === 'ADMIN'" class="w-3.5 h-3.5 text-purple-600" />
+                  <ShieldCheck v-if="toAppRole(user.role) === 'ADMIN' || toAppRole(user.role) === 'SUPER_ADMIN'" class="w-3.5 h-3.5 text-purple-600" />
                   <UserIcon v-else class="w-3.5 h-3.5 opacity-70" />
                   {{ getRoleBadgeMeta(user.role).label }}
                 </span>

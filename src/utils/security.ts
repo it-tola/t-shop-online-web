@@ -1,179 +1,211 @@
-import { jwtDecode } from "jwt-decode"
-import type { AppRole, UserRole } from "../types/user"
+import type { Role, AppRole } from "../types/user.ts"
 
 /**
- * Standardized application roles supported by SkinCareStore.
+ * Extracts CSRF token from a raw cookie string (e.g. document.cookie).
  */
-export const VALID_ROLES: readonly AppRole[] = [
-  "ADMIN",
-  "USER",
-  "SUPERVISOR",
-  "MANAGER",
-  "AUDIT",
-  "DBA",
-  "SALE",
+export function extractCsrfTokenFromCookie(cookieStr?: string | null): string | null {
+  if (!cookieStr) return null
+  const match = cookieStr.match(/(?:^|;\s*)(?:XSRF-TOKEN|CSRF-TOKEN)=([^;]+)/)
+  if (match && match[1]) {
+    try {
+      return decodeURIComponent(match[1])
+    } catch {
+      return match[1]
+    }
+  }
+  return null
+}
+
+/**
+ * The 8 authoritative roles defined by Spring Boot backend.
+ */
+export const VALID_ROLES: readonly Role[] = [
+  "ROLE_ADMIN",
+  "ROLE_USER",
+  "ROLE_SUPERVISOR",
+  "ROLE_MANAGER",
+  "ROLE_AUDIT",
+  "ROLE_DBA",
+  "ROLE_SALE",
+  "ROLE_SUPER_ADMIN",
 ] as const
 
 /**
  * Roles considered to have administrative/staff privileges.
+ * In SkinCareStore, all roles except ROLE_USER are staff roles.
  */
-export const STAFF_ROLES: readonly AppRole[] = [
-  "ADMIN",
-  "SUPERVISOR",
-  "MANAGER",
-  "AUDIT",
-  "DBA",
-  "SALE",
+export const STAFF_ROLES: readonly Role[] = [
+  "ROLE_SUPER_ADMIN",
+  "ROLE_ADMIN",
+  "ROLE_SUPERVISOR",
+  "ROLE_MANAGER",
+  "ROLE_AUDIT",
+  "ROLE_DBA",
+  "ROLE_SALE",
 ] as const
 
 /**
- * Decoded JWT claims structure.
+ * Normalizes any role representation into the authoritative Spring Security Role format (e.g. 'ROLE_ADMIN').
+ * Accepts: 'ROLE_ADMIN', 'ADMIN', 'admin', 'role_admin', 'ROLE_SALES', 'superadmin', etc.
  */
-export interface JwtClaims {
-  sub?: string
-  role?: string
-  roles?: string[] | string
-  userId?: string
-  email?: string
-  iat?: number
-  exp?: number
-  [key: string]: unknown
-}
-
-/**
- * Normalizes any role representation (e.g. 'ROLE_ADMIN', 'role_admin', 'Admin', 'ROLE_SALES')
- * into the standardized AppRole format (e.g. 'ADMIN', 'SALE').
- */
-export function normalizeRole(role?: string | null): AppRole | null {
+export function normalizeRole(role?: string | null): Role | null {
   if (!role || typeof role !== "string") return null
 
-  const cleaned = role.trim().toUpperCase().replace(/^ROLE_/, "")
+  let cleaned = role.trim().toUpperCase()
 
-  // Handle common plural aliases
-  if (cleaned === "SALES") return "SALE"
-  if (cleaned === "SUPER_ADMIN" || cleaned === "SUPERADMIN") return "ADMIN"
+  // Ensure prefix
+  if (!cleaned.startsWith("ROLE_")) {
+    cleaned = `ROLE_${cleaned}`
+  }
+
+  // Handle common aliases/plurals
+  if (cleaned === "ROLE_SALES") cleaned = "ROLE_SALE"
+  if (cleaned === "ROLE_SUPERADMIN") cleaned = "ROLE_SUPER_ADMIN"
 
   const match = VALID_ROLES.find((r) => r === cleaned)
   return match || null
 }
 
 /**
- * Checks if a given role has staff/administrative privileges.
+ * Returns the short name of a role without the ROLE_ prefix (e.g. 'ADMIN', 'SALE').
  */
-export function isStaffRole(role?: string | null): boolean {
+export function toAppRole(role?: string | null): AppRole | null {
   const normalized = normalizeRole(role)
-  if (!normalized) return false
-  return STAFF_ROLES.includes(normalized)
+  if (!normalized) return null
+  return normalized.replace(/^ROLE_/, "") as AppRole
 }
 
 /**
- * Checks if a user's role matches any allowed role.
- * Role comparison is prefix-agnostic and case-insensitive.
- * Note: 'ADMIN' role inherits access across staff views unless strictly restricted.
+ * Checks if a given role is ROLE_SUPER_ADMIN.
  */
-export function hasAnyRole(
-  userRole: string | null | undefined,
-  allowedRoles: Array<string | AppRole>,
-  adminInherits = true
-): boolean {
-  const normalizedUserRole = normalizeRole(userRole)
-  if (!normalizedUserRole) return false
-
-  // If admin inheritance is active and user is ADMIN, grant access to any staff route
-  if (adminInherits && normalizedUserRole === "ADMIN") {
-    return true
-  }
-
-  const normalizedAllowed = allowedRoles
-    .map((r) => normalizeRole(r))
-    .filter((r): r is AppRole => r !== null)
-
-  return normalizedAllowed.includes(normalizedUserRole)
+export function isSuperAdmin(role?: string | string[] | Role | Role[] | null): boolean {
+  return hasAnyRole(role, ["ROLE_SUPER_ADMIN"], false)
 }
 
 /**
- * Checks if a given JWT string is expired or malformed.
- * @param token Raw JWT string
- * @param clockSkewSeconds Tolerance window for network latency and clock drift (default 30s)
+ * Checks if a given role is ROLE_ADMIN or ROLE_SUPER_ADMIN.
  */
-export function isTokenExpired(
-  token: string | null | undefined,
-  clockSkewSeconds = 30
-): boolean {
-  if (!token || typeof token !== "string") return true
+export function isAdmin(role?: string | string[] | Role | Role[] | null): boolean {
+  return hasAnyRole(role, ["ROLE_ADMIN", "ROLE_SUPER_ADMIN"], false)
+}
 
-  try {
-    const claims = jwtDecode<JwtClaims>(token)
-    if (!claims || typeof claims.exp !== "number") {
+/**
+ * Checks if a given role is ROLE_MANAGER.
+ */
+export function isManager(role?: string | string[] | Role | Role[] | null): boolean {
+  return hasAnyRole(role, ["ROLE_MANAGER"], false)
+}
+
+/**
+ * Checks if a given role is ROLE_SUPERVISOR.
+ */
+export function isSupervisor(role?: string | string[] | Role | Role[] | null): boolean {
+  return hasAnyRole(role, ["ROLE_SUPERVISOR"], false)
+}
+
+/**
+ * Checks if a given role is ROLE_SALE.
+ */
+export function isSale(role?: string | string[] | Role | Role[] | null): boolean {
+  return hasAnyRole(role, ["ROLE_SALE"], false)
+}
+
+/**
+ * Checks if a given role is ROLE_AUDIT.
+ */
+export function isAudit(role?: string | string[] | Role | Role[] | null): boolean {
+  return hasAnyRole(role, ["ROLE_AUDIT"], false)
+}
+
+/**
+ * Checks if a given role is ROLE_DBA.
+ */
+export function isDba(role?: string | string[] | Role | Role[] | null): boolean {
+  return hasAnyRole(role, ["ROLE_DBA"], false)
+}
+
+/**
+ * Checks if a given role is standard customer/user (ROLE_USER).
+ */
+export function isUser(role?: string | string[] | Role | Role[] | null): boolean {
+  return hasAnyRole(role, ["ROLE_USER"], false)
+}
+
+/**
+ * Checks if a given role has staff/administrative privileges.
+ * Supports: ROLE_SUPER_ADMIN, ROLE_ADMIN, ROLE_SUPERVISOR, ROLE_MANAGER, ROLE_AUDIT, ROLE_DBA, ROLE_SALE.
+ */
+export function isStaffRole(role?: string | string[] | Role | Role[] | null): boolean {
+  if (!role) return false
+
+  const rolesToCheck = Array.isArray(role) ? role : [role]
+  for (const r of rolesToCheck) {
+    const normalized = normalizeRole(r)
+    if (normalized && STAFF_ROLES.includes(normalized)) {
       return true
     }
+  }
 
-    const currentEpochSeconds = Math.floor(Date.now() / 1000)
-    return claims.exp <= currentEpochSeconds + clockSkewSeconds
-  } catch {
-    // Malformed token or decode error -> treat as expired/untrusted
+  return false
+}
+
+/**
+ * Checks if a user's role (or roles array) matches any allowed role.
+ * Role comparison is prefix-agnostic and case-insensitive.
+ *
+ * Inheritance rules:
+ * - ROLE_SUPER_ADMIN always inherits access across all routes.
+ * - If adminInherits is true, ROLE_ADMIN inherits access across staff routes.
+ */
+export function hasAnyRole(
+  userRole: string | string[] | Role | Role[] | null | undefined,
+  allowedRoles: Array<string | Role>,
+  adminInherits = true
+): boolean {
+  if (!userRole) return false
+
+  const userRolesList = Array.isArray(userRole) ? userRole : [userRole]
+  const normalizedUserRoles = userRolesList
+    .map((r) => normalizeRole(r))
+    .filter((r): r is Role => r !== null)
+
+  if (normalizedUserRoles.length === 0) return false
+
+  // 1. ROLE_SUPER_ADMIN has full system access to everything
+  if (normalizedUserRoles.includes("ROLE_SUPER_ADMIN")) {
     return true
   }
+
+  // Normalize allowed roles
+  const normalizedAllowed = allowedRoles
+    .map((r) => normalizeRole(r))
+    .filter((r): r is Role => r !== null)
+
+  if (normalizedAllowed.length === 0) return false
+
+  // 2. ROLE_ADMIN inherits access across staff routes if adminInherits is enabled
+  if (adminInherits && normalizedUserRoles.includes("ROLE_ADMIN")) {
+    const isStaffTarget = normalizedAllowed.some((r) => STAFF_ROLES.includes(r))
+    if (isStaffTarget) {
+      return true
+    }
+  }
+
+  // 3. Exact role match
+  return normalizedUserRoles.some((userR) => normalizedAllowed.includes(userR))
 }
 
 /**
- * Safely extracts claims from a JWT string without verifying signature.
- * IMPORTANT: This is for client-side UX only. Backend MUST verify cryptographic signatures.
+ * Evaluates whether a user can access a route based on required roles.
  */
-export function extractTokenClaims(token: string | null | undefined): JwtClaims | null {
-  if (!token || typeof token !== "string") return null
-
-  try {
-    return jwtDecode<JwtClaims>(token)
-  } catch {
-    return null
-  }
-}
-
-/**
- * Validates whether the role stored in client state matches the signed claim in the JWT.
- * Detects client-side LocalStorage tampering where an attacker attempts to elevate privileges.
- */
-export function verifyRoleIntegrity(
-  token: string | null | undefined,
-  claimedRole: string | null | undefined
-): { isValid: boolean; authoritativeRole: AppRole | null } {
-  if (!token) {
-    return { isValid: false, authoritativeRole: null }
-  }
-
-  const claims = extractTokenClaims(token)
-  if (!claims) {
-    return { isValid: false, authoritativeRole: null }
-  }
-
-  // Extract role claim from token (Spring Security typically uses 'role', 'roles', or 'authorities')
-  let tokenRoleString: string | null = null
-  if (typeof claims.role === "string") {
-    tokenRoleString = claims.role
-  } else if (Array.isArray(claims.roles) && claims.roles.length > 0) {
-    tokenRoleString = claims.roles[0]
-  } else if (typeof (claims as any).authorities === "string") {
-    tokenRoleString = (claims as any).authorities
-  } else if (Array.isArray((claims as any).authorities) && (claims as any).authorities.length > 0) {
-    const firstAuth = (claims as any).authorities[0]
-    tokenRoleString = typeof firstAuth === "string" ? firstAuth : firstAuth?.authority || null
-  }
-
-  const normalizedTokenRole = normalizeRole(tokenRoleString)
-  const normalizedClaimedRole = normalizeRole(claimedRole)
-
-  if (!normalizedTokenRole) {
-    // Token doesn't specify role -> fallback to claimed role but flagged
-    return { isValid: true, authoritativeRole: normalizedClaimedRole }
-  }
-
-  // If claimed role exists and doesn't match the token role, tampering has occurred
-  if (normalizedClaimedRole && normalizedTokenRole !== normalizedClaimedRole) {
-    return { isValid: false, authoritativeRole: normalizedTokenRole }
-  }
-
-  return { isValid: true, authoritativeRole: normalizedTokenRole }
+export function canAccessRoute(
+  userRole: string | string[] | Role | Role[] | null | undefined,
+  routeRoles?: Array<string | Role> | string | null
+): boolean {
+  if (!routeRoles) return true
+  const allowed = Array.isArray(routeRoles) ? routeRoles : [routeRoles]
+  if (allowed.length === 0) return true
+  return hasAnyRole(userRole, allowed, true)
 }
 
 /**
@@ -188,4 +220,3 @@ export function sanitizeHtml(str: string): string {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#x27;")
 }
-

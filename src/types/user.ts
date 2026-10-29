@@ -1,7 +1,20 @@
 import type { MultipleResponse } from "./auth"
 
 /**
- * Standardized application roles.
+ * The 8 authoritative roles defined by Spring Boot backend.
+ */
+export type Role =
+	| "ROLE_ADMIN"
+	| "ROLE_USER"
+	| "ROLE_SUPERVISOR"
+	| "ROLE_MANAGER"
+	| "ROLE_AUDIT"
+	| "ROLE_DBA"
+	| "ROLE_SALE"
+	| "ROLE_SUPER_ADMIN"
+
+/**
+ * Standardized application roles without the ROLE_ prefix.
  */
 export type AppRole =
 	| "ADMIN"
@@ -11,34 +24,39 @@ export type AppRole =
 	| "AUDIT"
 	| "DBA"
 	| "SALE"
+	| "SUPER_ADMIN"
 
 /**
  * Supported UserRole representations, including Spring Security ROLE_ prefix variants.
  */
-export type UserRole =
-	| AppRole
-	| "ROLE_ADMIN"
-	| "ROLE_USER"
-	| "ROLE_SUPERVISOR"
-	| "ROLE_MANAGER"
-	| "ROLE_AUDIT"
-	| "ROLE_DBA"
-	| "ROLE_SALE"
-	| "ROLE_SALES"
-	| "ROLE_SUPER_ADMIN"
-	| string
+export type UserRole = Role | AppRole | string
 
-export interface User
-{
+/**
+ * Safe authenticated user profile representation.
+ * In Spring Boot BFF session auth, tokens and session IDs are never stored in the browser.
+ */
+export interface AuthUser {
 	id: string
+	userId?: string
+	email: string
+	role: Role
+	roles?: Role[]
+	firstName?: string
+	lastName?: string | null
+	phoneNumber?: string | null
+	avatar?: string | null
+	gender?: number
+	isOtpVerified?: boolean
+	provider?: string | null
+}
+
+export interface User extends AuthUser {
 	firstName: string
 	lastName: string | null
 	phoneNumber: string | null
-	email: string
 	gender: number
-	role: UserRole
+	role: Role
 	isOtpVerified: boolean
-	avatar?: string | null
 }
 
 export interface UserContent {
@@ -49,17 +67,8 @@ export interface UserContent {
 	phoneNumber: string | null
 	avatar: string | null
 	provider: string | null
-	role: UserRole | string
+	role: Role | UserRole
 	status: 'ACTIVE' | 'INACTIVE' | string
-	/**
-	 * @deprecated SECURITY WARNING: Backend must NOT expose active tokens in user listings.
-	 * This field is retained only for backward-compatibility with existing legacy payloads.
-	 */
-	accessToken?: string
-	/**
-	 * @deprecated SECURITY WARNING: Backend must NOT expose refresh tokens in user listings.
-	 */
-	refreshToken?: string
 }
 
 export type UserListResponse = MultipleResponse<UserContent>

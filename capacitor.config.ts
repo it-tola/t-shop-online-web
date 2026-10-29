@@ -24,10 +24,16 @@ const config: CapacitorConfig = {
   appName: 'shopKh',
   webDir: 'dist',
   server: {
-    androidScheme: 'http', // Changed to https (better for Google Auth)
+    androidScheme: 'https',
     cleartext: true,
   },
   plugins: {
+    CapacitorHttp: {
+      enabled: true,
+    },
+    CapacitorCookies: {
+      enabled: true,
+    },
     GoogleAuth: {
       scopes: ['profile', 'email'],
       // Only provide the Web Client ID here

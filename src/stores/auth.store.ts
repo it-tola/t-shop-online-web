@@ -1,39 +1,51 @@
 import { defineStore } from "pinia"
-import type { User, UserRole, AppRole } from "../types/user"
+import type { AuthUser, Role, AppRole } from "../types/user"
+import type { LoginRequest } from "../types/auth"
 import * as AuthService from "../services/authService"
 import {
   normalizeRole,
   isStaffRole,
+  isSuperAdmin,
+  isAdmin,
+  isManager,
+  isSupervisor,
+  isSale,
+  isAudit,
+  isDba,
+  isUser,
   hasAnyRole,
-  isTokenExpired,
-  extractTokenClaims,
-  verifyRoleIntegrity,
+  toAppRole,
 } from "../utils/security"
 
-const SESSION_KEY = "auth_session"
+const LEGACY_SESSION_KEY = "auth_session"
+
+// In-flight singleton promise to avoid duplicate concurrent initialization calls
+let initPromise: Promise<void> | null = null
 
 export const useAuthStore = defineStore("auth", {
   state: () => ({
-    user: null as User | null,
+    user: null as AuthUser | null,
     userAvatar: null as string | null,
     phoneNumber: null as string | null,
     isOtpVerified: false,
-    accessToken: null as string | null,
-    refreshToken: null as string | null,
+    isAuthenticated: false,
+    isLoading: false,
     authReady: false,
   }),
 
   getters: {
     /**
-     * Checks if a user is currently logged in with a present token.
-     * Note: Access tokens can expire; api() will handle silent refresh.
+     * True if a valid authenticated session is active.
      */
-    isLoggedIn: (state) => !!state.accessToken,
-
-    token: (state) => state.accessToken,
+    isLoggedIn: (state): boolean => state.isAuthenticated && !!state.user,
 
     /**
-     * Reliable user ID getter checking both id and userId fields.
+     * Authenticated user profile.
+     */
+    currentUser: (state): AuthUser | null => state.user,
+
+    /**
+     * Primary user ID, checking both id and userId fields.
      */
     userId: (state): string => {
       const u = state.user as any
@@ -41,217 +53,256 @@ export const useAuthStore = defineStore("auth", {
     },
 
     /**
-     * Raw role string as stored on the user object.
+     * Primary backend role string (e.g. 'ROLE_ADMIN', 'ROLE_USER').
      */
-    role: (state) => state.user?.role,
+    role: (state): Role | undefined => state.user?.role,
 
     /**
-     * Clean, normalized AppRole (e.g. 'ADMIN', 'USER', 'MANAGER', 'SALE').
+     * Array of all roles assigned to the user.
+     */
+    roles: (state): Role[] => {
+      if (state.user?.roles && state.user.roles.length > 0) {
+        return state.user.roles
+      }
+      return state.user?.role ? [state.user.role] : []
+    },
+
+    /**
+     * Standardized role name without ROLE_ prefix (e.g. 'ADMIN', 'SALE').
      */
     normalizedRole: (state): AppRole | null => {
-      return normalizeRole(state.user?.role)
+      return toAppRole(state.user?.role)
     },
 
     /**
-     * Checks if the user holds staff/administrative privileges.
-     * Supports: ADMIN, SUPERVISOR, MANAGER, AUDIT, DBA, SALE.
+     * Checks if user has staff/administrative privileges.
+     * Supports all 7 staff roles: SUPER_ADMIN, ADMIN, SUPERVISOR, MANAGER, AUDIT, DBA, SALE.
      */
     isAdmin: (state): boolean => {
-      return isStaffRole(state.user?.role)
+      return isStaffRole(state.user?.roles && state.user.roles.length > 0 ? state.user.roles : state.user?.role)
     },
 
-    /**
-     * Checks if the user is a standard customer.
-     */
+    isSuperAdmin: (state): boolean => {
+      return isSuperAdmin(state.user?.roles && state.user.roles.length > 0 ? state.user.roles : state.user?.role)
+    },
+
+    isManager: (state): boolean => {
+      return isManager(state.user?.roles && state.user.roles.length > 0 ? state.user.roles : state.user?.role)
+    },
+
+    isSupervisor: (state): boolean => {
+      return isSupervisor(state.user?.roles && state.user.roles.length > 0 ? state.user.roles : state.user?.role)
+    },
+
+    isSale: (state): boolean => {
+      return isSale(state.user?.roles && state.user.roles.length > 0 ? state.user.roles : state.user?.role)
+    },
+
+    isAudit: (state): boolean => {
+      return isAudit(state.user?.roles && state.user.roles.length > 0 ? state.user.roles : state.user?.role)
+    },
+
+    isDba: (state): boolean => {
+      return isDba(state.user?.roles && state.user.roles.length > 0 ? state.user.roles : state.user?.role)
+    },
+
     isUser: (state): boolean => {
-      return normalizeRole(state.user?.role) === "USER"
+      return isUser(state.user?.roles && state.user.roles.length > 0 ? state.user.roles : state.user?.role)
     },
 
     /**
      * Helper to test if user has any of the specified roles.
      */
     hasRole: (state) => {
-      return (roles: Array<string | AppRole>, adminInherits = true): boolean => {
-        return hasAnyRole(state.user?.role, roles, adminInherits)
+      return (roles: Array<string | Role>, adminInherits = true): boolean => {
+        const candidate = state.user?.roles && state.user.roles.length > 0
+          ? state.user.roles
+          : state.user?.role
+        return hasAnyRole(candidate, roles, adminInherits)
       }
     },
+
+    /**
+     * @deprecated Retained for backward-compatibility only; in BFF session auth, tokens are HttpOnly.
+     */
+    token: (): string | null => null,
+
+    /**
+     * @deprecated Retained for backward-compatibility only.
+     */
+    accessToken: (): string | null => null,
+
+    /**
+     * @deprecated Retained for backward-compatibility only.
+     */
+    refreshToken: (): string | null => null,
   },
 
   actions: {
-    setAuth(user: User, accessToken: string, refreshToken: string) {
-      if (user) {
-        const u = user as any
-        if (!u.id && u.userId) {
-          u.id = u.userId
-        }
-        if (!u.userId && u.id) {
-          u.userId = u.id
-        }
+    /**
+     * Sets safe user session profile data.
+     * Notice: No tokens or session identifiers are written to storage.
+     */
+    setUser(user: AuthUser | null) {
+      if (!user) {
+        this.clearUserState()
+        return
       }
 
-      // Cross-verify role integrity from the signed JWT
-      const integrity = verifyRoleIntegrity(accessToken, user.role)
-      if (integrity.authoritativeRole) {
-        user.role = integrity.authoritativeRole
+      const id = String(user.id || user.userId || "")
+      const normalizedRole = normalizeRole(user.role) || ("ROLE_USER" as Role)
+
+      let roles: Role[] = []
+      if (Array.isArray(user.roles)) {
+        roles = user.roles
+          .map((r) => normalizeRole(r))
+          .filter((r): r is Role => r !== null)
+      }
+      if (roles.length === 0) {
+        roles = [normalizedRole]
       }
 
-      this.user = user
-      this.accessToken = accessToken
-      this.refreshToken = refreshToken
-      this.isOtpVerified = true
+      this.user = {
+        ...user,
+        id,
+        userId: id,
+        role: normalizedRole,
+        roles,
+      }
+
+      this.isAuthenticated = true
+      this.phoneNumber = user.phoneNumber ?? null
+      this.userAvatar = user.avatar ?? null
+      this.isOtpVerified = user.isOtpVerified ?? true
       this.authReady = true
-      this._persistSession()
     },
 
     /**
-     * Updates tokens after a successful silent refresh without wiping user profile.
+     * Legacy adapter method for existing components.
      */
-    updateAccessToken(newAccessToken: string, newRefreshToken?: string) {
-      this.accessToken = newAccessToken
-      if (newRefreshToken) {
-        this.refreshToken = newRefreshToken
-      }
-
-      // Re-verify role against newly issued token claims
-      if (this.user) {
-        const integrity = verifyRoleIntegrity(newAccessToken, this.user.role)
-        if (integrity.authoritativeRole) {
-          this.user.role = integrity.authoritativeRole
-        }
-      }
-
-      this._persistSession()
+    setAuth(user: any, _accessToken?: string, _refreshToken?: string) {
+      this.setUser(user)
     },
 
     /**
-     * Initializes authentication state from browser storage.
-     * Validates session data against token claims and detects client-side tampering.
+     * Clears user state in memory without calling backend logout.
      */
-    initAuth() {
-      if (this.authReady) return
-
-      try {
-        const raw = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY)
-        if (raw) {
-          const session = JSON.parse(raw)
-          const storedToken: string | null = session.accessToken ?? null
-          const storedRefreshToken: string | null = session.refreshToken ?? null
-          const storedUser: User | null = session.user ?? null
-
-          // If no token exists at all, wipe
-          if (!storedToken && !storedRefreshToken) {
-            this.logout()
-            return
-          }
-
-          // Check if access token is present
-          if (storedToken) {
-            // Normalize user id fields
-            if (storedUser) {
-              const u = storedUser as any
-              if (!u.id && u.userId) {
-                u.id = u.userId
-              }
-              if (!u.userId && u.id) {
-                u.userId = u.id
-              }
-            }
-
-            // Check for client-side role tampering:
-            // Compare the stored role in localStorage against the signed JWT claim
-            if (storedUser) {
-              const integrity = verifyRoleIntegrity(storedToken, storedUser.role)
-              if (!integrity.isValid) {
-                console.warn("[Security] LocalStorage role tampering detected! Resetting to token claim.")
-                if (integrity.authoritativeRole) {
-                  storedUser.role = integrity.authoritativeRole
-                } else {
-                  // Cannot determine authoritative role -> wipe session
-                  this.logout()
-                  return
-                }
-              }
-            }
-
-            // Check if both accessToken and refreshToken are expired
-            const accessExpired = isTokenExpired(storedToken, 0)
-            const refreshExpired = storedRefreshToken ? isTokenExpired(storedRefreshToken, 0) : true
-
-            if (accessExpired && refreshExpired) {
-              // Complete session expiration
-              this.logout()
-              return
-            }
-          }
-
-          this.user = storedUser
-          this.accessToken = storedToken
-          this.refreshToken = storedRefreshToken
-          this.isOtpVerified = session.isOtpVerified ?? false
-          this.phoneNumber = session.phoneNumber ?? null
-        }
-      } catch (err) {
-        console.warn("[Security] Corrupted or invalid session data detected. Purging session.")
-        this.logout()
-      } finally {
-        this.authReady = true
-      }
-    },
-
-    /**
-     * Clears all session credentials, Pinia state, and browser storage on logout.
-     */
-    logout() {
+    clearUserState() {
       this.user = null
+      this.isAuthenticated = false
       this.phoneNumber = null
+      this.userAvatar = null
       this.isOtpVerified = false
-      this.accessToken = null
-      this.refreshToken = null
       this.authReady = true
-      localStorage.removeItem(SESSION_KEY)
-      sessionStorage.removeItem(SESSION_KEY)
+      this.isLoading = false
+
+      // Clear legacy storage keys if present
+      try {
+        localStorage.removeItem(LEGACY_SESSION_KEY)
+        sessionStorage.removeItem(LEGACY_SESSION_KEY)
+      } catch {}
     },
 
-    _persistSession() {
+    /**
+     * Initializes authentication state from server session cookie on application startup.
+     * De-duplicates concurrent calls and handles unauthenticated state gracefully.
+     */
+    async initAuth(): Promise<void> {
+      if (this.authReady) return
+      if (initPromise) return initPromise
+
+      initPromise = (async () => {
+        this.isLoading = true
+        try {
+          // Clear any legacy client tokens from earlier versions
+          localStorage.removeItem(LEGACY_SESSION_KEY)
+          sessionStorage.removeItem(LEGACY_SESSION_KEY)
+
+          // Call GET /api/v1/auth/me using HttpOnly session cookie
+          await AuthService.fetchMe()
+        } catch {
+          // Not logged in or session expired
+          this.clearUserState()
+        } finally {
+          this.authReady = true
+          this.isLoading = false
+          initPromise = null
+        }
+      })()
+
+      return initPromise
+    },
+
+    /**
+     * Fetches current authenticated user profile from GET /api/v1/auth/me.
+     */
+    async fetchCurrentUser(): Promise<AuthUser | null> {
       try {
-        const payload = JSON.stringify({
-          user: this.user,
-          accessToken: this.accessToken,
-          refreshToken: this.refreshToken,
-          isOtpVerified: this.isOtpVerified,
-          phoneNumber: this.phoneNumber,
-        })
-        // Save to localStorage so native apps & tabs persist, and sessionStorage as fallback
-        localStorage.setItem(SESSION_KEY, payload)
-        sessionStorage.setItem(SESSION_KEY, payload)
-      } catch (err) {
-        console.error("Failed to persist session:", err)
+        return await AuthService.fetchMe()
+      } catch {
+        this.clearUserState()
+        return null
       }
+    },
+
+    /**
+     * Performs login using backend session authentication.
+     */
+    async login(request: LoginRequest): Promise<AuthUser> {
+      return await AuthService.login(request)
+    },
+
+    /**
+     * Logs out the user on backend and clears client state.
+     */
+    async logout(): Promise<void> {
+      this.clearUserState()
+      try {
+        localStorage.removeItem(LEGACY_SESSION_KEY)
+        sessionStorage.removeItem(LEGACY_SESSION_KEY)
+      } catch {}
+    },
+
+    /**
+     * No-op retained for backward compatibility with components that called updateAccessToken.
+     */
+    updateAccessToken(_newAccessToken: string, _newRefreshToken?: string) {
+      // Tokens are managed exclusively via HttpOnly session cookies.
+    },
+
+    /**
+     * No-op retained for backward compatibility with legacy persistence triggers.
+     */
+    _persistSession() {
+      // Session persistence is handled by server-side HttpOnly cookies.
     },
 
     async loginWithGoogle(googleToken: string) {
       const data = await AuthService.googleSignIn(googleToken)
-
-      const user: User = {
-        id: data.data.userId,
-        firstName: data.data.firstName,
-        lastName: data.data.lastName,
-        phoneNumber: data.data.phoneNumber,
-        email: data.data.email,
-        gender: 0,
-        role: data.data.role as UserRole,
+      const rawUser = ((data as any)?.data || data) as any
+      const user: AuthUser = {
+        id: String(rawUser.userId || rawUser.id || ''),
+        userId: String(rawUser.userId || rawUser.id || ''),
+        firstName: rawUser.firstName || '',
+        lastName: rawUser.lastName || null,
+        phoneNumber: rawUser.phoneNumber || null,
+        email: rawUser.email || '',
+        gender: typeof rawUser.gender === 'number' ? rawUser.gender : 0,
+        role: normalizeRole(rawUser.role) || ("ROLE_USER" as Role),
+        roles: rawUser.roles
+          ? rawUser.roles.map((r: any) => normalizeRole(typeof r === 'string' ? r : r?.name || r?.authority)).filter(Boolean)
+          : [normalizeRole(rawUser.role) || ("ROLE_USER" as Role)],
         isOtpVerified: true,
-        avatar: data.data.avatar,
+        avatar: rawUser.avatar || null,
+        provider: rawUser.provider || 'GOOGLE',
       }
 
-      this.phoneNumber = data.data.phoneNumber
-      this.setAuth(user, data.data.accessToken, data.data.refreshToken)
-      return data.message
+      this.setUser(user)
+      return data?.message || 'Signed in with Google'
     },
 
     async fetchAllUsers(page: number = 0, size: number = 10) {
-      const data = await AuthService.fetchAllUsers(page, size)
-      return data
+      return await AuthService.fetchAllUsers(page, size)
     },
   },
 })
