@@ -9,22 +9,31 @@ interface Environment {
 }
 
 function resolveApiBaseUrl(): string {
-    const rawUrl = (import.meta.env.VITE_API_BASE_URL as string) || (import.meta.env.VITE_API_REMOTE_URL as string) || '/api/v1'
+    const rawUrl = (import.meta.env.VITE_API_BASE_URL as string) || (import.meta.env.VITE_API_REMOTE_URL as string) || 'http://localhost:8080/api/v1'
 
-    // If running on Android native app/emulator, relative paths don't have Vite proxy.
-    // Map relative paths to backend target (handling localhost -> 10.0.2.2 for Android emulator).
+    // Android / iOS native apps (Capacitor):
     if (Capacitor.isNativePlatform() || Capacitor.getPlatform() === 'android' || Capacitor.getPlatform() === 'ios') {
         let url = rawUrl
         if (url.startsWith('/')) {
             url = 'https://skincarestoreapi.onrender.com' + url
         }
-        return url.replace('localhost', '10.0.2.2').replace('127.0.0.1', '10.0.2.2')
+        return url.replace('localhost', '10.0.2.2').replace('127.0.0.1', '10.0.2.2').replace(/\/+$/, '')
     }
 
-    // On Web (browser dev or prod):
-    // Always use relative '/api/v1' so the browser uses the same-origin proxy (http://localhost:5173/api/v1).
-    // This allows HttpOnly SameSite=Lax session cookies (JSESSIONID) to work automatically without cross-site blocking.
-    return '/api/v1'
+    // Web Local Development (npm run dev on http://localhost:5173):
+    // MUST use relative '/api/v1' to route through Vite's local BFF proxy (vite.config.ts).
+    // Why: Spring Boot session authentication uses the JSESSIONID cookie. Modern browsers
+    // (Chrome, Safari, Edge) block cross-origin cookies between http://localhost:5173 and
+    // external or cross-port backends (SameSite/CORS cookie policy), causing HTTP 401 Unauthorized
+    // immediately after login. Vite's proxy receives the request same-origin and forwards it
+    // seamlessly to the backend target configured in your .env file.
+    if (import.meta.env.DEV) {
+        return '/api/v1'
+    }
+
+    // Web Production Build (npm run build):
+    // Uses the configured URL from .env (or relative '/api/v1' if using reverse proxy like Vercel/Cloudflare).
+    return rawUrl.replace(/\/+$/, '')
 }
 
 function resolveWsUrl(): string {
