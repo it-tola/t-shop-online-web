@@ -9,9 +9,10 @@ interface Environment {
 }
 
 function resolveApiBaseUrl(): string {
-    const rawUrl = (import.meta.env.VITE_API_BASE_URL as string) || (import.meta.env.VITE_API_REMOTE_URL as string) || 'http://localhost:8080/api/v1'
+    const rawUrl = (import.meta.env.VITE_API_BASE_URL as string) || (import.meta.env.VITE_API_REMOTE_URL as string) || '/api/v1'
 
-    // Android / iOS native apps (Capacitor):
+    // 1. Android / iOS native apps (Capacitor):
+    //    Native WebView has no Vite proxy or Cloudflare Worker — must use full backend URL directly.
     if (Capacitor.isNativePlatform() || Capacitor.getPlatform() === 'android' || Capacitor.getPlatform() === 'ios') {
         let url = rawUrl
         if (url.startsWith('/')) {
@@ -20,20 +21,22 @@ function resolveApiBaseUrl(): string {
         return url.replace('localhost', '10.0.2.2').replace('127.0.0.1', '10.0.2.2').replace(/\/+$/, '')
     }
 
-    // Web Local Development (npm run dev on http://localhost:5173):
-    // MUST use relative '/api/v1' to route through Vite's local BFF proxy (vite.config.ts).
-    // Why: Spring Boot session authentication uses the JSESSIONID cookie. Modern browsers
-    // (Chrome, Safari, Edge) block cross-origin cookies between http://localhost:5173 and
-    // external or cross-port backends (SameSite/CORS cookie policy), causing HTTP 401 Unauthorized
-    // immediately after login. Vite's proxy receives the request same-origin and forwards it
-    // seamlessly to the backend target configured in your .env file.
-    if (import.meta.env.DEV) {
-        return '/api/v1'
-    }
-
-    // Web Production Build (npm run build):
-    // Uses the configured URL from .env (or relative '/api/v1' if using reverse proxy like Vercel/Cloudflare).
-    return rawUrl.replace(/\/+$/, '')
+    // 2. Web (BOTH Local Dev AND Production):
+    //    ALWAYS use relative '/api/v1' so cookies remain same-origin.
+    //
+    //    Spring Boot session auth uses JSESSIONID cookies. If the frontend
+    //    calls a different origin (e.g. https://skincarestoreapi.onrender.com),
+    //    the browser BLOCKS the cookie on every request after login → 401.
+    //
+    //    How the proxy layer works:
+    //    • Local Dev:  Vite proxy (vite.config.ts) forwards /api/* → backend from .env
+    //    • Production: Cloudflare Worker (worker.js) forwards /api/* → Render backend
+    //    • Vercel:     vercel.json rewrites forward /api/* → Render backend
+    //
+    //    The .env VITE_API_BASE_URL is used ONLY by vite.config.ts to know
+    //    where to proxy to, and by Capacitor native above. Web browser code
+    //    always uses the relative path.
+    return '/api/v1'
 }
 
 function resolveWsUrl(): string {
