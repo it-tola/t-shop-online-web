@@ -1,6 +1,6 @@
 
 name = "tola24"
-main = "./dist/_worker.js"
+main = "worker.js"
 compatibility_date = "2026-10-29"
 
 [assets]

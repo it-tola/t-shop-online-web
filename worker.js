@@ -2,7 +2,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Forward /api/* requests to Spring Boot backend on Render
+    // Forward all /api/* requests to Spring Boot backend on Render
     if (url.pathname.startsWith('/api/')) {
       const targetUrl = new URL(request.url);
       targetUrl.hostname = 'skincarestoreapi.onrender.com';
@@ -27,8 +27,8 @@ export default {
       });
     }
 
-    // Fallback to static SPA assets
-    return env.ASSETS ? env.ASSETS.fetch(request) : fetch(request);
+    // Fallback: serve static frontend SPA assets from ./dist
+    return env.ASSETS.fetch(request);
   },
 };
 
