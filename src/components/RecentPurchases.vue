@@ -218,7 +218,17 @@ const orderColumns = ref<SkeletonColumn[]>([
                 </div>
               </td>
               <td class="px-4 py-3.5 text-slate-600 font-mono text-xs font-bold">#{{ row.orderNumber }}</td>
-              <td class="px-4 py-3.5 text-slate-800 font-semibold max-w-[180px] truncate">{{ row.productName }}</td>
+              <td class="px-4 py-3.5 max-w-[200px]">
+                <div class="text-slate-800 font-semibold truncate">{{ row.productName }}</div>
+                <div class="flex items-center gap-1 mt-0.5 flex-wrap">
+                  <span v-if="row.brandName" class="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded uppercase">
+                    {{ row.brandName }}
+                  </span>
+                  <span v-if="row.categoryName" class="text-[9px] font-medium text-slate-500 bg-slate-100 px-1.5 py-0.2 rounded">
+                    {{ row.categoryName }}
+                  </span>
+                </div>
+              </td>
               <td class="px-4 py-3.5">
                 <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border" :class="statusClass(row.orderStatus)">
                   <span class="w-1.5 h-1.5 rounded-full" :class="statusDot(row.orderStatus)"></span>
@@ -310,12 +320,18 @@ const orderColumns = ref<SkeletonColumn[]>([
 
             <!-- Product & Customer Information -->
             <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-1">
-                <p class="text-[9px] font-bold tracking-wider text-emerald-600 uppercase">Product</p>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span v-if="row.brandName" class="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded uppercase">
+                  {{ row.brandName }}
+                </span>
+                <span v-if="row.categoryName" class="text-[9px] font-medium text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
+                  {{ row.categoryName }}
+                </span>
+                <span v-if="!row.brandName && !row.categoryName" class="text-[9px] font-bold tracking-wider text-emerald-600 uppercase">Product</span>
                 <span class="text-[10px] text-slate-400 font-medium">• Status & Info</span>
               </div>
 
-              <p class="text-xs font-bold text-slate-900 truncate leading-snug mt-0.5">
+              <p class="text-xs font-bold text-slate-900 truncate leading-snug mt-1">
                 {{ row.productName }}
               </p>
 
@@ -413,6 +429,14 @@ const orderColumns = ref<SkeletonColumn[]>([
               </div>
 
               <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                  <span v-if="selectedPurchase.brandName" class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded uppercase">
+                    {{ selectedPurchase.brandName }}
+                  </span>
+                  <span v-if="selectedPurchase.categoryName" class="text-[10px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
+                    {{ selectedPurchase.categoryName }}
+                  </span>
+                </div>
                 <h4 class="text-sm font-bold text-slate-900 line-clamp-2 leading-snug">
                   {{ selectedPurchase.productName }}
                 </h4>
@@ -475,6 +499,14 @@ const orderColumns = ref<SkeletonColumn[]>([
                 <div class="flex items-center justify-between py-1.5">
                   <span class="text-slate-500 font-medium">Order Number</span>
                   <span class="font-mono font-bold text-slate-800">#{{ selectedPurchase.orderNumber }}</span>
+                </div>
+                <div v-if="selectedPurchase.brandName" class="flex items-center justify-between py-1.5">
+                  <span class="text-slate-500 font-medium">Brand</span>
+                  <span class="text-slate-800 font-semibold">{{ selectedPurchase.brandName }}</span>
+                </div>
+                <div v-if="selectedPurchase.categoryName" class="flex items-center justify-between py-1.5">
+                  <span class="text-slate-500 font-medium">Category</span>
+                  <span class="text-slate-800 font-semibold">{{ selectedPurchase.categoryName }}</span>
                 </div>
                 <div class="flex items-center justify-between py-1.5">
                   <span class="text-slate-500 font-medium">Customer</span>

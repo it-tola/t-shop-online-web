@@ -49,6 +49,11 @@ optgroup {
   --color-ledger-line: #d1d5db;
   --color-ledger-paper: #faf8f3;
 
+  --color-brand-50: #eef2ff;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+
   --animate-fade-in: fadeIn 0.5s ease-out forwards;
 
   @keyframes fadeIn {
@@ -140,7 +145,7 @@ html[lang="en"],
   border-radius: 999px;
 }
 
-.bg-color{
+.bg-color {
   background-color: #14A44D;
 }
 

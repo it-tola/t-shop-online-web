@@ -24,7 +24,7 @@
 					<div
 						class="relative flex items-center gap-2 max-w-[380px] w-full bg-[#f0f0f0] my-2 h-[55px] max-[870px]:h-[44px] rounded-full px-5 transition-colors duration-300 focus-within:bg-[#e8e8e8] focus-within:ring-2 focus-within:ring-[#22c55e]">
 						<Phone :size="20" class="text-[#666] shrink-0" />
-						<input aria-label="Phone Number" v-model="loginForm.phoneNumber" type="text" placeholder="Phone Number"
+						<input aria-label="Phone Number or Email" v-model="loginForm.phoneNumber" type="text" placeholder="Phone Number or Email"
 							class="bg-transparent outline-none border-none font-medium text-base text-[#333] w-full placeholder:text-[#aaa] placeholder:font-normal" />
 					</div>
 
@@ -40,6 +40,18 @@
 							<component :is="showLoginPassword ? EyeOff : Eye" :size="20" />
 						</button>
 					</div>
+
+					<!-- Cloudflare Turnstile Verification -->
+					<TurnstileWidget
+						v-if="!isSignUp"
+						ref="loginTurnstileRef"
+						action="login"
+						@success="(t) => turnstileToken = t"
+						@verify="(t) => turnstileToken = t"
+						@expire="() => { turnstileToken = '' }"
+						@expired="() => { turnstileToken = '' }"
+						@error="(err) => { turnstileToken = ''; console.warn('[Turnstile Login Error]', err) }"
+					/>
 
 					<button type="button" @click="handleLogin" :disabled="isLoggingIn" aria-label="login"
 						class="w-[150px] h-[45px] max-[870px]:h-[40px] my-2.5 bg-color text-white uppercase font-semibold text-sm rounded-full transition-all duration-500 hover:bg-[#16a34a] hover:-translate-y-0.5 hover:shadow-[0_5px_15px_rgba(34,197,94,0.4)] shrink-0 disabled:opacity-70 disabled:cursor-not-allowed">
@@ -86,9 +98,8 @@
 					<div class="w-full max-w-[380px] my-1">
 						<select id="gender" v-model="registerForm.gender"
 							class="w-full h-[42px] px-4 text-sm rounded-full bg-[#f0f0f0] border border-transparent focus:outline-none focus:ring-2 focus:ring-[#22c55e] focus:bg-white transition text-[#333]">
-							<option value="">Gender</option>
-							<option :value="0">Male</option>
-							<option :value="1">Female</option>
+							<option value="MALE">Male</option>
+							<option value="FEMALE">Female</option>
 						</select>
 					</div>
 
@@ -124,6 +135,19 @@
 							<component :is="showRegisterPassword ? EyeOff : Eye" :size="18" />
 						</button>
 					</div>
+
+					<!-- Cloudflare Turnstile Verification -->
+					<TurnstileWidget
+						v-if="isSignUp"
+						ref="registerTurnstileRef"
+						action="register"
+						size="compact"
+						@success="(t) => turnstileToken = t"
+						@verify="(t) => turnstileToken = t"
+						@expire="() => { turnstileToken = '' }"
+						@expired="() => { turnstileToken = '' }"
+						@error="(err) => { turnstileToken = ''; console.warn('[Turnstile Register Error]', err) }"
+					/>
 
 					<button type="button" @click="handleRegister()" :disabled="isRegistering" aria-label="submit registration"
 						class="w-[140px] h-[40px] my-2 bg-color text-white uppercase font-semibold text-xs rounded-full transition-all duration-500 hover:bg-[#16a34a] hover:-translate-y-0.5 hover:shadow-[0_5px_15px_rgba(34,197,94,0.4)] shrink-0 z-10 disabled:opacity-60 disabled:cursor-not-allowed">
@@ -173,34 +197,98 @@
 				</div>
 			</div>
 		</div>
+
+		<!-- Admin MFA Verification Modal -->
+		<div v-if="showMfaModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+			<div class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 sm:p-8 flex flex-col items-center text-center animate-in fade-in zoom-in-95 duration-200">
+				<!-- Shield Icon -->
+				<div class="w-14 h-14 bg-emerald-50 rounded-full flex items-center justify-center text-emerald-600 mb-4 shadow-inner">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7">
+						<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+						<path d="m9 12 2 2 4-4"/>
+					</svg>
+				</div>
+
+				<h3 class="text-xl font-bold text-slate-800 mb-1">Two-Factor Authentication</h3>
+				<p class="text-sm text-slate-500 mb-6">
+					{{ mfaNoticeMessage || "An MFA verification code has been sent to your registered email/phone. Enter the 6-digit code to complete login." }}
+				</p>
+
+				<!-- 6-digit OTP Input -->
+				<div class="w-full mb-6">
+					<input
+						type="text"
+						maxlength="6"
+						inputmode="numeric"
+						placeholder="••••••"
+						v-model="mfaCode"
+						@keyup.enter="handleMfaVerify"
+						class="w-full text-center text-2xl tracking-[0.5em] font-bold py-3 px-4 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition"
+						autofocus
+					/>
+				</div>
+
+				<!-- Actions -->
+				<div class="w-full flex flex-col gap-2">
+					<button
+						type="button"
+						@click="handleMfaVerify"
+						:disabled="isVerifyingMfa || mfaCode.trim().length !== 6"
+						class="w-full py-3 bg-color text-white font-semibold text-sm rounded-xl transition-all hover:bg-[#16a34a] hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+					>
+						<span v-if="isVerifyingMfa">Verifying...</span>
+						<span v-else>Verify & Sign In</span>
+					</button>
+
+					<button
+						type="button"
+						@click="cancelMfa"
+						:disabled="isVerifyingMfa"
+						class="w-full py-2.5 text-xs text-slate-500 hover:text-slate-800 transition"
+					>
+						Cancel
+					</button>
+				</div>
+			</div>
+		</div>
 	</div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { Mail, Lock, Phone, User, Eye, EyeOff } from 'lucide-vue-next'
 import SocialIcons from './SocialIcons.vue'
+import TurnstileWidget from '../components/TurnstileWidget.vue'
 import Swal from 'sweetalert2';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '../stores/auth.store';
-import { login, register, sendEmailOtp } from '../services/authService'
-import type { LoginRequest } from '../types/auth.ts';
-import type { RegisterRequest } from '../types/auth.ts';
+import { login, register, sendEmailOtp, sendOtp } from '../services/authService'
+import type { LoginRequest, RegisterRequest } from '../types/auth';
 
 const route = useRoute()
 const router = useRouter()
+const authStore = useAuthStore()
+
+// Cloudflare Turnstile token and widget references
+const turnstileToken = ref<string>('')
+const loginTurnstileRef = ref<InstanceType<typeof TurnstileWidget> | null>(null)
+const registerTurnstileRef = ref<InstanceType<typeof TurnstileWidget> | null>(null)
 
 onMounted(() => {
 	if (route.query.verified === 'true') {
 		isSignUp.value = false
 		toast().fire({
 			icon: 'success',
-			title: 'Email verified! Please sign in to continue.'
+			title: 'Account activated! Please sign in to continue.'
 		})
 	}
 })
 
 const isSignUp = ref<boolean>(false)
+
+watch(isSignUp, () => {
+	turnstileToken.value = ''
+})
 const errorMessage = ref<string | null>(null)
 const showLoginPassword = ref<boolean>(false)
 const showRegisterPassword = ref<boolean>(false)
@@ -208,21 +296,26 @@ const isLoggingIn = ref(false)
 const isRegistering = ref(false)
 const isSendingOtp = ref(false)
 
+const showMfaModal = ref(false)
+const mfaCode = ref('')
+const mfaNoticeMessage = ref('')
+const isVerifyingMfa = ref(false)
+
 const registerForm = ref<RegisterRequest>({
 	firstName: "",
 	lastName: "",
-	gender: 0,
+	gender: "MALE",
 	phoneNumber: "",
 	email: "",
 	password: "",
-	role: ""
+	role: "ROLE_USER"
 })
 
 const toast = () => Swal.mixin({
 	toast: true,
 	position: "top-end",
 	showConfirmButton: false,
-	timer: 3000,
+	timer: 3500,
 	timerProgressBar: true,
 	didOpen: (t) => {
 		t.onmouseenter = Swal.stopTimer;
@@ -231,7 +324,7 @@ const toast = () => Swal.mixin({
 })
 
 const handleRegister = async () => {
-	if (!registerForm.value.email || !registerForm.value.password || !registerForm.value.firstName) {
+	if (!registerForm.value.email || !registerForm.value.password || !registerForm.value.firstName || !registerForm.value.phoneNumber) {
 		toast().fire({ icon: "warning", title: "Please fill in all required fields." })
 		return
 	}
@@ -239,21 +332,51 @@ const handleRegister = async () => {
 	if (isRegistering.value) return
 	isRegistering.value = true
 
+	// Retrieve freshest token from widget if not already captured
+	if (!turnstileToken.value && registerTurnstileRef.value) {
+		const direct = registerTurnstileRef.value.getResponse()
+		if (direct) turnstileToken.value = direct
+	}
+
+	if (!turnstileToken.value) {
+		isRegistering.value = false
+		toast().fire({
+			icon: "warning",
+			title: "Please complete the security check before registering."
+		})
+		return
+	}
+
 	try {
-		await register(registerForm.value)
-		await sendEmailOtp(registerForm.value.email)
+		await register({
+			...registerForm.value,
+			turnstileToken: turnstileToken.value,
+		})
+
+		const identifier = registerForm.value.email || registerForm.value.phoneNumber
+		authStore.setPendingOtpIdentifier(identifier)
+
+		// Trigger OTP dispatch to registered contact
+		try {
+			await sendOtp(identifier)
+		} catch (otpErr) {
+			console.warn("[Register] OTP auto-send notice:", otpErr)
+		}
 
 		toast().fire({
 			icon: "success",
-			title: "Registration successful! OTP sent to your email."
+			title: "Registered successfully! Verify OTP before login."
 		})
 
-		localStorage.setItem("pending_otp_email", registerForm.value.email)
 		router.push({
 			name: "otp",
-			query: { email: registerForm.value.email }
+			query: { identifier }
 		})
 	} catch (error: any) {
+		// Reset Turnstile token & widget on submit error so user can retry smoothly
+		turnstileToken.value = ''
+		registerTurnstileRef.value?.reset()
+
 		toast().fire({ icon: "error", title: error.message || "Registration failed" })
 		errorMessage.value = error.message
 		useAuthStore().logout()
@@ -263,8 +386,9 @@ const handleRegister = async () => {
 }
 
 const handleSendOtpOnly = async () => {
-	if (!registerForm.value.email) {
-		toast().fire({ icon: "warning", title: "Please enter your email first." })
+	const identifier = registerForm.value.email || registerForm.value.phoneNumber
+	if (!identifier) {
+		toast().fire({ icon: "warning", title: "Please enter your email or phone number first." })
 		return
 	}
 
@@ -272,15 +396,15 @@ const handleSendOtpOnly = async () => {
 	isSendingOtp.value = true
 
 	try {
-		await sendEmailOtp(registerForm.value.email)
+		await sendOtp(identifier)
 		toast().fire({
 			icon: "success",
-			title: `OTP sent to ${registerForm.value.email}!`
+			title: `OTP sent to ${identifier}!`
 		})
-		localStorage.setItem("pending_otp_email", registerForm.value.email)
+		authStore.setPendingOtpIdentifier(identifier)
 		router.push({
 			name: "otp",
-			query: { email: registerForm.value.email }
+			query: { identifier }
 		})
 	} catch (error: any) {
 		toast().fire({ icon: "error", title: error.message || "Failed to send OTP" })
@@ -296,15 +420,47 @@ const loginForm = ref<LoginRequest>({
 
 const handleLogin = async () => {
 	if (isLoggingIn.value) return
+	if (!loginForm.value.phoneNumber || !loginForm.value.password) {
+		toast().fire({ icon: "warning", title: "Please enter both credentials and password." })
+		return
+	}
 
 	isLoggingIn.value = true
 
+	// Retrieve freshest token from widget if not already captured
+	if (!turnstileToken.value && loginTurnstileRef.value) {
+		const direct = loginTurnstileRef.value.getResponse()
+		if (direct) turnstileToken.value = direct
+	}
+
+	if (!turnstileToken.value) {
+		isLoggingIn.value = false
+		toast().fire({
+			icon: "warning",
+			title: "Please complete the security check before logging in."
+		})
+		return
+	}
+
 	try {
-		const data = await login(loginForm.value)
+		const data = await authStore.login({
+			...loginForm.value,
+			turnstileToken: turnstileToken.value,
+		})
+
+		if (data.mfaRequired) {
+			showMfaModal.value = true
+			mfaNoticeMessage.value = data.message || "MFA verification code sent to your registered contact. Please verify to complete login."
+			toast().fire({
+				icon: "info",
+				title: "MFA Code sent. Please verify."
+			})
+			return
+		}
 
 		toast().fire({
 			icon: "success",
-			title: `Welcome back, ${data.firstName}`
+			title: `Welcome back, ${data.firstName || 'User'}`
 		})
 
 		if (data.role === "ROLE_USER") {
@@ -314,17 +470,79 @@ const handleLogin = async () => {
 		}
 
 	} catch (error: any) {
+		// Reset Turnstile token & widget on submit error so user can retry smoothly
+		turnstileToken.value = ''
+		loginTurnstileRef.value?.reset()
+
+		const errorMsg = error?.message || ""
+		const isPendingActivation =
+			error?.cause?.status === 403 ||
+			error?.cause?.response?.status === 403 ||
+			/not active|verify otp|disabled|pending/i.test(errorMsg)
+
+		if (isPendingActivation) {
+			toast().fire({
+				icon: "warning",
+				title: errorMsg || "Account is not active. Verify OTP before login."
+			})
+
+			const identifier = loginForm.value.phoneNumber.trim()
+			authStore.setPendingOtpIdentifier(identifier)
+
+			// Proactively send OTP so user has the code ready
+			try {
+				await sendOtp(identifier)
+			} catch (otpErr) {
+				console.warn("[Login 403] Auto OTP dispatch warning:", otpErr)
+			}
+
+			router.push({
+				name: "otp",
+				query: { identifier }
+			})
+			return
+		}
+
 		toast().fire({
 			icon: "error",
-			title: error.message
+			title: errorMsg || "Login failed. Please check credentials."
 		})
 
-		errorMessage.value = error.message
+		errorMessage.value = errorMsg
 		useAuthStore().logout()
 
 	} finally {
 		isLoggingIn.value = false
 	}
+}
+
+const handleMfaVerify = async () => {
+	if (mfaCode.value.trim().length !== 6) return
+	isVerifyingMfa.value = true
+
+	try {
+		const user = await authStore.verifyAdminMfa(mfaCode.value.trim())
+		showMfaModal.value = false
+		mfaCode.value = ''
+		toast().fire({
+			icon: "success",
+			title: `Welcome back, ${user.firstName || 'Admin'}`
+		})
+		await router.replace("/dashboard")
+	} catch (err: any) {
+		toast().fire({
+			icon: "error",
+			title: err?.message || "Invalid or expired MFA code."
+		})
+	} finally {
+		isVerifyingMfa.value = false
+	}
+}
+
+const cancelMfa = () => {
+	showMfaModal.value = false
+	mfaCode.value = ''
+	authStore.clearUserState()
 }
 // const handleLogin = async () => {
 //   try {

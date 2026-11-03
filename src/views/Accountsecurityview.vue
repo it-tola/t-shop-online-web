@@ -72,6 +72,7 @@
           v-for="row in credentialRows"
           :key="row.id"
           type="button"
+          @click="handleRowClick(row.id)"
           class="row group w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 transition-colors min-h-[52px]"
         >
           <div class="flex items-center gap-3 min-w-0">
@@ -132,6 +133,141 @@
         </div>
       </div>
     </div>
+
+    <!-- Change Password Modal -->
+    <div v-if="showPasswordModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+      <div class="relative w-full max-w-sm bg-white rounded-2xl shadow-xl p-6 flex flex-col animate-in fade-in zoom-in-95 duration-200">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold text-slate-800">Change Password</h3>
+          <button @click="showPasswordModal = false" class="text-slate-400 hover:text-slate-600 text-sm">✕</button>
+        </div>
+
+        <form @submit.prevent="submitChangePassword" class="flex flex-col gap-3">
+          <div>
+            <label class="text-[11px] font-semibold text-slate-600 block mb-1">Current Password</label>
+            <input
+              v-model="pwdForm.currentPassword"
+              type="password"
+              required
+              class="w-full text-xs px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:outline-none"
+              placeholder="Enter current password"
+            />
+          </div>
+
+          <div>
+            <label class="text-[11px] font-semibold text-slate-600 block mb-1">New Password</label>
+            <input
+              v-model="pwdForm.newPassword"
+              type="password"
+              required
+              class="w-full text-xs px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:outline-none"
+              placeholder="Enter new password"
+            />
+          </div>
+
+          <div>
+            <label class="text-[11px] font-semibold text-slate-600 block mb-1">Confirm New Password</label>
+            <input
+              v-model="pwdForm.confirmPassword"
+              type="password"
+              required
+              class="w-full text-xs px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:outline-none"
+              placeholder="Confirm new password"
+            />
+          </div>
+
+          <div class="flex items-center justify-end gap-2 mt-2">
+            <button
+              type="button"
+              @click="showPasswordModal = false"
+              class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              :disabled="isSubmittingPwd"
+              class="px-4 py-1.5 text-xs font-semibold bg-[#14A44D] hover:bg-emerald-600 text-white rounded-lg transition disabled:opacity-50"
+            >
+              {{ isSubmittingPwd ? 'Saving...' : 'Update Password' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Change Email Modal -->
+    <div v-if="showEmailModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+      <div class="relative w-full max-w-sm bg-white rounded-2xl shadow-xl p-6 flex flex-col animate-in fade-in zoom-in-95 duration-200">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold text-slate-800">Change Email Address</h3>
+          <button @click="showEmailModal = false" class="text-slate-400 hover:text-slate-600 text-sm">✕</button>
+        </div>
+
+        <form @submit.prevent="submitChangeEmail" class="flex flex-col gap-3">
+          <div>
+            <label class="text-[11px] font-semibold text-slate-600 block mb-1">New Email Address</label>
+            <div class="flex gap-2">
+              <input
+                v-model="emailForm.newEmail"
+                type="email"
+                required
+                class="w-full text-xs px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:outline-none"
+                placeholder="newemail@example.com"
+              />
+              <button
+                type="button"
+                @click="sendChangeEmailOtp"
+                :disabled="isSendingEmailOtp || !emailForm.newEmail"
+                class="shrink-0 text-[11px] font-semibold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 px-2.5 py-1 rounded-lg transition disabled:opacity-50"
+              >
+                {{ isSendingEmailOtp ? 'Sending...' : 'Send OTP' }}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-[11px] font-semibold text-slate-600 block mb-1">Current Password</label>
+            <input
+              v-model="emailForm.password"
+              type="password"
+              required
+              class="w-full text-xs px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:outline-none"
+              placeholder="Verify with password"
+            />
+          </div>
+
+          <div>
+            <label class="text-[11px] font-semibold text-slate-600 block mb-1">6-Digit Email OTP</label>
+            <input
+              v-model="emailForm.otpCode"
+              type="text"
+              maxlength="6"
+              required
+              class="w-full text-xs px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:outline-none tracking-widest text-center font-bold"
+              placeholder="123456"
+            />
+          </div>
+
+          <div class="flex items-center justify-end gap-2 mt-2">
+            <button
+              type="button"
+              @click="showEmailModal = false"
+              class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              :disabled="isSubmittingEmail"
+              class="px-4 py-1.5 text-xs font-semibold bg-[#14A44D] hover:bg-emerald-600 text-white rounded-lg transition disabled:opacity-50"
+            >
+              {{ isSubmittingEmail ? 'Updating...' : 'Update Email' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   </main>
 </template>
 
@@ -145,8 +281,101 @@ import {
   IonTitle,
 } from '@ionic/vue'
 import { useAuthStore } from '../stores/auth.store'
+import { sendEmailOtp } from '../services/authService'
 
 const authStore = useAuthStore()
+
+const showPasswordModal = ref(false)
+const isSubmittingPwd = ref(false)
+const pwdForm = reactive({
+  currentPassword: '',
+  newPassword: '',
+  confirmPassword: '',
+})
+
+const showEmailModal = ref(false)
+const isSubmittingEmail = ref(false)
+const isSendingEmailOtp = ref(false)
+const emailForm = reactive({
+  newEmail: '',
+  password: '',
+  otpCode: '',
+})
+
+function handleRowClick(rowId: string) {
+  if (rowId === 'password') {
+    pwdForm.currentPassword = ''
+    pwdForm.newPassword = ''
+    pwdForm.confirmPassword = ''
+    showPasswordModal.value = true
+  } else if (rowId === 'email') {
+    emailForm.newEmail = ''
+    emailForm.password = ''
+    emailForm.otpCode = ''
+    showEmailModal.value = true
+  }
+}
+
+async function submitChangePassword() {
+  if (pwdForm.newPassword !== pwdForm.confirmPassword) {
+    showToast('New passwords do not match')
+    return
+  }
+  isSubmittingPwd.value = true
+  try {
+    await authStore.changePassword({
+      currentPassword: pwdForm.currentPassword,
+      newPassword: pwdForm.newPassword,
+      confirmPassword: pwdForm.confirmPassword,
+    })
+    showToast('Password updated successfully!')
+    showPasswordModal.value = false
+  } catch (err: any) {
+    showToast(err?.message || 'Failed to update password')
+  } finally {
+    isSubmittingPwd.value = false
+  }
+}
+
+async function sendChangeEmailOtp() {
+  if (!emailForm.newEmail || !emailForm.newEmail.includes('@')) {
+    showToast('Please enter a valid new email address')
+    return
+  }
+  isSendingEmailOtp.value = true
+  try {
+    await sendEmailOtp(emailForm.newEmail)
+    showToast(`OTP sent to ${emailForm.newEmail}`)
+  } catch (err: any) {
+    showToast(err?.message || 'Failed to send OTP code')
+  } finally {
+    isSendingEmailOtp.value = false
+  }
+}
+
+async function submitChangeEmail() {
+  if (!emailForm.newEmail || !emailForm.password || !emailForm.otpCode) {
+    showToast('Please fill in all email change fields')
+    return
+  }
+  isSubmittingEmail.value = true
+  try {
+    await authStore.changeEmail({
+      newEmail: emailForm.newEmail,
+      password: emailForm.password,
+      otpCode: emailForm.otpCode,
+    })
+    showToast('Email updated successfully!')
+    showEmailModal.value = false
+    if (authStore.user) {
+      authStore.user.email = emailForm.newEmail
+    }
+  } catch (err: any) {
+    showToast(err?.message || 'Failed to update email')
+  } finally {
+    isSubmittingEmail.value = false
+  }
+}
 
 interface CredentialRow {
   id: string

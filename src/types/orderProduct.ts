@@ -55,7 +55,14 @@ export interface ReportOrderProduct
 	paymentMethodName: string;
 	userId: string;
 	username: string;
-	orderDate: Date;
+	orderDate: Date | string;
+	categoryId?: string;
+	categoryName?: string;
+	category?: any;
+	brandId?: string;
+	brandName?: string;
+	brand?: any;
+	product?: any;
 }
 
 export type OrderStatus =

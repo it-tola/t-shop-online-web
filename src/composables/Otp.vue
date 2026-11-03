@@ -2,8 +2,8 @@
 	<!-- Background -->
 	<div class="absolute inset-0 z-0">
 		<img fetchpriority="high" src="https://media.giphy.com/media/xJT7pzbviKNqTqF1Ps/giphy.gif" alt="Tunnel animation"
-			class="w-full h-full object-cover opacity-60" />
-		<div class="absolute inset-0 bg-linear-to-b from-blue-600/80 via-blue-800/90 to-black/95" />
+			class="w-full h-full object-cover opacity-50" />
+		<div class="absolute inset-0 bg-linear-to-b from-emerald-800/85 via-emerald-950/90 to-black/95" />
 	</div>
 
 	<!-- Content -->
@@ -11,16 +11,47 @@
 
 		<!-- Header -->
 		<div class="text-center mb-8">
-			<div class="w-10 h-10 mx-auto mb-6 text-white flex items-center justify-center bg-white/10 rounded-full border border-white/20">
-				<svg viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6">
-					<path d="M13 0L4 14h6l-2 10 9-14h-6l2-10z" />
+			<div class="w-12 h-12 mx-auto mb-5 text-emerald-400 flex items-center justify-center bg-white/10 rounded-full border border-white/20 backdrop-blur-xs shadow-md">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6">
+					<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+					<path d="m9 12 2 2 4-4"/>
 				</svg>
 			</div>
-			<h1 class="text-2xl font-semibold text-white mb-3">Enter verification code</h1>
-			<p class="text-white/70 text-sm leading-relaxed">
-				We sent a verification code to<br />
-				<span class="text-white font-medium break-all">{{ targetEmail || 'your email' }}</span>
+			<h1 class="text-2xl font-bold text-white mb-2">Enter Verification Code</h1>
+			<p class="text-white/80 text-sm leading-relaxed">
+				{{ isEmail ? 'We sent a 6-digit code to your email' : 'We sent a 6-digit SMS code to your phone' }}<br />
+				<span class="text-white font-semibold break-all text-base underline decoration-emerald-400 underline-offset-4">
+					{{ currentIdentifier || 'your account' }}
+				</span>
 			</p>
+
+			<!-- Edit / custom identifier toggle if needed -->
+			<div class="mt-2" v-if="!currentIdentifier || isEditingIdentifier">
+				<div class="flex items-center gap-2 max-w-xs mx-auto mt-2">
+					<input
+						type="text"
+						v-model="manualIdentifier"
+						placeholder="Email or Phone Number"
+						class="w-full px-3 py-1.5 rounded-lg text-xs bg-white/15 border border-white/30 text-white placeholder-white/50 focus:outline-none focus:ring-1 focus:ring-emerald-400"
+					/>
+					<button
+						type="button"
+						@click="saveManualIdentifier"
+						class="px-2.5 py-1.5 text-xs font-semibold bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition"
+					>
+						Set
+					</button>
+				</div>
+			</div>
+			<div v-else class="mt-1">
+				<button
+					type="button"
+					@click="isEditingIdentifier = true; manualIdentifier = currentIdentifier"
+					class="text-[11px] text-white/60 hover:text-white underline"
+				>
+					Change email/phone
+				</button>
+			</div>
 		</div>
 
 		<!-- OTP Inputs -->
@@ -31,23 +62,34 @@
 					@input="handleChange(index, ($event.target as HTMLInputElement).value)"
 					@keydown="handleKeyDown(index, $event)"
 					@paste="handlePaste($event)"
-					class="w-11 h-12 sm:w-13 sm:h-14 text-center text-xl font-bold bg-white/10 border border-white/20 text-white placeholder-white/40 focus:bg-white/20 focus:border-white/50 focus:outline-none transition-all duration-200 shadow-lg rounded-xl"
+					class="w-11 h-12 sm:w-13 sm:h-14 text-center text-xl font-bold bg-white/10 border border-white/20 text-white placeholder-white/40 focus:bg-white/20 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/40 focus:outline-none transition-all duration-200 shadow-lg rounded-xl"
 					placeholder="" />
 			</div>
 		</div>
 
 		<!-- Resend -->
-		<div class="text-center mb-8">
+		<div class="text-center mb-6">
 			<span class="text-white/60 text-sm">Didn't get the code? </span>
-			<button @click="handleResend" aria-label="resend code" :disabled="isResending || !targetEmail"
-				class="text-white/90 hover:text-white text-sm font-medium transition-colors duration-200 underline disabled:opacity-50 cursor-pointer">
-				{{ isResending ? 'Sending...' : 'Resend' }}
+			<button @click="handleResend" aria-label="resend code" :disabled="isResending || !currentIdentifier"
+				class="text-emerald-300 hover:text-emerald-200 text-sm font-semibold transition-colors duration-200 underline disabled:opacity-50 cursor-pointer">
+				{{ isResending ? 'Sending...' : 'Resend Code' }}
 			</button>
 		</div>
 
+		<!-- Turnstile for OTP verify -->
+		<div class="mb-4">
+			<TurnstileWidget
+				ref="turnstileRef"
+				action="otp_verify"
+				@success="(t) => otpToken = t"
+				@verify="(t) => otpToken = t"
+				@expired="() => otpToken = ''"
+			/>
+		</div>
+
 		<!-- Verify Button -->
-		<button @click="handleVerify" :disabled="isLoading || otp.join('').length !== 6 || !targetEmail" aria-label="verify code"
-			class="w-full py-3.5 rounded-2xl bg-white text-blue-900 font-bold text-sm transition-all duration-200 hover:bg-white/90 disabled:opacity-40 disabled:cursor-not-allowed mb-6 shadow-md cursor-pointer">
+		<button @click="handleVerify" :disabled="isLoading || otp.join('').length !== 6 || !currentIdentifier" aria-label="verify code"
+			class="w-full py-3.5 rounded-2xl bg-color text-white font-bold text-sm uppercase tracking-wide transition-all duration-200 hover:bg-[#16a34a] hover:shadow-[0_5px_15px_rgba(20,164,77,0.4)] disabled:opacity-40 disabled:cursor-not-allowed mb-6 shadow-md cursor-pointer flex items-center justify-center">
 			<span v-if="isLoading" class="flex items-center justify-center gap-2">
 				<svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
 					<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
@@ -55,7 +97,7 @@
 				</svg>
 				Verifying…
 			</span>
-			<span v-else>Verify</span>
+			<span v-else>Verify & Activate</span>
 		</button>
 
 		<!-- Back / Switch link -->
@@ -73,27 +115,44 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import Swal from 'sweetalert2'
 import { useAuthStore } from '../stores/auth.store'
-import { sendEmailOtp, verifyEmailOtp } from '../services/authService'
+import { sendOtp, verifyOtp } from '../services/authService'
+import TurnstileWidget from '../components/TurnstileWidget.vue'
 
 const otp = ref<string[]>(['', '', '', '', '', ''])
+const otpToken = ref<string>('')
+const turnstileRef = ref<InstanceType<typeof TurnstileWidget> | null>(null)
 const isLoading = ref<boolean>(false)
 const isResending = ref<boolean>(false)
+const isEditingIdentifier = ref(false)
+const manualIdentifier = ref('')
 const inputRefs: (HTMLInputElement | null)[] = []
 const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
 
-const targetEmail = computed(() => {
-	const queryEmail = route.query.email as string
-	if (queryEmail && queryEmail.trim()) {
-		return queryEmail.trim()
+const currentIdentifier = computed(() => {
+	if (manualIdentifier.value.trim()) {
+		return manualIdentifier.value.trim()
 	}
-	const storedEmail = localStorage.getItem('pending_otp_email')
-	if (storedEmail && storedEmail.trim()) {
-		return storedEmail.trim()
+	const qId = (route.query.identifier || route.query.email || route.query.phone || route.query.phoneNumber) as string
+	if (qId && qId.trim()) {
+		return qId.trim()
 	}
-	return authStore.user?.email || ''
+	if (authStore.pendingOtpIdentifier) {
+		return authStore.pendingOtpIdentifier
+	}
+	return authStore.user?.email || authStore.user?.phoneNumber || ''
 })
+
+const isEmail = computed(() => {
+	return currentIdentifier.value.includes('@')
+})
+
+function saveManualIdentifier(): void {
+	if (!manualIdentifier.value.trim()) return
+	authStore.setPendingOtpIdentifier(manualIdentifier.value.trim())
+	isEditingIdentifier.value = false
+}
 
 function setInputRef(el: HTMLInputElement | null, index: number): void {
 	inputRefs[index] = el
@@ -143,7 +202,7 @@ const toast = () => Swal.mixin({
 	toast: true,
 	position: 'top-end',
 	showConfirmButton: false,
-	timer: 3000,
+	timer: 3500,
 	timerProgressBar: true,
 })
 
@@ -151,38 +210,43 @@ async function handleVerify(): Promise<void> {
 	const code = otp.value.join('')
 	if (code.length !== 6) return
 
-	if (!targetEmail.value) {
+	const target = currentIdentifier.value
+	if (!target) {
 		Swal.fire({
 			icon: 'warning',
-			title: 'Email Required',
-			text: 'No email found to verify. Please enter or register your email.'
+			title: 'Target Required',
+			text: 'No email or phone number found to verify. Please enter your email or phone.'
 		})
+		isEditingIdentifier.value = true
 		return
 	}
 
 	isLoading.value = true
 	try {
-		const message = await verifyEmailOtp(targetEmail.value, code)
+		const res = await verifyOtp(target, code, undefined, otpToken.value)
 
 		toast().fire({
 			icon: 'success',
-			title: message || 'Email verified successfully!'
+			title: res?.message || 'Account activated successfully!'
 		})
 
-		localStorage.removeItem('pending_otp_email')
+		authStore.setPendingOtpIdentifier(null)
 
 		if (authStore.user) {
 			authStore.user.isOtpVerified = true
+			authStore.user.status = 'ACTIVE'
 			if (authStore.user.role === 'ROLE_USER') {
-				router.push('/')
+				await router.replace('/')
 			} else {
-				router.push('/dashboard')
+				await router.replace('/dashboard')
 			}
 		} else {
 			// Redirect back to login with success notice
-			router.push({ name: 'register', query: { verified: 'true' } })
+			await router.replace({ name: 'register', query: { verified: 'true' } })
 		}
 	} catch (error: any) {
+		otpToken.value = ''
+		turnstileRef.value?.reset()
 		toast().fire({
 			icon: 'error',
 			title: error.message || 'Verification failed. Please check the OTP code.'
@@ -193,20 +257,23 @@ async function handleVerify(): Promise<void> {
 }
 
 async function handleResend(): Promise<void> {
-	if (!targetEmail.value) {
+	const target = currentIdentifier.value
+	if (!target) {
 		toast().fire({
 			icon: 'warning',
-			title: 'No email provided.'
+			title: 'No email or phone number provided.'
 		})
+		isEditingIdentifier.value = true
 		return
 	}
 
 	isResending.value = true
 	try {
-		await sendEmailOtp(targetEmail.value)
+		const res = await sendOtp(target)
+		const infoMsg = res?.data ? ` (Mock OTP: ${res.data})` : ''
 		toast().fire({
 			icon: 'success',
-			title: `New OTP sent to ${targetEmail.value}!`
+			title: `New OTP sent to ${target}!${infoMsg}`
 		})
 		otp.value = ['', '', '', '', '', '']
 		inputRefs[0]?.focus()

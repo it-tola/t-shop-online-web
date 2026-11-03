@@ -1,8 +1,8 @@
 import { useAuthStore } from "../stores/auth.store"
 import { env } from "../environments/environment"
 import router from "../router/app.route"
-
 import { extractCsrfTokenFromCookie } from "../utils/security"
+import { encryptHybridPayload, decryptHybridResponse } from "../utils/decryptData"
 
 let cachedCsrfToken: string | null = null
 
@@ -58,15 +58,19 @@ export function getCsrfToken(): string | null {
 export interface ApiOptions extends RequestInit {
   skipAuth?: boolean
   _csrfRetried?: boolean
+  _tokenRefreshed?: boolean
+  encrypt?: boolean // Hybrid request encryption (RSA-OAEP + AES-GCM)
+  turnstileToken?: string // Cloudflare Turnstile token
 }
 
 /**
- * Hardened Fetch API wrapper designed for Spring Boot BFF session authentication.
+ * Hardened Fetch API wrapper designed for Spring Boot BFF session & hybrid encryption authentication.
  *
  * Key architecture principles:
+ * - Hybrid encryption support (Section 0): Encrypts body with ephemeral AES-GCM + RSA-OAEP when options.encrypt = true.
+ * - Automatic response decryption: Detects { isEncrypted: true, iv, data } and decrypts in Web Crypto.
  * - Credentials included on all requests ('credentials: include') to send HttpOnly session cookies.
  * - Anti-CSRF defense: Automatically attaches 'X-XSRF-TOKEN' on mutating methods and 'X-Requested-With'.
- * - Zero token storage: No Bearer tokens or refresh tokens in browser storage.
  * - Clean 401 & 403 handling without infinite redirect loops.
  */
 export async function api<T>(
@@ -85,6 +89,22 @@ export async function api<T>(
     ...(options.headers as Record<string, string>),
   }
 
+  // For ROLE_USER: Attach in-memory access token (no localStorage storage for max security)
+  const token = auth.accessToken
+  if (token && !headers["Authorization"]) {
+    headers["Authorization"] = `Bearer ${token}`
+  }
+
+  // Cloudflare Turnstile verification response header
+  if (options.turnstileToken) {
+    if (!headers["CF-Turnstile-Response"]) {
+      headers["CF-Turnstile-Response"] = options.turnstileToken
+    }
+    if (!headers["cf-turnstile-response"]) {
+      headers["cf-turnstile-response"] = options.turnstileToken
+    }
+  }
+
   // Attach CSRF token on state-changing requests
   if (mutatingMethods.includes(method)) {
     let csrf = getCsrfToken()
@@ -96,28 +116,92 @@ export async function api<T>(
     }
   }
 
+  // Section 0.A: End-to-End Hybrid Request Encryption
+  let requestEphemeralAesKey: CryptoKey | null = null
+  let requestBody = options.body
+
+  if (options.encrypt && options.body && !isFormData) {
+    try {
+      const rawBody = typeof options.body === "string" ? options.body : JSON.stringify(options.body)
+      const { payload, aesKey } = await encryptHybridPayload(rawBody)
+      requestEphemeralAesKey = aesKey
+      requestBody = JSON.stringify({
+        payload,
+        key: payload.key,
+        iv: payload.iv,
+        data: payload.data,
+      })
+      headers["X-Encrypt-Response"] = "true"
+    } catch (encErr) {
+      console.warn("[Crypto] Hybrid payload encryption failed, falling back to plaintext:", encErr)
+    }
+  }
+
   const targetUrl = env.apiBaseUrl + url
 
   try {
     const res = await fetch(targetUrl, {
       credentials: "include",
       ...options,
+      body: requestBody,
       headers,
     })
 
     if (res.ok) {
       const text = await res.text()
+      let parsed: any
       try {
-        return JSON.parse(text) as T
+        parsed = JSON.parse(text)
       } catch {
         return text as unknown as T
       }
+
+      // Section 0.B: Automatic Hybrid Response Decryption
+      if (parsed && typeof parsed === "object") {
+        if (parsed.isEncrypted === true && parsed.data && parsed.iv) {
+          try {
+            return (await decryptHybridResponse<T>(parsed.data, parsed.iv, requestEphemeralAesKey)) as T
+          } catch (decErr) {
+            console.error("[Crypto] Failed to decrypt response:", decErr)
+            throw decErr
+          }
+        }
+        if (parsed.data && typeof parsed.data === "object" && parsed.data.isEncrypted === true && parsed.data.data && parsed.data.iv) {
+          try {
+            const decrypted = await decryptHybridResponse<any>(parsed.data.data, parsed.data.iv, requestEphemeralAesKey)
+            return {
+              ...parsed,
+              data: decrypted,
+            } as T
+          } catch (decErr) {
+            console.error("[Crypto] Failed to decrypt nested response:", decErr)
+            throw decErr
+          }
+        }
+      }
+
+      return parsed as T
     }
+
+    // Parse error response (with hybrid decryption if encrypted)
+    let errorData: any = null
+    try {
+      const errorText = await res.text()
+      errorData = JSON.parse(errorText)
+      if (errorData && typeof errorData === "object") {
+        if (errorData.isEncrypted === true && errorData.data && errorData.iv) {
+          errorData = await decryptHybridResponse(errorData.data, errorData.iv, requestEphemeralAesKey)
+        } else if (errorData.data && typeof errorData.data === "object" && errorData.data.isEncrypted === true && errorData.data.data && errorData.data.iv) {
+          errorData = await decryptHybridResponse(errorData.data.data, errorData.data.iv, requestEphemeralAesKey)
+        }
+      }
+    } catch {}
 
     // ─── 401 Unauthorized Handling ──────────────────────────────────────────
     if (res.status === 401) {
       const isAuthMe = url.includes("/auth/me")
       const isLoginEndpoint = url.includes("/auth/login") || url.includes("/auth/google")
+      const isRefreshEndpoint = url.includes("/auth/refresh")
 
       // If /auth/me returns 401, session is unauthenticated (guest / expired)
       if (isAuthMe) {
@@ -127,12 +211,35 @@ export async function api<T>(
 
       // If login failed, surface invalid credentials message without redirecting
       if (isLoginEndpoint) {
-        let errorMessage = "Invalid username or password."
-        try {
-          const body = await res.json()
-          errorMessage = body?.message || body?.error || errorMessage
-        } catch {}
+        const errorMessage = errorData?.message || errorData?.error || "Invalid username or password."
         throw new Error(errorMessage)
+      }
+
+      // Attempt automatic in-memory JWT refresh for ROLE_USER
+      if (auth.refreshToken && !options._tokenRefreshed && !isRefreshEndpoint) {
+        try {
+          const refreshRes = await fetch(env.apiBaseUrl + "/auth/refresh", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ refreshToken: auth.refreshToken }),
+          })
+          if (refreshRes.ok) {
+            const refreshData = await refreshRes.json()
+            const payload = refreshData?.data || refreshData
+            const newAccess = payload?.accessToken
+            const newRefresh = payload?.refreshToken
+            if (newAccess) {
+              auth.setTokens(newAccess, newRefresh || auth.refreshToken)
+              // Retry original request with fresh in-memory access token
+              return await api<T>(url, {
+                ...options,
+                _tokenRefreshed: true,
+              })
+            }
+          }
+        } catch (refreshErr) {
+          console.warn("[Auth] In-memory JWT refresh attempt failed:", refreshErr)
+        }
       }
 
       // For any other protected endpoint, session has expired
@@ -170,22 +277,12 @@ export async function api<T>(
       }
 
       console.warn(`[Security] 403 Forbidden on ${url}. Access denied or CSRF rejected.`)
-      let errorMessage = "Access denied. You do not have permission for this resource."
-      try {
-        const body = await res.json()
-        errorMessage = body?.message || body?.error || errorMessage
-      } catch {}
-      // Note: We do NOT log the user out on 403.
+      const errorMessage = errorData?.message || errorData?.error || "Access denied. You do not have permission for this resource."
       throw new Error(errorMessage)
     }
 
     // ─── Other Errors (4xx, 5xx) ───────────────────────────────────────────
-    let errorMessage = `API error ${res.status} on ${url}`
-    try {
-      const body = await res.json()
-      errorMessage = body?.message || body?.error || errorMessage
-    } catch {}
-
+    const errorMessage = errorData?.message || errorData?.error || `API error ${res.status} on ${url}`
     throw new Error(errorMessage)
   } catch (err: any) {
     const isExpectedGuestAuth = url.includes("/auth/me") && err?.message === "Unauthenticated session."

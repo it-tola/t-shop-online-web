@@ -83,11 +83,23 @@
 								</div>
 							</td>
 							<td
-								class="text-xs font-medium text-slate-900 max-w-[160px] truncate cursor-pointer hover:text-[#14A44D] hover:underline transition"
-								:title="od.productName"
-								@click="goToProduct(od.productId)"
+								class="text-xs font-medium text-slate-900 max-w-[180px]"
 							>
-								{{ od.productName }}
+								<div
+									class="truncate cursor-pointer hover:text-[#14A44D] font-bold transition"
+									:title="od.productName"
+									@click="goToProduct(od.productId)"
+								>
+									{{ od.productName }}
+								</div>
+								<div class="flex items-center gap-1 mt-0.5 flex-wrap">
+									<span v-if="od.brandName" class="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded uppercase">
+										{{ od.brandName }}
+									</span>
+									<span v-if="od.categoryName" class="text-[9px] font-medium text-slate-500 bg-slate-100 px-1.5 py-0.2 rounded">
+										{{ od.categoryName }}
+									</span>
+								</div>
 							</td>
 							<td>
 								<span
@@ -195,11 +207,19 @@
 						<div class="flex flex-col justify-between flex-1 min-w-0">
 							<div class="flex items-start justify-between gap-1">
 								<div class="min-w-0 pr-1">
-									<span class="text-[11px] text-[#14A44D] font-bold uppercase tracking-tight block truncate">
-										{{ item.username || 'Customer' }}
-									</span>
+									<div class="flex items-center gap-1.5 flex-wrap">
+										<span class="text-[11px] text-[#14A44D] font-bold uppercase tracking-tight truncate">
+											{{ item.username || 'Customer' }}
+										</span>
+										<span v-if="item.brandName" class="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded uppercase">
+											{{ item.brandName }}
+										</span>
+										<span v-if="item.categoryName" class="text-[9px] font-medium text-slate-500 bg-slate-100 px-1.5 py-0.2 rounded">
+											{{ item.categoryName }}
+										</span>
+									</div>
 									<h3
-										class="text-sm font-bold text-slate-800 truncate leading-snug cursor-pointer hover:text-[#14A44D] transition"
+										class="text-sm font-bold text-slate-800 truncate leading-snug cursor-pointer hover:text-[#14A44D] transition mt-0.5"
 										:title="item.productName"
 										@click="goToProduct(item.productId)"
 									>
@@ -328,6 +348,8 @@ const filteredOrders = computed(() => {
 		list = list.filter(item =>
 			item.orderNumber?.toLowerCase().includes(q) ||
 			item.productName?.toLowerCase().includes(q) ||
+			item.categoryName?.toLowerCase().includes(q) ||
+			item.brandName?.toLowerCase().includes(q) ||
 			item.username?.toLowerCase().includes(q) ||
 			item.paymentMethodName?.toLowerCase().includes(q)
 		)

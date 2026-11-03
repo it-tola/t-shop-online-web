@@ -60,11 +60,11 @@ const handleLogout = () =>
 		cancelButtonColor: ' #e11d48',
 		confirmButtonText: t( 'profile.logout_confirm.confirm' ),
 		cancelButtonText: t( 'profile.logout_confirm.cancel' )
-	} ).then( ( result ) =>
+	} ).then( async ( result ) =>
 	{
 		if ( result.isConfirmed )
 		{
-			authStore.logout()
+			await authStore.logout()
 			router.push( '/register' )
 		}
 	} )

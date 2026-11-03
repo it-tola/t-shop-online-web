@@ -17,13 +17,6 @@ const isNative = ref(platform === 'android' || platform === 'ios' || Capacitor.i
 onMounted(() => {
     if (Capacitor.isNativePlatform()) {
         isNative.value = true
-
-        // Add this initialization:
-        GoogleAuth.initialize({
-            clientId: import.meta.env.VITE_GOOGLE_CLIENT_ID_WEB,
-            scopes: ['profile', 'email'],
-            grantOfflineAccess: true,
-        })
     }
 })
 
@@ -87,6 +80,10 @@ const googleCallback = async (response: any) => {
     await finishLogin(token)
 }
 
+const googleError = (err: any) => {
+    console.warn('[Google Login Web Error]:', err)
+}
+
 // ─── Android flow: Capacitor Google Auth ─────────────────────────────────────
 const nativeGoogleSignIn = async () => {
     if (isLoading.value) return
@@ -128,6 +125,7 @@ const nativeGoogleSignIn = async () => {
         <div v-if="!isNative" class="flex justify-center items-center w-full">
             <GoogleLogin
                 :callback="googleCallback"
+                :error="googleError"
                 :buttonConfig="{
                     theme: 'outline',
                     size: 'large',

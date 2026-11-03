@@ -22,7 +22,7 @@
 import { onMounted, ref, computed } from 'vue'
 import StatCard from './ThreeStatCard.vue'
 import SalesChart from '../components/SaleChart.vue'
-import TopCountries from '../components/TopCountries.vue'
+import TopCountries from '../components/Topsalecategory.vue'
 import RecentPurchases from '../components/RecentPurchases.vue'
 import { CircleDollarSign, DollarSign, Users } from 'lucide-vue-next';
 import type { StatCard as StatCardType, CountrySale, Purchase } from '../types'

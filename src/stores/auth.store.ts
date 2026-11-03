@@ -1,6 +1,6 @@
 import { defineStore } from "pinia"
 import type { AuthUser, Role, AppRole } from "../types/user"
-import type { LoginRequest } from "../types/auth"
+import type { LoginRequest, RegisterRequest, ChangePasswordRequest, ChangeEmailRequest } from "../types/auth"
 import * as AuthService from "../services/authService"
 import {
   normalizeRole,
@@ -19,6 +19,43 @@ import {
 
 const LEGACY_SESSION_KEY = "auth_session"
 
+/**
+ * Completely purges all auth, token, and session keys from local & session storage.
+ * Preserves general app settings like 'app-locale' and 'app_loaded'.
+ */
+export function purgeAuthStorage(): void {
+  try {
+    const keysToRemove = [
+      "access_token",
+      "refresh_token",
+      "pending_otp_identifier",
+      "pending_otp_email",
+      LEGACY_SESSION_KEY,
+      "shopkh_cart_cache",
+      "cart_items",
+      "fcm_token",
+      "pending_admin_user",
+    ]
+
+    keysToRemove.forEach((key) => {
+      localStorage.removeItem(key)
+      sessionStorage.removeItem(key)
+    })
+
+    // Remove any user-specific dynamic keys (order_statuses_*, chat_known_msgs_*)
+    const toDelete: string[] = []
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i)
+      if (k && (k.startsWith("order_statuses_") || k.startsWith("chat_known_msgs_") || k.startsWith("admin:"))) {
+        toDelete.push(k)
+      }
+    }
+    toDelete.forEach((k) => localStorage.removeItem(k))
+  } catch (err) {
+    console.warn("[Auth] Failed to purge storage on logout:", err)
+  }
+}
+
 // In-flight singleton promise to avoid duplicate concurrent initialization calls
 let initPromise: Promise<void> | null = null
 
@@ -31,6 +68,13 @@ export const useAuthStore = defineStore("auth", {
     isAuthenticated: false,
     isLoading: false,
     authReady: false,
+    mfaRequired: false,
+    mfaSessionToken: null as string | null,
+    pendingAdminUser: null as any,
+    // In-memory security: tokens are kept strictly in memory (never written to localStorage)
+    userAccessToken: null as string | null,
+    userRefreshToken: null as string | null,
+    pendingOtpIdentifier: null as string | null,
   }),
 
   getters: {
@@ -123,19 +167,13 @@ export const useAuthStore = defineStore("auth", {
     },
 
     /**
-     * @deprecated Retained for backward-compatibility only; in BFF session auth, tokens are HttpOnly.
+     * In-memory access token for ROLE_USER (null for ROLE_ADMIN session auth).
      */
-    token: (): string | null => null,
+    token: (state): string | null => state.userAccessToken,
 
-    /**
-     * @deprecated Retained for backward-compatibility only.
-     */
-    accessToken: (): string | null => null,
+    accessToken: (state): string | null => state.userAccessToken,
 
-    /**
-     * @deprecated Retained for backward-compatibility only.
-     */
-    refreshToken: (): string | null => null,
+    refreshToken: (state): string | null => state.userRefreshToken,
   },
 
   actions: {
@@ -178,10 +216,25 @@ export const useAuthStore = defineStore("auth", {
     },
 
     /**
+     * Updates in-memory JWT tokens for ROLE_USER (never saved to localStorage).
+     */
+    setTokens(accessToken?: string | null, refreshToken?: string | null) {
+      this.userAccessToken = accessToken || null
+      this.userRefreshToken = refreshToken || null
+    },
+
+    setPendingOtpIdentifier(identifier?: string | null) {
+      this.pendingOtpIdentifier = identifier || null
+    },
+
+    /**
      * Legacy adapter method for existing components.
      */
-    setAuth(user: any, _accessToken?: string, _refreshToken?: string) {
+    setAuth(user: any, accessToken?: string, refreshToken?: string) {
       this.setUser(user)
+      if (accessToken || refreshToken) {
+        this.setTokens(accessToken, refreshToken)
+      }
     },
 
     /**
@@ -195,12 +248,15 @@ export const useAuthStore = defineStore("auth", {
       this.isOtpVerified = false
       this.authReady = true
       this.isLoading = false
+      this.mfaRequired = false
+      this.mfaSessionToken = null
+      this.pendingAdminUser = null
+      this.userAccessToken = null
+      this.userRefreshToken = null
+      this.pendingOtpIdentifier = null
 
-      // Clear legacy storage keys if present
-      try {
-        localStorage.removeItem(LEGACY_SESSION_KEY)
-        sessionStorage.removeItem(LEGACY_SESSION_KEY)
-      } catch {}
+      // Purge any auth, token, or session keys from browser storage
+      purgeAuthStorage()
     },
 
     /**
@@ -214,9 +270,8 @@ export const useAuthStore = defineStore("auth", {
       initPromise = (async () => {
         this.isLoading = true
         try {
-          // Clear any legacy client tokens from earlier versions
-          localStorage.removeItem(LEGACY_SESSION_KEY)
-          sessionStorage.removeItem(LEGACY_SESSION_KEY)
+          // Immediately wipe any old or legacy tokens from localStorage on startup
+          purgeAuthStorage()
 
           // Call GET /api/v1/auth/me using HttpOnly session cookie
           await AuthService.fetchMe()
@@ -246,21 +301,75 @@ export const useAuthStore = defineStore("auth", {
     },
 
     /**
-     * Performs login using backend session authentication.
+     * Performs login using backend session/hybrid authentication.
      */
-    async login(request: LoginRequest): Promise<AuthUser> {
-      return await AuthService.login(request)
+    async login(request: LoginRequest): Promise<AuthService.LoginResult> {
+      const res = await AuthService.login(request)
+      if (res.mfaRequired) {
+        this.mfaRequired = true
+        this.mfaSessionToken = res.mfaSessionToken || null
+        this.pendingAdminUser = res
+      } else {
+        this.mfaRequired = false
+        this.mfaSessionToken = null
+        this.pendingAdminUser = null
+      }
+      return res
     },
 
     /**
-     * Logs out the user on backend and clears client state.
+     * Verifies Admin MFA OTP and completes session creation.
+     */
+    async verifyAdminMfa(code: string, deviceName?: string): Promise<AuthUser> {
+      if (!this.mfaSessionToken) {
+        throw new Error("No active MFA session found. Please log in again.")
+      }
+      const user = await AuthService.verifyAdminMfa(this.mfaSessionToken, code, deviceName)
+      this.mfaRequired = false
+      this.mfaSessionToken = null
+      this.pendingAdminUser = null
+      return user
+    },
+
+    /**
+     * Refreshes JWT access token for ROLE_USER.
+     */
+    async refreshToken(token?: string) {
+      return await AuthService.refreshToken(token)
+    },
+
+    /**
+     * Authorizes sensitive actions for 5 minutes.
+     */
+    async reAuthenticate(password: string) {
+      return await AuthService.reAuthenticate(password)
+    },
+
+    /**
+     * Changes user password.
+     */
+    async changePassword(payload: ChangePasswordRequest) {
+      return await AuthService.changePassword(payload)
+    },
+
+    /**
+     * Changes user email using password and OTP code.
+     */
+    async changeEmail(payload: ChangeEmailRequest) {
+      return await AuthService.changeEmail(payload)
+    },
+
+    /**
+     * Logs out the user on backend, clears user state and purges local storage.
      */
     async logout(): Promise<void> {
-      this.clearUserState()
       try {
-        localStorage.removeItem(LEGACY_SESSION_KEY)
-        sessionStorage.removeItem(LEGACY_SESSION_KEY)
-      } catch {}
+        await AuthService.logout()
+      } catch (err) {
+        console.warn("[Auth] Logout request warning:", err)
+      } finally {
+        this.clearUserState()
+      }
     },
 
     /**
@@ -298,11 +407,46 @@ export const useAuthStore = defineStore("auth", {
       }
 
       this.setUser(user)
+      if (rawUser?.accessToken) {
+        this.setTokens(rawUser.accessToken, rawUser.refreshToken)
+      }
       return data?.message || 'Signed in with Google'
     },
 
     async fetchAllUsers(page: number = 0, size: number = 10) {
       return await AuthService.fetchAllUsers(page, size)
+    },
+
+    async register(request: RegisterRequest) {
+      return await AuthService.register(request)
+    },
+
+    async sendOtp(identifier: string) {
+      return await AuthService.sendOtp(identifier)
+    },
+
+    async sendEmailOtp(email: string) {
+      return await AuthService.sendEmailOtp(email)
+    },
+
+    async sendPhoneOtp(phoneNumber: string) {
+      return await AuthService.sendPhoneOtp(phoneNumber)
+    },
+
+    async verifyOtp(identifier: string, code: string, deviceName?: string) {
+      return await AuthService.verifyOtp(identifier, code, deviceName)
+    },
+
+    async verifyEmailOtp(email: string, code: string, deviceName?: string) {
+      return await AuthService.verifyEmailOtp(email, code, deviceName)
+    },
+
+    async verifyPhoneOtp(phoneNumber: string, code: string, deviceName?: string) {
+      return await AuthService.verifyPhoneOtp(phoneNumber, code, deviceName)
+    },
+
+    async findUser(email: string) {
+      return await AuthService.findUserByEmail(email)
     },
   },
 })

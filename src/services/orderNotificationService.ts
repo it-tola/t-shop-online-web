@@ -93,7 +93,7 @@ class OrderNotificationService {
 
   public connect(userId: string, token?: string | null) {
     if (!userId) return
-    if (this.connected && this.currentUserId === userId) return
+    if (this.currentUserId === userId && (this.connected || this.client)) return
 
     this.disconnect()
     this.currentUserId = userId

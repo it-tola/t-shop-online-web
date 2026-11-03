@@ -2,10 +2,68 @@ import { createOrder, reportOrderProduct, updateStatusOrder, getReportOrderByUse
 import { defineStore } from "pinia";
 import type { CreateOrderRequest, OrderResponse, ReportOrderProduct, UpdateOrderStatusRequest } from "../types/orderProduct";
 
+function normalizeReportProduct(item: any): ReportOrderProduct {
+	if (!item || typeof item !== 'object') return item;
+
+	// Extract categoryName from various flat or nested backend structures
+	const categoryName =
+		item.categoryName ||
+		item.category?.categoryName ||
+		item.category?.name ||
+		(typeof item.category === 'string' ? item.category : '') ||
+		item.product?.categoryName ||
+		item.product?.category?.categoryName ||
+		item.product?.category?.name ||
+		item.productCategory ||
+		'';
+
+	// Extract brandName from various flat or nested backend structures
+	const brandName =
+		item.brandName ||
+		item.brand?.brandName ||
+		item.brand?.name ||
+		(typeof item.brand === 'string' ? item.brand : '') ||
+		item.product?.brandName ||
+		item.product?.brand?.brandName ||
+		item.product?.brand?.name ||
+		item.productBrand ||
+		'';
+
+	const categoryId =
+		item.categoryId ||
+		item.category?.id ||
+		item.product?.categoryId ||
+		'';
+
+	const brandId =
+		item.brandId ||
+		item.brand?.id ||
+		item.product?.brandId ||
+		'';
+
+	return {
+		...item,
+		categoryName,
+		brandName,
+		categoryId,
+		brandId,
+	};
+}
+
+function extractList(response: any): any[] {
+	if (!response) return [];
+	if (Array.isArray(response)) return response;
+	if (Array.isArray(response.data)) return response.data;
+	if (Array.isArray(response.data?.data)) return response.data.data;
+	if (Array.isArray(response.data?.content)) return response.data.content;
+	if (Array.isArray(response.content)) return response.content;
+	return [];
+}
+
 export const useOrderIteamStore = defineStore("orderIteam", {
 	state: () => ({
 		orderResponse: {} as OrderResponse,
-		reportOrderProduct: {} as ReportOrderProduct[],
+		reportOrderProduct: [] as ReportOrderProduct[],
 		loading: false,
 		totalPriceByDate: {} as Record<string, number>,
 	}),
@@ -31,11 +89,16 @@ export const useOrderIteamStore = defineStore("orderIteam", {
 		async handleReportOrderProduct() {
 			try {
 				const response = await reportOrderProduct();
-				this.reportOrderProduct = response?.data;
+				const list = extractList(response);
+				const normalized = list.map(normalizeReportProduct);
+				this.reportOrderProduct = normalized;
 				this.totalPriceByDate = this.groupTotalPriceByDate(this.reportOrderProduct);
-				// console.log("Total Product Payments:",this.totalPriceByDate);
-				return response;
+				return {
+					...(typeof response === 'object' && response !== null ? response : {}),
+					data: normalized,
+				};
 			} catch (error) {
+				console.error("Failed to fetch report order product:", error);
 				throw new Error("Failed to fetch report order product");
 			}
 		},
@@ -62,14 +125,17 @@ export const useOrderIteamStore = defineStore("orderIteam", {
 			}
 		},
 		async handleGetReportOrderByuserId(userId: string) {
-
 			try {
-				const response = await getReportOrderByUserId(userId)
-				this.reportOrderProduct = response?.data ?? []
-				// console.log(response)
-				return response  
-
+				const response = await getReportOrderByUserId(userId);
+				const list = extractList(response);
+				const normalized = list.map(normalizeReportProduct);
+				this.reportOrderProduct = normalized;
+				return {
+					...(typeof response === 'object' && response !== null ? response : {}),
+					data: normalized,
+				};
 			} catch (error) {
+				console.error("Failed to fetch report order product by userId:", error);
 				throw new Error("Failed to fetch report order product by userId");
 			}
 		}

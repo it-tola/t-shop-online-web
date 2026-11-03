@@ -5,16 +5,31 @@
   <meta charset="UTF-8" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
-  <meta http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://checkout-sandbox.payway.com.kh https://checkout.payway.com.kh https://www.google-analytics.com https://ssl.google-analytics.com; style-src 'self' 'unsafe-inline' https://accounts.google.com https://cdnjs.cloudflare.com https://checkout-sandbox.payway.com.kh https://checkout.payway.com.kh https://fonts.googleapis.com; font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' http: https: ws: wss:; frame-src https://accounts.google.com https://checkout-sandbox.payway.com.kh https://checkout.payway.com.kh; object-src 'none';" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+  <!-- Single CSP (DEV). Browsers enforce every CSP tag, so keep only one. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self';
+      script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://*.challenges.cloudflare.com https://*.cloudflare.com https://accounts.google.com https://checkout-sandbox.payway.com.kh https://checkout.payway.com.kh https://www.google-analytics.com https://ssl.google-analytics.com;
+      style-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://*.challenges.cloudflare.com https://accounts.google.com https://cdnjs.cloudflare.com https://checkout-sandbox.payway.com.kh https://checkout.payway.com.kh https://fonts.googleapis.com;
+      font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com data:;
+      img-src 'self' data: blob: https:;
+      connect-src 'self' data: http: https: ws: wss:;
+      frame-src 'self' blob: https://challenges.cloudflare.com https://*.challenges.cloudflare.com https://*.cloudflare.com https://accounts.google.com https://checkout-sandbox.payway.com.kh https://checkout.payway.com.kh;
+      worker-src 'self' blob:;
+      child-src 'self' blob: https://challenges.cloudflare.com https://*.challenges.cloudflare.com https://*.cloudflare.com;
+      object-src 'none';" />
+
   <title>shopKh</title>
+
+  <!-- Cloudflare Turnstile Explicit Rendering API -->
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 
   <!-- Google Fonts: Kantumruy Pro (Khmer), Roboto (English), Inter, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Kantumruy+Pro:ital,wght@0,100..700;1,100..700&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Kantumruy+Pro:ital,wght@0,100..700;1,100..700&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+    rel="stylesheet">
 
   <link href="/src/style.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
@@ -23,6 +38,7 @@
 
   <meta property="og:title" content="shopKh" />
   <meta property="og:description" content="Buy premium skincare products." />
+  <!-- TODO: replace with your real domain before production -->
   <meta property="og:image" content="https://yourdomain.com/images/banner.jpg" />
   <meta property="og:type" content="website" />
   <meta name="description"
@@ -31,6 +47,7 @@
 
 <body>
   <div id="app"></div>
+
   <!-- ABA PayWay Popup Checkout Containers (Required by checkout2-0.js) -->
   <div id="aba-checkout"></div>
   <div id="aba_main_modal" class="aba-modal">
@@ -38,6 +55,7 @@
   </div>
 
   <script type="module" src="/src/main.ts"></script>
+
   <!-- ABA PayWay Official Checkout Plugin (v2.0) -->
   <script src="https://checkout.payway.com.kh/plugins/checkout2-0.js"></script>
 </body>

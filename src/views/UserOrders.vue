@@ -42,6 +42,10 @@ interface ReportOrderProduct {
 	userId: string
 	username: string
 	orderDate: string
+	categoryName?: string
+	categoryId?: string
+	brandName?: string
+	brandId?: string
 }
 
 interface TimelineStep {
@@ -65,6 +69,8 @@ interface OrderItem {
 	totalPrice: number
 	quantity: number
 	initials: string
+	categoryName?: string
+	brandName?: string
 }
 
 interface OrderView {
@@ -151,31 +157,30 @@ function orderNumberSortKey(orderNumber?: string): number {
 /* ------------------------------------------------------------------ */
 
 const requestedOrderKey = computed(() => {
-	const p = route.params.orderId ?? route.params.orderNumber
+	const p = route.params.orderId ?? route.params.orderNumber ?? route.query.orderId ?? route.query.orderNumber
 	return typeof p === 'string' ? p : Array.isArray(p) ? p[0] : undefined
 })
 
 const manualSelectedOrderId = ref<string | null>(null)
 
-// Exclude orders with status DELIVERED
+// In-progress active orders (excluding DELIVERED and CANCELLED)
 const activeRows = computed(() => {
-	return allRows.value.filter((r) => (r.orderStatus || '').toUpperCase() !== 'DELIVERED')
+	return allRows.value.filter((r) => {
+		const s = (r.orderStatus || '').toUpperCase()
+		return s !== 'DELIVERED' && s !== 'CANCELLED'
+	})
 })
 
 const ordersById = computed(() => {
 	const map = new Map<string, ReportOrderProduct[]>()
-	for (const row of activeRows.value) {
+	for (const row of allRows.value) {
 		if (!map.has(row.orderId)) map.set(row.orderId, [])
 		map.get(row.orderId)!.push(row)
 	}
 	return map
 })
 
-// FIXED: previously used `new Date(row.orderDate).getTime() > new Date(latest.orderDate).getTime()`.
-// If orderDate was missing/malformed, that comparison is NaN > NaN (always false),
-// so `latest` never advanced past the FIRST row in allRows — meaning "most recent order"
-// was actually just "whichever order happened to load first" (TLK000043 in this case),
-// not the true most recent one. Now uses safe timestamps + a numeric orderNumber tiebreaker.
+// Safe timestamps + numeric orderNumber tiebreaker for latest active order
 const mostRecentOrderId = computed(() => {
 	let latest: ReportOrderProduct | undefined
 	for (const row of activeRows.value) {
@@ -195,8 +200,28 @@ const mostRecentOrderId = computed(() => {
 	return latest?.orderId
 })
 
+// Fallback to latest order among all orders (even if delivered/cancelled)
+const mostRecentAnyOrderId = computed(() => {
+	let latest: ReportOrderProduct | undefined
+	for (const row of allRows.value) {
+		if (!latest) {
+			latest = row
+			continue
+		}
+		const rowTime = safeTime(row.orderDate)
+		const latestTime = safeTime(latest.orderDate)
+		if (
+			rowTime > latestTime ||
+			(rowTime === latestTime && orderNumberSortKey(row.orderNumber) > orderNumberSortKey(latest.orderNumber))
+		) {
+			latest = row
+		}
+	}
+	return latest?.orderId
+})
+
 const selectedOrderRows = computed<ReportOrderProduct[]>(() => {
-	if (!activeRows.value.length) return []
+	if (!allRows.value.length) return []
 
 	if (manualSelectedOrderId.value) {
 		const byManual = ordersById.value.get(manualSelectedOrderId.value)
@@ -206,11 +231,12 @@ const selectedOrderRows = computed<ReportOrderProduct[]>(() => {
 	if (requestedOrderKey.value) {
 		const byId = ordersById.value.get(requestedOrderKey.value)
 		if (byId?.length) return byId
-		const byNumber = activeRows.value.filter((r) => r.orderNumber === requestedOrderKey.value)
+		const byNumber = allRows.value.filter((r) => r.orderNumber === requestedOrderKey.value)
 		if (byNumber.length) return byNumber
 	}
 
-	const fallbackId = mostRecentOrderId.value
+	// Prefer the most recent active order; fallback to most recent of all orders
+	const fallbackId = mostRecentOrderId.value || mostRecentAnyOrderId.value
 	return fallbackId ? ordersById.value.get(fallbackId) ?? [] : []
 })
 
@@ -423,6 +449,8 @@ interface ProductStatusInfo {
 	paymentMethodName: string | null
 	orderDate: string
 	username: string
+	categoryName?: string
+	brandName?: string
 }
 
 const isProductInfoModalOpen = ref(false)
@@ -442,6 +470,8 @@ function openProductInfoModal(item: OrderItem) {
 		paymentMethodName: matchingRow?.paymentMethodName || paymentMethodName.value || 'ABA Pay',
 		orderDate: matchingRow?.orderDate || orderDate.value || '',
 		username: matchingRow?.username || customerName.value || 'Customer',
+		categoryName: item.categoryName || matchingRow?.categoryName || '',
+		brandName: item.brandName || matchingRow?.brandName || '',
 	}
 	isProductInfoModalOpen.value = true
 }
@@ -526,6 +556,8 @@ const order = computed<OrderView>(() => {
 		totalPrice: row.totalPrice,
 		quantity: row.quantity,
 		initials: getInitials(row.productName),
+		categoryName: row.categoryName || (row as any).category?.name || (row as any).product?.categoryName || '',
+		brandName: row.brandName || (row as any).brand?.name || (row as any).product?.brandName || '',
 	}))
 
 
@@ -595,10 +627,15 @@ let cleanupOrderListener: (() => void) | null = null
 onMounted(async () => {
 	// Ensure auth is initialized (covers Android case where Pinia state is fresh)
 	if (!session.authReady) {
-		session.initAuth()
+		await session.initAuth()
 	}
 
-	const userId = session.user?.id
+	const userId = (route.params.userId as string)
+		|| (route.query.userId as string)
+		|| session.userId
+		|| session.user?.id
+		|| (session.user as any)?.userId
+
 	console.log("Current user ID:", userId)
 
 	// Listen for live status changes
@@ -612,8 +649,11 @@ onMounted(async () => {
 			} else if (userId) {
 				// Re-fetch to ensure fresh data
 				orderItemStore.handleGetReportOrderByuserId(userId).then((res) => {
-					if (Array.isArray(res?.data)) {
-						allRows.value = res.data as unknown as ReportOrderProduct[]
+					const rows = (res as any)?.data
+					if (Array.isArray(rows)) {
+						allRows.value = rows as unknown as ReportOrderProduct[]
+					} else if (Array.isArray(res)) {
+						allRows.value = res as unknown as ReportOrderProduct[]
 					}
 				})
 			}
@@ -629,9 +669,11 @@ onMounted(async () => {
 	isLoading.value = true
 	try {
 		const result = await orderItemStore.handleGetReportOrderByuserId(userId)
-		const rows = result?.data
+		const rows = (result as any)?.data
 		if (Array.isArray(rows)) {
 			allRows.value = rows as unknown as ReportOrderProduct[]
+		} else if (Array.isArray(result)) {
+			allRows.value = result as unknown as ReportOrderProduct[]
 		} else {
 			allRows.value = []
 		}
@@ -717,16 +759,19 @@ onUnmounted(() => {
 
 		<!-- Multiple Active Orders Selector Pill Bar -->
 		<div v-if="activeOrderList.length > 1" class="px-4 py-2 bg-white border-b border-slate-100 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
-			<span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">Active Orders:</span>
+			<span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">Orders:</span>
 			<button
 				v-for="ord in activeOrderList"
 				:key="ord.orderId"
 				type="button"
 				@click="manualSelectedOrderId = ord.orderId"
-				class="px-2.5 py-1 rounded-full text-xs font-bold transition shrink-0 cursor-pointer"
+				class="px-2.5 py-1 rounded-full text-xs font-bold transition shrink-0 cursor-pointer flex items-center gap-1.5"
 				:class="(firstRow?.orderId === ord.orderId) ? 'bg-[#14A44D] text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
 			>
-				#{{ ord.orderNumber }}
+				<span>#{{ ord.orderNumber }}</span>
+				<span class="text-[9px] px-1.5 py-0.2 rounded font-semibold uppercase" :class="(firstRow?.orderId === ord.orderId) ? 'bg-white/20 text-white' : 'bg-white text-slate-500 border border-slate-200/50'">
+					{{ ord.status }}
+				</span>
 			</button>
 		</div>
 
@@ -736,21 +781,27 @@ onUnmounted(() => {
 			<p class="text-xs font-medium">Loading order…</p>
 		</div>
 
-		<!-- Not found or No Active Orders -->
+		<!-- Not found or No Orders -->
 		<div v-else-if="!selectedOrderRows.length"
 			class="flex-1 flex flex-col items-center justify-center gap-3 text-slate-400 px-6 text-center py-16">
 			<div class="w-14 h-14 rounded-2xl bg-emerald-50 text-[#14A44D] flex items-center justify-center shadow-xs">
 				<Package class="h-7 w-7 text-[#14A44D]" />
 			</div>
 			<div class="space-y-1 max-w-xs">
-				<p class="text-sm font-bold text-slate-800">No Active Orders</p>
+				<p class="text-sm font-bold text-slate-800">
+					{{ allRows.length === 0 ? 'No Orders Found' : 'Order Not Selected' }}
+				</p>
 				<p class="text-xs text-slate-400 leading-relaxed">
-					Orders with status "DELIVERED" are completed and hidden from active tracking.
+					{{ allRows.length === 0 ? 'You haven’t placed any orders yet. Discover our latest skincare products!' : 'Select an order from the list above to view full details.' }}
 				</p>
 			</div>
-			<button @click="navigate('/inventory')"
+			<button v-if="allRows.length === 0" @click="navigate('/inventory')"
 				class="mt-2 btn btn-sm bg-[#14A44D] hover:bg-[#0f8a3f] text-white rounded-xl text-xs font-bold px-4 shadow-xs cursor-pointer active:scale-95 transition">
 				Browse Products
+			</button>
+			<button v-else-if="allRows.length > 0" @click="manualSelectedOrderId = allRows[0].orderId"
+				class="mt-2 btn btn-sm bg-[#14A44D] hover:bg-[#0f8a3f] text-white rounded-xl text-xs font-bold px-4 shadow-xs cursor-pointer active:scale-95 transition">
+				View Latest Order
 			</button>
 		</div>
 
@@ -822,14 +873,20 @@ onUnmounted(() => {
 					</div>
 
 					<div class="flex-1 min-w-0">
-						<div class="flex items-center gap-1.5">
-							<p class="text-[9px] font-bold tracking-wider text-emerald-600 uppercase">Product</p>
+						<div class="flex items-center gap-1.5 flex-wrap">
+							<span v-if="item.brandName" class="text-[9px] font-bold tracking-wider text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded uppercase">
+								{{ item.brandName }}
+							</span>
+							<span v-if="item.categoryName" class="text-[9px] font-medium text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
+								{{ item.categoryName }}
+							</span>
+							<span v-if="!item.brandName && !item.categoryName" class="text-[9px] font-bold tracking-wider text-emerald-600 uppercase">Product</span>
 							<span class="text-[10px] text-slate-400 font-medium">• Status & Info</span>
 						</div>
-						<p class="text-xs font-bold text-slate-900 group-hover:text-emerald-700 transition truncate leading-snug mt-0.5">
+						<p class="text-xs font-bold text-slate-900 group-hover:text-emerald-700 transition truncate leading-snug mt-1">
 							{{ item.productName }}
 						</p>
-						<p class="text-[11px] text-slate-400 truncate leading-none mt-0.5">
+						<p class="text-[11px] text-slate-400 truncate leading-none mt-1">
 							${{ money(item.totalPrice) }} &middot; Qty {{ item.quantity }}
 						</p>
 					</div>
@@ -935,6 +992,14 @@ onUnmounted(() => {
 								</div>
 
 								<div class="min-w-0 flex-1">
+									<div class="flex items-center gap-1.5 flex-wrap mb-1">
+										<span v-if="selectedProductInfo.brandName" class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded uppercase">
+											{{ selectedProductInfo.brandName }}
+										</span>
+										<span v-if="selectedProductInfo.categoryName" class="text-[10px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
+											{{ selectedProductInfo.categoryName }}
+										</span>
+									</div>
 									<h4 class="text-sm font-bold text-slate-900 line-clamp-2 leading-snug">
 										{{ selectedProductInfo.productName }}
 									</h4>
@@ -997,6 +1062,14 @@ onUnmounted(() => {
 									<div class="flex items-center justify-between py-1.5">
 										<span class="text-slate-500 font-medium">Order Number</span>
 										<span class="font-mono font-bold text-slate-800">#{{ selectedProductInfo.orderNumber }}</span>
+									</div>
+									<div v-if="selectedProductInfo.brandName" class="flex items-center justify-between py-1.5">
+										<span class="text-slate-500 font-medium">Brand</span>
+										<span class="text-slate-800 font-semibold">{{ selectedProductInfo.brandName }}</span>
+									</div>
+									<div v-if="selectedProductInfo.categoryName" class="flex items-center justify-between py-1.5">
+										<span class="text-slate-500 font-medium">Category</span>
+										<span class="text-slate-800 font-semibold">{{ selectedProductInfo.categoryName }}</span>
 									</div>
 									<div class="flex items-center justify-between py-1.5">
 										<span class="text-slate-500 font-medium">Order Date</span>

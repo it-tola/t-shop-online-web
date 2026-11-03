@@ -1,4 +1,4 @@
-<template>
+ <template>
   <div class="card animate-slide-up" style="animation-delay: 400ms">
     <div class="flex items-center justify-between mb-5">
       <h2 class="font-semibold text-slate-800 text-base">Top Sales Category</h2>
@@ -56,4 +56,4 @@ function barColor(i: number): string {
   const colors = ['bg-brand-600', 'bg-indigo-400', 'bg-sky-400', 'bg-violet-400']
   return colors[i % colors.length]
 }
-</script>
+</script>  

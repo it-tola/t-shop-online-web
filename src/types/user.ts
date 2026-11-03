@@ -45,8 +45,11 @@ export interface AuthUser {
 	lastName?: string | null
 	phoneNumber?: string | null
 	avatar?: string | null
-	gender?: number
+	gender?: number | string
 	isOtpVerified?: boolean
+	status?: string
+	ipAddress?: string | null
+	deviceName?: string | null
 	provider?: string | null
 }
 
