@@ -10,7 +10,7 @@ export default defineConfig(({ mode }) => {
   // e.g. "http://localhost:8080/api/v1" -> "http://localhost:8080"
   // e.g. "https://skincarestoreapi.onrender.com/api/v1" -> "https://skincarestoreapi.onrender.com"
   const rawUrl = env.VITE_API_BASE_URL || env.VITE_BACKEND_TARGET || 'https://skincarestoreapi.onrender.com'
-  let backendTarget = 'https://skincarestoreapi.onrender.com'
+  let backendTarget = 'http://13.251.81.173:8080/api/v1'
 
   if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) {
     try {
@@ -81,47 +81,3 @@ export default defineConfig(({ mode }) => {
     },
   }
 })
-
-// const logger = createLogger()
-
-// const originalInfo = logger.info
-
-// logger.info = ( msg, options ) =>
-// {
-//   if ( msg.includes( 'Local:' ) )
-//   {
-//     originalInfo( '  ➜  Local:   http://localhost:5173/', options )
-//     return
-//   }
-
-//   if ( msg.includes( 'Network:' ) )
-//   {
-//     return
-//   }
-
-//   originalInfo( msg, options )
-// }
-
-// export default defineConfig( {
-//   customLogger: logger,
-
-//   plugins: [
-//     vue(),
-//     tailwindcss(),
-//   ],
-
-//   server: {
-//     host: true,
-//     port: 5173,
-//     allowedHosts: [ 'localhost' ],
-//     proxy: {                       
-//       '/api': {
-//         target: 'http://localhost:8080',  
-//         changeOrigin: true,
-//       },
-//     },
-//   },
-//   define: {
-//     global: 'globalThis'
-//   },
-// } )

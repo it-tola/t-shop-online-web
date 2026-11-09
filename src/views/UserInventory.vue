@@ -342,7 +342,7 @@ function goToProductDetail(id: string) {
 
             <transition name="toast">
                 <div v-if="loadError"
-                    class="fixed inset-x-3 z-50 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 shadow-lg"
+                    class="fixed inset-x-3 z-50 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 mt-15 shadow-lg"
                     style="top: max(env(safe-area-inset-top), 12px);" role="alert">
                     <svg class="mt-0.5 h-5 w-5 flex-shrink-0 text-red-500" viewBox="0 0 20 20" fill="currentColor">
                         <path fill-rule="evenodd"

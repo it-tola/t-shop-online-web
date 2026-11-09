@@ -240,7 +240,7 @@ const filteredNavItems = computed(() => {
 
 <template>
   <SplashScreen v-if="loading" />
-  <div v-else-if="route.meta.hideLayout" class="min-h-screen w-full flex items-center justify-center font-sans bg-slate-50 overflow-x-hidden overflow-y-auto">
+  <div v-else-if="route.meta.hideLayout" class="min-h-screen w-full p-1 flex items-center justify-center font-sans overflow-x-hidden overflow-y-auto">
     <router-view />
   </div>
 

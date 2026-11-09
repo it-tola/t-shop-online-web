@@ -421,16 +421,16 @@ export const useAuthStore = defineStore("auth", {
       return await AuthService.register(request)
     },
 
-    async sendOtp(identifier: string) {
-      return await AuthService.sendOtp(identifier)
+    async sendOtp(identifier: string, turnstileToken?: string) {
+      return await AuthService.sendOtp(identifier, turnstileToken)
     },
 
-    async sendEmailOtp(email: string) {
-      return await AuthService.sendEmailOtp(email)
+    async sendEmailOtp(email: string, turnstileToken?: string) {
+      return await AuthService.sendEmailOtp(email, turnstileToken)
     },
 
-    async sendPhoneOtp(phoneNumber: string) {
-      return await AuthService.sendPhoneOtp(phoneNumber)
+    async sendPhoneOtp(phoneNumber: string, turnstileToken?: string) {
+      return await AuthService.sendPhoneOtp(phoneNumber, turnstileToken)
     },
 
     async verifyOtp(identifier: string, code: string, deviceName?: string) {

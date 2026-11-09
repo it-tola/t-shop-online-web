@@ -60,7 +60,11 @@ let lastResetTime = 0
 let consecutiveErrors = 0
 const MAX_CONSECUTIVE_ERRORS = 3
 
-const resolvedSiteKey = props.siteKey || (import.meta.env.VITE_TURNSTILE_SITE_KEY as string) || '1x00000000000000000000AA'
+const resolvedSiteKey =
+  props.siteKey ||
+  (import.meta.env.VITE_TURNSTILE_SITE_KEY as string) ||
+  (import.meta.env.VITE_TURNSTILE_SITEKEY as string) ||
+  '1x00000000000000000000AA'
 
 function renderWidget() {
   if (!containerRef.value || !window.turnstile) return

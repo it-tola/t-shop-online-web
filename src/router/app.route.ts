@@ -117,6 +117,7 @@ const router = createRouter({
 		{
 			path: '/otp',
 			name: 'otp',
+			alias: ['/verify-otp'],
 			component: () => import('../composables/Otp.vue'),
 			meta: { hideLayout: true, requiresGuest: true },
 		},

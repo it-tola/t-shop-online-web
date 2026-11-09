@@ -103,20 +103,17 @@ export async function register(request: RegisterRequest): Promise<any> {
       ? "FEMALE"
       : "MALE"
 
+  // Plaintext payload to encrypt — DO NOT put turnstileToken here
+  // (TurnstileFilter runs before decryption and needs turnstileToken at root or in headers)
   const payload: Record<string, any> = {
     email: request.email.trim(),
     phoneNumber: request.phoneNumber.trim(),
     password: request.password,
-    firstName: request.firstName.trim(),
+    firstName: request.firstName?.trim() || "",
     lastName: request.lastName?.trim() || "",
     gender: genderStr,
+    role: request.role || "ROLE_USER",
     deviceName,
-  }
-
-  if (request.turnstileToken) {
-    payload.turnstileToken = request.turnstileToken
-    payload["cf-turnstile-response"] = request.turnstileToken
-    payload.cfTurnstileResponse = request.turnstileToken
   }
 
   const headers: Record<string, string> = {
@@ -152,17 +149,15 @@ export async function login(request: LoginRequest): Promise<LoginResult> {
 
   try {
     const deviceName = request.deviceName || getDeviceName()
+    const identifier = request.phoneNumber.trim()
+
+    // Plaintext payload to encrypt — DO NOT put turnstileToken here
     const payload: Record<string, any> = {
-      phoneNumber: request.phoneNumber.trim(),
+      phoneNumber: identifier,
+      email: identifier.includes("@") ? identifier : undefined,
       password: request.password,
       deviceName,
       rememberMe: request.rememberMe ?? true,
-    }
-
-    if (request.turnstileToken) {
-      payload.turnstileToken = request.turnstileToken
-      payload["cf-turnstile-response"] = request.turnstileToken
-      payload.cfTurnstileResponse = request.turnstileToken
     }
 
     const headers: Record<string, string> = {
@@ -318,11 +313,21 @@ export async function googleSignIn(
  * 4. Send Email OTP (POST /api/v1/auth/otp/email/send)
  * Sends 6-digit code to registered email address (5-min TTL).
  */
-export async function sendEmailOtp(email: string): Promise<SingleResponse<any>> {
+export async function sendEmailOtp(email: string, turnstileToken?: string): Promise<SingleResponse<any>> {
   try {
+    const headers: Record<string, string> = {}
+    if (turnstileToken) {
+      headers["CF-Turnstile-Response"] = turnstileToken
+      headers["cf-turnstile-response"] = turnstileToken
+    }
     return await api<SingleResponse<any>>("/auth/otp/email/send", {
       method: "POST",
-      body: JSON.stringify({ email: email.trim() }),
+      headers,
+      turnstileToken,
+      body: JSON.stringify({
+        email: email.trim(),
+        ...(turnstileToken ? { turnstileToken } : {}),
+      }),
     })
   } catch (err: any) {
     const message = err?.message || "Failed to send OTP to email"
@@ -348,12 +353,13 @@ export async function verifyEmailOtp(email: string, code: string, deviceName?: s
     const response = await api<any>("/auth/otp/email/verify", {
       method: "POST",
       headers,
+      encrypt: true,
       turnstileToken,
       body: JSON.stringify({
         email: email.trim(),
         code: code.trim(),
+        otp: code.trim(),
         deviceName: dev,
-        ...(turnstileToken ? { turnstileToken, "cf-turnstile-response": turnstileToken } : {}),
       }),
     })
     return response?.data || response
@@ -367,11 +373,21 @@ export async function verifyEmailOtp(email: string, code: string, deviceName?: s
  * 6. Send SMS OTP (POST /api/v1/auth/otp/send)
  * Sends verification code to phone number.
  */
-export async function sendPhoneOtp(phoneNumber: string): Promise<SingleResponse<any>> {
+export async function sendPhoneOtp(phoneNumber: string, turnstileToken?: string): Promise<SingleResponse<any>> {
   try {
+    const headers: Record<string, string> = {}
+    if (turnstileToken) {
+      headers["CF-Turnstile-Response"] = turnstileToken
+      headers["cf-turnstile-response"] = turnstileToken
+    }
     return await api<SingleResponse<any>>("/auth/otp/send", {
       method: "POST",
-      body: JSON.stringify({ phoneNumber: phoneNumber.trim() }),
+      headers,
+      turnstileToken,
+      body: JSON.stringify({
+        phoneNumber: phoneNumber.trim(),
+        ...(turnstileToken ? { turnstileToken } : {}),
+      }),
     })
   } catch (err: any) {
     const message = err?.message || "Failed to send SMS OTP"
@@ -397,12 +413,13 @@ export async function verifyPhoneOtp(phoneNumber: string, code: string, deviceNa
     const response = await api<any>("/auth/otp/verify", {
       method: "POST",
       headers,
+      encrypt: true,
       turnstileToken,
       body: JSON.stringify({
         phoneNumber: phoneNumber.trim(),
         code: code.trim(),
+        otp: code.trim(),
         deviceName: dev,
-        ...(turnstileToken ? { turnstileToken, "cf-turnstile-response": turnstileToken } : {}),
       }),
     })
     return response?.data || response
@@ -415,11 +432,11 @@ export async function verifyPhoneOtp(phoneNumber: string, code: string, deviceNa
 /**
  * Polymorphic helper to send OTP to either email or phone.
  */
-export async function sendOtp(emailOrPhone: string): Promise<SingleResponse<any>> {
+export async function sendOtp(emailOrPhone: string, turnstileToken?: string): Promise<SingleResponse<any>> {
   if (emailOrPhone.includes("@")) {
-    return sendEmailOtp(emailOrPhone)
+    return sendEmailOtp(emailOrPhone, turnstileToken)
   }
-  return sendPhoneOtp(emailOrPhone)
+  return sendPhoneOtp(emailOrPhone, turnstileToken)
 }
 
 /**

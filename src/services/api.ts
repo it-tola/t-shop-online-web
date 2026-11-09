@@ -95,14 +95,39 @@ export async function api<T>(
     headers["Authorization"] = `Bearer ${token}`
   }
 
+  // Extract Turnstile token (from options.turnstileToken or root body)
+  let activeTurnstileToken = options.turnstileToken
+  let cleanBodyObj: any = null
+
+  if (options.body && typeof options.body === "string" && !isFormData) {
+    try {
+      cleanBodyObj = JSON.parse(options.body)
+      if (cleanBodyObj && typeof cleanBodyObj === "object") {
+        if (!activeTurnstileToken && cleanBodyObj.turnstileToken) {
+          activeTurnstileToken = cleanBodyObj.turnstileToken
+        }
+        // Remove turnstile tokens from plaintext body so they are NEVER encrypted into AES ciphertext
+        delete cleanBodyObj.turnstileToken
+        delete cleanBodyObj["cf-turnstile-response"]
+        delete cleanBodyObj.cfTurnstileResponse
+      }
+    } catch {
+      cleanBodyObj = null
+    }
+  } else if (options.body && typeof options.body === "object" && !isFormData) {
+    cleanBodyObj = { ...options.body }
+    if (!activeTurnstileToken && cleanBodyObj.turnstileToken) {
+      activeTurnstileToken = cleanBodyObj.turnstileToken
+    }
+    delete cleanBodyObj.turnstileToken
+    delete cleanBodyObj["cf-turnstile-response"]
+    delete cleanBodyObj.cfTurnstileResponse
+  }
+
   // Cloudflare Turnstile verification response header
-  if (options.turnstileToken) {
-    if (!headers["CF-Turnstile-Response"]) {
-      headers["CF-Turnstile-Response"] = options.turnstileToken
-    }
-    if (!headers["cf-turnstile-response"]) {
-      headers["cf-turnstile-response"] = options.turnstileToken
-    }
+  if (activeTurnstileToken) {
+    headers["CF-Turnstile-Response"] = activeTurnstileToken
+    headers["cf-turnstile-response"] = activeTurnstileToken
   }
 
   // Attach CSRF token on state-changing requests
@@ -120,21 +145,35 @@ export async function api<T>(
   let requestEphemeralAesKey: CryptoKey | null = null
   let requestBody = options.body
 
-  if (options.encrypt && options.body && !isFormData) {
+  if (options.encrypt && (cleanBodyObj || options.body) && !isFormData) {
     try {
-      const rawBody = typeof options.body === "string" ? options.body : JSON.stringify(options.body)
-      const { payload, aesKey } = await encryptHybridPayload(rawBody)
+      const plaintext = cleanBodyObj
+        ? JSON.stringify(cleanBodyObj)
+        : (typeof options.body === "string" ? options.body : JSON.stringify(options.body))
+
+      const { payload, aesKey } = await encryptHybridPayload(plaintext)
       requestEphemeralAesKey = aesKey
-      requestBody = JSON.stringify({
-        payload,
+
+      // Root body containing encrypted payload + unencrypted turnstileToken at root level
+      const rootPayload: Record<string, any> = {
         key: payload.key,
         iv: payload.iv,
         data: payload.data,
-      })
+      }
+      if (activeTurnstileToken) {
+        rootPayload.turnstileToken = activeTurnstileToken
+      }
+
+      requestBody = JSON.stringify(rootPayload)
       headers["X-Encrypt-Response"] = "true"
     } catch (encErr) {
       console.warn("[Crypto] Hybrid payload encryption failed, falling back to plaintext:", encErr)
     }
+  } else if (!options.encrypt && cleanBodyObj) {
+    if (activeTurnstileToken) {
+      cleanBodyObj.turnstileToken = activeTurnstileToken
+    }
+    requestBody = JSON.stringify(cleanBodyObj)
   }
 
   const targetUrl = env.apiBaseUrl + url
