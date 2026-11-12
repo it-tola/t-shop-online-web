@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@variant dark (&:where(.dark, .dark *));
+
 @plugin "daisyui" {
   themes: light --default, dark, cupcake;
 }
@@ -147,6 +149,163 @@ html[lang="en"],
 
 .bg-color {
   background-color: #14A44D;
+}
+
+/* ─── Admin Portal Dark Mode (strictly scoped to .admin-layout.dark) ──────────
+   This NEVER affects or touches the customer storefront (user paths). */
+.admin-layout.dark {
+  color-scheme: dark;
+  background-color: #0d1017;
+  color: #e2e8f0;
+}
+
+.admin-layout.dark .bg-white {
+  background-color: #111318 !important;
+}
+
+.admin-layout.dark .bg-slate-50,
+.admin-layout.dark .bg-gray-50 {
+  background-color: #111318 !important;
+}
+
+.admin-layout.dark .bg-slate-100,
+.admin-layout.dark .bg-gray-100 {
+  background-color: #1a1f2e !important;
+}
+
+.admin-layout.dark .bg-base-100 {
+  background-color: #111318 !important;
+}
+
+.admin-layout.dark .bg-base-200 {
+  background-color: #1a1f2e !important;
+}
+
+.admin-layout.dark .card,
+.admin-layout.dark [class*="card"] {
+  background-color: #12161f !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+  color: #e2e8f0;
+}
+
+/* In cards: no background box for icons (show ONLY the icon) */
+.admin-layout.dark [class*="card"] div:has(> svg),
+.admin-layout.dark [class*="w-"][class*="h-"][class*="rounded"][class*="bg-emerald-50"],
+.admin-layout.dark [class*="w-"][class*="h-"][class*="rounded"][class*="bg-blue-50"],
+.admin-layout.dark [class*="w-"][class*="h-"][class*="rounded"][class*="bg-indigo-50"],
+.admin-layout.dark [class*="w-"][class*="h-"][class*="rounded"][class*="bg-slate-100"]:has(> svg) {
+  background-color: transparent !important;
+}
+
+.admin-layout.dark [class*="text-[#14A44D]"] {
+  color: #34d399 !important;
+}
+
+/* Badges & pills in dark admin */
+.admin-layout.dark [class*="bg-emerald-50"]:not(:has(> svg)),
+.admin-layout.dark [class*="bg-green-100"] {
+  background-color: rgba(16, 185, 129, 0.12) !important;
+  color: #34d399 !important;
+}
+
+.admin-layout.dark [class*="bg-rose-50"],
+.admin-layout.dark [class*="bg-red-100"] {
+  background-color: rgba(244, 63, 94, 0.12) !important;
+  color: #fb7185 !important;
+}
+
+.admin-layout.dark [class*="bg-amber-50"],
+.admin-layout.dark [class*="bg-yellow-100"] {
+  background-color: rgba(245, 158, 11, 0.12) !important;
+  color: #fbbf24 !important;
+}
+
+.admin-layout.dark [class*="bg-blue-50"],
+.admin-layout.dark [class*="bg-indigo-50"] {
+  background-color: rgba(59, 130, 246, 0.12) !important;
+  color: #60a5fa !important;
+}
+
+/* Text & border colors in dark admin */
+.admin-layout.dark .text-slate-900,
+.admin-layout.dark .text-gray-900,
+.admin-layout.dark .text-slate-800,
+.admin-layout.dark .text-gray-800 {
+  color: #f1f5f9 !important;
+}
+
+.admin-layout.dark .text-slate-700,
+.admin-layout.dark .text-gray-700 {
+  color: #cbd5e1 !important;
+}
+
+.admin-layout.dark .text-slate-600,
+.admin-layout.dark .text-gray-600 {
+  color: #94a3b8 !important;
+}
+
+.admin-layout.dark .text-slate-500,
+.admin-layout.dark .text-gray-500 {
+  color: #64748b !important;
+}
+
+.admin-layout.dark .border-slate-100,
+.admin-layout.dark .border-gray-100,
+.admin-layout.dark .border-slate-200,
+.admin-layout.dark .border-gray-200,
+.admin-layout.dark .border-base-200 {
+  border-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+.admin-layout.dark .shadow,
+.admin-layout.dark .shadow-sm,
+.admin-layout.dark .shadow-md {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* Tables in dark admin */
+.admin-layout.dark table {
+  background-color: #111318 !important;
+  color: #e2e8f0 !important;
+}
+
+.admin-layout.dark th {
+  background-color: #1a1f2e !important;
+  color: #94a3b8 !important;
+  border-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+.admin-layout.dark td {
+  border-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+.admin-layout.dark tr:hover td {
+  background-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+/* Form inputs in dark admin */
+.admin-layout.dark input:not([type="range"]),
+.admin-layout.dark textarea,
+.admin-layout.dark select {
+  background-color: #1a1f2e !important;
+  color: #e2e8f0 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.admin-layout.dark input::placeholder,
+.admin-layout.dark textarea::placeholder {
+  color: #475569 !important;
+}
+
+/* Modals & Dialogs in dark admin */
+.admin-layout.dark .modal-box,
+.admin-layout.dark dialog {
+  background-color: #111318 !important;
+  color: #e2e8f0 !important;
+}
+
+.admin-layout.dark ion-content::part(scroll) {
+  background-color: #0d1017;
 }
 
 @layer utilities {

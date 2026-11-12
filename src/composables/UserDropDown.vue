@@ -3,7 +3,7 @@ import { ref, computed } from "vue"
 import { useClickOutside } from "../composables/useClickOutside.ts"
 import { logout } from "../services/authService.ts"
 import LogoStore from "../assets/LogoStore.png"
-import { LogOut, User, ArrowLeftRight, ChevronUp, ChevronRight } from "lucide-vue-next"
+import { LogOut, User, ArrowLeftRight, ChevronUp, ChevronDown, ChevronRight } from "lucide-vue-next"
 import { useRouter } from "vue-router"
 import Swal from "sweetalert2"
 import { useI18n } from "vue-i18n"
@@ -168,18 +168,23 @@ const dropdownPositionClasses = computed(() => {
       v-else
       type="button"
       @click="toggleDropdown"
-      class="flex items-center gap-2 p-1 rounded-full hover:bg-slate-100 transition active:scale-95 cursor-pointer touch-manipulation focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+      class="flex items-center gap-2 p-1 sm:px-2.5 sm:py-1 rounded-full sm:rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 border border-transparent sm:border-slate-200/60 sm:dark:border-white/10 transition active:scale-95 cursor-pointer touch-manipulation focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
       aria-label="Profile Menu"
     >
       <div class="relative shrink-0">
         <img
           :src="avatarSrc"
           :alt="userName"
-          class="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover border border-slate-200 bg-white shadow-xs ring-1 ring-slate-100"
+          class="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 shadow-xs"
           @error="(e) => ((e.target as HTMLImageElement).src = LogoStore)"
         />
-        <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white"></span>
+        <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-[#111318]"></span>
       </div>
+      <div class="hidden sm:flex flex-col text-left pr-0.5">
+        <span class="text-xs font-bold text-slate-800 dark:text-slate-100 leading-tight truncate max-w-[110px]">{{ userName }}</span>
+        <span class="text-[10px] text-slate-400 dark:text-slate-500 leading-none mt-0.5">{{ userRole }}</span>
+      </div>
+      <ChevronDown class="hidden sm:block w-3.5 h-3.5 text-slate-400 dark:text-slate-500 transition-transform duration-200" :class="open ? 'rotate-180' : ''" />
     </button>
 
     <!-- Clean Modern Dropdown / Modal -->
@@ -193,27 +198,27 @@ const dropdownPositionClasses = computed(() => {
     >
       <div
         v-if="open"
-        class="absolute z-50 rounded-2xl bg-white shadow-2xl border border-slate-100 p-2 overflow-hidden ring-1 ring-black/5"
+        class="absolute z-50 rounded-2xl bg-white dark:bg-[#161a23] shadow-2xl dark:shadow-black/70 border border-slate-100 dark:border-white/10 p-2 overflow-hidden ring-1 ring-black/5 dark:ring-white/5"
         :class="dropdownPositionClasses"
       >
         <!-- Header: User Identity Profile -->
-        <div class="p-3 rounded-xl bg-slate-50/80 border border-slate-100 flex items-center gap-3 mb-1.5">
+        <div class="p-3 rounded-xl bg-slate-50/80 dark:bg-white/5 border border-slate-100 dark:border-white/5 flex items-center gap-3 mb-1.5">
           <img
             :src="avatarSrc"
             :alt="userName"
-            class="w-10 h-10 rounded-full object-cover border border-white bg-white shadow-xs shrink-0"
+            class="w-10 h-10 rounded-full object-cover border border-white dark:border-white/10 bg-white shadow-xs shrink-0"
             @error="(e) => ((e.target as HTMLImageElement).src = LogoStore)"
           />
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-1.5">
-              <p class="font-bold text-sm text-slate-900 truncate leading-snug">{{ userName }}</p>
+              <p class="font-bold text-sm text-slate-900 dark:text-slate-100 truncate leading-snug">{{ userName }}</p>
             </div>
-            <p class="text-xs text-slate-500 truncate mt-0.5">{{ userEmail }}</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">{{ userEmail }}</p>
             <div class="flex items-center gap-1.5 mt-1">
-              <span class="inline-block px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-emerald-100 text-emerald-800 tracking-wider">
+              <span class="inline-block px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-400 tracking-wider">
                 {{ userRole }}
               </span>
-              <span v-if="isGoogleUser" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-white text-slate-700 border border-slate-200 shadow-2xs">
+              <span v-if="isGoogleUser" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-white dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 shadow-2xs">
                 <svg class="w-2.5 h-2.5" viewBox="0 0 24 24">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
                   <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
@@ -232,58 +237,58 @@ const dropdownPositionClasses = computed(() => {
           <button
             type="button"
             @click="handleNavigation('profile')"
-            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 hover:text-emerald-700 hover:bg-emerald-50/70 transition-all cursor-pointer group active:scale-[0.98] touch-manipulation"
+            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/30 transition-all cursor-pointer group active:scale-[0.98] touch-manipulation"
           >
-            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 group-hover:bg-emerald-100 transition-colors">
+            <div class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 group-hover:bg-emerald-100 dark:group-hover:bg-emerald-900/50 transition-colors">
               <User class="w-4 h-4" />
             </div>
             <div class="flex-1 text-left min-w-0">
-              <p class="text-xs font-bold leading-snug text-slate-900 group-hover:text-emerald-700">
+              <p class="text-xs font-bold leading-snug text-slate-900 dark:text-slate-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400">
                 {{ languageStore.currentLocale === 'km' ? 'ប្រវត្តិរូបគណនី' : 'View Profile' }}
               </p>
-              <p class="text-[11px] text-slate-400 truncate">
+              <p class="text-[11px] text-slate-400 dark:text-slate-500 truncate">
                 {{ languageStore.currentLocale === 'km' ? 'ព័ត៌មានគណនី និងសុវត្ថិភាព' : 'Account details & security' }}
               </p>
             </div>
-            <ChevronRight class="w-4 h-4 text-slate-300 group-hover:text-emerald-500 transition-colors shrink-0" />
+            <ChevronRight class="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-emerald-500 transition-colors shrink-0" />
           </button>
 
           <!-- 2. Switch Account -->
           <button
             type="button"
             @click="handleNavigation('switch')"
-            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 hover:text-sky-700 hover:bg-sky-50/70 transition-all cursor-pointer group active:scale-[0.98] touch-manipulation"
+            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:text-sky-700 dark:hover:text-sky-400 hover:bg-sky-50/70 dark:hover:bg-sky-950/30 transition-all cursor-pointer group active:scale-[0.98] touch-manipulation"
           >
-            <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 group-hover:bg-sky-100 transition-colors">
+            <div class="w-8 h-8 rounded-lg bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 group-hover:bg-sky-100 dark:group-hover:bg-sky-900/50 transition-colors">
               <ArrowLeftRight class="w-4 h-4" />
             </div>
             <div class="flex-1 text-left min-w-0">
-              <p class="text-xs font-bold leading-snug text-slate-900 group-hover:text-sky-700">
+              <p class="text-xs font-bold leading-snug text-slate-900 dark:text-slate-100 group-hover:text-sky-700 dark:group-hover:text-sky-400">
                 {{ languageStore.currentLocale === 'km' ? 'ប្ដូរគណនី' : 'Switch Account' }}
               </p>
-              <p class="text-[11px] text-slate-400 truncate">
+              <p class="text-[11px] text-slate-400 dark:text-slate-500 truncate">
                 {{ languageStore.currentLocale === 'km' ? 'ចូលដោយប្រើគណនីផ្សេង' : 'Sign in to another account' }}
               </p>
             </div>
-            <ChevronRight class="w-4 h-4 text-slate-300 group-hover:text-sky-500 transition-colors shrink-0" />
+            <ChevronRight class="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-sky-500 transition-colors shrink-0" />
           </button>
 
-          <div class="my-1 border-t border-slate-100"></div>
+          <div class="my-1 border-t border-slate-100 dark:border-white/10"></div>
 
           <!-- 3. Logout -->
           <button
             type="button"
             @click="handleLogout"
-            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 hover:text-rose-700 hover:bg-rose-50/80 transition-all cursor-pointer group active:scale-[0.98] touch-manipulation"
+            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-50/80 dark:hover:bg-rose-950/30 transition-all cursor-pointer group active:scale-[0.98] touch-manipulation"
           >
-            <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 group-hover:bg-rose-100 transition-colors">
+            <div class="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 group-hover:bg-rose-100 dark:group-hover:bg-rose-900/50 transition-colors">
               <LogOut class="w-4 h-4" />
             </div>
             <div class="flex-1 text-left min-w-0">
-              <p class="text-xs font-bold leading-snug text-slate-900 group-hover:text-rose-700">
+              <p class="text-xs font-bold leading-snug text-slate-900 dark:text-slate-100 group-hover:text-rose-700 dark:group-hover:text-rose-400">
                 {{ t('profile.logout') }}
               </p>
-              <p class="text-[11px] text-slate-400 truncate">
+              <p class="text-[11px] text-slate-400 dark:text-slate-500 truncate">
                 {{ languageStore.currentLocale === 'km' ? 'ចាកចេញពីប្រព័ន្ធ' : 'End your current session' }}
               </p>
             </div>

@@ -41,8 +41,16 @@ function normalizeReportProduct(item: any): ReportOrderProduct {
 		item.product?.brandId ||
 		'';
 
+	const orderId =
+		item.orderId ||
+		item.id ||
+		item.order?.id ||
+		item.order?.orderId ||
+		'';
+
 	return {
 		...item,
+		orderId: orderId || item.orderId,
 		categoryName,
 		brandName,
 		categoryId,

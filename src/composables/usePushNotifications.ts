@@ -40,13 +40,13 @@ export async function registerPush ( router?: Router ): Promise<string | null>
 
 			PushNotifications.addListener( 'pushNotificationReceived', ( notification: PushNotificationSchema ) =>
 			{
-				console.log( '[Push] Received in foreground:', notification )
+				// console.log( '[Push] Received in foreground:', notification )
 				soundService.playNotification()
 			} )
 
 			PushNotifications.addListener( 'pushNotificationActionPerformed', ( action: ActionPerformed ) =>
 			{
-				console.log( '[Push] Action performed:', action )
+				// console.log( '[Push] Action performed:', action )
 				const data = action.notification.data || {}
 				const route = data.route || ( data.type === 'chat' ? '/chart' : data.type === 'order' ? '/orders' : null )
 				if ( route )
@@ -69,7 +69,7 @@ export async function registerPush ( router?: Router ): Promise<string | null>
 		{
 			PushNotifications.addListener( 'registration', ( token: Token ) =>
 			{
-				console.log( '[Push] Registered successfully. FCM Token:', token.value )
+				// console.log( '[Push] Registered successfully. FCM Token:', token.value )
 				try
 				{
 					localStorage.setItem( 'fcm_token', token.value )

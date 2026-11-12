@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import type { ProfileMenuItem } from '../types/UserDropDown'
 import { useAuthStore } from '../stores/auth.store'
 import { useLanguageStore } from '../stores/language.store'
-import { LogOut, Wallet, ChevronRight, Heart, Settings, Info, BookCheck, BadgeCheck, Camera, ShieldCheck } from 'lucide-vue-next'
+import { LogOut, Wallet, ChevronRight, Heart, Settings, Info, BookCheck, BadgeCheck, Camera, ShieldCheck, ArrowLeft, LayoutDashboard } from 'lucide-vue-next'
 import Swal from 'sweetalert2'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
 
@@ -39,6 +39,10 @@ const isGoogleUser = computed( () => {
 	const prov = (authStore.user?.provider || '').toUpperCase()
 	return prov.includes('GOOGLE') || (Boolean(authStore.user?.email) && !authStore.user?.phoneNumber)
 } )
+const hasAdminAccess = computed(() => {
+	const r = (authStore.user?.role || authStore.normalizedRole || '').toUpperCase()
+	return r.includes('ADMIN') || r.includes('MANAGER') || r.includes('SUPERVISOR') || r.includes('SALE') || r.includes('DBA')
+})
 const userInitials = computed( () =>
 {
 	if ( authStore.user )
@@ -146,6 +150,27 @@ function handleMenuClick ( item: ProfileMenuItem )
 <template>
 	<div class="w-full h-full overflow-y-auto pb-12 bg-slate-50/30 generic-scrollbar no-scrollbar">
 		<div class="relative">
+			<!-- Top Floating Navigation (Back / Admin Dashboard) -->
+			<div class="absolute top-4 left-4 z-20 flex items-center gap-2 pointer-events-auto">
+				<button
+					type="button"
+					@click="router.back()"
+					class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/60 hover:bg-black/80 text-white backdrop-blur-md transition-all text-xs font-semibold shadow-lg active:scale-95 cursor-pointer"
+				>
+					<ArrowLeft class="w-4 h-4" />
+					<span>{{ t('common.back') || 'Back' }}</span>
+				</button>
+				<button
+					v-if="hasAdminAccess"
+					type="button"
+					@click="router.push('/dashboard')"
+					class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#14A44D] hover:bg-[#14A44D]/90 text-white transition-all text-xs font-semibold shadow-lg active:scale-95 cursor-pointer"
+				>
+					<LayoutDashboard class="w-4 h-4" />
+					<span>Admin Dashboard</span>
+				</button>
+			</div>
+
 			<!-- Clickable Cover Container -->
 			<div @click="isCoverFullscreenOpen = true"
 				class="relative w-full aspect-video md:aspect-[21/9] overflow-hidden cursor-zoom-in group">

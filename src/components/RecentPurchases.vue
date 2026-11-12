@@ -115,14 +115,14 @@ function getProductStatusMeta(statusRaw?: string) {
 
 function statusClass(status: string): string {
   const map: Record<string, string> = {
-    PAID: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    DELIVERED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    PENDING: 'bg-amber-50 text-amber-700 border-amber-200',
-    PROCESSING: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-    SHIPPING: 'bg-blue-50 text-blue-700 border-blue-200',
-    CANCELLED: 'bg-rose-50 text-rose-600 border-rose-200',
+    PAID: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/40',
+    DELIVERED: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/40',
+    PENDING: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800/40',
+    PROCESSING: 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800/40',
+    SHIPPING: 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800/40',
+    CANCELLED: 'bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800/40',
   }
-  return map[status] ?? 'bg-slate-100 text-slate-600 border-slate-200'
+  return map[status] ?? 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-white/10'
 }
 
 function statusDot(status: string): string {
@@ -156,16 +156,16 @@ const orderColumns = ref<SkeletonColumn[]>([
 </script>
 
 <template>
-  <div class="card animate-slide-up shadow-sm bg-white rounded-2xl border border-slate-100 py-5 px-4 sm:px-6 mt-6 no-scrollbar" style="animation-delay: 500ms">
+  <div class="card animate-slide-up shadow-xs sm:shadow bg-white dark:bg-[#111318] rounded-xl sm:rounded-2xl border border-slate-100 dark:border-white/5 py-5 px-4 sm:px-6 mt-6 no-scrollbar" style="animation-delay: 500ms">
     <!-- Header -->
     <div class="flex items-center justify-between mb-4">
       <div>
-        <h2 class="font-bold text-slate-800 text-base sm:text-lg">Recent Purchases</h2>
-        <p class="text-[11px] text-slate-400">Latest customer orders and transactions</p>
+        <h2 class="font-bold text-slate-800 dark:text-slate-100 text-base sm:text-lg">Recent Purchases</h2>
+        <p class="text-[11px] text-slate-400 dark:text-slate-500">Latest customer orders and transactions</p>
       </div>
       <button
         @click="navigate('/report-order-prodcut')"
-        class="text-xs text-[#14A44D] font-bold hover:text-emerald-700 transition-colors hover:cursor-pointer flex items-center gap-1 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-100"
+        class="text-xs text-[#14A44D] dark:text-emerald-400 font-bold hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors hover:cursor-pointer flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/30 px-3 py-1.5 rounded-xl border border-emerald-100 dark:border-emerald-800/30"
       >
         View All
         <ArrowRight class="w-3.5 h-3.5" />
@@ -178,17 +178,17 @@ const orderColumns = ref<SkeletonColumn[]>([
     <div class="overflow-x-auto hidden sm:block no-scrollbar">
       <table class="w-full text-sm">
         <thead>
-          <tr class="border-b border-slate-100">
-            <th class="text-left px-4 pb-3 text-xs font-semibold text-slate-400 uppercase tracking-wide whitespace-nowrap">Date</th>
-            <th class="text-left px-4 pb-3 text-xs font-semibold text-slate-400 uppercase tracking-wide whitespace-nowrap">Thumbnail</th>
-            <th class="text-left px-4 pb-3 text-xs font-semibold text-slate-400 uppercase tracking-wide whitespace-nowrap">Order No</th>
-            <th class="text-left px-4 pb-3 text-xs font-semibold text-slate-400 uppercase tracking-wide whitespace-nowrap">Product Name</th>
-            <th class="text-left px-4 pb-3 text-xs font-semibold text-slate-400 uppercase tracking-wide">Order Status</th>
-            <th class="text-left px-4 pb-3 text-xs font-semibold text-slate-400 uppercase tracking-wide">Payment</th>
-            <th class="text-left px-4 pb-3 text-xs font-semibold text-slate-400 uppercase tracking-wide">Status</th>
-            <th class="text-left px-4 pb-3 text-xs font-semibold text-slate-400 uppercase tracking-wide">Total</th>
-            <th class="text-left px-4 pb-3 text-xs font-semibold text-slate-400 uppercase tracking-wide">Qty</th>
-            <th class="text-left px-4 pb-3 text-xs font-semibold text-slate-400 uppercase tracking-wide">Customer</th>
+          <tr class="border-b border-slate-100 dark:border-white/5">
+            <th class="text-left px-4 pb-3 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wide whitespace-nowrap">Date</th>
+            <th class="text-left px-4 pb-3 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wide whitespace-nowrap">Thumbnail</th>
+            <th class="text-left px-4 pb-3 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wide whitespace-nowrap">Order No</th>
+            <th class="text-left px-4 pb-3 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wide whitespace-nowrap">Product Name</th>
+            <th class="text-left px-4 pb-3 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wide">Order Status</th>
+            <th class="text-left px-4 pb-3 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wide">Payment</th>
+            <th class="text-left px-4 pb-3 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wide">Status</th>
+            <th class="text-left px-4 pb-3 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wide">Total</th>
+            <th class="text-left px-4 pb-3 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wide">Qty</th>
+            <th class="text-left px-4 pb-3 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wide">Customer</th>
           </tr>
         </thead>
         <tbody>
@@ -201,30 +201,30 @@ const orderColumns = ref<SkeletonColumn[]>([
               v-for="row in displayPurchases.slice(0, 5)"
               :key="row.orderId + (row.productId || '')"
               @click="openModal(row)"
-              class="border-b border-slate-50 hover:bg-slate-50/80 transition-colors group cursor-pointer"
+              class="border-b border-slate-50 dark:border-white/5 hover:bg-slate-50/80 dark:hover:bg-white/[0.03] transition-colors group cursor-pointer"
               title="Click to view full purchase details"
             >
-              <td class="px-4 py-3.5 text-slate-500 text-xs whitespace-nowrap font-mono">{{ row.orderDate }}</td>
+              <td class="px-4 py-3.5 text-slate-500 dark:text-slate-400 text-xs whitespace-nowrap font-mono">{{ row.orderDate }}</td>
               <td class="px-4 py-3.5">
                 <img
                   v-if="row.imageUrl && !imageFailed['d_' + row.orderId + row.productId]"
-                  class="w-11 h-11 object-cover rounded-xl border border-slate-100 group-hover:scale-105 transition-transform"
+                  class="w-11 h-11 object-cover rounded-xl border border-slate-100 dark:border-white/10 group-hover:scale-105 transition-transform"
                   :src="row.imageUrl"
                   :alt="row.productName"
                   @error="onImageError('d_' + row.orderId + row.productId)"
                 />
-                <div v-else class="w-11 h-11 rounded-xl bg-slate-100 flex items-center justify-center text-slate-500 font-bold text-xs uppercase">
+                <div v-else class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-white/5 flex items-center justify-center text-slate-500 dark:text-slate-400 font-bold text-xs uppercase">
                   {{ (row.productName || 'SK').slice(0, 2) }}
                 </div>
               </td>
-              <td class="px-4 py-3.5 text-slate-600 font-mono text-xs font-bold">#{{ row.orderNumber }}</td>
+              <td class="px-4 py-3.5 text-slate-600 dark:text-slate-300 font-mono text-xs font-bold">#{{ row.orderNumber }}</td>
               <td class="px-4 py-3.5 max-w-[200px]">
-                <div class="text-slate-800 font-semibold truncate">{{ row.productName }}</div>
+                <div class="text-slate-800 dark:text-slate-100 font-semibold truncate">{{ row.productName }}</div>
                 <div class="flex items-center gap-1 mt-0.5 flex-wrap">
-                  <span v-if="row.brandName" class="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded uppercase">
+                  <span v-if="row.brandName" class="text-[9px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.2 rounded uppercase">
                     {{ row.brandName }}
                   </span>
-                  <span v-if="row.categoryName" class="text-[9px] font-medium text-slate-500 bg-slate-100 px-1.5 py-0.2 rounded">
+                  <span v-if="row.categoryName" class="text-[9px] font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-white/10 px-1.5 py-0.2 rounded">
                     {{ row.categoryName }}
                   </span>
                 </div>
@@ -235,16 +235,16 @@ const orderColumns = ref<SkeletonColumn[]>([
                   {{ row.orderStatus }}
                 </span>
               </td>
-              <td class="px-4 py-3.5 text-slate-700 text-xs font-medium">{{ row.paymentMethodName || 'ABA Pay' }}</td>
+              <td class="px-4 py-3.5 text-slate-700 dark:text-slate-300 text-xs font-medium">{{ row.paymentMethodName || 'ABA Pay' }}</td>
               <td class="px-4 py-3.5">
                 <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full border" :class="statusClass(row.paymentStatus || 'PAID')">
                   <span class="w-1.5 h-1.5 rounded-full" :class="statusDot(row.paymentStatus || 'PAID')"></span>
                   {{ row.paymentStatus || 'PAID' }}
                 </span>
               </td>
-              <td class="px-4 py-3.5 font-bold text-[#14A44D] font-mono text-xs">${{ formatMoney(row.totalPrice) }}</td>
-              <td class="px-4 py-3.5 text-slate-700 font-semibold text-xs">{{ row.quantity }}</td>
-              <td class="px-4 py-3.5 text-slate-700 text-xs font-medium max-w-[120px] truncate">{{ row.username || 'Customer' }}</td>
+              <td class="px-4 py-3.5 font-bold text-[#14A44D] dark:text-emerald-400 font-mono text-xs">${{ formatMoney(row.totalPrice) }}</td>
+              <td class="px-4 py-3.5 text-slate-700 dark:text-slate-300 font-semibold text-xs">{{ row.quantity }}</td>
+              <td class="px-4 py-3.5 text-slate-700 dark:text-slate-300 text-xs font-medium max-w-[120px] truncate">{{ row.username || 'Customer' }}</td>
             </tr>
           </template>
 

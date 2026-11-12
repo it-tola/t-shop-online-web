@@ -6,33 +6,33 @@
 		</div>
 
 		<!-- Search & Filter Bar (Matching Products Feature) -->
-		<div class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-100 shadow-xs flex flex-wrap items-center justify-between gap-3">
+		<div class="bg-white dark:bg-[#111318] rounded-2xl p-3 sm:p-4 border border-slate-100 dark:border-white/5 shadow-xs flex flex-wrap items-center justify-between gap-3 transition-colors">
 			<div class="flex flex-wrap items-center gap-2 flex-1 max-w-2xl">
 				<div class="relative flex-1 min-w-[200px]">
 					<input
 						v-model="searchQuery"
 						type="search"
 						placeholder="Search order #, product name, customer..."
-						class="input input-bordered input-sm w-full rounded-xl pl-9 text-xs bg-slate-50/80 focus:bg-white"
+						class="input input-bordered input-sm w-full rounded-xl pl-9 text-xs bg-slate-50/80 dark:bg-white/5 border-slate-200 dark:border-white/10 dark:text-slate-100 focus:bg-white dark:focus:bg-white/10"
 					/>
 					<Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
 				</div>
-				<select v-model="filterStatus" class="select select-bordered select-sm rounded-xl text-xs bg-slate-50/80">
+				<select v-model="filterStatus" class="select select-bordered select-sm rounded-xl text-xs bg-slate-50/80 dark:bg-[#161a23] border-slate-200 dark:border-white/10 dark:text-slate-100">
 					<option value="">All Statuses</option>
 					<option v-for="s in orderStatusOptions" :key="s" :value="s">{{ s }}</option>
 				</select>
 			</div>
-			<div class="text-xs text-slate-500 font-medium">
-				Total Orders: <span class="font-bold text-[#14A44D]">{{ totalElements }}</span>
+			<div class="text-xs text-slate-500 dark:text-slate-400 font-medium">
+				Total Orders: <span class="font-bold text-[#14A44D] dark:text-emerald-400">{{ totalElements }}</span>
 			</div>
 		</div>
 
 		<!-- Desktop Table (hidden on mobile) -->
-		<div class="hidden sm:block bg-white rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
+		<div class="hidden sm:block bg-white dark:bg-[#111318] rounded-2xl border border-slate-100 dark:border-white/5 shadow-xs overflow-hidden transition-colors">
 			<div class="overflow-x-auto">
 				<table class="table">
 					<thead>
-						<tr class="bg-slate-50/70 text-slate-600 text-xs border-b border-slate-100">
+						<tr class="bg-slate-50/70 dark:bg-white/5 text-slate-600 dark:text-slate-300 text-xs border-b border-slate-100 dark:border-white/5">
 							<th>No</th>
 							<th>Order Date</th>
 							<th>Order #</th>
@@ -54,20 +54,20 @@
 								No orders available
 							</td>
 						</tr>
-						<tr v-else v-for="(od, index) in paginatedOrders" :key="od.orderId" class="hover:bg-slate-50/50 transition-colors">
-							<td class="font-medium text-slate-500 text-xs">
+						<tr v-else v-for="(od, index) in paginatedOrders" :key="od.orderId" class="hover:bg-slate-50/50 dark:hover:bg-white/[0.03] border-b border-slate-50 dark:border-white/5 transition-colors">
+							<td class="font-medium text-slate-500 dark:text-slate-400 text-xs">
 								{{ (currentPage - 1) * pageSize + index + 1 }}
 							</td>
-							<td class="text-xs text-slate-600">
+							<td class="text-xs text-slate-600 dark:text-slate-400">
 								{{ formatDate(od.orderDate) }}
 							</td>
-							<td class="font-mono text-xs font-semibold text-slate-700">
+							<td class="font-mono text-xs font-semibold text-slate-700 dark:text-slate-300">
 								#{{ od.orderNumber }}
 							</td>
 							<td>
 								<div
 									@click="goToProduct(od.productId)"
-									class="w-11 h-11 rounded-lg overflow-hidden bg-slate-100 border border-slate-200/80 shrink-0 cursor-pointer hover:opacity-80 transition"
+									class="w-11 h-11 rounded-lg overflow-hidden bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shrink-0 cursor-pointer hover:opacity-80 transition"
 									title="Click to view product detail"
 								>
 									<img
@@ -83,20 +83,20 @@
 								</div>
 							</td>
 							<td
-								class="text-xs font-medium text-slate-900 max-w-[180px]"
+								class="text-xs font-medium text-slate-900 dark:text-slate-100 max-w-[180px]"
 							>
 								<div
-									class="truncate cursor-pointer hover:text-[#14A44D] font-bold transition"
+									class="truncate cursor-pointer hover:text-[#14A44D] dark:hover:text-emerald-400 font-bold transition"
 									:title="od.productName"
 									@click="goToProduct(od.productId)"
 								>
 									{{ od.productName }}
 								</div>
 								<div class="flex items-center gap-1 mt-0.5 flex-wrap">
-									<span v-if="od.brandName" class="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded uppercase">
+									<span v-if="od.brandName" class="text-[9px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.2 rounded uppercase">
 										{{ od.brandName }}
 									</span>
-									<span v-if="od.categoryName" class="text-[9px] font-medium text-slate-500 bg-slate-100 px-1.5 py-0.2 rounded">
+									<span v-if="od.categoryName" class="text-[9px] font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-white/10 px-1.5 py-0.2 rounded">
 										{{ od.categoryName }}
 									</span>
 								</div>
@@ -109,7 +109,7 @@
 									{{ od.orderStatus }}
 								</span>
 							</td>
-							<td class="text-xs text-slate-600">{{ od.paymentMethodName || 'ABA Pay' }}</td>
+							<td class="text-xs text-slate-600 dark:text-slate-400">{{ od.paymentMethodName || 'ABA Pay' }}</td>
 							<td>
 								<span
 									class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-tight"
@@ -118,14 +118,14 @@
 									{{ od.paymentStatus }}
 								</span>
 							</td>
-							<td class="font-bold text-xs text-slate-900">${{ Number(od.totalPrice || 0).toFixed(2) }}</td>
-							<td class="text-xs font-medium text-slate-600">{{ od.quantity }}</td>
-							<td class="text-xs font-semibold text-slate-800">{{ od.username || 'Customer' }}</td>
+							<td class="font-bold text-xs text-slate-900 dark:text-slate-100">${{ Number(od.totalPrice || 0).toFixed(2) }}</td>
+							<td class="text-xs font-medium text-slate-600 dark:text-slate-400">{{ od.quantity }}</td>
+							<td class="text-xs font-semibold text-slate-800 dark:text-slate-200">{{ od.username || 'Customer' }}</td>
 							<td>
 								<select
 									:value="normalizeStatus(od.orderStatus)"
 									@change="updateStatus(od, ($event.target as HTMLSelectElement).value as UpdateOrderStatusRequest['orderStatus'])"
-									class="select select-bordered select-xs text-xs font-semibold rounded-lg bg-white cursor-pointer"
+									class="select select-bordered select-xs text-xs font-semibold rounded-lg bg-white dark:bg-[#161a23] border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 cursor-pointer"
 									title="Update Order Status">
 									<option v-for="opt in orderStatusOptions" :key="opt" :value="opt">
 										{{ opt }}
@@ -173,19 +173,19 @@
 			<div v-if="isLoading" class="py-4">
 				<AnimatedLoadingSkeleton />
 			</div>
-			<div v-else-if="filteredOrders.length === 0" class="text-center py-12 text-slate-400 text-sm bg-white rounded-2xl border border-slate-100">
+			<div v-else-if="filteredOrders.length === 0" class="text-center py-12 text-slate-400 text-sm bg-white dark:bg-[#111318] rounded-2xl border border-slate-100 dark:border-white/5">
 				No orders available
 			</div>
 			<div v-else class="mx-auto max-w-md flex flex-col space-y-3">
 				<article
 					v-for="item in paginatedOrders"
 					:key="item.orderId"
-					class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-100 flex flex-col gap-3 transition-all hover:shadow-sm">
+					class="bg-white dark:bg-[#111318] rounded-2xl p-3.5 shadow-xs border border-slate-100 dark:border-white/5 flex flex-col gap-3 transition-all hover:shadow-sm">
 					<div class="flex gap-3">
 						<!-- Thumbnail & Quantity Badge -->
 						<div
 							@click="goToProduct(item.productId)"
-							class="relative w-20 h-20 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-100 cursor-pointer hover:opacity-90 transition"
+							class="relative w-20 h-20 rounded-xl overflow-hidden bg-slate-100 dark:bg-white/5 shrink-0 border border-slate-100 dark:border-white/10 cursor-pointer hover:opacity-90 transition"
 							title="Click to view product detail"
 						>
 							<img
@@ -195,7 +195,7 @@
 								:alt="item.productName"
 								loading="lazy"
 							/>
-							<div v-else class="w-full h-full flex items-center justify-center bg-slate-100 text-slate-400 font-bold text-xs uppercase">
+							<div v-else class="w-full h-full flex items-center justify-center bg-slate-100 dark:bg-white/5 text-slate-400 font-bold text-xs uppercase">
 								{{ (item.productName || 'Order').slice(0, 2).toUpperCase() }}
 							</div>
 							<span class="absolute top-1 left-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold shadow-xs bg-slate-900/80 text-white tracking-tight">
@@ -208,18 +208,18 @@
 							<div class="flex items-start justify-between gap-1">
 								<div class="min-w-0 pr-1">
 									<div class="flex items-center gap-1.5 flex-wrap">
-										<span class="text-[11px] text-[#14A44D] font-bold uppercase tracking-tight truncate">
+										<span class="text-[11px] text-[#14A44D] dark:text-emerald-400 font-bold uppercase tracking-tight truncate">
 											{{ item.username || 'Customer' }}
 										</span>
-										<span v-if="item.brandName" class="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded uppercase">
+										<span v-if="item.brandName" class="text-[9px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.2 rounded uppercase">
 											{{ item.brandName }}
 										</span>
-										<span v-if="item.categoryName" class="text-[9px] font-medium text-slate-500 bg-slate-100 px-1.5 py-0.2 rounded">
+										<span v-if="item.categoryName" class="text-[9px] font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-white/10 px-1.5 py-0.2 rounded">
 											{{ item.categoryName }}
 										</span>
 									</div>
 									<h3
-										class="text-sm font-bold text-slate-800 truncate leading-snug cursor-pointer hover:text-[#14A44D] transition mt-0.5"
+										class="text-sm font-bold text-slate-800 dark:text-slate-100 truncate leading-snug cursor-pointer hover:text-[#14A44D] dark:hover:text-emerald-400 transition mt-0.5"
 										:title="item.productName"
 										@click="goToProduct(item.productId)"
 									>
@@ -236,14 +236,14 @@
 							</div>
 
 							<div class="flex items-center gap-1.5 text-slate-400 text-xs font-medium truncate mt-0.5">
-								<span class="font-mono">#{{ item.orderNumber }}</span>
+								<span class="font-mono text-slate-500 dark:text-slate-400">#{{ item.orderNumber }}</span>
 								<span>•</span>
 								<span class="truncate">{{ formatDate(item.orderDate) }}</span>
 							</div>
 
 							<div class="flex items-baseline justify-between mt-1">
 								<div class="flex items-baseline gap-1.5">
-									<span class="text-sm font-extrabold text-slate-900">
+									<span class="text-sm font-extrabold text-slate-900 dark:text-slate-100">
 										${{ Number(item.totalPrice || 0).toFixed(2) }}
 									</span>
 									<span class="text-[11px] text-slate-400 truncate">
@@ -260,14 +260,14 @@
 					</div>
 
 					<!-- Action Row: Update Status Dropdown (identical to feature products pattern) -->
-					<div class="flex items-center justify-between gap-2 bg-slate-50/90 rounded-xl p-2 border border-slate-100">
-						<span class="text-xs font-semibold text-slate-600 shrink-0">
+					<div class="flex items-center justify-between gap-2 bg-slate-50/90 dark:bg-white/5 rounded-xl p-2 border border-slate-100 dark:border-white/5">
+						<span class="text-xs font-semibold text-slate-600 dark:text-slate-300 shrink-0">
 							Status:
 						</span>
 						<select
 							:value="normalizeStatus(item.orderStatus)"
 							@change="updateStatus(item, ($event.target as HTMLSelectElement).value as UpdateOrderStatusRequest['orderStatus'])"
-							class="select select-bordered select-xs text-xs font-semibold w-auto flex-1 max-w-[200px] cursor-pointer bg-white rounded-lg border-slate-200 shadow-2xs"
+							class="select select-bordered select-xs text-xs font-semibold w-auto flex-1 max-w-[200px] cursor-pointer bg-white dark:bg-[#161a23] text-slate-800 dark:text-slate-100 rounded-lg border-slate-200 dark:border-white/10 shadow-2xs"
 							title="Update Order Status">
 							<option v-for="opt in orderStatusOptions" :key="opt" :value="opt">
 								{{ opt }}
@@ -431,7 +431,7 @@ function normalizeStatus(status: string | undefined): OrderStatus {
 	if (orderStatusOptions.includes(s as OrderStatus)) {
 		return s as OrderStatus
 	}
-	return 'PENDING'
+	return (s as OrderStatus) || 'PENDING'
 }
 
 function formatDate(dateValue: any): string {
@@ -452,14 +452,30 @@ const updateStatus = async (
 	status: UpdateOrderStatusRequest["orderStatus"]
 ) => {
 	const previousStatus = order.orderStatus
+	const targetOrderId = order.orderId || (order as any).id || (order as any).order?.id
+
+	if (!targetOrderId) {
+		console.error("Missing orderId for status update:", order)
+		Swal.fire({
+			toast: true,
+			position: 'top-end',
+			icon: 'error',
+			title: 'Failed: Order ID is missing',
+			timer: 2500,
+			showConfirmButton: false,
+		})
+		return
+	}
+
 	try {
 		// Optimistic update
 		order.orderStatus = status
 
 		await orderReportProduct.handleUpdateStatusOrderProduct(
-			order.orderId,
+			targetOrderId,
 			{
-				orderStatus: status
+				orderStatus: status,
+				status: status
 			}
 		)
 
@@ -489,22 +505,22 @@ const updateStatus = async (
 function statusClass(status: string): string {
 	const s = (status || '').toUpperCase()
 	const map: Record<string, string> = {
-		PENDING: 'bg-amber-50 text-amber-700 border border-amber-200/60',
-		// PAID: 'bg-emerald-50 text-emerald-700 border border-emerald-200/60',
-		PROCESSING: 'bg-indigo-50 text-indigo-700 border border-indigo-200/60',
-		SHIPPING: 'bg-cyan-50 text-cyan-700 border border-cyan-200/60',
-		DELIVERED: 'bg-teal-50 text-teal-700 border border-teal-200/60',
-		CANCELLED: 'bg-rose-50 text-rose-600 border border-rose-200/60',
-		REFUNDED: 'bg-slate-100 text-slate-600 border border-slate-200/60'
+		PENDING: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200/60 dark:border-amber-800/40',
+		PAID: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40',
+		PROCESSING: 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/40',
+		SHIPPING: 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-400 border border-cyan-200/60 dark:border-cyan-800/40',
+		DELIVERED: 'bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-400 border border-teal-200/60 dark:border-teal-800/40',
+		CANCELLED: 'bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200/60 dark:border-rose-800/40',
+		REFUNDED: 'bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-white/10'
 	}
-	return map[s] ?? 'bg-slate-100 text-slate-600 border border-slate-200/60'
+	return map[s] ?? 'bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-white/10'
 }
 
 function statusDot(status: string): string {
 	const s = (status || '').toUpperCase()
 	const map: Record<string, string> = {
 		PENDING: 'bg-amber-500',
-		// PAID: 'bg-emerald-500',
+		PAID: 'bg-emerald-500',
 		PROCESSING: 'bg-indigo-500',
 		SHIPPING: 'bg-cyan-500',
 		DELIVERED: 'bg-teal-500',

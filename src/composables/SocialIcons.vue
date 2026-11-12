@@ -70,7 +70,7 @@ const finishLogin = async (idToken: string) => {
 // ─── Web flow: GIS one-tap & button callback ────────────────────────────────
 const googleCallback = async (response: any) => {
     if (!mounted) return
-    console.log('[Google Login Web] Received response:', response)
+    // console.log('[Google Login Web] Received response:', response)
 
     const token = response?.credential || response?.id_token || response?.access_token || response?.code
     if (!token) {
@@ -91,7 +91,7 @@ const nativeGoogleSignIn = async () => {
 
     try {
         const googleUser = await GoogleAuth.signIn()
-        console.log('Login Success:', googleUser)
+        // console.log('Login Success:', googleUser)
 
         const idToken = googleUser?.authentication?.idToken
         if (!idToken) throw new Error('No ID Token returned by Google')

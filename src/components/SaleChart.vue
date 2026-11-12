@@ -1,11 +1,11 @@
 <template>
   <div class="w-full">
     <div class="flex items-center justify-between mb-3">
-      <h3 class="text-sm font-medium text-gray-300">Market Cap</h3>
+      <h3 class="text-sm font-semibold text-slate-800 dark:text-slate-100">Market Cap</h3>
 
       <div class="flex items-center gap-2">
         <select v-model="selectedMonth"
-          class="select rounded-full select-neutral">
+          class="select select-sm rounded-full bg-slate-50 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 font-medium">
           <option v-for="m in monthOptions" :key="m.value" :value="m.value">
             {{ m.label }}
           </option>
@@ -14,18 +14,17 @@
       </div>
     </div>
     <div class="h-[350px] w-full relative">
-      <div v-if="loading" class="absolute inset-0 flex items-center justify-center text-gray-500 text-sm">
+      <div v-if="loading" class="absolute inset-0 flex items-center justify-center text-slate-400 dark:text-slate-500 text-sm">
         Loading...
       </div>
       <div v-else-if="!monthOptions.length"
-        class="absolute inset-0 flex items-center justify-center text-gray-500 text-sm">
+        class="absolute inset-0 flex items-center justify-center text-slate-400 dark:text-slate-500 text-sm">
         No paid orders yet.
       </div>
       <Line v-else :data="chartData" :options="chartOptions" />
     </div>
-    <div class="flex items-center justify-between mb-3">
-      <h3 class="text-sm font-medium text-gray-300">Date Report</h3>
-
+    <div class="flex items-center justify-between mt-3 mb-1">
+      <h3 class="text-xs font-medium text-slate-400 dark:text-slate-500">Date Report</h3>
     </div>
 
   </div>

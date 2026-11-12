@@ -1,4 +1,7 @@
-import { describe, it } from 'node:test'
+// Keep this test file compatible with frontend TypeScript configs that omit Node typings.
+declare const describe: (name: string, fn: () => void) => void
+declare const it: (name: string, fn: () => void) => void
+// @ts-ignore Node built-in types may be unavailable in the frontend TypeScript config.
 import assert from 'node:assert/strict'
 import {
   normalizeRole,

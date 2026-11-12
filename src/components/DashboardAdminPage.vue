@@ -5,11 +5,11 @@
       <StatCard v-for=" ( stat, i ) in stats " :key=" stat.label " :stat=" stat " :delay=" i * 80 " />
     </div>
     <!-- Chart + Countries -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 px-2 pb-2 ">
-      <div class="lg:col-span-2 shadow p-2">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 px-2 pb-2">
+      <div class="lg:col-span-2 shadow-xs sm:shadow border border-slate-100 dark:border-white/5 bg-white dark:bg-[#111318] rounded-xl sm:rounded-2xl p-3 sm:p-5">
         <SalesChart />
       </div>
-      <div class="lg:col-span-1 shadow p-2">
+      <div class="lg:col-span-1 shadow-xs sm:shadow border border-slate-100 dark:border-white/5 bg-white dark:bg-[#111318] rounded-xl sm:rounded-2xl p-3 sm:p-5">
         <TopCountries :countries=" countries " />
       </div>
     </div>

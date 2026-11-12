@@ -636,7 +636,7 @@ onMounted(async () => {
 		|| session.user?.id
 		|| (session.user as any)?.userId
 
-	console.log("Current user ID:", userId)
+	// console.log("Current user ID:", userId)
 
 	// Listen for live status changes
 	cleanupOrderListener = orderNotificationService.onOrderUpdated((payload) => {

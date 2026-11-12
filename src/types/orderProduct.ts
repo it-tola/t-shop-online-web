@@ -77,4 +77,5 @@ export type OrderStatus =
 
 export interface UpdateOrderStatusRequest {
 	orderStatus: OrderStatus;
+	status?: OrderStatus;
 }

@@ -64,7 +64,7 @@ class OrderNotificationService {
     if (typeof window !== 'undefined') {
       window.addEventListener('online', () => {
         if (this.currentUserId) {
-          console.log('[NotificationService] Network back online, checking status & messages...')
+          // console.log('[NotificationService] Network back online, checking status & messages...')
           this.checkOrderStatuses(this.currentUserId)
           this.checkChatMessages(this.currentUserId)
         }
@@ -72,7 +72,7 @@ class OrderNotificationService {
 
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && this.currentUserId) {
-          console.log('[NotificationService] App brought to foreground, checking status & messages...')
+          // console.log('[NotificationService] App brought to foreground, checking status & messages...')
           this.checkOrderStatuses(this.currentUserId)
           this.checkChatMessages(this.currentUserId)
         }
@@ -83,7 +83,7 @@ class OrderNotificationService {
     import('@capacitor/app').then(({ App }) => {
       App.addListener('appStateChange', (state) => {
         if (state.isActive && this.currentUserId) {
-          console.log('[NotificationService] Capacitor app resumed, checking status & messages...')
+          // console.log('[NotificationService] Capacitor app resumed, checking status & messages...')
           this.checkOrderStatuses(this.currentUserId)
           this.checkChatMessages(this.currentUserId)
         }
@@ -132,7 +132,7 @@ class OrderNotificationService {
 
       const handleIncomingFrame = (frame: any) => {
         try {
-          console.log('[NotificationService] Received frame body:', frame.body)
+          // console.log('[NotificationService] Received frame body:', frame.body)
           const payload = typeof frame.body === 'string' ? JSON.parse(frame.body) : frame.body
           if (!payload) return
 
