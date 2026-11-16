@@ -4,6 +4,7 @@ import QRCode from 'qrcode'
 import khqr from '../assets/KHQR_Logo.svg.png'
 import { DollarSign, CheckCircle2, RefreshCw } from 'lucide-vue-next'
 import { payWayService } from '../services/abaService'
+import { checkBakongPayment } from '../services/generateQrService'
 
 interface Props
 {
@@ -16,6 +17,7 @@ interface Props
 	deeplink?: string
 	paymentMethod?: string
 	orderId?: string
+	md5?: string
 }
 
 const props = withDefaults( defineProps<Props>(), {
@@ -27,7 +29,8 @@ const props = withDefaults( defineProps<Props>(), {
 	qrImage: '',
 	deeplink: '',
 	paymentMethod: 'KHQR',
-	orderId: ''
+	orderId: '',
+	md5: ''
 } )
 
 const emit = defineEmits<{
@@ -111,8 +114,50 @@ const closeModal = () =>
 	emit('close')
 }
 
+const isBakong = computed(() => {
+	const method = (props.paymentMethod || '').toUpperCase()
+	return method === 'BAKONG' || method === 'KHQR' || (Boolean(props.md5) && !props.deeplink)
+})
+
 const checkPaymentStatus = async () =>
 {
+	// 1. If Bakong / KHQR payment or md5 is provided, check with Bakong checkPayment endpoint
+	if ( isBakong.value || props.md5 )
+	{
+		const md5 = props.md5 || props.transactionId
+		if ( !md5 ) return null
+
+		isChecking.value = true
+		try
+		{
+			const res = await checkBakongPayment( md5 )
+			const code = res?.responseCode ?? (res as any)?.code
+			const msg = (res?.responseMessage || (res as any)?.message || '').toLowerCase()
+			const data = res?.data
+
+			if ( code === 0 || msg === 'success' || data?.hash )
+			{
+				isPaid.value = true
+				clearTimer()
+				stopPolling()
+				emit( 'payment-success', data ?? res )
+				setTimeout( () =>
+				{
+					closeModal()
+				}, 2000 )
+				return true
+			}
+			return false
+		} catch ( err )
+		{
+			return false
+		} finally
+		{
+			isChecking.value = false
+		}
+	}
+
+	// 2. Otherwise check with ABA PayWay
 	const tranId = props.transactionId
 	const orderId = props.orderId
 	if ( !tranId && !orderId ) return null
@@ -239,7 +284,7 @@ defineExpose( { openModal, closeModal, checkPaymentStatus } )
 
 				<div v-else>
 					<div class="flex items-center justify-between px-4 pt-4">
-						<h3 class="font-bold text-lg text-slate-800">Scan to Pay with ABA</h3>
+						<h3 class="font-bold text-lg text-slate-800">{{ isBakong ? 'Scan with Bakong KHQR' : 'Scan to Pay with ABA' }}</h3>
 						<span class="text-lg font-bold text-red-600 font-mono">
 							{{ formattedTime }}
 						</span>
@@ -328,7 +373,7 @@ defineExpose( { openModal, closeModal, checkPaymentStatus } )
 						<!-- Live verification indicator -->
 						<div class="mt-3 flex items-center justify-center gap-2 py-1 px-3 bg-slate-50 border border-slate-200/60 rounded-full text-[11px] text-slate-500 max-w-fit mx-auto">
 							<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-							<span>Auto-verifying payment with ABA...</span>
+							<span>{{ isBakong ? 'Auto-verifying payment with Bakong KHQR...' : 'Auto-verifying payment with ABA...' }}</span>
 						</div>
 
 						<!-- Manual Check Button -->
@@ -340,14 +385,14 @@ defineExpose( { openModal, closeModal, checkPaymentStatus } )
 								class="w-full py-2 px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition active:scale-[0.98]"
 							>
 								<RefreshCw :class="['w-3.5 h-3.5', isChecking ? 'animate-spin text-emerald-600' : 'text-slate-500']" />
-								<span>{{ isChecking ? 'Checking with PayWay...' : 'I Have Paid · Check Status' }}</span>
+								<span>{{ isChecking ? 'Checking status...' : 'I Have Paid · Check Status' }}</span>
 							</button>
 						</div>
 
 						<!-- FOOTER -->
 						<div class="mt-4 pt-3 border-t text-[11px] text-gray-400 flex justify-between">
-							<span>Payment ID: {{ (transactionId || '').substring(0, 14) }}</span>
-							<span>{{ paymentMethod || 'KHQR' }}</span>
+							<span>Payment ID: {{ (transactionId || md5 || '').substring(0, 14) }}</span>
+							<span>{{ paymentMethod || (isBakong ? 'BAKONG' : 'ABA') }}</span>
 						</div>
 
 					</div>

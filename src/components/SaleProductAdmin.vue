@@ -533,7 +533,7 @@ async function generateKhqr() {
       lastName: lastName,
       email: 'pos@skincarestore.com',
       phone: customerPhone.value || '012345678',
-      paymentMethodId: 'ce554195-3326-472e-aeed-9b6148f69542',
+      paymentMethod: 'ABA',
       paymentOption: 'abapay_khqr'
     }
 

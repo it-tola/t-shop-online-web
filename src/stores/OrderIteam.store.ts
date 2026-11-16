@@ -48,9 +48,20 @@ function normalizeReportProduct(item: any): ReportOrderProduct {
 		item.order?.orderId ||
 		'';
 
+	const paymentMethod = item.paymentMethod || item.paymentMethodName || null;
+	const paymentMethodName = item.paymentMethodName || item.paymentMethod || null;
+
+	// Backend enum OrderStatus only has: PENDING, PROCESSING, SHIPPING, DELIVERED, CANCELLED, REFUNDED.
+	// If an older database record has 'PAID' as orderStatus, normalize to 'PROCESSING'
+	const rawStatus = (item.orderStatus || '').toUpperCase();
+	const orderStatus = rawStatus === 'PAID' ? 'PROCESSING' : (item.orderStatus || 'PENDING');
+
 	return {
 		...item,
 		orderId: orderId || item.orderId,
+		orderStatus,
+		paymentMethod,
+		paymentMethodName,
 		categoryName,
 		brandName,
 		categoryId,
@@ -114,7 +125,7 @@ export const useOrderIteamStore = defineStore("orderIteam", {
 			if (!Array.isArray(data)) return {};
 
 			return data
-				.filter((item) => item.paymentStatus === 'PAID')
+				.filter((item) => (item.paymentStatus || '').toUpperCase() === 'PAID')
 				.reduce((acc: Record<string, number>, item) => {
 					// normalize date (drop time part) — adjust if you want full timestamp as key
 					const dateKey = item.orderDate?.split('T')[0];

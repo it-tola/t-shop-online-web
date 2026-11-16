@@ -241,7 +241,7 @@ const requestQrPayment = async () => {
 				currency: 'USD',
 				firstName: shipping.value.firstName.trim() || firstName.value || 'Dara',
 				lastName: shipping.value.lastName.trim() || lastName.value || 'Sok',
-				paymentMethodId: 'ce554195-3326-472e-aeed-9b6148f69542',
+				paymentMethod: 'ABA',
 				email: email.value || 'customer@example.com',
 				phone: shipping.value.phone.trim() || authStore.phoneNumber || authStore.user?.phoneNumber || '012345678',
 			}
@@ -257,7 +257,7 @@ const requestQrPayment = async () => {
 				qrImage: qrImg,
 				transactionId: tranId,
 				deeplink: deeplink,
-				paymentMethod: 'ABA Pay',
+				paymentMethod: 'ABA',
 				label: 'ABA Mobile Payment',
 			}
 
@@ -270,7 +270,7 @@ const requestQrPayment = async () => {
 			const khqrPayload: RequestQrPaymentRequest = {
 				amount: Number(total.value.toFixed(2)),
 				transactionId: trandScriptNo.value,
-				payMethod: 'KHQR',
+				payMethod: 'BAKONG',
 				currency: 'USD',
 				orderId: createdOrderId.value ?? '',
 				email: email.value || 'customer@example.com',
@@ -281,10 +281,11 @@ const requestQrPayment = async () => {
 			if (khqrRes) {
 				qrData.value = {
 					qr: khqrRes.qr,
+					md5: khqrRes.md5,
 					transactionId: khqrRes.transactionId || trandScriptNo.value,
 					deeplink: '',
-					paymentMethod: 'KHQR',
-					label: 'KHQR Payment',
+					paymentMethod: 'BAKONG',
+					label: 'Bakong KHQR Payment',
 				}
 				await nextTick()
 				qrModalRef.value?.openModal()
@@ -396,7 +397,7 @@ const handlePlaceOrder = async () => {
 				currency: 'USD',
 				firstName: shipping.value.firstName.trim() || firstName.value || 'Dara',
 				lastName: shipping.value.lastName.trim() || lastName.value || 'Sok',
-				paymentMethodId: 'ce554195-3326-472e-aeed-9b6148f69542',
+				paymentMethod: 'ABA',
 				email: email.value || 'customer@example.com',
 				phone: shipping.value.phone.trim() || authStore.phoneNumber || authStore.user?.phoneNumber || '012345678',
 			}
@@ -415,7 +416,7 @@ const handlePlaceOrder = async () => {
 				qrImage: qrImg,
 				transactionId: tranId,
 				deeplink: deeplink,
-				paymentMethod: 'ABA Pay',
+				paymentMethod: 'ABA',
 				label: 'ABA Mobile Payment',
 			}
 
@@ -429,7 +430,7 @@ const handlePlaceOrder = async () => {
 			const khqrPayload: RequestQrPaymentRequest = {
 				amount: Number(total.value.toFixed(2)),
 				transactionId: trandScriptNo.value,
-				payMethod: 'KHQR',
+				payMethod: 'BAKONG',
 				currency: 'USD',
 				orderId: orderId,
 				email: email.value || 'customer@example.com',
@@ -442,10 +443,11 @@ const handlePlaceOrder = async () => {
 
 			qrData.value = {
 				qr: khqrResponse?.qr || '',
+				md5: khqrResponse?.md5 || '',
 				transactionId: khqrResponse?.transactionId || trandScriptNo.value,
 				deeplink: '',
-				paymentMethod: 'KHQR',
-				label: 'KHQR Payment',
+				paymentMethod: 'BAKONG',
+				label: 'Bakong KHQR Payment',
 			}
 
 			if (khqrResponse?.qr) {
@@ -818,9 +820,10 @@ const handlePlaceOrder = async () => {
 
 	<ImagegenerateQrCode ref="qrModalRef" :qr-string="qrData?.qr" :qr-image="qrData?.qrImage" :amount="total"
 		:order-id="createdOrderId || ''"
-		:label="qrData?.label || (isAbaSelected ? 'ABA Mobile Payment' : 'KHQR Payment')"
+		:label="qrData?.label || (isAbaSelected ? 'ABA Mobile Payment' : 'Bakong KHQR Payment')"
 		:transaction-id="qrData?.transactionId" :deeplink="qrData?.deeplink"
-		:payment-method="qrData?.paymentMethod || (isAbaSelected ? 'ABA Pay' : 'KHQR')"
+		:payment-method="qrData?.paymentMethod || (isAbaSelected ? 'ABA' : 'BAKONG')"
+		:md5="qrData?.md5 || ''"
 		@payment-success="handlePaymentSuccess" />
 
 	<!-- Sticky Mobile Bottom Checkout Bar -->

@@ -274,54 +274,41 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
 
 <template>
   <SplashScreen v-if="loading" />
-  <div v-else-if="route.meta.hideLayout" class="min-h-screen w-full p-1 flex items-center justify-center font-sans overflow-x-hidden overflow-y-auto">
+  <div v-else-if="route.meta.hideLayout"
+    class="min-h-screen w-full p-1 flex items-center justify-center font-sans overflow-x-hidden overflow-y-auto">
     <router-view />
   </div>
 
-  <div v-else :class="['admin-layout flex h-screen font-sans overflow-hidden no-scrollbar transition-colors duration-300', isDark ? 'dark bg-[#0d1017]' : 'bg-white']" :data-theme="isDark ? 'dark' : 'light'">
+  <div v-else
+    :class="['admin-layout flex h-screen font-sans overflow-hidden no-scrollbar transition-colors duration-300', isDark ? 'dark bg-[#0d1017]' : 'bg-white']"
+    :data-theme="isDark ? 'dark' : 'light'">
     <!-- Mobile overlay -->
-    <div
-      v-if="isSidebarOpen"
-      @click="isSidebarOpen = false"
-      class="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 md:hidden transition-opacity duration-300"
-    />
+    <div v-if="isSidebarOpen" @click="isSidebarOpen = false"
+      class="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 md:hidden transition-opacity duration-300" />
 
     <!-- NEW smooth sidebar — desktop always visible, mobile slide-in -->
-    <div
-      :class="[
-        'fixed inset-y-0 left-0 z-50 md:static md:flex transition-transform duration-300 ease-in-out shrink-0',
-        isSidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
-      ]"
-    >
-      <DashboardSidebar
-        :nav-groups="sidebarNavGroups"
-        :workspace-name="'TLK Beauty Store'"
-        :workspace-plan="authSession.role ?? 'Admin'"
-        :is-open="isDesktopCollapsed ? false : true"
-        @toggle="toggleDesktopCollapse"
-        @close="isSidebarOpen = false"
-      />
+    <div :class="[
+      'fixed inset-y-0 left-0 z-50 md:static md:flex transition-transform duration-300 ease-in-out shrink-0',
+      isSidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+    ]">
+      <DashboardSidebar :nav-groups="sidebarNavGroups" :workspace-name="'TLK Beauty Store'"
+        :workspace-plan="authSession.role ?? 'Admin'" :is-open="isDesktopCollapsed ? false : true"
+        @toggle="toggleDesktopCollapse" @close="isSidebarOpen = false" />
     </div>
 
     <div class="flex-1 flex flex-col overflow-hidden no-scrollbar">
 
       <!-- Top Navbar -->
-      <header class="bg-white/95 dark:bg-[#111318]/95 backdrop-blur-md px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 shrink-0 border-b border-slate-100 dark:border-white/5 shadow-xs z-30 transition-colors duration-300">
+      <header
+        class="bg-white/95 dark:bg-[#111318]/95 backdrop-blur-md px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 shrink-0 border-b border-slate-100 dark:border-white/5 shadow-xs z-30 transition-colors duration-300">
         <!-- Mobile hamburger drawer toggle -->
-        <button
-          @click="isSidebarOpen = true"
-          aria-label="Toggle Sidebar"
-          class="md:hidden p-2 -ml-1 text-slate-600 dark:text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition-all active:scale-95 touch-manipulation cursor-pointer"
-        >
+        <button @click="isSidebarOpen = true" aria-label="Toggle Sidebar"
+          class="md:hidden p-2 -ml-1 text-slate-600 dark:text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition-all active:scale-95 touch-manipulation cursor-pointer">
           <Menu class="w-5 h-5" />
         </button>
         <!-- Desktop: show expand button when sidebar is collapsed -->
-        <button
-          v-if="isDesktopCollapsed"
-          @click="toggleDesktopCollapse"
-          aria-label="Expand Sidebar"
-          class="hidden md:flex p-2 text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition-all cursor-pointer"
-        >
+        <button v-if="isDesktopCollapsed" @click="toggleDesktopCollapse" aria-label="Expand Sidebar"
+          class="hidden md:flex p-2 text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition-all cursor-pointer">
           <PanelLeftOpen class="w-5 h-5" />
         </button>
 
@@ -329,21 +316,11 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
         <div class="flex-1 hidden md:block">
           <form @submit.prevent="handleSearchSubmit" class="relative w-72 lg:w-80 max-w-full">
             <Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              aria-label="search"
-              v-model="searchQuery"
-              type="search"
-              enterkeyhint="search"
-              :placeholder="t('admin.header.searchPlaceholder')"
-              id="site-search"
-              @input="onSearchInput"
-              class="w-full pl-9 pr-8 py-2 text-xs font-medium bg-slate-50 dark:bg-white/5 hover:bg-slate-100/80 dark:hover:bg-white/8 focus:bg-white dark:focus:bg-white/10 border border-slate-200/90 dark:border-white/10 rounded-xl text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
-            />
-            <button
-              type="submit"
-              aria-label="Submit search"
-              class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-emerald-600 transition-colors"
-            >
+            <input aria-label="search" v-model="searchQuery" type="search" enterkeyhint="search"
+              :placeholder="t('admin.header.searchPlaceholder')" id="site-search" @input="onSearchInput"
+              class="w-full pl-9 pr-8 py-2 text-xs font-medium bg-slate-50 dark:bg-white/5 hover:bg-slate-100/80 dark:hover:bg-white/8 focus:bg-white dark:focus:bg-white/10 border border-slate-200/90 dark:border-white/10 rounded-xl text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all" />
+            <button type="submit" aria-label="Submit search"
+              class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-emerald-600 transition-colors">
               <Search class="w-3.5 h-3.5" />
             </button>
           </form>
@@ -354,50 +331,36 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
           <!-- Mobile Search Trigger -->
           <button
             class="md:hidden text-slate-500 dark:text-slate-400 hover:text-emerald-600 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition active:scale-95 touch-manipulation"
-            aria-label="Search"
-            @click="openAdminSearch"
-          >
+            aria-label="Search" @click="openAdminSearch">
             <Search class="w-5 h-5" />
           </button>
 
           <!-- Chat -->
-          <button
-            @click="router.push('/chart')"
-            aria-label="Live Chat"
-            :title="t('admin.header.chat')"
-            class="p-2 text-slate-500 dark:text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition active:scale-95 cursor-pointer touch-manipulation"
-          >
+          <button @click="router.push('/chart')" aria-label="Live Chat" :title="t('admin.header.chat')"
+            class="p-2 text-slate-500 dark:text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition active:scale-95 cursor-pointer touch-manipulation">
             <MessageSquare class="w-5 h-5" />
           </button>
 
           <!-- Notifications -->
-          <button
-            @click="router.push('/reports')"
-            aria-label="Reports & Notifications"
+          <button @click="router.push('/reports')" aria-label="Reports & Notifications"
             :title="t('admin.header.notifications')"
-            class="relative p-2 text-slate-500 dark:text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition active:scale-95 cursor-pointer touch-manipulation"
-          >
+            class="relative p-2 text-slate-500 dark:text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition active:scale-95 cursor-pointer touch-manipulation">
             <Bell class="w-5 h-5" />
-            <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-emerald-500 rounded-full ring-2 ring-white dark:ring-[#111318]"></span>
+            <span
+              class="absolute top-1.5 right-1.5 w-2 h-2 bg-emerald-500 rounded-full ring-2 ring-white dark:ring-[#111318]"></span>
           </button>
 
           <!-- Dark Mode Toggle -->
-          <button
-            @click="toggleTheme"
-            aria-label="Toggle dark mode"
-            class="p-2 text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition active:scale-95 cursor-pointer"
-          >
+          <button @click="toggleTheme" aria-label="Toggle dark mode"
+            class="p-2 text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition active:scale-95 cursor-pointer">
             <component :is="isDark ? Sun : Moon" class="w-5 h-5" />
           </button>
 
           <!-- Language Switcher Toggle Pill (Khmer <-> English) -->
-          <button
-            @click="languageStore.toggleLocale()"
-            type="button"
+          <button @click="languageStore.toggleLocale()" type="button"
             class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 hover:border-emerald-400 text-xs font-semibold text-slate-700 dark:text-slate-300 transition-all cursor-pointer shadow-xs active:scale-95 touch-manipulation"
             :title="languageStore.currentLocale === 'km' ? 'ប្ដូរទៅជាភាសា English' : 'Switch to Khmer (ភាសាខ្មែរ)'"
-            aria-label="Toggle language"
-          >
+            aria-label="Toggle language">
             <Globe class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             <span class="font-bold tracking-tight text-slate-800 dark:text-slate-200 text-[11px]">
               {{ languageStore.currentLocale === 'km' ? 'ខ្មែរ' : 'EN' }}
@@ -409,7 +372,8 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
         </div>
       </header>
 
-      <ion-content class="flex-1 h-full" :scroll-y="true" :style="isDark ? '--background: #0d1017;' : '--background: transparent;'">
+      <ion-content class="flex-1 h-full" :scroll-y="true"
+        :style="isDark ? '--background: #0d1017;' : '--background: transparent;'">
         <ion-refresher slot="fixed" @ionRefresh="handleRefresh($event)">
           <ion-refresher-content></ion-refresher-content>
         </ion-refresher>

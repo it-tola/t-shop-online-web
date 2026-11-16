@@ -104,12 +104,16 @@
 							<td>
 								<span
 									class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-tight"
-									:class="statusClass(od.orderStatus)">
-									<span class="w-1.5 h-1.5 rounded-full" :class="statusDot(od.orderStatus)"></span>
-									{{ od.orderStatus }}
+									:class="statusClass(normalizeStatus(od.orderStatus))">
+									<span class="w-1.5 h-1.5 rounded-full" :class="statusDot(normalizeStatus(od.orderStatus))"></span>
+									{{ normalizeStatus(od.orderStatus) }}
 								</span>
 							</td>
-							<td class="text-xs text-slate-600 dark:text-slate-400">{{ od.paymentMethodName || 'ABA Pay' }}</td>
+							<td class="text-xs text-slate-600 dark:text-slate-400">
+								<span v-if="od.paymentMethodName" class="font-medium text-slate-700 dark:text-slate-300">{{ od.paymentMethodName }}</span>
+								<span v-else-if="od.paymentMethod" class="font-medium text-slate-700 dark:text-slate-300">{{ od.paymentMethod }}</span>
+								<span v-else class="text-slate-400 dark:text-slate-500 italic text-[11px]">—</span>
+							</td>
 							<td>
 								<span
 									class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-tight"
@@ -229,9 +233,9 @@
 								<!-- Order Status Badge (Shows DELIVERED, PAID, etc.) -->
 								<span
 									class="inline-flex items-center gap-1 text-[10px] font-bold shrink-0 uppercase tracking-wide px-2 py-0.5 rounded-full"
-									:class="statusClass(item.orderStatus)">
-									<span class="w-1.5 h-1.5 rounded-full" :class="statusDot(item.orderStatus)"></span>
-									{{ item.orderStatus }}
+									:class="statusClass(normalizeStatus(item.orderStatus))">
+									<span class="w-1.5 h-1.5 rounded-full" :class="statusDot(normalizeStatus(item.orderStatus))"></span>
+									{{ normalizeStatus(item.orderStatus) }}
 								</span>
 							</div>
 
@@ -246,8 +250,8 @@
 									<span class="text-sm font-extrabold text-slate-900 dark:text-slate-100">
 										${{ Number(item.totalPrice || 0).toFixed(2) }}
 									</span>
-									<span class="text-[11px] text-slate-400 truncate">
-										({{ item.paymentMethodName || 'ABA Pay' }})
+									<span v-if="item.paymentMethodName || item.paymentMethod" class="text-[11px] text-slate-400 truncate">
+										({{ item.paymentMethodName || item.paymentMethod }})
 									</span>
 								</div>
 								<span
@@ -326,7 +330,6 @@ const orderReportProduct = useOrderIteamStore()
 // Enum matching backend: com.tola.rupp.kh.store.SkinCareStore.common.enums.OrderStatus
 const orderStatusOptions: OrderStatus[] = [
 	'PENDING',
-	// 'PAID',
 	'PROCESSING',
 	'SHIPPING',
 	'DELIVERED',
@@ -357,7 +360,7 @@ const filteredOrders = computed(() => {
 
 	if (filterStatus.value) {
 		const target = filterStatus.value.toUpperCase()
-		list = list.filter(item => (item.orderStatus || '').toUpperCase() === target)
+		list = list.filter(item => normalizeStatus(item.orderStatus) === target)
 	}
 
 	return list
@@ -428,10 +431,13 @@ const stats = ref<StatCardType[]>([
 
 function normalizeStatus(status: string | undefined): OrderStatus {
 	const s = (status || '').toUpperCase()
+	if (s === 'PAID') {
+		return 'PROCESSING'
+	}
 	if (orderStatusOptions.includes(s as OrderStatus)) {
 		return s as OrderStatus
 	}
-	return (s as OrderStatus) || 'PENDING'
+	return 'PENDING'
 }
 
 function formatDate(dateValue: any): string {
@@ -468,8 +474,12 @@ const updateStatus = async (
 	}
 
 	try {
-		// Optimistic update
-		order.orderStatus = status
+		// Optimistic update for all items belonging to this order
+		reportOrderProduct.value.forEach(item => {
+			if (item.orderId === targetOrderId || (item as any).id === targetOrderId) {
+				item.orderStatus = status
+			}
+		})
 
 		await orderReportProduct.handleUpdateStatusOrderProduct(
 			targetOrderId,
@@ -489,7 +499,11 @@ const updateStatus = async (
 		})
 	} catch (error) {
 		// Revert on failure
-		order.orderStatus = previousStatus
+		reportOrderProduct.value.forEach(item => {
+			if (item.orderId === targetOrderId || (item as any).id === targetOrderId) {
+				item.orderStatus = previousStatus
+			}
+		})
 		console.error("Update status failed:", error)
 		Swal.fire({
 			toast: true,
@@ -506,6 +520,7 @@ function statusClass(status: string): string {
 	const s = (status || '').toUpperCase()
 	const map: Record<string, string> = {
 		PENDING: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200/60 dark:border-amber-800/40',
+		UNPAID: 'bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200/60 dark:border-rose-800/40',
 		PAID: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40',
 		PROCESSING: 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/40',
 		SHIPPING: 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-400 border border-cyan-200/60 dark:border-cyan-800/40',
@@ -520,6 +535,7 @@ function statusDot(status: string): string {
 	const s = (status || '').toUpperCase()
 	const map: Record<string, string> = {
 		PENDING: 'bg-amber-500',
+		UNPAID: 'bg-rose-500',
 		PAID: 'bg-emerald-500',
 		PROCESSING: 'bg-indigo-500',
 		SHIPPING: 'bg-cyan-500',
@@ -536,10 +552,12 @@ onMounted(async () => {
 		await orderReportProduct.handleReportOrderProduct()
 		reportOrderProduct.value = orderReportProduct.reportOrderProduct || []
 
-		const totalCount = reportOrderProduct.value.reduce((sum, item) => sum + (Number(item.totalPrice) || 0), 0)
+		const paidRevenue = reportOrderProduct.value
+			.filter(item => (item.paymentStatus || '').toUpperCase() === 'PAID')
+			.reduce((sum, item) => sum + (Number(item.totalPrice) || 0), 0)
 		const uniqueCustomers = new Set(reportOrderProduct.value.map(item => item.username || item.userId)).size
 
-		stats.value[0].value = Number(totalCount.toFixed(2))
+		stats.value[0].value = Number(paidRevenue.toFixed(2))
 		stats.value[1].value = reportOrderProduct.value.length
 		stats.value[2].value = uniqueCustomers
 	} finally {

@@ -1,7 +1,7 @@
 export type AbaPaymentMethod = 'abapay' | 'khqr' | 'cards' | 'alipay' | 'wechat';
 
 export type PaymentStatusEnum = 'PENDING' | 'PROCESSING' | 'PAID' | 'FAILED' | 'CANCELLED' | 'REFUNDED';
-export type OrderStatusEnum = 'PENDING' | 'PAID' | 'PROCESSING' | 'SHIPPING' | 'DELIVERED' | 'CANCELLED' | 'REFUNDED';
+export type OrderStatusEnum = 'PENDING' | 'PROCESSING' | 'SHIPPING' | 'DELIVERED' | 'CANCELLED' | 'REFUNDED';
 
 export interface PayWayPurchaseRequest {
     orderId: string; // UUID
@@ -11,6 +11,7 @@ export interface PayWayPurchaseRequest {
     lastName: string;
     email?: string;
     phone?: string;
+    paymentMethod?: 'ABA' | 'BAKONG' | string;
     paymentMethodId?: string;
     paymentOption?: string;
 }

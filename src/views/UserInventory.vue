@@ -16,6 +16,7 @@ import type { CategoryResponse } from '../types/category'
 import * as CategoryService from '../services/categoryService'
 import type { Category } from '../types/types'
 import Swal from 'sweetalert2'
+import LoadingPage from '../utils/LoadingPage.vue'
 
 const props = defineProps<{ categories: Category[] }>()
 const router = useRouter()
@@ -381,7 +382,7 @@ function goToProductDetail(id: string) {
                     @click="clearFilters">Clear filters</button>
             </p>
 
-            <div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 pb-8 mt-4">
+            <div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 pb-8 mt-4 no-scrollbar">
                 <article v-for="p in filteredProducts" :key="p.id"
                     class="bg-white rounded shadow-sm p-2 border border-stone-200 text-xs cursor-pointer group flex flex-col justify-between"
                     @click="goToProductDetail(p.id)">
@@ -438,14 +439,21 @@ function goToProductDetail(id: string) {
             </div>
 
             <!-- True Zero-Action Infinite Scroll Sentinel -->
-            <div v-if="hasNextPage || isLoadingMore" ref="sentinelRef" class="w-full py-8 flex flex-col items-center justify-center">
+            <div v-if="hasNextPage || isLoadingMore" ref="sentinelRef"
+                class="w-full py-8 flex flex-col items-center justify-center">
                 <div v-if="isLoadingMore" class="flex items-center gap-2 text-stone-500 text-xs font-medium">
-                    <span class="loading loading-spinner loading-sm text-[#14A44D]"></span>
-                    <span>Loading more products...</span>
+                    <!-- <span class="loading loading-spinner loading-sm text-[#14A44D]"></span>
+                    <span>Loading more products...</span> -->
+                    <div class="flex min-h-64 w-full items-center justify-center">
+                        <LoadingPage class="size-10 text-primary" />
+                    </div>
                 </div>
             </div>
-            <div v-else-if="!hasNextPage && filteredProducts.length > 0" class="text-xs text-stone-400 py-6 text-center font-medium">
-                You've reached the end of the collection
+            <div v-else-if="!hasNextPage && filteredProducts.length > 0"
+                class="text-xs text-stone-400 py-6 text-center font-medium">
+                <span> You've reached the end of the collection</span>
+                <!-- <LoadingPage/> -->
+
             </div>
         </main>
     </div>

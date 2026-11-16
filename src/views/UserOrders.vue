@@ -25,7 +25,7 @@ const session = useAuthStore()
 /*  Types — matches the real "Order report retrieved successfully" API   */
 /* ------------------------------------------------------------------ */
 
-type OrderStatus = 'PENDING' | 'PAID' | 'PROCESSING' | 'SHIPPING' | 'DELIVERED' | 'CANCELLED' | 'REFUNDED'
+type OrderStatus = 'PENDING' | 'PROCESSING' | 'SHIPPING' | 'DELIVERED' | 'CANCELLED' | 'REFUNDED'
 
 interface ReportOrderProduct {
 	orderId: string
@@ -37,7 +37,8 @@ interface ReportOrderProduct {
 	quantity: number
 	totalPrice: number
 	paymentStatus: string | null
-	paymentMethodId: string | null
+	paymentMethod?: string | null
+	paymentMethodId?: string | null
 	paymentMethodName: string | null
 	userId: string
 	username: string
@@ -265,7 +266,7 @@ const customerInitials = computed(() => getInitials(customerName.value) || 'GU')
 const orderNumber = computed(() => firstRow.value?.orderNumber)
 const orderStatus = computed<OrderStatus | null>(() => firstRow.value?.orderStatus ?? null)
 const paymentStatus = computed(() => firstRow.value?.paymentStatus ?? null)
-const paymentMethodName = computed(() => firstRow.value?.paymentMethodName ?? null)
+const paymentMethodName = computed(() => firstRow.value?.paymentMethodName ?? firstRow.value?.paymentMethod ?? null)
 const orderDate = computed(() => firstRow.value?.orderDate)
 
 const orderTotal = computed(() =>
@@ -314,8 +315,6 @@ const statusMeta = computed(() => {
 	switch (orderStatus.value) {
 		case 'PENDING':
 			return { badgeText: 'Pending', badgeClasses: 'bg-amber-50 text-amber-700', badgeIcon: Clock }
-		case 'PAID':
-			return { badgeText: 'Paid', badgeClasses: 'bg-blue-50 text-blue-700', badgeIcon: DollarSign }
 		case 'PROCESSING':
 			return { badgeText: 'Processing', badgeClasses: 'bg-indigo-50 text-indigo-700', badgeIcon: Box }
 		case 'SHIPPING':
@@ -345,17 +344,7 @@ function buildTimeline(status: OrderStatus | null): TimelineStep[] {
 		]
 	}
 
-	if (status === 'PAID') {
-		return [
-			{ label: 'Delivered', description: 'Package signed and received', done: false },
-			{ label: 'Out for Delivery', description: 'Courier is on the way to your location', done: false },
-			{ label: 'Shipped', description: 'Left the fulfillment center', done: false },
-			{ label: 'Payment Confirmed', description: 'Your payment was received', timestamp: 'Completed', done: true, active: true },
-			{ label: 'Order Confirmed', description: "We've received your order", done: true },
-		]
-	}
-
-	if (status === 'PROCESSING') {
+	if (status === 'PROCESSING' || (status as any) === 'PAID') {
 		return [
 			{ label: 'Delivered', description: 'Package signed and received', done: false },
 			{ label: 'Out for Delivery', description: 'Courier is on the way to your location', done: false },
@@ -410,7 +399,6 @@ function buildTimeline(status: OrderStatus | null): TimelineStep[] {
 function getStatusTitle(status: OrderStatus | null): string {
 	switch (status) {
 		case 'PENDING': return 'Order Pending'
-		case 'PAID': return 'Payment Confirmed'
 		case 'PROCESSING': return 'Processing Order'
 		case 'SHIPPING': return 'Out for Delivery'
 		case 'DELIVERED': return 'Delivered'
@@ -423,7 +411,6 @@ function getStatusTitle(status: OrderStatus | null): string {
 function getStatusDescription(status: OrderStatus | null): string {
 	switch (status) {
 		case 'PENDING': return 'Your order is awaiting confirmation. We will notify you once it is approved.'
-		case 'PAID': return 'Your payment has been received. We are preparing your items for shipment.'
 		case 'PROCESSING': return 'Your order is being processed at our fulfillment center. Hang tight!'
 		case 'SHIPPING': return 'Your package is on the move. Track its journey in real-time below.'
 		case 'DELIVERED': return 'Your package has been delivered. Thank you for shopping with us!'
@@ -466,8 +453,8 @@ function openProductInfoModal(item: OrderItem) {
 		totalPrice: item.totalPrice,
 		orderNumber: matchingRow?.orderNumber || orderNumber.value || '—',
 		orderStatus: matchingRow?.orderStatus || orderStatus.value || 'PENDING',
-		paymentStatus: matchingRow?.paymentStatus || paymentStatus.value || 'PAID',
-		paymentMethodName: matchingRow?.paymentMethodName || paymentMethodName.value || 'ABA Pay',
+		paymentStatus: matchingRow?.paymentStatus || paymentStatus.value || 'UNPAID',
+		paymentMethodName: matchingRow?.paymentMethodName || matchingRow?.paymentMethod || paymentMethodName.value || '—',
 		orderDate: matchingRow?.orderDate || orderDate.value || '',
 		username: matchingRow?.username || customerName.value || 'Customer',
 		categoryName: item.categoryName || matchingRow?.categoryName || '',
@@ -488,13 +475,6 @@ function getProductStatusMeta(status?: OrderStatus | null) {
 				title: 'Pending Confirmation',
 				description: 'Order placed and awaiting verification.',
 				badgeClasses: 'bg-amber-50 text-amber-800 border-amber-200',
-				step: 1,
-			}
-		case 'PAID':
-			return {
-				title: 'Payment Confirmed',
-				description: 'Payment verified. Preparing items for packaging.',
-				badgeClasses: 'bg-blue-50 text-blue-800 border-blue-200',
 				step: 1,
 			}
 		case 'PROCESSING':
@@ -1077,13 +1057,13 @@ onUnmounted(() => {
 									</div>
 									<div class="flex items-center justify-between py-1.5">
 										<span class="text-slate-500 font-medium">Payment Method</span>
-										<span class="text-slate-700 font-semibold">{{ selectedProductInfo.paymentMethodName || 'ABA Pay' }}</span>
+										<span class="text-slate-700 font-semibold">{{ selectedProductInfo.paymentMethodName || '—' }}</span>
 									</div>
 									<div class="flex items-center justify-between py-1.5">
 										<span class="text-slate-500 font-medium">Payment Status</span>
-										<span class="inline-flex items-center gap-1 font-bold text-emerald-700">
-											<span class="w-1.5 h-1.5 rounded-full bg-[#14A44D]"></span>
-											{{ selectedProductInfo.paymentStatus || 'PAID' }}
+										<span class="inline-flex items-center gap-1 font-bold" :class="(selectedProductInfo.paymentStatus || '').toUpperCase() === 'PAID' ? 'text-emerald-700' : 'text-slate-600'">
+											<span class="w-1.5 h-1.5 rounded-full" :class="(selectedProductInfo.paymentStatus || '').toUpperCase() === 'PAID' ? 'bg-[#14A44D]' : 'bg-slate-400'"></span>
+											{{ selectedProductInfo.paymentStatus || 'UNPAID' }}
 										</span>
 									</div>
 									<div class="flex items-center justify-between py-1.5">

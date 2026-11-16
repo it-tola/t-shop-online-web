@@ -26,7 +26,7 @@ export interface OrderResponse
 	isActive: boolean;
 	orderNumber: string;
 	totalAmount: number;
-	orderStatus: "PENDING" | "PAID" | "SHIPPED" | "DELIVERED" | "CANCELLED";
+	orderStatus: "PENDING" | "PROCESSING" | "SHIPPING" | "DELIVERED" | "CANCELLED" | "REFUNDED";
 	userId: string;
 	orderIteams: OrderIteamResponse[];
 }
@@ -51,7 +51,8 @@ export interface ReportOrderProduct
 	totalPrice: number;
 	orderStatus: string;
 	paymentStatus: string;
-	paymentMethodId: string;
+	paymentMethod?: 'BAKONG' | 'ABA' | string;
+	paymentMethodId?: string;
 	paymentMethodName: string;
 	userId: string;
 	username: string;
@@ -66,13 +67,12 @@ export interface ReportOrderProduct
 }
 
 export type OrderStatus =
-	|"PENDING"|
-	"PAID"|
-	"PROCESSING"|
-	"SHIPPING"|
-	"DELIVERED"|
-	"CANCELLED"|
-	"REFUNDED";
+	| "PENDING"
+	| "PROCESSING"
+	| "SHIPPING"
+	| "DELIVERED"
+	| "CANCELLED"
+	| "REFUNDED";
 
 
 export interface UpdateOrderStatusRequest {

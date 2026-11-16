@@ -37,7 +37,7 @@ export const useAbaStore = defineStore('aba', () => {
     lastName: 'User',
     email: 'customer@example.com',
     phone: '012345678',
-    paymentMethodId: '',
+    paymentMethod: 'ABA',
     paymentOption: 'abapay_khqr',
   });
 
