@@ -51,6 +51,8 @@ export interface AuthUser {
 	ipAddress?: string | null
 	deviceName?: string | null
 	provider?: string | null
+	address?: string | null
+	addresses?: UserAddressItem[]
 }
 
 export interface User extends AuthUser {
@@ -62,16 +64,33 @@ export interface User extends AuthUser {
 	isOtpVerified: boolean
 }
 
+export interface UserAddressItem {
+	id: string
+	recipientName?: string | null
+	phoneNumber?: string | null
+	address: string
+	isDefault?: boolean
+	isActive?: boolean
+	createdAt?: string
+	updatedAt?: string
+	userId?: string
+}
+
 export interface UserContent {
+	id?: string
 	userId: string
 	firstName: string
 	lastName: string | null
 	email: string
 	phoneNumber: string | null
-	avatar: string | null
-	provider: string | null
+	avatar?: string | null
+	provider?: string | null
 	role: Role | UserRole
 	status: 'ACTIVE' | 'INACTIVE' | string
+	ipAddress?: string | null
+	deviceName?: string | null
+	address?: string | null
+	addresses?: UserAddressItem[]
 }
 
 export type UserListResponse = MultipleResponse<UserContent>

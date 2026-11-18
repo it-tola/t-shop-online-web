@@ -57,6 +57,9 @@ export interface ReportOrderProduct
 	userId: string;
 	username: string;
 	orderDate: Date | string;
+	address?: string | null;
+	recipientName?: string | null;
+	recipientPhone?: string | null;
 	categoryId?: string;
 	categoryName?: string;
 	category?: any;

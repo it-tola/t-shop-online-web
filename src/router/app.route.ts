@@ -219,8 +219,8 @@ const router = createRouter({
 			meta: { requiresAuth: true, roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_MANAGER'] as Role[] },
 		},
 		{
-			path: '/report-order-prodcut',
-			name: 'report-order-prodcut',
+			path: '/report-order-product',
+			name: 'report-order-product',
 			component: () => import('../components/ReportOrderProducts.vue'),
 			meta: { requiresAuth: true, roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_MANAGER', 'ROLE_AUDIT'] as Role[] },
 		},

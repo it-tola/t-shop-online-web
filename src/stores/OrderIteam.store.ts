@@ -66,6 +66,9 @@ function normalizeReportProduct(item: any): ReportOrderProduct {
 		brandName,
 		categoryId,
 		brandId,
+		address: item.address ?? null,
+		recipientName: item.recipientName ?? null,
+		recipientPhone: item.recipientPhone ?? null,
 	};
 }
 

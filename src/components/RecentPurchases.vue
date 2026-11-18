@@ -229,11 +229,11 @@ const orderColumns = ref<SkeletonColumn[]>([
               <td class="px-4 py-3.5 text-slate-500 dark:text-slate-400 text-xs whitespace-nowrap font-mono">{{
                 row.orderDate }}</td>
               <td class="px-4 py-3.5">
-                <img v-if="row.imageUrl" fetchpriority="high" class="w-full h-full object-cover" :src="row.imageUrl"
+                <img v-if="row.imageUrl" fetchpriority="high" class="w-10 h-10 object-cover" :src="row.imageUrl"
                   :alt="row.productName" />
               </td>
               <td class="px-4 py-3.5 text-slate-600 dark:text-slate-300 font-mono text-xs font-bold">#{{ row.orderNumber
-              }}</td>
+                }}</td>
               <td class="px-4 py-3.5 max-w-[200px]">
                 <div class="text-slate-800 dark:text-slate-100 font-semibold truncate">{{ row.productName }}</div>
                 <div class="flex items-center gap-1 mt-0.5 flex-wrap">
@@ -369,7 +369,7 @@ const orderColumns = ref<SkeletonColumn[]>([
                 <span class="truncate font-medium">{{ row.username || 'Customer' }}</span>
                 <span class="text-slate-300">•</span>
                 <span class="text-slate-600 font-mono text-[10px]">{{ row.paymentMethodName || row.paymentMethod || '—'
-                }}</span>
+                  }}</span>
               </div>
             </div>
 
@@ -539,7 +539,7 @@ const orderColumns = ref<SkeletonColumn[]>([
                 <div class="flex items-center justify-between py-1.5">
                   <span class="text-slate-500 font-medium">Total Amount</span>
                   <span class="text-sm font-extrabold text-slate-900">${{ formatMoney(selectedPurchase.totalPrice)
-                  }}</span>
+                    }}</span>
                 </div>
               </div>
             </div>

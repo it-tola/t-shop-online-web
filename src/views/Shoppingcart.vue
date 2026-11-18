@@ -19,6 +19,8 @@ import { useCartStore } from '../stores/cartStore'
 import type { CreateOrderRequest } from '../types/orderProduct'
 import { useOrderIteamStore } from '../stores/OrderIteam.store.ts'
 import { useAuthStore } from '../stores/auth.store.ts'
+import { useAddressStore } from '../stores/address.store.ts'
+import MiniLocationMap from '../components/MiniLocationMap.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -74,6 +76,7 @@ watch(
 	async (newUserId) => {
 		if (newUserId) {
 			await cartStore.fetchCart(newUserId)
+			await loadSavedAddress(newUserId)
 		}
 	},
 	{ immediate: true }
@@ -115,6 +118,9 @@ onMounted(async () => {
 	}
 	const userId = getUserId()
 	await cartStore.fetchCart(userId)
+	if (userId) {
+		await loadSavedAddress(userId)
+	}
 	if (cartStore.items.length > 0) {
 		addToCartData.value = cartStore.items.map(item => ({ ...item }))
 	}
@@ -174,6 +180,27 @@ const shipping = ref<ShippingForm>({
 	lastName: lastName.value,
 	address: '',
 	phone: authStore.phoneNumber || authStore.user?.phoneNumber || '',
+})
+
+const addressStore = useAddressStore()
+
+async function loadSavedAddress(userId: string) {
+	if (!userId) return
+	const record = await addressStore.fetchAddressByUserId(userId)
+	if (record?.address && !shipping.value.address) {
+		shipping.value.address = record.address
+	} else if (addressStore.currentAddress && !shipping.value.address) {
+		shipping.value.address = addressStore.currentAddress
+	}
+	if (record?.phoneNumber && !shipping.value.phone) {
+		shipping.value.phone = record.phoneNumber
+	}
+}
+
+watch(() => shipping.value.address, (newAddr) => {
+	if (newAddr && newAddr !== addressStore.currentAddress) {
+		addressStore.setAddress(newAddr)
+	}
 })
 
 const trandScriptNo = ref<string>("");
@@ -367,6 +394,19 @@ const handlePlaceOrder = async () => {
 	isPlacingOrder.value = true
 
 	try {
+		// Save or update address via Pinia store (PUT /address/{id} if user has location, else POST /address)
+		if (currentUserId && shipping.value.address.trim()) {
+			try {
+				await addressStore.saveAddress({
+					address: shipping.value.address.trim(),
+					userId: currentUserId,
+					phoneNumber: shipping.value.phone.trim() || undefined,
+				})
+			} catch (addrErr) {
+				console.warn("Could not save address via addressStore:", addrErr)
+			}
+		}
+
 		const orderPayload: CreateOrderRequest = {
 			userId: currentUserId,
 			orderItems: addToCartData.value.map((item) => ({
@@ -653,10 +693,10 @@ const handlePlaceOrder = async () => {
 						</div>
 
 						<div class="sm:col-span-2">
-							<label for="address" class="mb-1 block text-xs font-medium text-slate-500">Address</label>
-							<input aria-label="Address" id="address" placeholder="Street, house number, area"
-								v-model="shipping.address" type="text" autocomplete="street-address"
-								class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
+							<MiniLocationMap
+								v-model="shipping.address"
+								@selectLocation="(loc) => shipping.address = loc.address"
+							/>
 						</div>
 					</div>
 				</section>

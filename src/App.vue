@@ -216,7 +216,7 @@ const navItems = computed<NavItem[]>(() => [
   },
   { icon: ScanBarcode, label: t('admin.nav.scanBarcode'), route: '/scan-barcode', roles: ['ADMIN', 'SALE', 'MANAGER'] },
   { icon: BadgePercent, label: t('admin.nav.quickSales'), route: '/sales', roles: ['ADMIN', 'SALE', 'SUPERVISOR', 'MANAGER'] },
-  { icon: LayoutGrid, label: t('admin.nav.customerOrders'), route: '/report-order-prodcut', roles: ['ADMIN', 'SUPERVISOR', 'MANAGER', 'AUDIT'] },
+  { icon: LayoutGrid, label: t('admin.nav.customerOrders'), route: '/report-order-product', roles: ['ADMIN', 'SUPERVISOR', 'MANAGER', 'AUDIT'] },
   { icon: MessageSquare, label: t('admin.nav.liveChat'), route: '/chart' },
   { icon: DollarSign, label: t('admin.nav.pricing'), route: '/pricing', roles: ['ADMIN', 'SUPERVISOR', 'MANAGER'] },
   { icon: TrendingUp, label: t('admin.nav.reports'), route: '/reports', roles: ['ADMIN', 'SUPERVISOR', 'MANAGER', 'AUDIT'] },
