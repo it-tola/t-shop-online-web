@@ -523,14 +523,14 @@ function goToProductDetail(id: string) {
                 v-if="isCategoryHidden"
                 type="button"
                 @click="openCategoryModal"
-                class="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xl shadow-emerald-950/30 backdrop-blur-md transition-all active:scale-95 cursor-pointer border border-emerald-400/40"
+                class="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-4 py-2.5 rounded-full bg-color hover:bg-[#14A44D]/90 text-white font-bold text-xs shadow-xl shadow-black/20 backdrop-blur-md transition-all active:scale-95 cursor-pointer border border-white/20"
                 title="Open categories"
             >
                 <LayoutGrid :size="15" />
                 <span>Categories</span>
                 <span
                     v-if="selectedCategories.length > 0"
-                    class="badge badge-xs bg-white text-emerald-800 font-extrabold px-1.5"
+                    class="badge badge-xs bg-white text-[#14A44D] font-extrabold px-1.5"
                 >
                     {{ selectedCategories.length }}
                 </span>
