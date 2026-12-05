@@ -186,18 +186,18 @@ watch(
     <!-- Section Header: Category label + Quick 'View All' link -->
     <div class="flex items-center justify-between px-2 sm:px-3 pb-1.5 pt-0.5">
       <div class="flex items-center gap-2">
-        <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 tracking-tight">
+        <span class="fs-xs sm:fs-sm font-bold text-slate-800 dark:text-slate-100 tracking-tight">
           Categories
         </span>
         <span v-if="displayCategories.length > 0"
-          class="text-[10px] font-bold text-[#14A44D] bg-[#14A44D]/10 px-2 py-0.5 rounded-full border border-[#14A44D]/30">
+          class="fs-2xs font-bold text-color bg-color-light px-2 py-0.5 rounded-full border border-color-soft">
           {{ displayCategories.length }}
         </span>
       </div>
 
       <!-- Quick 'View All' Button (Always visible at top-right, never scrolled away) -->
       <button type="button" @click="openModal"
-        class="inline-flex items-center gap-1 text-xs font-semibold text-[#14A44D] hover:underline cursor-pointer transition-colors active:scale-95"
+        class="inline-flex items-center gap-1 fs-xs font-semibold text-color hover:underline cursor-pointer transition-colors active:scale-95"
         title="View all categories">
         <span>View All</span>
         <ChevronRight :size="14" />
@@ -208,14 +208,14 @@ watch(
     <div class="relative w-full group/rail">
       <!-- Left scroll arrow button (visible on desktop/tablet when can scroll left) -->
       <button v-if="canScrollLeft" type="button" @click="scrollRail('left')"
-        class="hidden sm:flex absolute left-1 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/95 dark:bg-[#1a1e27]/95 shadow-md border border-slate-200/80 dark:border-white/10 items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-[#14A44D]/10 hover:text-[#14A44D] transition-all cursor-pointer backdrop-blur-xs"
+        class="hidden sm:flex absolute left-1 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/95 dark:bg-[#1a1e27]/95 shadow-md border border-slate-200/80 dark:border-white/10 items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-app/10 hover:text-color transition-all cursor-pointer backdrop-blur-xs"
         aria-label="Scroll categories left">
         <ChevronLeft :size="18" />
       </button>
 
       <!-- Right scroll arrow button (visible on desktop/tablet when can scroll right) -->
       <button v-if="canScrollRight" type="button" @click="scrollRail('right')"
-        class="hidden sm:flex absolute right-1 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/95 dark:bg-[#1a1e27]/95 shadow-md border border-slate-200/80 dark:border-white/10 items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-[#14A44D]/10 hover:text-[#14A44D] transition-all cursor-pointer backdrop-blur-xs"
+        class="hidden sm:flex absolute right-1 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/95 dark:bg-[#1a1e27]/95 shadow-md border border-slate-200/80 dark:border-white/10 items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-app/10 hover:text-color transition-all cursor-pointer backdrop-blur-xs"
         aria-label="Scroll categories right">
         <ChevronRight :size="18" />
       </button>
@@ -232,15 +232,15 @@ watch(
           <div
             class="relative w-12 h-12 sm:w-13 sm:h-13 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-xs"
             :class="!selectedId || selectedId === 'all'
-                ? 'bg-color text-white ring-2 ring-[#14A44D] ring-offset-2 dark:ring-offset-[#111318] shadow-md shadow-[#14A44D]/25 scale-105'
+                ? 'bg-color text-white ring-2 ring-color ring-offset-2 dark:ring-offset-[#111318] shadow-md shadow-app/25 scale-105'
                 : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10'
               ">
             <Sparkles :size="20" class="transition-transform group-hover:rotate-12" />
           </div>
           <span
-            class="text-[11px] sm:text-xs font-semibold tracking-tight transition-colors truncate w-full text-center px-0.5"
+            class="text-[11px] sm:fs-xs font-semibold tracking-tight transition-colors truncate w-full text-center px-0.5"
             :class="!selectedId || selectedId === 'all'
-                ? 'text-[#14A44D] font-bold'
+                ? 'text-color font-bold'
                 : 'text-slate-600 dark:text-slate-400'
               ">
             All
@@ -263,13 +263,13 @@ watch(
           <div
             class="relative w-12 h-12 sm:w-13 sm:h-13 rounded-2xl overflow-hidden p-0.5 transition-all duration-300 shadow-xs"
             :class="selectedId === cat.id
-                ? 'ring-2 ring-[#14A44D] ring-offset-2 dark:ring-offset-[#111318] shadow-md shadow-[#14A44D]/25 scale-105 bg-white dark:bg-[#111318]'
-                : 'bg-slate-100 dark:bg-white/5 border border-slate-200/60 dark:border-white/10 hover:border-[#14A44D]/40'
+                ? 'ring-2 ring-color ring-offset-2 dark:ring-offset-[#111318] shadow-md shadow-app/25 scale-105 bg-white dark:bg-[#111318]'
+                : 'bg-slate-100 dark:bg-white/5 border border-slate-200/60 dark:border-white/10 hover:border-app/40'
               ">
             <img v-if="cat.imageUrl" :src="cat.imageUrl" :alt="cat.name"
               class="w-full h-full object-cover rounded-[14px]" loading="lazy" />
             <div v-else
-              class="w-full h-full flex items-center justify-center bg-[#14A44D]/15 text-[#14A44D] font-bold text-xs rounded-[14px]">
+              class="w-full h-full flex items-center justify-center bg-color-light text-color font-bold fs-xs rounded-[14px]">
               {{ cat.name.slice(0, 2).toUpperCase() }}
             </div>
 
@@ -281,10 +281,10 @@ watch(
           </div>
 
           <!-- Label -->
-          <span class="text-[11px] sm:text-xs tracking-tight transition-colors truncate w-full text-center px-0.5"
+          <span class="text-[11px] sm:fs-xs tracking-tight transition-colors truncate w-full text-center px-0.5"
             :class="selectedId === cat.id
-                ? 'text-[#14A44D] font-bold'
-                : 'text-slate-700 dark:text-slate-300 font-medium group-hover:text-[#14A44D]'
+                ? 'text-color font-bold'
+                : 'text-slate-700 dark:text-slate-300 font-medium group-hover:text-color'
               " :title="cat.name">
             {{ cat.name }}
           </span>
@@ -295,11 +295,11 @@ watch(
           class="group flex flex-col items-center gap-1 shrink-0 transition-all duration-200 cursor-pointer active:scale-95 w-[66px] sm:w-[74px]"
           title="Open all categories">
           <div
-            class="w-12 h-12 sm:w-13 sm:h-13 rounded-2xl flex items-center justify-center bg-[#14A44D]/10 text-[#14A44D] border border-[#14A44D]/25 hover:bg-[#14A44D]/20 transition-colors shadow-xs">
+            class="w-12 h-12 sm:w-13 sm:h-13 rounded-2xl flex items-center justify-center bg-color-light text-color border border-color-soft hover:bg-app/20 transition-colors shadow-xs">
             <LayoutGrid :size="20" class="transition-transform group-hover:scale-110" />
           </div>
           <span
-            class="text-[11px] sm:text-xs font-semibold text-[#14A44D] tracking-tight truncate w-full text-center px-0.5">
+            class="text-[11px] sm:fs-xs font-semibold text-color tracking-tight truncate w-full text-center px-0.5">
             View All
           </span>
         </button>
@@ -387,8 +387,8 @@ watch(
               <button type="button" @click="selectFromModal('')"
                 class="w-full text-left p-3 rounded-2xl border transition-all duration-200 flex items-center justify-between gap-3 cursor-pointer"
                 :class="!selectedId || selectedId === 'all'
-                    ? 'border-[#14A44D] bg-[#14A44D]/10 ring-1 ring-[#14A44D]'
-                    : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#161a23] hover:border-[#14A44D]/30'
+                    ? 'border-color bg-color-light ring-1 ring-color'
+                    : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#161a23] hover:border-app/30'
                   ">
                 <div class="flex items-center gap-3">
                   <div
@@ -396,7 +396,7 @@ watch(
                     <Sparkles :size="20" />
                   </div>
                   <div>
-                    <p class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
+                    <p class="fs-xs sm:fs-sm font-bold text-slate-800 dark:text-slate-100">
                       All Products
                     </p>
                     <p class="text-[11px] text-slate-400 dark:text-slate-500">
@@ -406,7 +406,7 @@ watch(
                 </div>
 
                 <CheckCircle2 v-if="!selectedId || selectedId === 'all'" :size="18"
-                  class="text-[#14A44D] shrink-0" />
+                  class="text-color shrink-0" />
               </button>
 
               <!-- Grid of Categories (2 Columns on all devices) -->
@@ -415,8 +415,8 @@ watch(
                   @click="selectFromModal(cat.id)"
                   class="text-left p-2 sm:p-3 rounded-2xl border transition-all duration-200 flex items-center justify-between gap-1.5 sm:gap-2.5 cursor-pointer"
                   :class="selectedId === cat.id
-                      ? 'border-[#14A44D] bg-[#14A44D]/10 ring-1 ring-[#14A44D] shadow-xs'
-                      : 'border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#161a23] hover:border-[#14A44D]/30'
+                      ? 'border-color bg-color-light ring-1 ring-color shadow-xs'
+                      : 'border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#161a23] hover:border-app/30'
                     ">
                   <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
                     <div
@@ -424,23 +424,23 @@ watch(
                       <img v-if="cat.imageUrl" :src="cat.imageUrl" :alt="cat.name" class="w-full h-full object-cover"
                         loading="lazy" />
                       <div v-else
-                        class="w-full h-full flex items-center justify-center bg-[#14A44D]/15 text-[#14A44D] font-bold text-xs">
+                        class="w-full h-full flex items-center justify-center bg-color-light text-color font-bold fs-xs">
                         {{ cat.name.slice(0, 2).toUpperCase() }}
                       </div>
                     </div>
 
                     <div class="min-w-0">
-                      <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+                      <p class="fs-xs font-bold text-slate-800 dark:text-slate-100 truncate">
                         {{ cat.name }}
                       </p>
-                      <p class="text-[10px] text-slate-400 dark:text-slate-500 line-clamp-1 mt-0.5">
+                      <p class="fs-2xs text-slate-400 dark:text-slate-500 line-clamp-1 mt-0.5">
                         {{ cat.description || cat.slug || 'Skincare' }}
                       </p>
                     </div>
                   </div>
 
                   <CheckCircle2 v-if="selectedId === cat.id" :size="16"
-                    class="text-[#14A44D] shrink-0" />
+                    class="text-color shrink-0" />
                 </button>
               </div>
             </div>
@@ -449,7 +449,7 @@ watch(
             <div
               class="p-4 bg-slate-50 dark:bg-white/5 border-t border-slate-100 dark:border-white/10 flex items-center justify-end">
               <button type="button" @click="closeModal"
-                class="btn bg-color hover:bg-[#14A44D]/90 text-white btn-sm rounded-xl px-5 text-xs border-0">
+                class="btn bg-color hover-bg-color text-white btn-sm rounded-xl px-5 fs-xs border-0">
                 Done
               </button>
             </div>

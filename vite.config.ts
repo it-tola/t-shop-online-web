@@ -6,8 +6,11 @@ import path from 'node:path'
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
 
-  const backendTarget =
-    env.VITE_API_PROXY_TARGET || 'http://localhost:8080'
+  const rawTarget =
+    env.VITE_API_PROXY_TARGET || env.VITE_API_BASE_URL || 'http://localhost:8080'
+  const backendTarget = rawTarget
+    .replace(/\/api(\/v\d+)?\/?$/, '')
+    .replace(/\/+$/, '')
 
   return {
     plugins: [

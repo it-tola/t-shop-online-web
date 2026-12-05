@@ -115,6 +115,12 @@ const router = createRouter({
 			meta: { hideLayout: true, requiresGuest: true },
 		},
 		{
+			path: '/seo-checker',
+			name: 'seo-checker',
+			component: () => import('../views/SeoChecker.vue'),
+			meta: { hideLayout: true },
+		},
+		{
 			path: '/otp',
 			name: 'otp',
 			alias: ['/verify-otp'],
