@@ -328,10 +328,6 @@ async function handleVerify(): Promise<void> {
 		// Store JWT tokens & user info if returned for automatic login
 		if (rawData?.accessToken) {
 			authStore.setTokens(rawData.accessToken, rawData.refreshToken)
-			localStorage.setItem('accessToken', rawData.accessToken)
-			if (rawData.refreshToken) {
-				localStorage.setItem('refreshToken', rawData.refreshToken)
-			}
 		}
 
 		if (rawData?.id || rawData?.email || rawData?.role) {

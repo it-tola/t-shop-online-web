@@ -8,14 +8,14 @@ import {
   onUnmounted,
   h,
   type VNode,
-  shallowRef,
   type Ref,
 } from 'vue'
 import { useRoute } from 'vue-router'
 import logo from '../assets/LogoStore.png'
 import { useAuthStore } from '../stores/auth.store'
 import { useAiChatStore } from '../stores/aiChat.store'
-import type { IAiChatMessageRequest, ChatMessageDto } from '../types/AiChat'
+import { streamAiChatMessage } from '../services/AiChat'
+import type { ChatMessageDto, ChatSession } from '../types/AiChat'
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                             */
@@ -313,6 +313,7 @@ const isProcessing = ref(false)
 const attachedFiles = ref<AttachedFile[]>([])
 const currentSessionId = ref<string | null>(null)
 const messageInput = ref('')
+const failedAvatarUrl = ref<string | null>(null)
 
 const timeOfDay = useTimeOfDay()
 const { scroll: scrollToBottom, handleScroll } = useAutoScroll(messagesContainer)
@@ -326,6 +327,12 @@ const fullName = computed(() => {
   const u = userStore.user
   return u ? `${u.firstName} ${u.lastName}` : 'Guest'
 })
+
+const profileAvatar = computed(() => userStore.userAvatar || userStore.user?.avatar || null)
+
+function handleAvatarError() {
+  if (profileAvatar.value) failedAvatarUrl.value = profileAvatar.value
+}
 
 const isSendDisabled = computed(() => !messageInput.value.trim() || isProcessing.value)
 
@@ -408,17 +415,53 @@ async function loadSession(sessionId: string) {
     currentSessionId.value = sessionId
     scrollToBottom()
   } catch (err) {
-    errorMessage.value = 'Failed to load chat history. Please refresh the page.'
+    currentSessionId.value = null
+    messages.value = []
+    aiChatStore.selectedSessionId = null
+    errorMessage.value = 'This conversation is unavailable. Your history has been refreshed.'
     console.error('Failed to load session:', err)
+    await loadHistoryPage(aiChatStore.historyPage)
   } finally {
     isLoadingSession.value = false
   }
 }
 
-onMounted(() => {
+async function loadHistoryPage(page = 0) {
+  try {
+    await aiChatStore.loadHistory(page)
+  } catch (err) {
+    errorMessage.value = 'Unable to load chat history. Please try again.'
+    console.error('Failed to load chat history:', err)
+  }
+}
+
+async function selectHistorySession(session: ChatSession) {
+  activeNav.value = 'chat'
+  isMobileMenuOpen.value = false
+  await loadSession(session.id)
+}
+
+async function openHistory() {
+  activeNav.value = 'history'
+  isMobileMenuOpen.value = false
+  if (!aiChatStore.historyLoaded) await loadHistoryPage(0)
+}
+
+function startNewChat() {
+  activeNav.value = 'chat'
+  currentSessionId.value = null
+  aiChatStore.selectedSessionId = null
+  aiChatStore.messages = []
+  messages.value = []
+  clearError()
+  isMobileMenuOpen.value = false
+}
+
+onMounted(async () => {
+  await loadHistoryPage(0)
   const sessionId = route.params.sessionId as string | undefined
   if (sessionId) {
-    loadSession(sessionId)
+    await loadSession(sessionId)
   }
 })
 
@@ -461,9 +504,12 @@ async function handleSubmit() {
   scrollToBottom()
 
   try {
-    const response = await aiChatStore.handleSendMessageToAiChat({ message: text })
+    // Streaming requires a pre-existing session so every prompt is attached to the same history.
+    if (!currentSessionId.value) {
+      const session = await aiChatStore.createSession()
+      currentSessionId.value = session.id
+    }
 
-    // Create empty assistant message
     const aiMsgId = generateId()
     const aiMsg: Message = {
       id: aiMsgId,
@@ -475,30 +521,29 @@ async function handleSubmit() {
     messages.value.push(aiMsg)
     scrollToBottom()
 
-    // Stream the response
-    await typeOutMessage(response.reply, aiMsgId, (chunk) => {
+    // Read the POST response incrementally and append text as the server sends it.
+    let streamedText = ''
+    await streamAiChatMessage({ message: text, sessionId: currentSessionId.value }, (chunk) => {
+      streamedText += chunk
       const msg = messages.value.find((m) => m.id === aiMsgId)
-      if (msg) msg.content = chunk
+      if (msg) msg.content = streamedText
       scrollToBottom()
     })
 
-    // Finalize
     const finalMsg = messages.value.find((m) => m.id === aiMsgId)
     if (finalMsg) {
-      finalMsg.content = response.reply
       finalMsg.isStreaming = false
     }
 
-    // Update session if provided
-    // if (response.sessionId) currentSessionId.value = response.sessionId
+    await loadHistoryPage(aiChatStore.historyPage)
   } catch (err) {
     console.error('Chat error:', err)
-    messages.value.push({
-      id: generateId(),
-      role: 'assistant',
-      content: 'Something went wrong. Please try again.',
-      timestamp: new Date(),
-    })
+    const partial = [...messages.value].reverse().find((message) => message.role === 'assistant' && message.isStreaming)
+    if (partial) {
+      partial.isStreaming = false
+      if (!partial.content) messages.value.splice(messages.value.indexOf(partial), 1)
+    }
+    errorMessage.value = err instanceof Error ? err.message : 'Something went wrong. Please try again.'
     scrollToBottom()
   } finally {
     isProcessing.value = false
@@ -511,6 +556,15 @@ async function handleSubmit() {
 
 // Only scroll when message count changes, not on every deep mutation
 watch(() => messages.value.length, scrollToBottom)
+
+watch(() => userStore.userId, (nextId, previousId) => {
+  if (previousId && nextId !== previousId) {
+    aiChatStore.clear()
+    currentSessionId.value = null
+    messages.value = []
+    activeNav.value = 'chat'
+  }
+})
 
 watch(messageInput, adjustTextareaHeight, { flush: 'post' })
 </script>
@@ -542,7 +596,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
           activeNav === item.id
             ? 'text-purple-600 bg-purple-50/80 font-medium'
             : 'text-slate-400 hover:text-slate-600 hover:bg-slate-100/70',
-        ]" :title="item.label" :aria-current="activeNav === item.id ? 'page' : undefined" @click="activeNav = item.id">
+        ]" :title="item.label" :aria-current="activeNav === item.id ? 'page' : undefined" @click="item.id === 'chat' ? startNewChat() : item.id === 'history' ? openHistory() : activeNav = item.id">
           <component :is="item.icon" class="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
           <span v-if="activeNav === item.id"
             class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-purple-600 rounded-r-full" />
@@ -578,8 +632,34 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
 
     <!-- Main Content -->
     <main class="flex-1 flex flex-col max-w-4xl mx-auto w-full min-h-0 h-full overflow-hidden relative no-scrollbar">
+      <section v-if="activeNav === 'history'" class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-8" aria-label="Chat history">
+        <div class="max-w-3xl mx-auto">
+          <div class="flex items-center justify-between gap-3 mb-6">
+            <div>
+              <h1 class="text-xl font-semibold text-slate-900">Chat history</h1>
+              <p class="text-sm text-slate-500 mt-1">Your recent conversations</p>
+            </div>
+            <button class="btn btn-sm rounded-lg bg-purple-600 text-white border-0 hover:bg-purple-700" @click="startNewChat">New chat</button>
+          </div>
+          <div v-if="aiChatStore.historyLoading" class="py-12 text-center text-sm text-slate-500" role="status">Loading conversations…</div>
+          <div v-else-if="aiChatStore.sessions.length" class="space-y-2">
+            <button v-for="session in aiChatStore.sessions" :key="session.id"
+              class="w-full text-left p-4 rounded-xl bg-white border border-slate-200 hover:border-purple-300 hover:bg-purple-50/40 transition-colors"
+              @click="selectHistorySession(session)">
+              <span class="block font-medium text-sm text-slate-800 truncate">{{ session.title || 'New conversation' }}</span>
+              <span class="block text-xs text-slate-400 mt-1">{{ new Date(session.lastMessageAt || session.lastActivityAt || session.updatedAt || session.createdAt).toLocaleString() }}</span>
+            </button>
+          </div>
+          <div v-else class="py-12 text-center text-sm text-slate-500">No conversations yet.</div>
+          <div v-if="aiChatStore.historyTotalPages > 1" class="flex justify-between items-center mt-5">
+            <button class="btn btn-sm" :disabled="aiChatStore.historyPage <= 0 || aiChatStore.historyLoading" @click="loadHistoryPage(aiChatStore.historyPage - 1)">Previous</button>
+            <span class="text-xs text-slate-500">Page {{ aiChatStore.historyPage + 1 }} of {{ aiChatStore.historyTotalPages }}</span>
+            <button class="btn btn-sm" :disabled="aiChatStore.historyPage + 1 >= aiChatStore.historyTotalPages || aiChatStore.historyLoading" @click="loadHistoryPage(aiChatStore.historyPage + 1)">Next</button>
+          </div>
+        </div>
+      </section>
       <!-- Loading State -->
-      <div v-if="isLoadingSession" class="flex-1 flex items-center justify-center" role="status"
+      <div v-else-if="isLoadingSession" class="flex-1 flex items-center justify-center" role="status"
         aria-label="Loading chat history">
         <div class="flex gap-1.5">
           <span class="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style="animation-delay: 0ms" />
@@ -608,8 +688,8 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
               </div>
 
               <!-- Bubble -->
-              <div class="max-w-[80%] sm:max-w-[70%] rounded-xl px-4 py-3 bg-white border border-slate-200 shadow-sm">
-                <p class="whitespace-pre-wrap">{{ msg.content }}</p>
+              <div class="min-w-0 max-w-[80%] sm:max-w-[70%] rounded-xl px-4 py-3 bg-white border border-slate-200 shadow-sm">
+                <p class="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{{ msg.content }}</p>
 
                 <div class="text-[10px] mt-2 opacity-60" :class="msg.role === 'user' ? 'text-right' : 'text-left'">
                   {{ formatTime(msg.timestamp) }}
@@ -619,8 +699,9 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
               <!-- User Avatar -->
               <div v-if="msg.role === 'user'"
                 class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-gradient-to-br from-slate-700 to-slate-900 text-white">
-                <!-- User SVG -->
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
+                <img v-if="profileAvatar && failedAvatarUrl !== profileAvatar" :src="profileAvatar" :alt="`${fullName} profile`"
+                  class="w-full h-full rounded-full object-cover" @error="handleAvatarError" />
+                <svg v-else xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
                   stroke="currentColor" stroke-width="2">
                   <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
                   <circle cx="12" cy="7" r="4" />

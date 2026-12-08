@@ -188,6 +188,8 @@ export const useAuthStore = defineStore("auth", {
       }
 
       const id = String(user.id || user.userId || "")
+      const previousId = this.user?.id || this.user?.userId
+      if (previousId && previousId !== id) this.clearAiChatState()
       const normalizedRole = normalizeRole(user.role) || ("ROLE_USER" as Role)
 
       let roles: Role[] = []
@@ -241,6 +243,7 @@ export const useAuthStore = defineStore("auth", {
      * Clears user state in memory without calling backend logout.
      */
     clearUserState() {
+      this.clearAiChatState()
       this.user = null
       this.isAuthenticated = false
       this.phoneNumber = null
@@ -257,6 +260,12 @@ export const useAuthStore = defineStore("auth", {
 
       // Purge any auth, token, or session keys from browser storage
       purgeAuthStorage()
+    },
+
+    clearAiChatState() {
+      void import("./aiChat.store")
+        .then(({ useAiChatStore }) => useAiChatStore().clear())
+        .catch(() => {})
     },
 
     /**

@@ -1,14 +1,36 @@
 export interface IAiChatMessageRequest {
   message: string
+  sessionId?: string
 }
 
 export interface IAiChatMessageResponse {
   reply: string
-  // add sessionId here too, once you confirm the backend sends one
+  sessionId: string
+  title?: string
 }
+
 export interface ChatMessageDto {
   id: string
-  role: 'USER' | 'AI'
+  role: 'USER' | 'AI' | 'ASSISTANT'
   message: string
   createdAt: string
+}
+
+export interface ChatSession {
+  id: string
+  title: string
+  createdAt: string
+  updatedAt?: string
+  lastActivityAt?: string
+  lastMessageAt?: string
+  [key: string]: unknown
+}
+
+export interface ChatHistoryPage {
+  content: ChatSession[]
+  totalPages?: number
+  totalElements?: number
+  number?: number
+  size?: number
+  [key: string]: unknown
 }

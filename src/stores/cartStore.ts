@@ -3,7 +3,6 @@ import type { AddToCartResponse, AddToCartRequest } from "../types/addToCart"
 import * as AddToCartService from "../services/addToCartService"
 import { useAuthStore } from "./auth.store"
 import { decryptResponse } from "../utils/decryptData"
-import { fetchMe } from "../services/authService"
 
 const CART_CACHE_KEY = "shopkh_cart_cache"
 
@@ -35,7 +34,7 @@ export function isUuid(str?: string | null): boolean {
 export async function resolveTargetUserId(userId?: string): Promise<string> {
 	const auth = useAuthStore()
 	if (!auth.authReady) {
-		auth.initAuth()
+		await auth.initAuth()
 	}
 
 	if (userId && isUuid(userId)) {
@@ -45,17 +44,6 @@ export async function resolveTargetUserId(userId?: string): Promise<string> {
 	const candidate = auth.userId || auth.user?.id || (auth.user as any)?.userId
 	if (candidate && isUuid(candidate)) {
 		return candidate.trim()
-	}
-
-	// If user is logged in, fetch profile from /auth/me to get the real UUID if candidate is not already a UUID
-	if (auth.isLoggedIn) {
-		try {
-			const me = await fetchMe()
-			const meId = me?.id || (me as any)?.userId
-			if (meId && isUuid(meId)) {
-				return meId.trim()
-			}
-		} catch {}
 	}
 
 	return (userId && !userId.includes('@')) ? userId.trim() : (candidate || "")
