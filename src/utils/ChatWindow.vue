@@ -97,8 +97,8 @@ function getStatusBadgeClass(status: string | undefined) {
 }
 
 onMounted(async () => {
-  if (authStore.user?.id && authStore.token) {
-    orderNotificationService.connect(authStore.user.id, authStore.token)
+  if (authStore.user?.id && authStore.isAuthenticated) {
+    orderNotificationService.connect(authStore.user.id)
   }
 
   unsubscribeChat = orderNotificationService.onChatMessage(() => {

@@ -1,4 +1,6 @@
 export interface GoogleCredentialResponse
 {
-	credential: string
+	credential?: string
+	code?: string
+	access_token?: string
 }

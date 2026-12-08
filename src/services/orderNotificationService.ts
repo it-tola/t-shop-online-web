@@ -47,15 +47,15 @@ class OrderNotificationService {
       authStore.initAuth()
     }
 
-    if (authStore.user?.id) {
-      this.connect(authStore.user.id, authStore.token)
+    if (authStore.user?.id && authStore.isAuthenticated) {
+      this.connect(authStore.user.id)
     }
 
     // Subscribe to Pinia auth state changes so connection is established as soon as user logs in
     authStore.$subscribe((_mutation, state) => {
-      if (state.user?.id && state.accessToken) {
-        this.connect(state.user.id, state.accessToken)
-      } else if (!state.accessToken) {
+      if (state.user?.id && state.isAuthenticated) {
+        this.connect(state.user.id)
+      } else if (!state.isAuthenticated) {
         this.disconnect()
       }
     })
@@ -64,7 +64,7 @@ class OrderNotificationService {
     if (typeof window !== 'undefined') {
       window.addEventListener('online', () => {
         if (this.currentUserId) {
-          console.log('[NotificationService] Network back online, checking status & messages...')
+          // console.log('[NotificationService] Network back online, checking status & messages...')
           this.checkOrderStatuses(this.currentUserId)
           this.checkChatMessages(this.currentUserId)
         }
@@ -72,7 +72,7 @@ class OrderNotificationService {
 
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && this.currentUserId) {
-          console.log('[NotificationService] App brought to foreground, checking status & messages...')
+          // console.log('[NotificationService] App brought to foreground, checking status & messages...')
           this.checkOrderStatuses(this.currentUserId)
           this.checkChatMessages(this.currentUserId)
         }
@@ -83,7 +83,7 @@ class OrderNotificationService {
     import('@capacitor/app').then(({ App }) => {
       App.addListener('appStateChange', (state) => {
         if (state.isActive && this.currentUserId) {
-          console.log('[NotificationService] Capacitor app resumed, checking status & messages...')
+          // console.log('[NotificationService] Capacitor app resumed, checking status & messages...')
           this.checkOrderStatuses(this.currentUserId)
           this.checkChatMessages(this.currentUserId)
         }
@@ -91,9 +91,9 @@ class OrderNotificationService {
     }).catch(() => {})
   }
 
-  public connect(userId: string, token: string | null) {
-    if (!token || !userId) return
-    if (this.connected && this.currentUserId === userId) return
+  public connect(userId: string, token?: string | null) {
+    if (!userId) return
+    if (this.currentUserId === userId && (this.connected || this.client)) return
 
     this.disconnect()
     this.currentUserId = userId
@@ -106,10 +106,12 @@ class OrderNotificationService {
     const isAdmin = authStore.isAdmin
 
     this.client = new Client({
-      webSocketFactory: () => new SockJS(env.wsUrl),
-      connectHeaders: {
-        Authorization: `Bearer ${token}`
+      webSocketFactory: () => {
+        // SockJS strictly requires 'http:' or 'https:', never 'ws:' or 'wss:'
+        const targetUrl = env.wsUrl.replace(/^ws:\/\//i, 'http://').replace(/^wss:\/\//i, 'https://')
+        return new SockJS(targetUrl)
       },
+      connectHeaders: token ? { Authorization: `Bearer ${token}` } : {},
       reconnectDelay: 5000,
       debug: (str) => {
         console.log('[Notification STOMP]', str)
@@ -130,7 +132,7 @@ class OrderNotificationService {
 
       const handleIncomingFrame = (frame: any) => {
         try {
-          console.log('[NotificationService] Received frame body:', frame.body)
+          // console.log('[NotificationService] Received frame body:', frame.body)
           const payload = typeof frame.body === 'string' ? JSON.parse(frame.body) : frame.body
           if (!payload) return
 

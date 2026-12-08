@@ -1,4 +1,6 @@
-export type AuditAction = 'CREATE' | 'UPDATE' | 'DELETE' | 'LOGIN' | 'LOGOUT'
+import type { AuditLog } from './AuditLog'
+
+export type AuditAction = 'CREATE' | 'UPDATE' | 'DELETE' | 'LOGIN' | 'LOGOUT' | 'REGISTER'
 
 export interface Stat {
   icon: 'layers' | 'calendar' | 'box' | 'users'
@@ -16,6 +18,7 @@ export interface AuditEntry {
   entity: string
   entityId: string
   actor: string
+  rawLog?: AuditLog
 }
 
 export interface PaginationMeta {

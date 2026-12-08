@@ -1,5 +1,35 @@
 User-agent: *
 Allow: /
+Allow: /inventory
+Allow: /prices
+Allow: /search
+Allow: /ai
+Allow: /register
 
-# Optional: Point to your sitemap if you have one
-# Sitemap: https://yourdomain.com/sitemap.xml
+# Disallow private user & staff administration routes
+Disallow: /dashboard
+Disallow: /orders
+Disallow: /profile
+Disallow: /account-security
+Disallow: /TopUpWallet
+Disallow: /favourite
+Disallow: /add-to-cart
+Disallow: /checkout
+Disallow: /scan-barcode
+Disallow: /product-images
+Disallow: /colours
+Disallow: /products/
+Disallow: /suppliers
+Disallow: /categories
+Disallow: /brands
+Disallow: /pricing
+Disallow: /sales
+Disallow: /reports
+Disallow: /order-history
+Disallow: /audit
+Disallow: /delivery-setting
+Disallow: /report-order-prodcut
+Disallow: /control-user
+Disallow: /403
+
+Sitemap: https://tolaretail.vercel.app/sitemap.xml

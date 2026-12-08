@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
-import { ShoppingCart, Check, Heart, X, Shirt, Laptop, House, Sparkles, Fish } from 'lucide-vue-next'
+import { ShoppingCart, Check, Heart, X, Sparkles, LayoutGrid } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import type { ProductResponse } from '../types/Product'
 import CategoryList from '../utils/CategoryList.vue'
@@ -16,8 +16,9 @@ import type { CategoryResponse } from '../types/category'
 import * as CategoryService from '../services/categoryService'
 import type { Category } from '../types/types'
 import Swal from 'sweetalert2'
+import LoadingPage from '../utils/LoadingPage.vue'
 
-const props = defineProps<{ categories: Category[] }>()
+const props = defineProps<{ categories?: Category[] }>()
 const router = useRouter()
 
 defineOptions({ name: 'UserInventory' })
@@ -54,14 +55,50 @@ const colorPalette = [
     { name: 'Tan', hex: '#a9794f' },
 ]
 
-const categories: Category[] = [
-    { id: 'fashion', label: 'Fashion', icon: Shirt },
-    { id: 'tech', label: 'Tech', icon: Laptop },
-    { id: 'home', label: 'Home', icon: House },
-    { id: 'beauty', label: 'Beauty', icon: Sparkles },
-    { id: 'fishing', label: 'Fishing', icon: Fish },
-];
 const selectedColor = ref<string | null>(null)
+
+// Auto-hide category rail on scroll down, show on scroll up
+const categoryListRef = ref<any>(null)
+const inventoryWrapperRef = ref<HTMLElement | null>(null)
+const isCategoryHidden = ref(false)
+let lastScrollTop = 0
+
+function onScrollInventory(e: Event) {
+    const el = (e.target as HTMLElement) || inventoryWrapperRef.value
+    if (!el) return
+    const current = el.scrollTop
+
+    if (current > 60) {
+        if (current > lastScrollTop + 8) {
+            // Scrolling down -> hide category bar
+            isCategoryHidden.value = true
+        } else if (current < lastScrollTop - 12) {
+            // Scrolling up -> show category bar
+            isCategoryHidden.value = false
+        }
+    } else {
+        isCategoryHidden.value = false
+    }
+    lastScrollTop = Math.max(0, current)
+}
+
+function onGlobalScroll() {
+    const current = window.scrollY || document.documentElement.scrollTop || 0
+    if (current > 60) {
+        if (current > lastScrollTop + 8) {
+            isCategoryHidden.value = true
+        } else if (current < lastScrollTop - 12) {
+            isCategoryHidden.value = false
+        }
+    } else {
+        isCategoryHidden.value = false
+    }
+    lastScrollTop = Math.max(0, current)
+}
+
+function openCategoryModal() {
+    categoryListRef.value?.openModal()
+}
 
 function notify(icon: 'success' | 'error', title: string) {
     Swal.fire({
@@ -184,8 +221,7 @@ async function loadAll() {
     loadError.value = null
     await Promise.all([getCategory(), loadProducts(true)])
 
-    const session = sessionStorage.getItem('auth_session') || localStorage.getItem('auth_session')
-    const resolvedUserId = authStore.user?.id || (session ? JSON.parse(session)?.user?.id : '')
+    const resolvedUserId = authStore.userId || authStore.user?.id || (authStore.user as any)?.userId || ''
     if (resolvedUserId) {
         userId.value = resolvedUserId
         await cartStore.fetchCart(resolvedUserId)
@@ -198,6 +234,7 @@ async function loadAll() {
 
 onMounted(() => {
     loadAll()
+    window.addEventListener('scroll', onGlobalScroll, { passive: true })
 })
 
 onBeforeUnmount(() => {
@@ -205,6 +242,7 @@ onBeforeUnmount(() => {
         observer.disconnect()
         observer = null
     }
+    window.removeEventListener('scroll', onGlobalScroll)
 })
 
 const saleProducts = computed(() => productResponse.filter((p) => p.salePrice != null))
@@ -224,6 +262,16 @@ function toggleCategory(id: string) {
     else selectedCategories.value.splice(idx, 1)
 }
 
+function handleCategorySelect(id: string) {
+    if (!id || id === 'all') {
+        selectedCategories.value = []
+    } else if (selectedCategories.value.length === 1 && selectedCategories.value[0] === id) {
+        selectedCategories.value = []
+    } else {
+        selectedCategories.value = [id]
+    }
+}
+
 function clearFilters() {
     selectedCategories.value = []
     priceMax.value = 1000
@@ -231,9 +279,7 @@ function clearFilters() {
 }
 
 async function addToCart(id: string) {
-    const currentUserId = userId.value ||
-        authStore.user?.id ||
-        JSON.parse(localStorage.getItem('auth_session') || sessionStorage.getItem('auth_session') || '{}')?.user?.id
+    const currentUserId = userId.value || authStore.userId || authStore.user?.id || (authStore.user as any)?.userId
 
     if (!currentUserId) {
         notify('error', 'Please sign in to add items to your cart.')
@@ -279,7 +325,11 @@ function goToProductDetail(id: string) {
 
 <template>
     <!-- Main wrapper -->
-    <div class="mx-auto max-w-7xl lg:flex lg:gap-12 w-full h-full overflow-y-auto px-1 py-2 no-scrollbar">
+    <div
+        ref="inventoryWrapperRef"
+        @scroll.passive="onScrollInventory"
+        class="mx-auto max-w-7xl lg:flex lg:gap-12 w-full h-full overflow-y-auto px-1 py-2 no-scrollbar"
+    >
         <!-- Sidebar Filter Deck Wrapper -->
         <aside class="w-full lg:w-64 shrink-0 space-y-8" :class="filtersOpen
             ? 'fixed inset-0 z-100 overflow-y-auto p-6 flex flex-col justify-between bg-white'
@@ -339,13 +389,21 @@ function goToProductDetail(id: string) {
 
         <!-- Products Main Feed Container -->
         <main class="flex-1 min-w-0">
-            <div class="sticky top-0 z-20 bg-white">
-                <CategoryList :categories="categories" @select="() => { }" @view-all="() => { }" />
+            <div
+                class="sticky top-0 z-20 bg-white/95 dark:bg-[#111318]/95 backdrop-blur-md pb-1 border-b border-stone-100 dark:border-white/5 transition-all duration-300 ease-in-out"
+                :class="isCategoryHidden ? '-translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100 pointer-events-auto'"
+            >
+                <CategoryList
+                    ref="categoryListRef"
+                    :categories="categoryResponse"
+                    :selectedId="selectedCategories.length === 1 ? selectedCategories[0] : ''"
+                    @select="handleCategorySelect"
+                />
             </div>
 
             <transition name="toast">
                 <div v-if="loadError"
-                    class="fixed inset-x-3 z-50 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 shadow-lg"
+                    class="fixed inset-x-3 z-50 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 mt-15 shadow-lg"
                     style="top: max(env(safe-area-inset-top), 12px);" role="alert">
                     <svg class="mt-0.5 h-5 w-5 flex-shrink-0 text-red-500" viewBox="0 0 20 20" fill="currentColor">
                         <path fill-rule="evenodd"
@@ -384,7 +442,7 @@ function goToProductDetail(id: string) {
                     @click="clearFilters">Clear filters</button>
             </p>
 
-            <div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 pb-8 mt-4">
+            <div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 pb-8 mt-4 no-scrollbar">
                 <article v-for="p in filteredProducts" :key="p.id"
                     class="bg-white rounded shadow-sm p-2 border border-stone-200 text-xs cursor-pointer group flex flex-col justify-between"
                     @click="goToProductDetail(p.id)">
@@ -441,20 +499,62 @@ function goToProductDetail(id: string) {
             </div>
 
             <!-- True Zero-Action Infinite Scroll Sentinel -->
-            <div v-if="hasNextPage || isLoadingMore" ref="sentinelRef" class="w-full py-8 flex flex-col items-center justify-center">
+            <div v-if="hasNextPage || isLoadingMore" ref="sentinelRef"
+                class="w-full py-8 flex flex-col items-center justify-center">
                 <div v-if="isLoadingMore" class="flex items-center gap-2 text-stone-500 text-xs font-medium">
-                    <span class="loading loading-spinner loading-sm text-[#14A44D]"></span>
-                    <span>Loading more products...</span>
+                    <!-- <span class="loading loading-spinner loading-sm text-[#14A44D]"></span>
+                    <span>Loading more products...</span> -->
+                    <div class="flex min-h-64 w-full items-center justify-center">
+                        <LoadingPage class="size-10 text-primary" />
+                    </div>
                 </div>
             </div>
-            <div v-else-if="!hasNextPage && filteredProducts.length > 0" class="text-xs text-stone-400 py-6 text-center font-medium">
-                You've reached the end of the collection
+            <div v-else-if="!hasNextPage && filteredProducts.length > 0"
+                class="text-xs text-stone-400 py-6 text-center font-medium">
+                <span> You've reached the end of the collection</span>
+                <!-- <LoadingPage/> -->
+
             </div>
         </main>
+
+        <!-- Floating Categories Pill (Shows when category bar is hidden on scroll down) -->
+        <Transition name="floating-cat-btn">
+            <button
+                v-if="isCategoryHidden"
+                type="button"
+                @click="openCategoryModal"
+                class="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-4 py-2.5 rounded-full bg-color hover:bg-[#14A44D]/90 text-white font-bold text-xs shadow-xl shadow-black/20 backdrop-blur-md transition-all active:scale-95 cursor-pointer border border-white/20"
+                title="Open categories"
+            >
+                <LayoutGrid :size="15" />
+                <span>Categories</span>
+                <span
+                    v-if="selectedCategories.length > 0"
+                    class="badge badge-xs bg-white text-[#14A44D] font-extrabold px-1.5"
+                >
+                    {{ selectedCategories.length }}
+                </span>
+            </button>
+        </Transition>
     </div>
 </template>
 
 <style scoped>
+.floating-cat-btn-enter-active,
+.floating-cat-btn-leave-active {
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.floating-cat-btn-enter-from,
+.floating-cat-btn-leave-to {
+    opacity: 0;
+    transform: translate(-50%, 20px) scale(0.9);
+}
+.floating-cat-btn-enter-to,
+.floating-cat-btn-leave-from {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+}
+
 .toast-enter-active,
 .toast-leave-active {
     transition: opacity 0.2s ease, transform 0.2s ease;

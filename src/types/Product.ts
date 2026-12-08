@@ -7,6 +7,27 @@ export interface ProductRequest
 	categoryId: string;
 	colourIds: string[];
 }
+
+export interface ProductDto
+{
+	id?: string;
+	name: string;
+	description?: string;
+	availableStock?: number;
+	salePrice?: number;
+	discountPrice?: number;
+	brandId: string;
+	brandName?: string;
+	colourIds?: string[];
+	colourDto?: ColourDto[];
+	productImages?: ProductImage[];
+	categoryId: string;
+	categoryName?: string;
+	isActive?: boolean;
+	thumbnail?: string;
+	createdDate?: string;
+	updatedAt?: string;
+}
 export interface ColourDto
 {
 	id: string
