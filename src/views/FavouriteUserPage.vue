@@ -23,9 +23,7 @@ const cartRequest = reactive<AddToCartRequest>({
 })
 
 const getResolvedUserId = () => {
-	return authStore.user?.id ||
-		JSON.parse(localStorage.getItem("auth_session") || sessionStorage.getItem("auth_session") || "{}")?.user?.id ||
-		""
+	return authStore.userId || authStore.user?.id || (authStore.user as any)?.userId || ""
 }
 
 onMounted(() => {

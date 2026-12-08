@@ -1,4 +1,12 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
 @import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@variant dark (&:where(.dark, .dark *));
 
 @plugin "daisyui" {
   themes: light --default, dark, cupcake;
@@ -9,25 +17,51 @@ body {
   height: 100%;
   margin: 0;
   padding: 0;
+  font-family: 'Roboto', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 #app {
   height: 100%;
   height: 100dvh;
+  font-family: 'Roboto', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+/* Form controls inherit the active font stack */
+input,
+button,
+textarea,
+select,
+optgroup {
+  font-family: inherit;
+}
+
+/* Base font stack: English/Latin in Roboto, Khmer glyphs automatically render in Kantumruy Pro */
 * {
-  font-family: 'Kantumruy Pro', sans-serif;
+  font-family: 'Roboto', 'Kantumruy Pro', sans-serif;
 }
 
 /* Theme variables */
 @theme {
+  --font-sans: 'Roboto', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-roboto: 'Roboto', sans-serif;
+  --font-kantumruy: 'Kantumruy Pro', sans-serif;
+  --font-inter: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
   --color-stamp-teal: #0f766e;
   --color-stamp-amber: #b45309;
 
   --color-ledger-ink: #1f2937;
   --color-ledger-line: #d1d5db;
   --color-ledger-paper: #faf8f3;
+
+  --color-brand-50: #eef2ff;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-app: var(--app-color);
 
   --animate-fade-in: fadeIn 0.5s ease-out forwards;
 
@@ -46,12 +80,139 @@ body {
   --bg: white;
   --text: black;
 
-  font-family: 'Kantumruy Pro', sans-serif;
+  /* Global Brand & Text Colour Variables */
+  --app-color: #14A44D;
+  --app-color-hover: #118c41;
+  --app-color-light: rgba(20, 164, 77, 0.1);
+  --app-color-border: rgba(20, 164, 77, 0.3);
+  --app-color-text: #14A44D;
+  --app-text-primary: #1e293b;
+  --app-text-secondary: #475569;
+  --app-text-muted: #94a3b8;
+
+  /* Global Font Size Variables */
+  --font-size-2xs: 0.625rem;  /* 10px */
+  --font-size-xs: 0.75rem;    /* 12px */
+  --font-size-sm: 0.875rem;   /* 14px */
+  --font-size-base: 1rem;     /* 16px */
+  --font-size-lg: 1.125rem;   /* 18px */
+  --font-size-xl: 1.25rem;    /* 20px */
+  --font-size-2xl: 1.5rem;    /* 24px */
+  --font-size-3xl: 1.875rem;  /* 30px */
+
+  --ion-font-family: 'Roboto', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Roboto', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+/* Explicit Language Rules */
+:lang(km),
+html[lang="km"],
+[lang="km"] {
+  font-family: 'Kantumruy Pro', 'Roboto', sans-serif;
+}
+
+:lang(en),
+html[lang="en"],
+[lang="en"] {
+  font-family: 'Roboto', 'Kantumruy Pro', sans-serif;
+}
+
+/* Dedicated Font Utility Classes */
+.font-roboto,
+.roboto {
+  font-family: 'Roboto', sans-serif !important;
+  font-style: normal;
+}
+
+.font-kantumruy,
+.kantumruy-pro {
+  font-family: 'Kantumruy Pro', sans-serif !important;
+  font-optical-sizing: auto;
+  font-style: normal;
+}
+
+.font-inter,
+.inter {
+  font-family: 'Inter', sans-serif !important;
+  font-optical-sizing: auto;
+  font-style: normal;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace !important;
+  font-style: normal;
 }
 
 .dark {
   --bg: #0f172a;
   --text: #f8fafc;
+  --app-color-text: #34d399;
+  --app-text-primary: #f1f5f9;
+  --app-text-secondary: #cbd5e1;
+  --app-text-muted: #64748b;
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
 }
 
 .stamp {
@@ -81,8 +242,212 @@ body {
   border-radius: 999px;
 }
 
-.bg-color{
-  background-color: #14A44D;
+/* Global Colour Utilities (driven by CSS variables) */
+.bg-color {
+  background-color: var(--app-color);
+}
+
+.bg-color-light {
+  background-color: var(--app-color-light);
+}
+
+.hover-bg-color:hover {
+  background-color: var(--app-color-hover);
+}
+
+.text-color {
+  color: var(--app-color-text);
+}
+
+.text-app-primary {
+  color: var(--app-text-primary);
+}
+
+.text-app-secondary {
+  color: var(--app-text-secondary);
+}
+
+.text-app-muted {
+  color: var(--app-text-muted);
+}
+
+.border-color {
+  border-color: var(--app-color);
+}
+
+.border-color-soft {
+  border-color: var(--app-color-border);
+}
+
+.ring-color {
+  --tw-ring-color: var(--app-color);
+}
+
+/* Global Font Size Utilities (driven by CSS variables) */
+.fs-2xs { font-size: var(--font-size-2xs); }
+.fs-xs  { font-size: var(--font-size-xs); }
+.fs-sm  { font-size: var(--font-size-sm); }
+.fs-base { font-size: var(--font-size-base); }
+.fs-lg  { font-size: var(--font-size-lg); }
+.fs-xl  { font-size: var(--font-size-xl); }
+.fs-2xl { font-size: var(--font-size-2xl); }
+.fs-3xl { font-size: var(--font-size-3xl); }
+
+/* ─── Admin Portal Dark Mode (strictly scoped to .admin-layout.dark) ──────────
+   This NEVER affects or touches the customer storefront (user paths). */
+.admin-layout.dark {
+  color-scheme: dark;
+  background-color: #0d1017;
+  color: #e2e8f0;
+}
+
+.admin-layout.dark .bg-white {
+  background-color: #111318 !important;
+}
+
+.admin-layout.dark .bg-slate-50,
+.admin-layout.dark .bg-gray-50 {
+  background-color: #111318 !important;
+}
+
+.admin-layout.dark .bg-slate-100,
+.admin-layout.dark .bg-gray-100 {
+  background-color: #1a1f2e !important;
+}
+
+.admin-layout.dark .bg-base-100 {
+  background-color: #111318 !important;
+}
+
+.admin-layout.dark .bg-base-200 {
+  background-color: #1a1f2e !important;
+}
+
+.admin-layout.dark .card,
+.admin-layout.dark [class*="card"] {
+  background-color: #12161f !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+  color: #e2e8f0;
+}
+
+/* In cards: no background box for icons (show ONLY the icon) */
+.admin-layout.dark [class*="card"] div:has(> svg),
+.admin-layout.dark [class*="w-"][class*="h-"][class*="rounded"][class*="bg-emerald-50"],
+.admin-layout.dark [class*="w-"][class*="h-"][class*="rounded"][class*="bg-blue-50"],
+.admin-layout.dark [class*="w-"][class*="h-"][class*="rounded"][class*="bg-indigo-50"],
+.admin-layout.dark [class*="w-"][class*="h-"][class*="rounded"][class*="bg-slate-100"]:has(> svg) {
+  background-color: transparent !important;
+}
+
+.admin-layout.dark [class*="text-[#14A44D]"] {
+  color: #34d399 !important;
+}
+
+/* Badges & pills in dark admin */
+.admin-layout.dark [class*="bg-emerald-50"]:not(:has(> svg)),
+.admin-layout.dark [class*="bg-green-100"] {
+  background-color: rgba(16, 185, 129, 0.12) !important;
+  color: #34d399 !important;
+}
+
+.admin-layout.dark [class*="bg-rose-50"],
+.admin-layout.dark [class*="bg-red-100"] {
+  background-color: rgba(244, 63, 94, 0.12) !important;
+  color: #fb7185 !important;
+}
+
+.admin-layout.dark [class*="bg-amber-50"],
+.admin-layout.dark [class*="bg-yellow-100"] {
+  background-color: rgba(245, 158, 11, 0.12) !important;
+  color: #fbbf24 !important;
+}
+
+.admin-layout.dark [class*="bg-blue-50"],
+.admin-layout.dark [class*="bg-indigo-50"] {
+  background-color: rgba(59, 130, 246, 0.12) !important;
+  color: #60a5fa !important;
+}
+
+/* Text & border colors in dark admin */
+.admin-layout.dark .text-slate-900,
+.admin-layout.dark .text-gray-900,
+.admin-layout.dark .text-slate-800,
+.admin-layout.dark .text-gray-800 {
+  color: #f1f5f9 !important;
+}
+
+.admin-layout.dark .text-slate-700,
+.admin-layout.dark .text-gray-700 {
+  color: #cbd5e1 !important;
+}
+
+.admin-layout.dark .text-slate-600,
+.admin-layout.dark .text-gray-600 {
+  color: #94a3b8 !important;
+}
+
+.admin-layout.dark .text-slate-500,
+.admin-layout.dark .text-gray-500 {
+  color: #64748b !important;
+}
+
+.admin-layout.dark .border-slate-100,
+.admin-layout.dark .border-gray-100,
+.admin-layout.dark .border-slate-200,
+.admin-layout.dark .border-gray-200,
+.admin-layout.dark .border-base-200 {
+  border-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+.admin-layout.dark .shadow,
+.admin-layout.dark .shadow-sm,
+.admin-layout.dark .shadow-md {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* Tables in dark admin */
+.admin-layout.dark table {
+  background-color: #111318 !important;
+  color: #e2e8f0 !important;
+}
+
+.admin-layout.dark th {
+  background-color: #1a1f2e !important;
+  color: #94a3b8 !important;
+  border-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+.admin-layout.dark td {
+  border-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+.admin-layout.dark tr:hover td {
+  background-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+/* Form inputs in dark admin */
+.admin-layout.dark input:not([type="range"]),
+.admin-layout.dark textarea,
+.admin-layout.dark select {
+  background-color: #1a1f2e !important;
+  color: #e2e8f0 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.admin-layout.dark input::placeholder,
+.admin-layout.dark textarea::placeholder {
+  color: #475569 !important;
+}
+
+/* Modals & Dialogs in dark admin */
+.admin-layout.dark .modal-box,
+.admin-layout.dark dialog {
+  background-color: #111318 !important;
+  color: #e2e8f0 !important;
+}
+
+.admin-layout.dark ion-content::part(scroll) {
+  background-color: #0d1017;
 }
 
 @layer utilities {
@@ -112,5 +477,73 @@ body {
     display: none !important;
     width: 0 !important;
     height: 0 !important;
+  }
+}
+
+html,
+body,
+#app,
+* {
+  scrollbar-width: none;
+  /* Firefox */
+  -ms-overflow-style: none;
+  /* Internet Explorer / Edge legacy */
+}
+
+/* Chrome, Safari, Opera */
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
   }
 }

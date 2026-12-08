@@ -33,4 +33,4 @@ include ':capacitor-toast'
 project(':capacitor-toast').projectDir = new File('../node_modules/.pnpm/@capacitor+toast@8.0.1_@capacitor+core@8.5.1/node_modules/@capacitor/toast/android')
 
 include ':codetrix-studio-capacitor-google-auth'
-project(':codetrix-studio-capacitor-google-auth').projectDir = new File('../node_modules/.pnpm/@codetrix-studio+capacitor-google-auth@3.4.0-rc.4_patch_hash=dywa25lgi2bfmf3xxmsgbornqu_@capacitor+core@8.5.1/node_modules/@codetrix-studio/capacitor-google-auth/android')
+project(':codetrix-studio-capacitor-google-auth').projectDir = new File('../node_modules/.pnpm/@codetrix-studio+capacitor-google-auth@3.4.0-rc.4_patch_hash=bci74znhzxx3m657aygiq3mepm_@capacitor+core@8.5.1/node_modules/@codetrix-studio/capacitor-google-auth/android')

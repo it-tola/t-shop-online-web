@@ -56,11 +56,14 @@ async function fetchCustomerOrders(userId: string) {
   try {
     loadingOrders.value = true
     const res = await getReportOrderByUserId(userId)
-    if (res && Array.isArray(res.data)) {
-      orders.value = res.data
-    } else {
-      orders.value = []
-    }
+    const list = Array.isArray(res?.data)
+      ? res.data
+      : (Array.isArray(res) ? res : (Array.isArray((res as any)?.data?.data) ? (res as any).data.data : []))
+    orders.value = list.map((item: any) => ({
+      ...item,
+      categoryName: item.categoryName || item.category?.name || item.category?.categoryName || item.product?.categoryName || '',
+      brandName: item.brandName || item.brand?.name || item.brand?.brandName || item.product?.brandName || '',
+    }))
   } catch (e) {
     console.debug('Failed to fetch customer orders for right panel', e)
     orders.value = []
@@ -250,7 +253,11 @@ function getStatusBadgeClass(status: string | undefined) {
               <p class="font-semibold text-slate-800 truncate">
                 #{{ order.orderNumber || order.orderId?.slice(0, 8) }}
               </p>
-              <p class="text-[11px] text-slate-400 truncate">{{ order.productName || 'ទំនិញ' }}</p>
+              <p class="text-[11px] text-slate-500 truncate">
+                <span v-if="order.brandName" class="font-semibold text-emerald-700">{{ order.brandName }} · </span>
+                {{ order.productName || 'ទំនិញ' }}
+                <span v-if="order.categoryName" class="text-slate-400 font-normal">({{ order.categoryName }})</span>
+              </p>
             </div>
             <div class="text-right shrink-0">
               <p class="font-bold text-slate-700">{{ formatCurrency(order.totalPrice) }}</p>

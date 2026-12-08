@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import type { ProfileMenuItem } from '../types/UserDropDown'
 import { useAuthStore } from '../stores/auth.store'
 import { useLanguageStore } from '../stores/language.store'
-import { LogOut, Wallet, ChevronRight, Heart, Settings, Info, BookCheck, BadgeCheck, Camera } from 'lucide-vue-next'
+import { LogOut, Wallet, ChevronRight, Heart, Settings, Info, BookCheck, BadgeCheck, Camera, ShieldCheck, ArrowLeft, LayoutDashboard } from 'lucide-vue-next'
 import Swal from 'sweetalert2'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
 
@@ -34,6 +34,15 @@ const fullName = computed( () =>
 } )
 
 const role = computed( () => authStore.user?.role || 'Guest' )
+const userEmail = computed( () => authStore.user?.email || '' )
+const isGoogleUser = computed( () => {
+	const prov = (authStore.user?.provider || '').toUpperCase()
+	return prov.includes('GOOGLE') || (Boolean(authStore.user?.email) && !authStore.user?.phoneNumber)
+} )
+const hasAdminAccess = computed(() => {
+	const r = (authStore.user?.role || authStore.normalizedRole || '').toUpperCase()
+	return r.includes('ADMIN') || r.includes('MANAGER') || r.includes('SUPERVISOR') || r.includes('SALE') || r.includes('DBA')
+})
 const userInitials = computed( () =>
 {
 	if ( authStore.user )
@@ -55,11 +64,11 @@ const handleLogout = () =>
 		cancelButtonColor: ' #e11d48',
 		confirmButtonText: t( 'profile.logout_confirm.confirm' ),
 		cancelButtonText: t( 'profile.logout_confirm.cancel' )
-	} ).then( ( result ) =>
+	} ).then( async ( result ) =>
 	{
 		if ( result.isConfirmed )
 		{
-			authStore.logout()
+			await authStore.logout()
 			router.push( '/register' )
 		}
 	} )
@@ -118,6 +127,13 @@ const legalItems = computed<ProfileMenuItem[]>( () => [
 		iconBg: 'rgba(20, 184, 166, 0.1)',
 		route: ''
 	},
+		{
+		label: t( 'profile.account.terms' ) || 'Account & Security',
+		subtitle: t( 'profile.account.termsSubtitle' ) || 'Passwords, biometric & credentials',
+		icon: ShieldCheck,
+		iconBg: 'rgba(20, 164, 77, 0.1)',
+		route: '/account-security'
+	},
 ] )
 
 function handleMenuClick ( item: ProfileMenuItem )
@@ -134,6 +150,27 @@ function handleMenuClick ( item: ProfileMenuItem )
 <template>
 	<div class="w-full h-full overflow-y-auto pb-12 bg-slate-50/30 generic-scrollbar no-scrollbar">
 		<div class="relative">
+			<!-- Top Floating Navigation (Back / Admin Dashboard) -->
+			<div class="absolute top-4 left-4 z-20 flex items-center gap-2 pointer-events-auto">
+				<button
+					type="button"
+					@click="router.back()"
+					class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/60 hover:bg-black/80 text-white backdrop-blur-md transition-all text-xs font-semibold shadow-lg active:scale-95 cursor-pointer"
+				>
+					<ArrowLeft class="w-4 h-4" />
+					<span>{{ t('common.back') || 'Back' }}</span>
+				</button>
+				<button
+					v-if="hasAdminAccess"
+					type="button"
+					@click="router.push('/dashboard')"
+					class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#14A44D] hover:bg-[#14A44D]/90 text-white transition-all text-xs font-semibold shadow-lg active:scale-95 cursor-pointer"
+				>
+					<LayoutDashboard class="w-4 h-4" />
+					<span>Admin Dashboard</span>
+				</button>
+			</div>
+
 			<!-- Clickable Cover Container -->
 			<div @click="isCoverFullscreenOpen = true"
 				class="relative w-full aspect-video md:aspect-[21/9] overflow-hidden cursor-zoom-in group">
@@ -179,11 +216,31 @@ function handleMenuClick ( item: ProfileMenuItem )
 				</div>
 
 				<h2 class="mt-3 text-2xl font-bold tracking-tight text-slate-900">{{ fullName }}</h2>
-				<p
-					class="mt-2.5 text-[11px] font-semibold tracking-wider uppercase text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full inline-flex items-center gap-1.5">
-					<BadgeCheck class="w-3.5 h-3.5" />
-					{{ role }}
-				</p>
+				<p v-if="userEmail" class="mt-0.5 text-xs text-slate-500 font-medium">{{ userEmail }}</p>
+				<div class="mt-2.5 flex flex-wrap items-center justify-center gap-2">
+					<p
+						class="text-[11px] font-semibold tracking-wider uppercase text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full inline-flex items-center gap-1.5 border border-emerald-200">
+						<BadgeCheck class="w-3.5 h-3.5" />
+						{{ role }}
+					</p>
+
+					<!-- Google Provider Pill -->
+					<p
+						v-if="isGoogleUser"
+						class="text-[11px] font-semibold tracking-wider text-slate-700 bg-white px-3 py-1 rounded-full inline-flex items-center gap-1.5 border border-slate-200 shadow-2xs">
+						<svg class="w-3.5 h-3.5" viewBox="0 0 24 24">
+							<path fill="#4285F4"
+								d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+							<path fill="#34A853"
+								d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+							<path fill="#FBBC05"
+								d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" />
+							<path fill="#EA4335"
+								d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+						</svg>
+						Google Account
+					</p>
+				</div>
 			</div>
 		</div>
 
@@ -205,7 +262,7 @@ function handleMenuClick ( item: ProfileMenuItem )
 			</p>
 
 			<div class="bg-white rounded border border-slate-100 shadow-sm overflow-hidden">
-				<div v-for=" ( item, index ) in legalItems " :key=" item.label "
+				<div v-for=" ( item, index ) in legalItems " :key=" item.label " @click="navigate( item.route )"
 					class="flex items-center justify-between px-5 py-4 hover:bg-slate-50 cursor-pointer transition-colors group"
 					:class=" { 'border-b border-slate-100': index < legalItems.length - 1 } ">
 					<div class="flex items-center gap-1">

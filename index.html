@@ -5,28 +5,122 @@
   <meta charset="UTF-8" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>skin-care-store</title>
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+  <!-- Single CSP (DEV). Browsers enforce every CSP tag, so keep only one. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self';
+      script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://*.challenges.cloudflare.com https://*.cloudflare.com https://accounts.google.com https://checkout-sandbox.payway.com.kh https://checkout.payway.com.kh https://www.google-analytics.com https://ssl.google-analytics.com;
+      style-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://*.challenges.cloudflare.com https://accounts.google.com https://cdnjs.cloudflare.com https://checkout-sandbox.payway.com.kh https://checkout.payway.com.kh https://fonts.googleapis.com;
+      font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com data:;
+      img-src 'self' data: blob: https:;
+      connect-src 'self' data: http: https: ws: wss:;
+      frame-src 'self' blob: https://challenges.cloudflare.com https://*.challenges.cloudflare.com https://*.cloudflare.com https://accounts.google.com https://checkout-sandbox.payway.com.kh https://checkout.payway.com.kh;
+      worker-src 'self' blob:;
+      child-src 'self' blob: https://challenges.cloudflare.com https://*.challenges.cloudflare.com https://*.cloudflare.com;
+      object-src 'none';" />
+
+  <title>TLK Beauty Store - Premium Skincare & Cosmetics</title>
+
+  <!-- Canonical & SEO Meta -->
+  <link rel="canonical" href="https://tolaretail.vercel.app/" />
+  <meta name="description"
+    content="Shop premium skincare, cleansers, sunscreens, serums, and cosmetics at TLK Beauty Store. Best prices in Cambodia with instant KHQR payment and fast delivery." />
+  <meta name="keywords"
+    content="skincare, cosmetics, cleanser, sunscreen, serum, moisturizer, beauty store, Cambodia, Phnom Penh, TLK beauty, tola retail" />
+  <meta name="author" content="TLK Beauty Store" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="googlebot" content="index, follow" />
+
+  <!-- Google Search Console Verification -->
+  <meta name="google-site-verification" content="GeQ1QadXC0y0Yfm8ZE-qBW7YlO_PTurpjMvsg-uhG8o" />
+  <meta name="google-site-verification" content="SGQEygNUBnoaQ4mOFiLRQytESdJJ6sP5FRXEWFLsF0U" />
+  <meta name="google-site-verification" content="bdXNwrDN3awDjpfFhQwtSytzCpGlqbYKFX8EOHzU_m8" />
+
+  <!-- Cloudflare Turnstile Explicit Rendering API -->
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+
+  <!-- Google Fonts: Kantumruy Pro (Khmer), Roboto (English), Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Kantumruy+Pro:ital,wght@0,100..700;1,100..700&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+    rel="stylesheet">
+
   <link href="/src/style.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <!-- Official ABA PayWay Popup CSS -->
+  <link rel="stylesheet" href="https://checkout-sandbox.payway.com.kh/checkout-popup.html?file=css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
 
-  <meta property="og:title" content="Skin Care Store" />
-  <meta property="og:description" content="Buy premium skincare products." />
-  <meta property="og:image" content="https://yourdomain.com/images/banner.jpg" />
+  <!-- Open Graph / Facebook Meta Tags -->
+  <meta property="og:locale" content="en_US" />
   <meta property="og:type" content="website" />
-  <meta name="description"
-    content="Shop premium skincare products at the best prices. Explore our organic cleansers, moisturizers, and more." />
-  <meta name="google-signin-client_id"
-    content="731941916866-ddbasncoom4l5s6bl88rl48pe2l7f1cd.apps.googleusercontent.com">
+  <meta property="og:site_name" content="TLK Beauty Store" />
+  <meta property="og:title" content="TLK Beauty Store - Premium Skincare & Cosmetics" />
+  <meta property="og:description"
+    content="Shop premium skincare, cleansers, sunscreens, serums, and cosmetics at TLK Beauty Store. Best prices in Cambodia with instant KHQR payment." />
+  <meta property="og:url" content="https://tolaretail.vercel.app/" />
+  <meta property="og:image" content="https://tolaretail.vercel.app/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="TLK Beauty Store" />
+
+  <!-- Twitter Card Meta Tags -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="TLK Beauty Store - Premium Skincare & Cosmetics" />
+  <meta name="twitter:description"
+    content="Shop premium skincare, cleansers, sunscreens, serums, and cosmetics at TLK Beauty Store with instant KHQR payment." />
+  <meta name="twitter:image" content="https://tolaretail.vercel.app/og-image.png" />
+
+  <!-- Sitemap Link -->
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
+
+  <!-- Schema.org Structured Data (JSON-LD) for Google Search Console Rich Results -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://tolaretail.vercel.app/#organization",
+        "name": "TLK Beauty Store",
+        "url": "https://tolaretail.vercel.app/",
+        "logo": "https://tolaretail.vercel.app/og-image.png",
+        "description": "Premium skincare and cosmetics store in Cambodia."
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://tolaretail.vercel.app/#website",
+        "url": "https://tolaretail.vercel.app/",
+        "name": "TLK Beauty Store",
+        "description": "Shop premium skincare, cleansers, sunscreens, and cosmetics.",
+        "publisher": {
+          "@id": "https://tolaretail.vercel.app/#organization"
+        },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://tolaretail.vercel.app/search?search={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      }
+    ]
+  }
+  </script>
 </head>
 
 <body>
   <div id="app"></div>
-  <script type="module" src="/src/main.ts"></script>
-  <!-- For Sandbox -->
-  <script src="https://checkout-sandbox.payway.com.kh/plugins/checkout-v2.js"></script>
 
-  <!-- For Production (Switch when going live) -->
-  <!-- <script src="https://checkout.payway.com.kh/plugins/checkout-v2.js"></script> -->
+  <!-- ABA PayWay Popup Checkout Containers (Required by checkout2-0.js) -->
+  <div id="aba-checkout"></div>
+  <div id="aba_main_modal" class="aba-modal">
+    <div class="aba-modal-content"></div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+
+  <!-- ABA PayWay Official Checkout Plugin (v2.0) -->
+  <script src="https://checkout.payway.com.kh/plugins/checkout2-0.js"></script>
 </body>
 
 </html>

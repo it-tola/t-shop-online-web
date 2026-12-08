@@ -203,7 +203,7 @@ async function handleCreate() {
       timer: 2500,
       timerProgressBar: true
     })
-    console.log('Product finalized with assets:', assets.value)
+    // console.log('Product finalized with assets:', assets.value)
   } catch (err) {
     console.error('Failed to finalize product', err)
     Swal.fire({ icon: 'error', title: 'Something went wrong', text: 'Could not create the product. Please try again.', confirmButtonColor: '#3085d6' })

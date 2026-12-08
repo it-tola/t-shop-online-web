@@ -40,6 +40,15 @@ export default {
       privacySubtitle: 'How we protect your account details',
     },
 
+      account: {
+      faq: 'Account Settings',
+      faqSubtitle: 'Payments, shipping, and return policies',
+      terms: 'Account Settings',
+      termsSubtitle: 'Read our store rules and conditions',
+      privacy: 'Account Settings',
+      privacySubtitle: 'How we protect your account details',
+    },
+
     logout_confirm: {
       title: 'Are you sure you want to log out?',
       confirm: 'Log Out',
@@ -123,5 +132,50 @@ export default {
     inStock: 'In Stock',
     outOfStock: 'Out of Stock',
     price: 'Price',
+  },
+
+  // Admin Features
+  admin: {
+    nav: {
+      dashboard: 'Dashboard',
+      userControl: 'User Management',
+      suppliers: 'Suppliers',
+      brands: 'Brands',
+      products: 'Product Management',
+      categories: 'Categories',
+      colours: 'Product Colours',
+      createProduct: 'Manage Products',
+      importProduct: 'Import Products',
+      productImages: 'Product Images',
+      scanBarcode: 'Scan Barcode',
+      quickSales: 'Quick Sales',
+      customerOrders: 'Customer Orders',
+      liveChat: 'Live Chat',
+      pricing: 'Payments',
+      reports: 'Reports',
+      audit: 'System Audit',
+    },
+    header: {
+      searchPlaceholder: 'Search products...',
+      chat: 'Live Chat',
+      notifications: 'Reports & Notifications',
+      settings: 'Delivery & Settings',
+      language: 'Language',
+      switchLanguage: 'Switch Language',
+    },
+    common: {
+      actions: 'Actions',
+      status: 'Status',
+      active: 'Active',
+      inactive: 'Inactive',
+      edit: 'Edit',
+      delete: 'Delete',
+      view: 'View',
+      add: 'Add New',
+      filter: 'Filter',
+      search: 'Search',
+      export: 'Export',
+      refresh: 'Refresh',
+    },
   },
 }

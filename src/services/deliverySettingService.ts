@@ -25,9 +25,24 @@ export async function updateStatusDekiveryMethod ( id: string ): Promise<SingleR
 	} )
 }
 
-export async function createdDeliverySettingService ( deliverySettingRequest: DeliverySettingRequest ): Promise<SingleResponse<DeliverySettingResponse[]>>
+export async function updateDeliverySettingService ( id: string, deliverySettingRequest: DeliverySettingRequest ): Promise<SingleResponse<any>>
 {
-	return api<SingleResponse<DeliverySettingResponse[]>>( "/delivery", {
+	return api<SingleResponse<any>>( `/delivery/${ id }`, {
+		method: "PUT",
+		body: JSON.stringify( deliverySettingRequest )
+	} )
+}
+
+export async function deleteDeliverySettingService ( id: string ): Promise<SingleResponse<any>>
+{
+	return api<SingleResponse<any>>( `/delivery/${ id }`, {
+		method: "DELETE"
+	} )
+}
+
+export async function createdDeliverySettingService ( deliverySettingRequest: DeliverySettingRequest ): Promise<SingleResponse<any>>
+{
+	return api<SingleResponse<any>>( "/delivery", {
 		method: "POST",
 		body: JSON.stringify( deliverySettingRequest )
 	} )

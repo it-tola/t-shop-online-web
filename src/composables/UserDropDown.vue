@@ -1,251 +1,300 @@
 <script setup lang="ts">
 import { ref, computed } from "vue"
 import { useClickOutside } from "../composables/useClickOutside.ts"
-import UserAvatar from "../composables/UserAvatar.vue"
 import { logout } from "../services/authService.ts"
 import LogoStore from "../assets/LogoStore.png"
-import type { UserProfile, MenuItem, StatusItem } from "../types/UserDropDown.ts"
-import { LogOut, Activity, Settings, Bell, Star, Gift, Download, ExternalLink, User, ArrowLeftRight, Focus, MoonIcon, Smile } from "lucide-vue-next"
+import { LogOut, User, ArrowLeftRight, ChevronUp, ChevronDown, ChevronRight } from "lucide-vue-next"
 import { useRouter } from "vue-router"
 import Swal from "sweetalert2"
-
+import { useI18n } from "vue-i18n"
 import { useAuthStore } from "../stores/auth.store"
+import { useLanguageStore } from "../stores/language.store"
+
+interface Props {
+  collapsed?: boolean
+  placement?: "bottom-end" | "top-start" | "top-end"
+  isSidebarBottom?: boolean
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  collapsed: false,
+  placement: "bottom-end",
+  isSidebarBottom: false,
+})
+
+const emit = defineEmits<{
+  (e: "closeSidebar"): void
+}>()
 
 const router = useRouter()
 const authStore = useAuthStore()
+const languageStore = useLanguageStore()
+const { t } = useI18n()
 
-function navigateTo ( action: string )
-{
-	open.value = false
-	if ( action === "profile" )
-	{
-		router.push( { name: "profile" } )
-	}
-	else if ( action === "notification" || action === "notifications" )
-	{
-		router.push( { name: "delivery-setting" } )
-	}
-	else if ( action === "settings" )
-	{
-		router.push( { name: "delivery-setting" } )
-	}
-	else if ( action === "switch" )
-	{
-		router.push( { name: "register" } )
-	}
-	// other actions (appearance, upgrade, referrals, download, whats-new, help) — no-op for now
+const open = ref(false)
+const containerRef = ref<HTMLElement | null>(null)
+
+useClickOutside(containerRef, () => {
+  open.value = false
+})
+
+function toggleDropdown() {
+  open.value = !open.value
 }
 
-const userData = computed( () => ( {
-	firstName: authStore.user?.firstName ?? "",
-	lastName: authStore.user?.lastName ?? "",
-	email: authStore.user?.email ?? "",
-	avatar: LogoStore
-} ) )
+function handleNavigation(destination: "profile" | "switch") {
+  open.value = false
+  emit("closeSidebar")
 
-const props = withDefaults( defineProps<{
-	user?: UserProfile
-	selectedStatus?: string
-	promoDiscount?: string
-}>(), {
-	user: () => ( {
-		name: "Ayman Echakar",
-		username: "@aymanch-03",
-		avatar: LogoStore,
-		status: "online",
-	} ),
-	selectedStatus: "online",
-	promoDiscount: "20% off",
-} )
-
-const emit = defineEmits<{
-	action: [ action: string ]
-	statusChange: [ status: string ]
-}>()
-
-
-const open = ref( false )
-const statusOpen = ref( false )
-const containerRef = ref<HTMLElement | null>( null )
-
-useClickOutside( containerRef, () =>
-{
-	open.value = false
-	statusOpen.value = false
-} )
-
-function toggleDropdown () { open.value = !open.value }
-function toggleStatus () { statusOpen.value = !statusOpen.value }
-
-function handleAction ( action: string )
-{
-	emit( "action", action )
-	open.value = false
+  if (destination === "profile") {
+    router.push({ name: "profile" })
+  } else if (destination === "switch") {
+    router.push({ name: "register" })
+  }
 }
 
-function handleStatusChange ( value: string )
-{
-	emit( "statusChange", value )
-	statusOpen.value = false
+const handleLogout = async () => {
+  open.value = false
+  emit("closeSidebar")
+
+  await Swal.fire({
+    title: t("profile.logout_confirm.title"),
+    icon: "question",
+    confirmButtonColor: "#14A44D",
+    cancelButtonColor: "#ef4444",
+    confirmButtonText: t("profile.logout_confirm.confirm"),
+    cancelButtonText: t("profile.logout_confirm.cancel"),
+    showCancelButton: true,
+    showLoaderOnConfirm: true,
+    preConfirm: async () => {
+      await logout()
+      await router.push({ name: "register" })
+    },
+  })
 }
 
-const handleLogout = async () =>
-{
-	await Swal.fire( {
-		title: "តើអ្នកពិតជាចង់ចាកចេញពីកម្មវិធីនេះមែនទេ?",
-		icon: "question",
-		confirmButtonColor: '#14A44D',
-		cancelButtonColor: '#ef4444',
-		confirmButtonText: "Logout",
-		cancelButtonText: "Cancel",
-		showCancelButton: true,
-		showLoaderOnConfirm: true,
-		preConfirm: async () =>
-		{
-			await logout()
-			await router.push( { name: "register" } )
-		}
-	} )
-}
+const userName = computed(() => {
+  const u = authStore.user
+  if (!u) return "Administrator"
+  const fullName = `${u.firstName || ""} ${u.lastName || ""}`.trim()
+  return fullName || u.email || "Admin User"
+})
 
-const STATUS_COLORS: Record<string, string> = {
-	online: "text-green-600 bg-green-100 border-green-300 dark:text-green-400 dark:bg-green-900/30 dark:border-green-500/50",
-	offline: "text-gray-600 bg-gray-100 border-gray-300 dark:text-gray-400 dark:bg-gray-800 dark:border-gray-600",
-	busy: "text-red-600 bg-red-100 border-red-300 dark:text-red-400 dark:bg-red-900/30 dark:border-red-500/50",
-}
+const userEmail = computed(() => {
+  return authStore.user?.email || authStore.user?.phoneNumber || "admin@shopkh.com"
+})
 
-const statusColor = computed( () =>
-	STATUS_COLORS[ props.user.status ] ?? STATUS_COLORS.online
-)
+const userRole = computed(() => {
+  return authStore.normalizedRole || "ADMIN"
+})
 
+const isGoogleUser = computed(() => {
+  const prov = (authStore.user?.provider || "").toUpperCase()
+  return prov.includes("GOOGLE") || (Boolean(authStore.user?.email) && !authStore.user?.phoneNumber)
+})
 
-const STATUS_ITEMS: StatusItem[] = [
-	{ value: "focus", icon: Focus, label: "ផ្តោតអារម្មណ៍" },
-	{ value: "offline", icon: MoonIcon, label: "អត់នៅទេ" },
-]
+const avatarSrc = computed(() => {
+  return authStore.userAvatar || authStore.user?.avatar || LogoStore
+})
 
-const MENU_SECTIONS: { key: string; items: MenuItem[] }[] = [
-	{
-		key: "profile",
-		items: [
-			{ icon: User, label: "Your profile", action: "profile" },
-			{ icon: Activity, label: "Appearance", action: "appearance" },
-			{ icon: Settings, label: "ការកំណត់", action: "settings" },
-			{ icon: Bell, label: "ការជូនដំណឹង", action: "notifications" },
-		],
-	},
-	{
-		key: "premium",
-		items: [
-			{
-				icon: Star,
-				label: "Upgrade to Pro",
-				action: "upgrade",
-				iconClass: "text-amber-500",
-				badge: { text: props.promoDiscount, className: "bg-amber-600 text-white" },
-			},
-			{ icon: Gift, label: "Referrals", action: "referrals" },
-		],
-	},
-	{
-		key: "support",
-		items: [
-			{ icon: Download, label: "Download app", action: "download" },
-			{ icon: ExternalLink, label: "What's new?", action: "whats-new", rightIcon: "↗" },
-			{ icon: Gift, label: "Get help?", action: "help", rightIcon: "↗" },
-			{ icon: ArrowLeftRight, label: "ប្ដូរគណនី", action: "switch" },
-			{ icon: LogOut, label: "ចាកចេញ", action: "logout" }
-		],
-	},
-]
+const dropdownPositionClasses = computed(() => {
+  if (props.isSidebarBottom) {
+    if (props.collapsed) {
+      return "bottom-0 left-full ml-3"
+    }
+    return "bottom-full mb-2 left-0 right-0 sm:right-auto sm:w-80"
+  }
+
+  // Top navbar default: dropdown downwards aligned to right edge
+  return "top-full mt-2 right-0 w-[290px] sm:w-[320px]"
+})
 </script>
 
 <template>
-	<div ref="containerRef" class="relative inline-block">
+  <div ref="containerRef" class="relative inline-block" :class="isSidebarBottom && !collapsed ? 'w-full' : ''">
+    <!-- Trigger Option 1: Sidebar Bottom (Expanded) -->
+    <button
+      v-if="isSidebarBottom && !collapsed"
+      type="button"
+      @click="toggleDropdown"
+      class="w-full flex items-center justify-between gap-3 p-2 rounded-xl text-neutral-50 hover:bg-[#0f8a3f] hover:text-white transition-all cursor-pointer group text-left border border-white/5 active:scale-[0.99] touch-manipulation"
+      title="User Profile & Settings"
+      aria-label="User Profile"
+    >
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="relative shrink-0">
+          <img
+            :src="avatarSrc"
+            :alt="userName"
+            class="w-9 h-9 rounded-full object-cover border border-white/20 bg-white shadow-xs"
+            @error="(e) => ((e.target as HTMLImageElement).src = LogoStore)"
+          />
+          <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#14A44D]"></span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-xs font-bold text-white truncate leading-tight">{{ userName }}</p>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span class="px-1.5 py-0.2 rounded-full text-[9px] font-extrabold uppercase bg-white/20 text-neutral-100 tracking-wider">
+              {{ userRole }}
+            </span>
+          </div>
+        </div>
+      </div>
+      <ChevronUp class="w-4 h-4 text-white/60 group-hover:text-white transition-transform shrink-0" :class="open ? 'rotate-180' : ''" />
+    </button>
 
-		<button type="button"
-			class="cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-gray-400 rounded-full"
-			@click=" toggleDropdown ">
-			<UserAvatar :src=" user.avatar " :alt=" user.name " />
-		</button>
+    <!-- Trigger Option 2: Sidebar Bottom (Collapsed) -->
+    <button
+      v-else-if="isSidebarBottom && collapsed"
+      type="button"
+      @click="toggleDropdown"
+      class="flex items-center justify-center p-2 rounded-xl text-neutral-50 hover:bg-[#0f8a3f] hover:text-white transition-all cursor-pointer relative group"
+      :title="userName"
+      aria-label="User Profile"
+    >
+      <div class="relative shrink-0">
+        <img
+          :src="avatarSrc"
+          :alt="userName"
+          class="w-8 h-8 rounded-full object-cover border border-white/20 bg-white shadow-xs"
+          @error="(e) => ((e.target as HTMLImageElement).src = LogoStore)"
+        />
+        <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 border-2 border-[#14A44D]"></span>
+      </div>
+    </button>
 
-		<Transition enter-active-class="transition duration-150 ease-out"
-			enter-from-class="opacity-0 scale-95 translate-y-1" enter-to-class="opacity-100 scale-100 translate-y-0"
-			leave-active-class="transition duration-100 ease-in" leave-from-class="opacity-100 scale-100 translate-y-0"
-			leave-to-class="opacity-0 scale-95 translate-y-1">
-			<div v-if=" open " class="absolute right-0 mt-2 w-[310px] z-50 rounded-2xl bg-gray-50 overflow-hidden">
+    <!-- Trigger Option 3: Top Navbar (Modern clean button) -->
+    <button
+      v-else
+      type="button"
+      @click="toggleDropdown"
+      class="flex items-center gap-2 p-1 sm:px-2.5 sm:py-1 rounded-full sm:rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 border border-transparent sm:border-slate-200/60 sm:dark:border-white/10 transition active:scale-95 cursor-pointer touch-manipulation focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+      aria-label="Profile Menu"
+    >
+      <div class="relative shrink-0">
+        <img
+          :src="avatarSrc"
+          :alt="userName"
+          class="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 shadow-xs"
+          @error="(e) => ((e.target as HTMLImageElement).src = LogoStore)"
+        />
+        <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-[#111318]"></span>
+      </div>
+      <div class="hidden sm:flex flex-col text-left pr-0.5">
+        <span class="text-xs font-bold text-slate-800 dark:text-slate-100 leading-tight truncate max-w-[110px]">{{ userName }}</span>
+        <span class="text-[10px] text-slate-400 dark:text-slate-500 leading-none mt-0.5">{{ userRole }}</span>
+      </div>
+      <ChevronDown class="hidden sm:block w-3.5 h-3.5 text-slate-400 dark:text-slate-500 transition-transform duration-200" :class="open ? 'rotate-180' : ''" />
+    </button>
 
-				<section class="rounded-2xl m-1 p-1 shadow bg-gray-600">
+    <!-- Clean Modern Dropdown / Modal -->
+    <Transition
+      enter-active-class="transition duration-150 ease-out"
+      enter-from-class="opacity-0 scale-95 translate-y-1"
+      enter-to-class="opacity-100 scale-100 translate-y-0"
+      leave-active-class="transition duration-100 ease-in"
+      leave-from-class="opacity-100 scale-100 translate-y-0"
+      leave-to-class="opacity-0 scale-95 translate-y-1"
+    >
+      <div
+        v-if="open"
+        class="absolute z-50 rounded-2xl bg-white dark:bg-[#161a23] shadow-2xl dark:shadow-black/70 border border-slate-100 dark:border-white/10 p-2 overflow-hidden ring-1 ring-black/5 dark:ring-white/5"
+        :class="dropdownPositionClasses"
+      >
+        <!-- Header: User Identity Profile -->
+        <div class="p-3 rounded-xl bg-slate-50/80 dark:bg-white/5 border border-slate-100 dark:border-white/5 flex items-center gap-3 mb-1.5">
+          <img
+            :src="avatarSrc"
+            :alt="userName"
+            class="w-10 h-10 rounded-full object-cover border border-white dark:border-white/10 bg-white shadow-xs shrink-0"
+            @error="(e) => ((e.target as HTMLImageElement).src = LogoStore)"
+          />
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5">
+              <p class="font-bold text-sm text-slate-900 dark:text-slate-100 truncate leading-snug">{{ userName }}</p>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">{{ userEmail }}</p>
+            <div class="flex items-center gap-1.5 mt-1">
+              <span class="inline-block px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-400 tracking-wider">
+                {{ userRole }}
+              </span>
+              <span v-if="isGoogleUser" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-white dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 shadow-2xs">
+                <svg class="w-2.5 h-2.5" viewBox="0 0 24 24">
+                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" />
+                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+                </svg>
+                Google
+              </span>
+            </div>
+          </div>
+        </div>
 
-					<div class="flex items-center gap-2 p-2">
-						<UserAvatar :src=" user.avatar " :alt=" user.name " />
-						<div class="flex-1 min-w-0">
-							<p class="font-semibold text-sm text-gray-900 dark:text-gray-100 truncate">{{
-								userData.firstName }} {{
-									userData.lastName }}</p>
-							<p class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ userData.email }}</p>
-						</div>
-						<span
-							:class=" [ statusColor, 'text-[11px] px-2 py-0.5 rounded-sm capitalize font-medium shrink-0' ] ">
-							{{ user.status }}
-						</span>
-					</div>
+        <!-- Clean Menu Actions: ONLY View Profile, Switch Account, and Logout -->
+        <div class="space-y-1">
+          <!-- 1. View Profile Account -->
+          <button
+            type="button"
+            @click="handleNavigation('profile')"
+            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/30 transition-all cursor-pointer group active:scale-[0.98] touch-manipulation"
+          >
+            <div class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 group-hover:bg-emerald-100 dark:group-hover:bg-emerald-900/50 transition-colors">
+              <User class="w-4 h-4" />
+            </div>
+            <div class="flex-1 text-left min-w-0">
+              <p class="text-xs font-bold leading-snug text-slate-900 dark:text-slate-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400">
+                {{ languageStore.currentLocale === 'km' ? 'ប្រវត្តិរូបគណនី' : 'View Profile' }}
+              </p>
+              <p class="text-[11px] text-slate-400 dark:text-slate-500 truncate">
+                {{ languageStore.currentLocale === 'km' ? 'ព័ត៌មានគណនី និងសុវត្ថិភាព' : 'Account details & security' }}
+              </p>
+            </div>
+            <ChevronRight class="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-emerald-500 transition-colors shrink-0" />
+          </button>
 
-					<div class="relative">
-						<button type="button"
-							class="w-full flex items-center justify-between gap-1.5 p-2 rounded-lg text-sm font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
-							@click=" toggleStatus ">
-							<span class="flex items-center gap-1.5">
-								<span class="text-base leading-none">
-									<Smile />
-								</span>
-								Update status
-							</span>
-							<svg class="size-4 transition-transform" :class=" statusOpen ? 'rotate-90' : '' "
-								fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-									d="M9 5l7 7-7 7" />
-							</svg>
-						</button>
+          <!-- 2. Switch Account -->
+          <button
+            type="button"
+            @click="handleNavigation('switch')"
+            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:text-sky-700 dark:hover:text-sky-400 hover:bg-sky-50/70 dark:hover:bg-sky-950/30 transition-all cursor-pointer group active:scale-[0.98] touch-manipulation"
+          >
+            <div class="w-8 h-8 rounded-lg bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 group-hover:bg-sky-100 dark:group-hover:bg-sky-900/50 transition-colors">
+              <ArrowLeftRight class="w-4 h-4" />
+            </div>
+            <div class="flex-1 text-left min-w-0">
+              <p class="text-xs font-bold leading-snug text-slate-900 dark:text-slate-100 group-hover:text-sky-700 dark:group-hover:text-sky-400">
+                {{ languageStore.currentLocale === 'km' ? 'ប្ដូរគណនី' : 'Switch Account' }}
+              </p>
+              <p class="text-[11px] text-slate-400 dark:text-slate-500 truncate">
+                {{ languageStore.currentLocale === 'km' ? 'ចូលដោយប្រើគណនីផ្សេង' : 'Sign in to another account' }}
+              </p>
+            </div>
+            <ChevronRight class="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-sky-500 transition-colors shrink-0" />
+          </button>
 
-						<Transition enter-active-class="transition duration-100 ease-out"
-							enter-from-class="opacity-0 -translate-y-1" enter-to-class="opacity-100 translate-y-0"
-							leave-active-class="transition duration-75 ease-in"
-							leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 -translate-y-1">
-							<div v-if=" statusOpen " class="mt-1 rounded-lg bg-gray-600 overflow-hidden">
-								<button  v-for=" item in STATUS_ITEMS " :key=" item.value " type="button"
-									class="w-full flex items-center gap-2 px-3 py-2 text-sm text-white hover:bg-gray-700 transition-colors cursor-pointer"
-									:class=" selectedStatus === item.value ? 'font-semibold' : 'font-medium' "
-									@click="handleStatusChange( item.value )">
-									<span class="text-base leading-none">
-										<Component :is=" item.icon " />
-									</span>
-									{{ item.label }}
-									<span v-if=" selectedStatus === item.value " class="ml-auto text-white">✓</span>
-								</button>
-							</div>
-						</Transition>
-					</div>
+          <div class="my-1 border-t border-slate-100 dark:border-white/10"></div>
 
-					<template v-for=" section in MENU_SECTIONS " :key=" section.key ">
-						<div>
-							<button v-for=" ( item, i ) in section.items " :key=" i " type="button" aria-label="item.label"
-								class="w-full flex items-center gap-1.5 p-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
-								@click=" item.action === 'logout' ? handleLogout() : navigateTo( item.action )">
-								<span :class=" [ 'text-base leading-none', item.iconClass ?? '' ] ">
-									<component :is=" item.icon " class="w-4 h-4 text-center" />
-								</span>
-								<span class="flex-1 text-left">{{ item.label }}</span>
-								<span v-if=" item.badge "
-									:class=" [ item.badge.className, 'text-[11px] px-2 py-0.5 rounded-full font-semibold' ] ">
-									{{ item.badge.text }}
-								</span>
-								<span v-if=" item.rightIcon " class="text-xs text-gray-400">{{ item.rightIcon }}</span>
-							</button>
-						</div>
-					</template>
-				</section>
-			</div>
-		</Transition>
-	</div>
+          <!-- 3. Logout -->
+          <button
+            type="button"
+            @click="handleLogout"
+            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-50/80 dark:hover:bg-rose-950/30 transition-all cursor-pointer group active:scale-[0.98] touch-manipulation"
+          >
+            <div class="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 group-hover:bg-rose-100 dark:group-hover:bg-rose-900/50 transition-colors">
+              <LogOut class="w-4 h-4" />
+            </div>
+            <div class="flex-1 text-left min-w-0">
+              <p class="text-xs font-bold leading-snug text-slate-900 dark:text-slate-100 group-hover:text-rose-700 dark:group-hover:text-rose-400">
+                {{ t('profile.logout') }}
+              </p>
+              <p class="text-[11px] text-slate-400 dark:text-slate-500 truncate">
+                {{ languageStore.currentLocale === 'km' ? 'ចាកចេញពីប្រព័ន្ធ' : 'End your current session' }}
+              </p>
+            </div>
+          </button>
+        </div>
+      </div>
+    </Transition>
+  </div>
 </template>

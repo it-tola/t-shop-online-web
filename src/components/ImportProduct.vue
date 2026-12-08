@@ -1,237 +1,573 @@
 <template>
-	<div class="p-2 animate-fade-in animation-delay-1700">
-		<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 px-2 pb-2">
+	<div class="px-2.5 sm:px-4 py-3 sm:py-5  mx-auto space-y-4 sm:space-y-6 animate-fade-in">
+		<!-- Stat Cards -->
+		<div class="grid grid-cols-3 gap-2 sm:gap-4">
 			<StatCard v-for="(stat, i) in stats" :key="stat.label" :stat="stat" :delay="i * 80" />
 		</div>
-		<!-- Header -->
-		<div class="mb-6 flex flex-col-1 sm:flex-row gap-2 justify-between items-start sm:items-center">
-			<h1 class="font-semibold text-xl text-base-content">All Import Products</h1>
-			<button class="btn bg-color hover:bg-[#14A44D]/80 transition-colors btn-sm gap-2 text-base text-white" aria-label="create" aria-describedby="create-button"
-				@click="ModelForm">
-				<Plus :size="16" /> Import Product
-			</button>
+
+		<!-- Page Header & Action Bar -->
+		<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-base-100 p-3 sm:p-4 rounded-2xl border border-base-200/80 shadow-xs">
+			<div class="flex items-center gap-3">
+				<div class="w-10 h-10 rounded-xl bg-[#14A44D]/10 text-[#14A44D] flex items-center justify-center shrink-0">
+					<Package :size="20" />
+				</div>
+				<div>
+					<div class="flex items-center gap-2">
+						<h1 class="font-bold text-base sm:text-xl text-base-content tracking-tight">Import Products</h1>
+						<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#14A44D]/10 text-[#14A44D]">
+							{{ totalElements }}
+						</span>
+					</div>
+					<p class="text-xs text-base-content/60 hidden sm:block">Manage your inventory stock arrivals & suppliers</p>
+				</div>
+			</div>
+
+			<!-- Mobile & Desktop Add Button -->
+			<div class="flex items-center gap-2 w-full sm:w-auto">
+				<button
+					type="button"
+					class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 transition-all text-white btn-sm sm:btn-md gap-2 rounded-xl text-xs sm:text-sm font-semibold flex-1 sm:flex-none shadow-xs active:scale-95 touch-manipulation cursor-pointer border-0"
+					aria-label="New Import Record"
+					@click="ModelForm"
+				>
+					<Plus :size="16" />
+					<span>{{ isActiveForm ? 'Close Form' : 'Import Product' }}</span>
+				</button>
+			</div>
 		</div>
 
 		<!-- Form Card -->
-		<div class="card bg-base-100 border border-base-200 shadow-sm" :class="{ hidden: !isActiveForm }">
-			<div class="card-body p-6">
-
-				<div class="flex items-center gap-2 mb-6 pb-4 border-b border-base-200">
-					<div class="w-8 h-8 rounded-lg bg-[#14A44D]/10 text-[#14A44D] flex items-center justify-center">
-						<Info :size="16" />
-					</div>
-					<div>
-						<p class="text-base font-medium text-base-content">ព័ត៍មានការនាំចូលទំនិញ</p>
-						<p class="text-base text-base-content/50">សូមបំពេញព័ត៍មានឲ្យបានត្រឺមត្រូវ</p>
-					</div>
-				</div>
-
-				<form @submit.prevent="handleSubmit" novalidate>
-					<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-x-4 gap-y-5">
-						<!-- Product Name -->
-						<div class="form-control">
-							<label class="label pb-1"><span class="label-text text-sm font-medium">ឈ្មោះទំនិញ<span
-										class="text-error">*</span></span></label>
-							<select v-model="form.productId"
-								class="select select-bordered select-sm focus:select-success w-full rounded-2xl"
-								:class="{ 'select-error': errors.productId }">
-								<option value="" disabled selected>Select Product</option>
-								<option v-for="(item, index) in productResponse" :key="index" :value="item.id">
-									{{ item.name }}
-								</option>
-							</select>
-							<label v-if="errors.productId" class="label pt-1">
-								<span class="label-text-alt text-error">{{ errors.productId }}</span>
-							</label>
+		<Transition
+			enter-active-class="transition duration-200 ease-out"
+			enter-from-class="opacity-0 -translate-y-2"
+			enter-to-class="opacity-100 translate-y-0"
+			leave-active-class="transition duration-150 ease-in"
+			leave-from-class="opacity-100 translate-y-0"
+			leave-to-class="opacity-0 -translate-y-2"
+		>
+			<div v-if="isActiveForm" class="card bg-base-100 border border-base-200/90 shadow-md rounded-2xl overflow-hidden">
+				<div class="card-body p-4 sm:p-6">
+					<!-- Form Header with Title & Close button -->
+					<div class="flex items-center justify-between pb-4 border-b border-base-200 gap-2">
+						<div class="flex items-center gap-2.5 min-w-0">
+							<div class="w-9 h-9 rounded-xl bg-[#14A44D]/10 text-[#14A44D] flex items-center justify-center shrink-0">
+								<Info :size="18" />
+							</div>
+							<div class="min-w-0">
+								<p class="text-sm sm:text-base font-bold text-base-content truncate">
+									{{ editingId ? 'កែប្រែព័ត៌មាននាំចូល (Edit Import)' : 'ព័ត៌មានការនាំចូលទំនិញ (New Import)' }}
+								</p>
+								<p class="text-xs text-base-content/60 truncate">
+									សូមបំពេញព័ត៌មានខាងក្រោមឲ្យបានត្រឹមត្រូវ
+								</p>
+							</div>
 						</div>
-
-						<!-- Supplier -->
-						<div class="form-control">
-							<label class="label pb-1"><span class="label-text text-sm font-medium">អ្នកផ្គត់ផ្គង់ទំនិញ
-									<span class="text-error">*</span></span></label>
-							<select v-model="form.supplierId"
-								class="select select-bordered select-sm focus:select-success w-full rounded-2xl"
-								:class="{ 'select-error': errors.supplierId }">
-								<option value="" disabled selected>Select Supplier</option>
-								<option v-for="supplier in supplierResponse?.data" :key="supplier.id"
-									:value="supplier.id">
-									{{ supplier.supplierName }}
-								</option>
-							</select>
-							<label v-if="errors.supplierId" class="label pt-1">
-								<span class="label-text-alt text-error">{{ errors.supplierId }}</span>
-							</label>
-						</div>
-
-						<!-- Import Price -->
-						<div class="form-control">
-							<label class="label pb-1"><span class="label-text text-sm font-medium">Import Price <span
-										class="text-error">*</span></span></label>
-							<input aria-label="Import Price" v-model.number="form.importPrice" type="number" min="0" placeholder="0.00"
-								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
-								:class="{ 'input-error': errors.importPrice }" />
-							<label v-if="errors.importPrice" class="label pt-1">
-								<span class="label-text-alt text-error">{{ errors.importPrice }}</span>
-							</label>
-						</div>
-
-						<!-- Stock Quantity -->
-						<div class="form-control">
-							<label class="label pb-1"><span class="label-text text-sm font-medium">Stock Quantity <span
-										class="text-error">*</span></span></label>
-							<input aria-label="Stock Quantity" v-model.number="form.stockQuantity" type="number" min="0" placeholder="0"
-								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
-								:class="{ 'input-error': errors.stockQuantity }" />
-							<label v-if="errors.stockQuantity" class="label pt-1">
-								<span class="label-text-alt text-error">{{ errors.stockQuantity }}</span>
-							</label>
-						</div>
-					</div>
-
-					<!-- Actions -->
-					<div class="flex justify-end gap-2 mt-8 pt-4 border-t border-base-200">
-						<button aria-label="Cancel" type="button" class="btn btn-ghost btn-sm text-base-content/60" @click="resetForm">
-							Cancel
-						</button>
-						<button type="submit" aria-label="save"
-							class="btn bg-color hover:bg-[#14A44D]/80 transition-colors btn-sm gap-2 text-white">
-							<CloudUpload :size="14" /> Save
+						<button
+							type="button"
+							class="btn btn-sm btn-circle btn-ghost text-base-content/60 hover:text-base-content touch-manipulation"
+							aria-label="Close form"
+							@click="isActiveForm = false"
+						>
+							<X :size="18" />
 						</button>
 					</div>
-				</form>
-			</div>
-		</div>
 
-		<!-- Desktop table -->
-		<div class="hidden sm:block overflow-x-auto">
-			<table class="table">
-				<thead>
-					<tr>
-						<th>No</th>
-						<th>Product Name</th>
-						<th>Supplier Gender</th>
-						<th>Supplier Name</th>
-						<th>Supplier PhoneNumber</th>
-						<th>Import Price</th>
-						<th>Stock Quantity</th>
-						<th>Status</th>
-						<th>Created At</th>
-						<th>Updated At</th>
-						<th>Action</th>
-					</tr>
-				</thead>
-				<tbody>
-					<SkealatonMore v-if="isLoading" :rows="5" :columns="stockColumns" />
-					<tr v-else-if="!data.length">
-						<td colspan="9" class="text-center py-8 text-base-content/50">
-							No data available
-						</td>
-					</tr>
-					<tr v-else v-for="(item, index) in data" :key="item.id ?? index">
-						<td>{{ (currentPage - 1) * pageSize + index + 1 }}</td>
-						<td>{{ item.productName }}</td>
-						<td>{{ item.supplierGender == 0 ? "FEMALE" : "MALE" }}</td>
-						<td>{{ item.supplierName }}</td>
-						<td>{{ item.supplierPhoneNumber }}</td>
-						<td> ${{ item.importPrice }}</td>
-						<td>{{ item.stockQuantity }}</td>
-						<td>
-							<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
-								:class="{ 'bg-green-100 text-green-800': item.isActive, 'bg-red-100 text-red-800': !item.isActive }">
-								{{ item.isActive ? 'Active' : 'Inactive' }}
-							</span>
-						</td>
-						<td>{{ item.createdAt }}</td>
-						<td>{{ item.updatedAt }}</td>
-						<td>
-							<div class="flex items-center gap-2 mt-2">
-								<button aria-label="update"
-									class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
-									title="កែប្រែ" @click="editItem(item)">
-									<SquarePen :size="13" />
-								</button>
-								<button aria-label="delete"
-									class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
-									title="លុប" @click="removeItem(item.id)">
-									<Trash :size="13" />
-								</button>
-								<input aria-label="check" type="checkbox" @change=" toggleActive(item.id)" :checked="!item.isActive"
-									class="toggle toggle-primary" />
+					<form @submit.prevent="handleSubmit" novalidate class="mt-4 space-y-4">
+						<div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+							<!-- Product Select -->
+							<div class="form-control">
+								<label class="label pb-1.5 pt-0">
+									<span class="label-text text-xs sm:text-sm font-semibold flex items-center gap-1">
+										<span>ឈ្មោះទំនិញ (Product)</span>
+										<span class="text-error font-bold">*</span>
+									</span>
+								</label>
+								<div class="relative">
+									<select
+										v-model="form.productId"
+										class="select select-bordered select-md w-full rounded-xl text-xs sm:text-sm focus:border-[#14A44D] focus:outline-none"
+										:class="{ 'select-error': errors.productId }"
+									>
+										<option value="" disabled selected>ជ្រើសរើសទំនិញ (Select Product)</option>
+										<option v-for="item in productResponse" :key="item.id" :value="item.id">
+											{{ item.name }}
+										</option>
+									</select>
+								</div>
+								<label v-if="errors.productId" class="label pt-1 pb-0">
+									<span class="label-text-alt text-error text-[11px] font-medium">{{ errors.productId }}</span>
+								</label>
 							</div>
-						</td>
-					</tr>
-				</tbody>
-			</table>
-		</div>
 
-		<!-- Mobile responsive -->
-		<div class="sm:hidden p-1 mt-5">
-			<div v-if="isLoading" class="col-span-2">
-				<AnimatedLoadingSkeleton />
-			</div>
-			<div v-else class="grid grid-cols-2 gap-2">
-				<div v-for="(item, index) in data" :key="item.id ?? index"
-					class="bg-white rounded shadow p-2 border border-gray-200 text-xs">
-					<div class="flex flex-col h-full">
-						<div class="space-y-0.5 grow">
-							<div class="truncate font-medium first-letter:uppercase">{{ item.productName }}</div>
-							<div class="text-gray-500 first-letter:uppercase">
-								{{ item.supplierGender == 0 ? "FEMALE" : "MALE" }}
+							<!-- Supplier Select -->
+							<div class="form-control">
+								<label class="label pb-1.5 pt-0">
+									<span class="label-text text-xs sm:text-sm font-semibold flex items-center gap-1">
+										<span>អ្នកផ្គត់ផ្គង់ (Supplier)</span>
+										<span class="text-error font-bold">*</span>
+									</span>
+								</label>
+								<div class="relative">
+									<select
+										v-model="form.supplierId"
+										class="select select-bordered select-md w-full rounded-xl text-xs sm:text-sm focus:border-[#14A44D] focus:outline-none"
+										:class="{ 'select-error': errors.supplierId }"
+									>
+										<option value="" disabled selected>ជ្រើសរើសអ្នកផ្គត់ផ្គង់ (Select Supplier)</option>
+										<option v-for="supplier in supplierResponse?.data" :key="supplier.id" :value="supplier.id">
+											{{ supplier.supplierName }} {{ supplier.supplierPhoneNumber ? `(${supplier.supplierPhoneNumber})` : '' }}
+										</option>
+									</select>
+								</div>
+								<label v-if="errors.supplierId" class="label pt-1 pb-0">
+									<span class="label-text-alt text-error text-[11px] font-medium">{{ errors.supplierId }}</span>
+								</label>
 							</div>
-							<div class="text-gray-500">{{ item.supplierName }}</div>
-							<div class="truncate text-gray-500">
-								<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
-									:class="{ 'bg-green-100 text-green-800': item.isActive, 'bg-red-100 text-red-800': !item.isActive }">
-									{{ item.isActive ? 'Active' : 'Inactive' }}
+
+							<!-- Import Price -->
+							<div class="form-control">
+								<label class="label pb-1.5 pt-0">
+									<span class="label-text text-xs sm:text-sm font-semibold flex items-center gap-1">
+										<span>តម្លៃដើមនាំចូល (Import Price $)</span>
+										<span class="text-error font-bold">*</span>
+									</span>
+								</label>
+								<div class="relative">
+									<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-base-content/40">
+										<DollarSign :size="16" class="text-[#14A44D]" />
+									</div>
+									<input
+										aria-label="Import Price"
+										v-model.number="form.importPrice"
+										type="number"
+										min="0"
+										step="0.01"
+										placeholder="0.00"
+										class="input input-bordered input-md w-full pl-9 rounded-xl text-xs sm:text-sm focus:border-[#14A44D] focus:outline-none"
+										:class="{ 'input-error': errors.importPrice }"
+									/>
+								</div>
+								<label v-if="errors.importPrice" class="label pt-1 pb-0">
+									<span class="label-text-alt text-error text-[11px] font-medium">{{ errors.importPrice }}</span>
+								</label>
+							</div>
+
+							<!-- Stock Quantity -->
+							<div class="form-control">
+								<label class="label pb-1.5 pt-0">
+									<span class="label-text text-xs sm:text-sm font-semibold flex items-center gap-1">
+										<span>ចំនួននាំចូល (Stock Quantity)</span>
+										<span class="text-error font-bold">*</span>
+									</span>
+								</label>
+								<div class="relative">
+									<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-base-content/40">
+										<Layers :size="16" />
+									</div>
+									<input
+										aria-label="Stock Quantity"
+										v-model.number="form.stockQuantity"
+										type="number"
+										min="0"
+										step="1"
+										placeholder="0"
+										class="input input-bordered input-md w-full pl-9 rounded-xl text-xs sm:text-sm focus:border-[#14A44D] focus:outline-none"
+										:class="{ 'input-error': errors.stockQuantity }"
+									/>
+								</div>
+								<label v-if="errors.stockQuantity" class="label pt-1 pb-0">
+									<span class="label-text-alt text-error text-[11px] font-medium">{{ errors.stockQuantity }}</span>
+								</label>
+							</div>
+						</div>
+
+						<!-- Batch Estimation Summary Banner -->
+						<div v-if="form.importPrice > 0 || form.stockQuantity > 0"
+							class="p-3 bg-[#14A44D]/10 border border-[#14A44D]/25 rounded-xl flex items-center justify-between gap-2">
+							<div class="flex items-center gap-2">
+								<CircleDollarSign :size="18" class="text-[#14A44D] shrink-0" />
+								<span class="text-xs font-medium text-base-content">
+									សរុបតម្លៃដើមនាំចូល (Estimated Total Cost):
 								</span>
 							</div>
-							<div class="text-gray-500">{{ item.createdAt }}</div>
-							<div class="text-gray-500">{{ item.updatedAt }}</div>
+							<span class="text-sm font-bold text-[#14A44D]">
+								{{ formatCurrency(estimatedBatchTotal) }}
+							</span>
 						</div>
-						<div class="flex items-center gap-2 mt-2">
-							<button aria-label="update"
-								class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
-								title="កែប្រែ" @click="editItem(item)">
-								<SquarePen :size="13" />
+
+						<!-- Action Buttons -->
+						<div class="flex items-center justify-end gap-2.5 pt-3 border-t border-base-200">
+							<button
+								type="button"
+								class="btn btn-ghost btn-sm sm:btn-md rounded-xl text-xs font-semibold text-base-content/70 hover:bg-base-200 touch-manipulation cursor-pointer"
+								@click="resetForm(); isActiveForm = false"
+							>
+								Cancel
 							</button>
-							<button aria-label="delete"
-								class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
-								title="លុប" @click="removeItem(item.id)">
-								<Trash :size="13" />
+							<button
+								type="submit"
+								:disabled="isSubmitting"
+								class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white btn-sm sm:btn-md rounded-xl text-xs sm:text-sm font-semibold gap-2 shadow-xs active:scale-95 touch-manipulation cursor-pointer border-0 disabled:opacity-60"
+							>
+								<CloudUpload :size="16" />
+								<span>{{ isSubmitting ? 'Saving...' : (editingId ? 'Update Record' : 'Save Import') }}</span>
 							</button>
-							<input aria-label="check" type="checkbox" @change="toggleActive(item.id)" :checked="!item.isActive"
-								class="toggle toggle-primary" />
 						</div>
+					</form>
+				</div>
+			</div>
+		</Transition>
+
+		<!-- Search & Filter Controls -->
+		<div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-base-100 p-2.5 sm:p-3 rounded-2xl border border-base-200/80 shadow-xs">
+			<!-- Search Bar -->
+			<div class="relative flex-1 min-w-0">
+				<Search :size="16" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40 pointer-events-none" />
+				<input
+					v-model="searchQuery"
+					type="text"
+					placeholder="Search by product or supplier..."
+					class="input input-bordered input-sm sm:input-md w-full pl-9 pr-8 text-xs sm:text-sm rounded-xl focus:border-[#14A44D] focus:outline-none"
+				/>
+				<button
+					v-if="searchQuery"
+					type="button"
+					@click="searchQuery = ''"
+					class="absolute right-2.5 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-base-content p-1"
+					aria-label="Clear search"
+				>
+					<X :size="14" />
+				</button>
+			</div>
+
+			<!-- Status Filter Chips -->
+			<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+				<button
+					type="button"
+					v-for="filter in filterOptions"
+					:key="filter.value"
+					@click="statusFilter = filter.value"
+					class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer touch-manipulation active:scale-95"
+					:class="statusFilter === filter.value
+						? 'bg-[#14A44D] text-white shadow-2xs'
+						: 'bg-base-200/80 text-base-content/70 hover:bg-base-200'"
+				>
+					{{ filter.label }}
+				</button>
+			</div>
+		</div>
+
+		<!-- ======================================================== -->
+		<!-- MOBILE VIEW: Clean Single-Column Cards (Hidden on sm+)    -->
+		<!-- ======================================================== -->
+		<div class="sm:hidden space-y-3">
+			<!-- Loading Skeleton -->
+			<div v-if="isLoading" class="space-y-3">
+				<div v-for="n in 3" :key="n" class="bg-base-100 rounded-2xl p-4 border border-base-200/80 shadow-xs animate-pulse space-y-3">
+					<div class="flex items-center justify-between">
+						<div class="h-4 bg-base-300 rounded w-1/2"></div>
+						<div class="h-5 bg-base-300 rounded-full w-16"></div>
+					</div>
+					<div class="h-3 bg-base-300 rounded w-1/3"></div>
+					<div class="grid grid-cols-3 gap-2 pt-1">
+						<div class="h-12 bg-base-200 rounded-xl"></div>
+						<div class="h-12 bg-base-200 rounded-xl"></div>
+						<div class="h-12 bg-base-200 rounded-xl"></div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Empty State -->
+			<div v-else-if="filteredData.length === 0" class="text-center py-12 px-4 bg-base-100 rounded-2xl border border-base-200/80 shadow-xs">
+				<div class="w-14 h-14 rounded-2xl bg-[#14A44D]/10 text-[#14A44D] flex items-center justify-center mx-auto mb-3">
+					<Package :size="28" />
+				</div>
+				<h3 class="font-bold text-base text-base-content mb-1">No Import Records Found</h3>
+				<p class="text-xs text-base-content/60 max-w-xs mx-auto mb-4">
+					{{ searchQuery ? 'No records match your search keyword. Try clearing the filter.' : 'Get started by creating your first product import record.' }}
+				</p>
+				<button v-if="searchQuery || statusFilter !== 'all'" @click="searchQuery = ''; statusFilter = 'all'" class="btn btn-sm btn-ghost text-xs">
+					Reset Filters
+				</button>
+				<button v-else @click="ModelForm" class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white btn-sm gap-2 rounded-xl border-0">
+					<Plus :size="16" /> Import Product
+				</button>
+			</div>
+
+			<!-- Mobile Cards List -->
+			<div v-else v-for="(item, index) in filteredData" :key="item.id ?? index"
+				class="bg-base-100 rounded-2xl p-3.5 shadow-xs border border-base-200/80 flex flex-col gap-3 transition-all hover:border-[#14A44D]/40">
+
+				<!-- Top Row: Product Name, Number & Status Badge -->
+				<div class="flex items-start justify-between gap-2">
+					<div class="flex items-start gap-2.5 min-w-0">
+						<div class="w-9 h-9 rounded-xl bg-[#14A44D]/10 text-[#14A44D] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+							<Package :size="18" />
+						</div>
+						<div class="min-w-0 flex-1">
+							<h3 class="text-sm font-bold text-base-content leading-snug line-clamp-1" :title="item.productName">
+								{{ item.productName }}
+							</h3>
+							<div class="flex items-center gap-1.5 text-[11px] text-base-content/60 mt-0.5">
+								<span class="font-mono text-base-content/40">#{{ (currentPage - 1) * pageSize + index + 1 }}</span>
+								<span>•</span>
+								<span class="flex items-center gap-1">
+									<Calendar :size="11" class="text-base-content/40" />
+									{{ formatDate(item.createdAt) }}
+								</span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Status Badge: App brand color #14A44D for active, red-500 for inactive -->
+					<span
+						class="badge badge-sm rounded-full px-2.5 py-1 text-[11px] font-bold text-white border-0 shrink-0"
+						:class="item.isActive ? 'bg-[#14A44D]' : 'bg-red-500'"
+					>
+						{{ item.isActive ? 'Active' : 'Inactive' }}
+					</span>
+				</div>
+
+				<!-- Supplier Row with Direct Call Link -->
+				<div class="flex items-center justify-between text-xs bg-base-200/40 rounded-xl px-3 py-2 border border-base-200/60">
+					<div class="flex items-center gap-2 min-w-0">
+						<User :size="14" class="text-base-content/50 shrink-0" />
+						<span class="font-medium text-base-content truncate">{{ item.supplierName }}</span>
+						<span class="text-[10px] font-semibold uppercase px-1.5 py-0.2 rounded-md bg-base-100 border border-base-200 text-base-content/70 shrink-0">
+							{{ item.supplierGender == 0 ? "Female" : "Male" }}
+						</span>
+					</div>
+
+					<!-- Direct Phone Link in brand green -->
+					<a v-if="item.supplierPhoneNumber" :href="'tel:' + item.supplierPhoneNumber"
+						class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#14A44D] hover:underline shrink-0 ml-2"
+						:title="'Call ' + item.supplierPhoneNumber">
+						<Phone :size="12" />
+						<span class="font-mono">{{ item.supplierPhoneNumber }}</span>
+					</a>
+				</div>
+
+				<!-- Metrics Grid: Unit Price | Quantity | Total Batch Cost -->
+				<div class="grid grid-cols-3 gap-2">
+					<!-- Unit Price -->
+					<div class="bg-base-200/30 rounded-xl p-2 border border-base-200/60 flex flex-col">
+						<span class="text-[10px] font-medium text-base-content/60 truncate flex items-center gap-1">
+							<DollarSign :size="11" class="text-[#14A44D]" />
+							Unit Price
+						</span>
+						<span class="text-xs sm:text-sm font-extrabold text-base-content mt-0.5 truncate">
+							{{ formatCurrency(item.importPrice) }}
+						</span>
+					</div>
+
+					<!-- Quantity -->
+					<div class="bg-base-200/30 rounded-xl p-2 border border-base-200/60 flex flex-col">
+						<span class="text-[10px] font-medium text-base-content/60 truncate flex items-center gap-1">
+							<Layers :size="11" />
+							Quantity
+						</span>
+						<span class="text-xs sm:text-sm font-extrabold text-base-content mt-0.5 truncate">
+							{{ item.stockQuantity?.toLocaleString() ?? 0 }} <span class="text-[10px] font-normal text-base-content/50">pcs</span>
+						</span>
+					</div>
+
+					<!-- Total Cost in Brand Green -->
+					<div class="bg-[#14A44D]/10 rounded-xl p-2 border border-[#14A44D]/25 flex flex-col">
+						<span class="text-[10px] font-bold text-[#14A44D] truncate flex items-center gap-1">
+							<CircleDollarSign :size="11" />
+							Total Cost
+						</span>
+						<span class="text-xs sm:text-sm font-black text-[#14A44D] mt-0.5 truncate">
+							{{ formatCurrency((item.importPrice ?? 0) * (item.stockQuantity ?? 0)) }}
+						</span>
+					</div>
+				</div>
+
+				<!-- Action Row: Active Switch + Edit + Delete -->
+				<div class="flex items-center justify-between pt-1.5 border-t border-base-200/60">
+					<!-- Status Toggle Switch -->
+					<label class="flex items-center gap-2 cursor-pointer select-none">
+						<input
+							aria-label="Toggle active status"
+							type="checkbox"
+							:checked="item.isActive"
+							@change="toggleActive(item.id)"
+							class="toggle toggle-success toggle-sm cursor-pointer"
+						/>
+						<span class="text-xs font-semibold" :class="item.isActive ? 'text-[#14A44D]' : 'text-base-content/50'">
+							{{ item.isActive ? 'Active' : 'Inactive' }}
+						</span>
+					</label>
+
+					<!-- Action Buttons (App Standard: Warning edit, Red delete) -->
+					<div class="flex items-center gap-1.5">
+						<button
+							type="button"
+							@click="editItem(item)"
+							aria-label="Edit record"
+							class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-warning text-white hover:bg-warning/80 transition-colors cursor-pointer active:scale-95 touch-manipulation shadow-2xs"
+						>
+							<SquarePen :size="13" />
+							<span>Edit</span>
+						</button>
+
+						<button
+							type="button"
+							@click="removeItem(item.id)"
+							aria-label="Delete record"
+							class="p-1.5 rounded-xl text-white bg-red-500 hover:bg-red-600 transition-colors cursor-pointer active:scale-95 touch-manipulation shadow-2xs"
+							title="Delete record"
+						>
+							<Trash :size="14" />
+						</button>
 					</div>
 				</div>
 			</div>
 		</div>
 
-		<!-- Pagination -->
-		<div class="flex items-center justify-between px-5 py-3.5 border-t border-slate-100">
-			<p class="text-xs text-slate-400">
-				បង្ហាញ {{ data.length }} ផលិតផល ក្នុង {{ totalElements }} សរុប
+		<!-- ======================================================== -->
+		<!-- DESKTOP VIEW: Full Data Table (Hidden on mobile)          -->
+		<!-- ======================================================== -->
+		<div class="hidden sm:block bg-base-100 rounded-2xl border border-base-200/80 shadow-xs overflow-hidden">
+			<div class="overflow-x-auto">
+				<table class="table w-full">
+					<thead class="bg-base-200/50 text-base-content/70 text-xs">
+						<tr>
+							<th class="w-12">No</th>
+							<th>Product Name</th>
+							<th>Supplier</th>
+							<th>Phone Number</th>
+							<th>Import Price</th>
+							<th>Quantity</th>
+							<th>Total Value</th>
+							<th>Status</th>
+							<th>Created At</th>
+							<th class="text-right">Actions</th>
+						</tr>
+					</thead>
+					<tbody class="text-xs sm:text-sm">
+						<SkealatonMore v-if="isLoading" :rows="5" :columns="stockColumns" />
+						<tr v-else-if="filteredData.length === 0">
+							<td colspan="10" class="text-center py-12 text-base-content/50">
+								<div class="flex flex-col items-center justify-center gap-2">
+									<Package :size="32" class="text-base-content/30" />
+									<p class="font-medium">No import products available</p>
+								</div>
+							</td>
+						</tr>
+						<tr v-else v-for="(item, index) in filteredData" :key="item.id ?? index" class="hover:bg-base-200/30 transition-colors">
+							<td class="font-mono text-base-content/60">{{ (currentPage - 1) * pageSize + index + 1 }}</td>
+							<td class="font-bold text-base-content max-w-xs truncate">{{ item.productName }}</td>
+							<td>
+								<div class="flex items-center gap-1.5">
+									<span class="font-medium">{{ item.supplierName }}</span>
+									<span class="text-[10px] px-1 py-0.2 rounded bg-base-200 text-base-content/60 font-semibold uppercase">
+										{{ item.supplierGender == 0 ? "F" : "M" }}
+									</span>
+								</div>
+							</td>
+							<td class="font-mono text-base-content/80">{{ item.supplierPhoneNumber || '-' }}</td>
+							<td class="font-semibold text-base-content">{{ formatCurrency(item.importPrice) }}</td>
+							<td class="font-bold text-base-content">{{ item.stockQuantity?.toLocaleString() }} pcs</td>
+							<td class="font-extrabold text-[#14A44D]">
+								{{ formatCurrency((item.importPrice ?? 0) * (item.stockQuantity ?? 0)) }}
+							</td>
+							<td>
+								<span
+									class="badge badge-sm rounded-full px-2.5 py-1 text-xs font-bold text-white border-0"
+									:class="item.isActive ? 'bg-[#14A44D]' : 'bg-red-500'"
+								>
+									{{ item.isActive ? 'Active' : 'Inactive' }}
+								</span>
+							</td>
+							<td class="text-base-content/60 text-xs">{{ formatDate(item.createdAt) }}</td>
+							<td>
+								<div class="flex items-center justify-end gap-1.5">
+									<button
+										type="button"
+										aria-label="Edit record"
+										class="p-1.5 rounded-lg text-white bg-warning hover:bg-warning/80 transition-colors cursor-pointer"
+										title="Edit"
+										@click="editItem(item)"
+									>
+										<SquarePen :size="14" />
+									</button>
+									<button
+										type="button"
+										aria-label="Delete record"
+										class="p-1.5 rounded-lg text-white bg-red-500 hover:bg-red-600 transition-colors cursor-pointer"
+										title="Delete"
+										@click="removeItem(item.id)"
+									>
+										<Trash :size="14" />
+									</button>
+									<input
+										aria-label="Toggle Active"
+										type="checkbox"
+										:checked="item.isActive"
+										@change="toggleActive(item.id)"
+										class="toggle toggle-success toggle-sm cursor-pointer ml-1"
+										:title="item.isActive ? 'Click to deactivate' : 'Click to activate'"
+									/>
+								</div>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<!-- ======================================================== -->
+		<!-- RESPONSIVE PAGINATION: Clean on Mobile & Desktop           -->
+		<!-- ======================================================== -->
+		<div class="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 sm:px-4 bg-base-100 rounded-2xl border border-base-200/80 shadow-xs">
+			<p class="text-xs text-base-content/60 text-center sm:text-left">
+				Showing <span class="font-bold text-base-content">{{ filteredData.length }}</span> of <span class="font-bold text-base-content">{{ totalElements }}</span> total records
 			</p>
-			<div class="flex items-center gap-1">
-				<button aria-label="previous"
-					class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-					:disabled="currentPage === 1 || isLoading" @click="goToPage(currentPage - 1)">
-					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-					</svg>
+
+			<div class="flex items-center gap-1 sm:gap-1.5">
+				<button
+					type="button"
+					aria-label="Previous Page"
+					class="btn btn-sm btn-ghost rounded-xl text-base-content/70 hover:bg-base-200 px-2 sm:px-3 gap-1 touch-manipulation disabled:opacity-40"
+					:disabled="currentPage === 1 || isLoading"
+					@click="goToPage(currentPage - 1)"
+				>
+					<ChevronLeft :size="16" />
+					<span class="hidden sm:inline text-xs font-semibold">Prev</span>
 				</button>
-				<button aria-label="page" v-for="page in totalPages" :key="page" @click="goToPage(page)" :disabled="isLoading" :class="[
-					'w-8 h-8 rounded-lg text-sm font-medium transition-colors',
-					currentPage === page
-						? 'bg-teal-600 text-white'
-						: 'text-slate-500 hover:bg-slate-100'
-				]">{{ page }}</button>
-				<button aria-label="next"
-					class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-					:disabled="currentPage === totalPages || isLoading" @click="goToPage(currentPage + 1)">
-					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-					</svg>
+
+				<!-- Mobile Compact Page Indicator -->
+				<span class="sm:hidden px-3 py-1 text-xs font-bold bg-[#14A44D]/10 text-[#14A44D] rounded-xl">
+					{{ currentPage }} / {{ totalPages }}
+				</span>
+
+				<!-- Desktop Page Numbers -->
+				<div class="hidden sm:flex items-center gap-1">
+					<button
+						type="button"
+						v-for="page in displayedPages"
+						:key="page"
+						@click="typeof page === 'number' && goToPage(page)"
+						:disabled="isLoading || typeof page !== 'number'"
+						class="w-8 h-8 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center"
+						:class="currentPage === page
+							? 'bg-[#14A44D] text-white shadow-2xs'
+							: 'text-base-content/70 hover:bg-base-200'"
+					>
+						{{ page }}
+					</button>
+				</div>
+
+				<button
+					type="button"
+					aria-label="Next Page"
+					class="btn btn-sm btn-ghost rounded-xl text-base-content/70 hover:bg-base-200 px-2 sm:px-3 gap-1 touch-manipulation disabled:opacity-40"
+					:disabled="currentPage === totalPages || isLoading"
+					@click="goToPage(currentPage + 1)"
+				>
+					<span class="hidden sm:inline text-xs font-semibold">Next</span>
+					<ChevronRight :size="16" />
 				</button>
 			</div>
 		</div>
@@ -239,29 +575,47 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, onMounted, onUnmounted, computed } from 'vue'
-import { Plus, CloudUpload, SquarePen, Trash, Info, CircleDollarSign, DollarSign, Users } from 'lucide-vue-next'
-import type { ImportProductRequest, ImportProductResponse, FormImportProductErrors } from '@/types/importProduct.ts';
-import { create, deletedImportProduct, updateImportProduct } from '../services/importProductService.ts';
-import type { ProductResponse } from '../types/Product.ts';
-import Swal from 'sweetalert2';
-import AnimatedLoadingSkeleton from '../utils/AnimatedLoadingSkeleton.vue';
+import { reactive, ref, onMounted, onUnmounted, computed, watch } from 'vue'
+import {
+	Plus,
+	CloudUpload,
+	SquarePen,
+	Trash,
+	Info,
+	CircleDollarSign,
+	DollarSign,
+	Users,
+	Package,
+	Phone,
+	Calendar,
+	Search,
+	X,
+	ChevronLeft,
+	ChevronRight,
+	Layers,
+	User
+} from 'lucide-vue-next'
+import type { ImportProductRequest, ImportProductResponse, FormImportProductErrors } from '@/types/importProduct.ts'
+import { create, deletedImportProduct, updateImportProduct } from '../services/importProductService.ts'
+import type { ProductResponse } from '../types/Product.ts'
+import Swal from 'sweetalert2'
 import * as SupplierService from '../services/supplierService.ts'
-import type { SingleResponse } from '../types/auth.ts';
-import type { SupplierReponse } from '../types/Supplier.ts';
-import { retrievedProduct } from '../services/productService.ts';
+import type { SingleResponse } from '../types/auth.ts'
+import type { SupplierReponse } from '../types/Supplier.ts'
+import { retrievedProduct } from '../services/productService.ts'
 import type { StatCard as StatCardType } from '../types'
 import StatCard from './ThreeStatCard.vue'
-import { useImportProductResponse } from '../stores/importProduct.store.ts';
-import SkealatonMore from '../utils/SkealatonMore.vue';
-import type { SkeletonColumn } from '../types/types.ts';
+import { useImportProductResponse } from '../stores/importProduct.store.ts'
+import SkealatonMore from '../utils/SkealatonMore.vue'
+import type { SkeletonColumn } from '../types/types.ts'
 
-const isActiveForm = ref(false);
+const isActiveForm = ref(false)
 const data = ref<ImportProductResponse[]>([])
 const isLoading = ref(true)
-const importProductResponse = useImportProductResponse();
-const productResponse = ref<ProductResponse[]>([]);
-const supplierResponse = ref<SingleResponse<SupplierReponse[]> | null>(null);
+const isSubmitting = ref(false)
+const importProductResponse = useImportProductResponse()
+const productResponse = ref<ProductResponse[]>([])
+const supplierResponse = ref<SingleResponse<SupplierReponse[]> | null>(null)
 const editingId = ref<string | null>(null)
 
 const currentPage = ref(1)
@@ -269,28 +623,37 @@ const pageSize = ref(10)
 const totalPages = ref(1)
 const totalElements = ref(0)
 
-// guard against setting state after the component has unmounted
+// Search & Filter
+const searchQuery = ref('')
+const statusFilter = ref<'all' | 'active' | 'inactive'>('all')
+
+const filterOptions = [
+	{ label: 'All', value: 'all' as const },
+	{ label: 'Active', value: 'active' as const },
+	{ label: 'Inactive', value: 'inactive' as const },
+]
+
+// Guard against setting state after unmounting
 const isMounted = ref(true)
 onUnmounted(() => {
 	isMounted.value = false
 })
 
+// Compact, clean stats for both mobile and desktop
 const stats = computed<StatCardType[]>(() => {
-	// Fall back to [] in case the store hasn't loaded / failed to load yet.
 	const list = importProductResponse.importProductResponse ?? []
 
 	return [
 		{
-			label: 'Total Import Product',
-			// Use totalElements (server-side total) rather than list.length,
-			// since `data`/`list` only ever holds the CURRENT page's rows.
+			label: 'Total Imports',
 			value: totalElements.value,
-			prefix: DollarSign, change: 15,
+			prefix: DollarSign,
+			change: 15,
 			icon: CircleDollarSign,
 			trend: 'up'
 		},
 		{
-			label: 'Import Product Active',
+			label: 'Active',
 			value: list.filter((item: ImportProductResponse) => item.isActive).length,
 			prefix: DollarSign,
 			change: 12,
@@ -298,7 +661,7 @@ const stats = computed<StatCardType[]>(() => {
 			trend: 'up'
 		},
 		{
-			label: 'Import Product Inactive',
+			label: 'Inactive',
 			value: list.filter((item: ImportProductResponse) => !item.isActive).length,
 			change: -10,
 			icon: Users,
@@ -323,10 +686,57 @@ const errors = reactive<FormImportProductErrors>({
 	importPrice: ''
 })
 
+const estimatedBatchTotal = computed(() => {
+	const p = Number(form.importPrice) || 0
+	const q = Number(form.stockQuantity) || 0
+	return p * q
+})
+
+// Client-side quick filter for mobile responsiveness
+const filteredData = computed(() => {
+	let list = data.value
+
+	if (statusFilter.value === 'active') {
+		list = list.filter(item => item.isActive)
+	} else if (statusFilter.value === 'inactive') {
+		list = list.filter(item => !item.isActive)
+	}
+
+	if (searchQuery.value.trim()) {
+		const q = searchQuery.value.toLowerCase().trim()
+		list = list.filter(item =>
+			item.productName?.toLowerCase().includes(q) ||
+			item.supplierName?.toLowerCase().includes(q) ||
+			item.supplierPhoneNumber?.includes(q)
+		)
+	}
+
+	return list
+})
+
+// Desktop page numbers with ellipsis
+const displayedPages = computed(() => {
+	const total = totalPages.value
+	const cur = currentPage.value
+	if (total <= 5) {
+		return Array.from({ length: total }, (_, i) => i + 1)
+	}
+	const pages: (number | string)[] = [1]
+	if (cur > 3) pages.push('…')
+	const start = Math.max(2, cur - 1)
+	const end = Math.min(total - 1, cur + 1)
+	for (let i = start; i <= end; i++) {
+		pages.push(i)
+	}
+	if (cur < total - 2) pages.push('…')
+	pages.push(total)
+	return pages
+})
+
 onMounted(async () => {
 	try {
-		const res = await SupplierService.retrievedData();
-		if (isMounted.value) supplierResponse.value = res;
+		const res = await SupplierService.retrievedData()
+		if (isMounted.value) supplierResponse.value = res
 	} catch (error) {
 		console.error(error)
 	}
@@ -337,47 +747,56 @@ onMounted(async () => {
 	])
 })
 
+function formatCurrency(val: number | string | undefined): string {
+	const num = typeof val === 'string' ? parseFloat(val) : (val ?? 0)
+	if (isNaN(num)) return '$0.00'
+	return `$${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+}
+
+function formatDate(dateStr: any): string {
+	if (!dateStr) return '-'
+	try {
+		const d = new Date(dateStr)
+		if (isNaN(d.getTime())) return String(dateStr).slice(0, 10)
+		return d.toLocaleDateString('en-GB', {
+			day: '2-digit',
+			month: 'short',
+			year: 'numeric'
+		})
+	} catch {
+		return String(dateStr)
+	}
+}
+
 const toggleActive = async (id: string) => {
 	try {
 		const res = await deletedImportProduct(id)
 		Swal.fire({
 			toast: true,
-			position: "top-end",
-			icon: "success",
-			title: res.message,
-			timer: 3000,
+			position: 'top-end',
+			icon: 'success',
+			title: res.message || 'Status updated successfully',
+			timer: 2500,
 			showConfirmButton: false,
 		})
 
 		await getAllImportProduct()
-
 	} catch (error: any) {
-		console.error(error);
-		Swal.mixin({
-			toast: true,
-			position: "top-end",
-			showConfirmButton: false,
-			timer: 3000,
-			timerProgressBar: true,
-			didOpen: (toast) => {
-				toast.onmouseenter = Swal.stopTimer;
-				toast.onmouseleave = Swal.resumeTimer;
-			}
-
-		}).fire({
-
-			icon: "error",
-			title: error.message
-		});
+		console.error(error)
+		fireError(error.message || 'Failed to update status')
 	}
 }
 
 const removeItem = async (id: string) => {
 	const confirm = await Swal.fire({
-		title: 'Delete this record?',
+		title: 'Delete this import record?',
+		text: 'This action will remove the record from inventory imports.',
 		icon: 'warning',
 		showCancelButton: true,
-		confirmButtonText: 'Delete',
+		confirmButtonColor: '#14A44D',
+		cancelButtonColor: '#ef4444',
+		confirmButtonText: 'Yes, delete it',
+		cancelButtonText: 'Cancel'
 	})
 	if (!confirm.isConfirmed) return
 
@@ -385,10 +804,10 @@ const removeItem = async (id: string) => {
 		const res = await deletedImportProduct(id)
 		Swal.fire({
 			toast: true,
-			position: "top-end",
-			icon: "success",
-			title: res.message,
-			timer: 3000,
+			position: 'top-end',
+			icon: 'success',
+			title: res.message || 'Record deleted successfully',
+			timer: 2500,
 			showConfirmButton: false,
 		})
 		if (data.value.length === 1 && currentPage.value > 1) {
@@ -397,8 +816,8 @@ const removeItem = async (id: string) => {
 
 		await getAllImportProduct()
 	} catch (error: any) {
-		console.error(error);
-		fireError(error.message)
+		console.error(error)
+		fireError(error.message || 'Failed to delete record')
 	}
 }
 
@@ -411,28 +830,37 @@ const editItem = (item: ImportProductResponse) => {
 		stockQuantity: item.stockQuantity
 	})
 	isActiveForm.value = true
+	window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 function ModelForm() {
-	isActiveForm.value = !isActiveForm.value;
+	if (!isActiveForm.value) {
+		resetForm()
+	}
+	isActiveForm.value = !isActiveForm.value
+	if (isActiveForm.value) {
+		window.scrollTo({ top: 0, behavior: 'smooth' })
+	}
 }
 
 function fireError(message: string) {
 	Swal.mixin({
 		toast: true,
-		position: "top-end",
+		position: 'top-end',
 		showConfirmButton: false,
 		timer: 3000,
 		timerProgressBar: true,
 		didOpen: (toast) => {
-			toast.onmouseenter = Swal.stopTimer;
-			toast.onmouseleave = Swal.resumeTimer;
+			toast.onmouseenter = Swal.stopTimer
+			toast.onmouseleave = Swal.resumeTimer
 		}
-	}).fire({ icon: "error", title: message });
+	}).fire({ icon: 'error', title: message })
 }
 
 const handleSubmit = async () => {
 	if (!validate()) return
+
+	isSubmitting.value = true
 	try {
 		const res = editingId.value
 			? await updateImportProduct(editingId.value, form)
@@ -440,21 +868,23 @@ const handleSubmit = async () => {
 
 		Swal.mixin({
 			toast: true,
-			position: "top-end",
+			position: 'top-end',
 			showConfirmButton: false,
-			timer: 3000,
+			timer: 2500,
 			timerProgressBar: true,
 			didOpen: (toast) => {
-				toast.onmouseenter = Swal.stopTimer;
-				toast.onmouseleave = Swal.resumeTimer;
+				toast.onmouseenter = Swal.stopTimer
+				toast.onmouseleave = Swal.resumeTimer
 			}
-		}).fire({ icon: "success", title: res.message });
+		}).fire({ icon: 'success', title: res.message || 'Saved successfully' })
 
-		await getAllImportProduct();
-		resetForm();
+		await getAllImportProduct()
+		resetForm()
 		isActiveForm.value = false
 	} catch (error: any) {
-		fireError(error.message)
+		fireError(error.message || 'Failed to save import product')
+	} finally {
+		isSubmitting.value = false
 	}
 }
 
@@ -470,23 +900,17 @@ const getAllImportProduct = async () => {
 		const raw: any = importProductResponse.importProductResponse
 		if (Array.isArray(raw)) {
 			data.value = raw
-			// No pagination metadata available in this shape — fall back to
-			// treating everything as a single page.
 			totalPages.value = 1
 			totalElements.value = raw.length
 		} else {
 			data.value = raw?.content ?? []
 			totalPages.value = raw?.totalPage ?? 1
 			totalElements.value = raw?.totalElements ?? data.value.length
-			// Keep currentPage in sync with what the server actually returned,
-			// in case it clamps an out-of-range page.
 			if (typeof raw?.number === 'number') {
 				currentPage.value = raw.number + 1
 			}
 		}
 
-		// Guard against being stuck on a page that no longer exists
-		// (e.g. after deleting the last item on the last page).
 		if (currentPage.value > totalPages.value) {
 			currentPage.value = Math.max(1, totalPages.value)
 		}
@@ -503,7 +927,7 @@ const getAllImportProduct = async () => {
 			if (isMounted.value) {
 				isLoading.value = false
 			}
-		}, 1000)
+		}, 400)
 	}
 }
 
@@ -515,9 +939,9 @@ function goToPage(page: number) {
 
 const getAllProduct = async () => {
 	try {
-		const response: any = await retrievedProduct(0, 100);
+		const response: any = await retrievedProduct(0, 100)
 		if (!isMounted.value) return
-		productResponse.value.splice(0, productResponse.value.length, ...(response?.content ?? []));
+		productResponse.value.splice(0, productResponse.value.length, ...(response?.content ?? []))
 	} catch (ErrorResponse: any) {
 		console.error(ErrorResponse.message)
 	}
@@ -533,28 +957,28 @@ function validate(): boolean {
 	let valid = true
 
 	if (!form.supplierId?.toString().trim()) {
-		errors.supplierId = 'Supplier is required.'
+		errors.supplierId = 'សូមជ្រើសរើសអ្នកផ្គត់ផ្គង់ (Supplier is required)'
 		valid = false
 	} else {
 		errors.supplierId = ''
 	}
 
 	if (!form.productId?.toString().trim()) {
-		errors.productId = 'Product is required.'
+		errors.productId = 'សូមជ្រើសរើសទំនិញ (Product is required)'
 		valid = false
 	} else {
 		errors.productId = ''
 	}
 
-	if (form.stockQuantity == null || form.stockQuantity < 0) {
-		errors.stockQuantity = 'Stock quantity must be 0 or greater.'
+	if (form.stockQuantity == null || form.stockQuantity < 0 || isNaN(Number(form.stockQuantity))) {
+		errors.stockQuantity = 'ចំនួននាំចូលត្រូវតែធំជាង ឬស្មើ ០ (Stock quantity must be >= 0)'
 		valid = false
 	} else {
 		errors.stockQuantity = ''
 	}
 
-	if (form.importPrice == null || form.importPrice < 0) {
-		errors.importPrice = 'Import price must be 0 or greater.'
+	if (form.importPrice == null || form.importPrice < 0 || isNaN(Number(form.importPrice))) {
+		errors.importPrice = 'តម្លៃនាំចូលត្រូវតែធំជាង ឬស្មើ ០ (Import price must be >= 0)'
 		valid = false
 	} else {
 		errors.importPrice = ''
@@ -562,17 +986,17 @@ function validate(): boolean {
 
 	return valid
 }
+
 const stockColumns: SkeletonColumn[] = [
-	{ class: 'h-4 w-6' },        // No
-	{ class: 'h-4 w-28' },       // productName
-	{ class: 'h-4 w-14' },       // supplierGender
-	{ class: 'h-4 w-24' },       // supplierName
-	{ class: 'h-4 w-20' },       // supplierPhoneNumber
-	{ class: 'h-4 w-14' },       // importPrice
-	{ class: 'h-4 w-12' },       // stockQuantity
-	{ type: 'badge' },           // Status
-	{ class: 'h-4 w-24' },       // createdAt
-	{ class: 'h-4 w-24' },       // updatedAt
+	{ class: 'h-4 w-6' },          // No
+	{ class: 'h-4 w-28' },         // productName
+	{ class: 'h-4 w-24' },         // supplierName
+	{ class: 'h-4 w-20' },         // supplierPhoneNumber
+	{ class: 'h-4 w-14' },         // importPrice
+	{ class: 'h-4 w-12' },         // stockQuantity
+	{ class: 'h-4 w-16' },         // totalCost
+	{ type: 'badge' },             // Status
+	{ class: 'h-4 w-20' },         // createdAt
 	{ type: 'actions', count: 3 }, // Action
 ]
 </script>

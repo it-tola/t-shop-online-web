@@ -35,7 +35,8 @@ export async function updateStatusOrder(id: string, request: UpdateOrderStatusRe
 }
 
 export async function getReportOrderByUserId(userId: string): Promise<SingleResponse<ReportOrderProduct[]>> {
-	return await api<SingleResponse<ReportOrderProduct[]>>(`/order/report/${userId}`, {
+	const data = await api<SingleResponse<ReportOrderProduct[]>>(`/order/report/${userId}`, {
 		method: "GET"
 	})
+	return decryptResponse<SingleResponse<ReportOrderProduct[]>>(data)
 }

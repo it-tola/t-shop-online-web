@@ -1,7 +1,8 @@
-import { api } from "../services/api"
+import { env } from "../environments/environment"
 import CryptoJS from "crypto-js"
 
 let cachedPublicKey: CryptoKey | null = null
+let latestEphemeralAesKey: CryptoKey | null = null
 
 function toBase64(buf: ArrayBuffer): string {
   return btoa(String.fromCharCode(...new Uint8Array(buf)))
@@ -13,40 +14,58 @@ function toBase64(buf: ArrayBuffer): string {
  * SharedArrayBuffer) — required by crypto.subtle's BufferSource type
  * as of TS 5.7 / recent lib.dom.d.ts.
  */
+function cleanBase64(str: string): string {
+  if (typeof str !== "string") return ""
+  return str
+    .replace(/-----BEGIN[ A-Z0-9_-]+-----/gi, "")
+    .replace(/-----END[ A-Z0-9_-]+-----/gi, "")
+    .replace(/[\r\n\s]/g, "")
+}
+
 function fromBase64(str: string): Uint8Array<ArrayBuffer> {
-  const bytes = Uint8Array.from(atob(str), (c) => c.charCodeAt(0))
-  return new Uint8Array(bytes.buffer.slice(0)) as Uint8Array<ArrayBuffer>
+  const cleaned = cleanBase64(str)
+  const binaryStr = atob(cleaned)
+  const bytes = new Uint8Array(new ArrayBuffer(binaryStr.length))
+  for (let i = 0; i < binaryStr.length; i++) {
+    bytes[i] = binaryStr.charCodeAt(i)
+  }
+  return bytes
 }
 
 function randomBytes(length: number): Uint8Array<ArrayBuffer> {
   const arr = new Uint8Array(new ArrayBuffer(length))
   crypto.getRandomValues(arr)
-  return arr as Uint8Array<ArrayBuffer>
+  return arr
 }
 
 /**
- * Fetches and caches the server's RSA-OAEP public key.
- *
- * Uses the shared api() client — same as every other request in the
- * app — instead of a standalone fetch(). A standalone fetch() here
- * used a relative "/api/..." path while api() builds an absolute URL
- * from env.apiBaseUrl; those pointed at different places, which was
- * the actual cause of the public-key request 404ing.
- *
- * Note: this api() client has no skipAuth option — it just won't send
- * an Authorization header if the user isn't logged in, which is fine
- * for a public-key endpoint.
+ * Fetches and caches server's RSA-OAEP public key from GET /api/v1/security/public-key.
  */
-async function getServerPublicKey(): Promise<CryptoKey> {
+export async function getServerPublicKey(): Promise<CryptoKey> {
   if (cachedPublicKey) return cachedPublicKey
 
-  const { publicKey } = await api<{ publicKey: string }>("/security/public-key", {
+  const res = await fetch(env.apiBaseUrl + "/security/public-key", {
     method: "GET",
+    headers: { Accept: "application/json" },
   })
+
+  if (!res.ok) {
+    throw new Error(`Failed to fetch RSA public key: ${res.statusText}`)
+  }
+
+  const json = await res.json()
+  const rawKey =
+    json?.publicKey ||
+    json?.data?.publicKey ||
+    (typeof json?.data === "string" ? json.data : null) ||
+    (typeof json === "string" ? json : null) ||
+    json
+
+  const publicKeyStr = typeof rawKey === "string" ? rawKey : JSON.stringify(rawKey)
 
   cachedPublicKey = await crypto.subtle.importKey(
     "spki",
-    fromBase64(publicKey),
+    fromBase64(publicKeyStr),
     { name: "RSA-OAEP", hash: "SHA-256" },
     false,
     ["encrypt"]
@@ -61,39 +80,110 @@ export interface EncryptedPayload {
   data: string
 }
 
-export async function encryptData(plaintext: string): Promise<EncryptedPayload> {
+export interface HybridEncryptionResult {
+  payload: EncryptedPayload
+  aesKey: CryptoKey
+}
+
+/**
+ * Encrypts a plaintext string using hybrid AES-GCM + RSA-OAEP encryption
+ * as defined in SkinCareStore Auth Specification Section 0.A:
+ * 1. Generates ephemeral 256-bit AES key and 12-byte random IV.
+ * 2. Encrypts JSON body with AES-GCM (16-byte auth tag).
+ * 3. Encrypts AES key using RSA-OAEP (SHA-256) with server public key.
+ * 4. Packages payload as { key, iv, data } Base64.
+ */
+export async function encryptHybridPayload(plaintext: string): Promise<HybridEncryptionResult> {
   const serverPublicKey = await getServerPublicKey()
 
   const aesKey = await crypto.subtle.generateKey(
     { name: "AES-GCM", length: 256 },
     true,
-    ["encrypt"]
+    ["encrypt", "decrypt"]
   )
 
   const iv = randomBytes(12)
   const encoded = new TextEncoder().encode(plaintext)
 
-  const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aesKey, encoded)
+  const ciphertext = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv },
+    aesKey,
+    encoded
+  )
 
   const rawAesKey = await crypto.subtle.exportKey("raw", aesKey)
-  const wrappedKey = await crypto.subtle.encrypt({ name: "RSA-OAEP" }, serverPublicKey, rawAesKey)
+  const wrappedKey = await crypto.subtle.encrypt(
+    { name: "RSA-OAEP" },
+    serverPublicKey,
+    rawAesKey
+  )
 
-  return {
+  const payload: EncryptedPayload = {
     key: toBase64(wrappedKey),
     iv: toBase64(iv.buffer),
     data: toBase64(ciphertext),
   }
+
+  latestEphemeralAesKey = aesKey
+
+  return {
+    payload,
+    aesKey,
+  }
 }
 
-const AES_SECRET_KEY = "1234567890123456"
+/**
+ * Convenience wrapper returning just the EncryptedPayload.
+ */
+export async function encryptData(plaintext: string): Promise<EncryptedPayload> {
+  const result = await encryptHybridPayload(plaintext)
+  return result.payload
+}
 
 /**
- * Decrypts an AES-128-ECB Base64 response matching Spring Boot EncryptionUtil:
- * - Algorithm: AES (AES/ECB/PKCS5Padding)
- * - Secret Key: "1234567890123456"
- * 
- * @param cipherText Base64 encrypted string (or already parsed object)
- * @returns Decrypted and JSON-parsed object
+ * Decrypts a hybrid encrypted response as defined in SkinCareStore Auth Specification Section 0.B:
+ * 1. Takes Base64 ciphertext and IV from server response { isEncrypted: true, iv, data }.
+ * 2. Decrypts with client's cached ephemeral AES key in Web Crypto.
+ * 3. Parses JSON and returns data.
+ */
+export async function decryptHybridResponse<T = any>(
+  cipherTextBase64: string,
+  ivBase64: string,
+  aesKey?: CryptoKey | null
+): Promise<T> {
+  const keyToUse = aesKey || latestEphemeralAesKey
+  if (!keyToUse) {
+    throw new Error("No ephemeral AES key available to decrypt response.")
+  }
+
+  const iv = fromBase64(ivBase64)
+  const ciphertext = fromBase64(cipherTextBase64)
+
+  const decryptedBuf = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv },
+    keyToUse,
+    ciphertext
+  )
+
+  const plaintext = new TextDecoder().decode(decryptedBuf)
+  return JSON.parse(plaintext) as T
+}
+
+export function getLatestEphemeralAesKey(): CryptoKey | null {
+  return latestEphemeralAesKey
+}
+
+export function setLatestEphemeralAesKey(key: CryptoKey | null): void {
+  latestEphemeralAesKey = key
+}
+
+/**
+ * Legacy AES-128-ECB secret key for backward compatibility.
+ */
+const AES_SECRET_KEY = (import.meta.env.VITE_APP_ENCRYPTION_KEY as string) || "1234567890123456"
+
+/**
+ * Legacy decryptResponse supporting both object passthrough and AES-128-ECB strings.
  */
 export function decryptResponse<T = any>(cipherText: string | any): T {
   // If the input is already an object or null, return as is
@@ -102,7 +192,6 @@ export function decryptResponse<T = any>(cipherText: string | any): T {
   }
 
   let cleaned = cipherText.trim()
-  // Remove wrapping quotes if returned as a JSON string literal e.g. "..."
   if ((cleaned.startsWith('"') && cleaned.endsWith('"')) || (cleaned.startsWith("'") && cleaned.endsWith("'"))) {
     cleaned = cleaned.slice(1, -1)
   }
@@ -116,12 +205,11 @@ export function decryptResponse<T = any>(cipherText: string | any): T {
 
     const decryptedStr = decrypted.toString(CryptoJS.enc.Utf8)
     if (!decryptedStr) {
-      throw new Error("Decryption returned empty string. Please verify key and ciphertext.")
+      return cipherText as unknown as T
     }
 
     return JSON.parse(decryptedStr) as T
-  } catch (error: any) {
-    console.error("Failed to decrypt AES response:", error)
-    throw new Error(`Failed to decrypt response: ${error.message}`)
+  } catch {
+    return cipherText as unknown as T
   }
 }

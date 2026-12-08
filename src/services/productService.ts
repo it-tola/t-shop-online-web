@@ -1,6 +1,6 @@
 import { api } from "./api";
 import type { SingleResponse, MultipleResponse } from "../types/auth";
-import type { ProductRequest, ProductResponse, PageResponse } from "../types/Product";
+import type { ProductRequest, ProductResponse, PageResponse, ProductDto } from "../types/Product";
 import type { ProductFilterResponse } from "../types/ProductFilter";
 import { encryptData } from "../utils/decryptData";
 
@@ -40,15 +40,11 @@ export async function createProduct(productRequest: ProductRequest) {
 	});
 	return data;
 }
-export async function updateProduct(id: string, productRequest: ProductRequest) {
-	const encryptedPayload = await encryptData(
-		JSON.stringify(productRequest)
-	);
-
+export async function updateProduct(id: string, productDto: ProductDto | Partial<ProductDto>) {
 	const data = await api<SingleResponse<ProductResponse>>(`/product/${id}`, {
 		method: "PUT",
-		body: JSON.stringify({ payload: encryptedPayload })
-	})
+		body: JSON.stringify(productDto)
+	});
 	return data;
 }
 
