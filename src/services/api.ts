@@ -4,28 +4,45 @@ import router from "../router/app.route"
 import { extractCsrfTokenFromCookie } from "../utils/security"
 import { encryptHybridPayload, decryptHybridResponse } from "../utils/decryptData"
 
-let cachedCsrfToken: string | null = null
+let cachedCsrf: { token: string; headerName: string } | null = null
+let csrfPromise: Promise<string | null> | null = null
+let refreshPromise: Promise<boolean> | null = null
 
 /**
  * Fetches fresh CSRF token from GET /auth/csrf.
  * Used automatically on mutating requests when document.cookie does not contain XSRF-TOKEN.
  */
-export async function fetchServerCsrf(): Promise<string | null> {
+export async function fetchServerCsrf(force = false): Promise<string | null> {
+  if (force) cachedCsrf = null
+  if (cachedCsrf?.token) return cachedCsrf.token
+  if (csrfPromise) return csrfPromise
+  csrfPromise = (async () => {
   try {
+    const auth = useAuthStore()
+    const headers: Record<string, string> = {
+      Accept: "application/json",
+      "X-Requested-With": "XMLHttpRequest",
+    }
+    if (auth.accessToken) headers.Authorization = `Bearer ${auth.accessToken}`
     const res = await fetch(env.apiBaseUrl + "/auth/csrf", {
       credentials: "include",
-      headers: {
-        Accept: "application/json",
-        "X-Requested-With": "XMLHttpRequest",
-      },
+      headers,
     })
     if (res.ok) {
       const data = await res.json()
-      cachedCsrfToken = data?.token || data?.data?.token || data?.csrfToken || (typeof data === "string" ? data : null)
-      return cachedCsrfToken
+      const payload = data?.data || data
+      const token = payload?.token || payload?.csrfToken || (typeof data === "string" ? data : null)
+      if (token) cachedCsrf = { token, headerName: payload?.headerName || "X-XSRF-TOKEN" }
+      return token
     }
   } catch {}
   return null
+  })()
+  try { return await csrfPromise } finally { csrfPromise = null }
+}
+
+export function getCsrfHeaderName(): string {
+  return cachedCsrf?.headerName || "X-XSRF-TOKEN"
 }
 
 /**
@@ -42,8 +59,8 @@ export function getCsrfToken(): string | null {
   }
 
   // 2. Fallback to cached token retrieved via GET /auth/csrf
-  if (cachedCsrfToken) {
-    return cachedCsrfToken
+  if (cachedCsrf?.token) {
+    return cachedCsrf.token
   }
 
   // 3. Fallback to HTML meta tags if provided by server-rendered template
@@ -136,8 +153,9 @@ export async function api<T>(
     if (!csrf) {
       csrf = await fetchServerCsrf()
     }
-    if (csrf && !headers["X-XSRF-TOKEN"]) {
-      headers["X-XSRF-TOKEN"] = csrf
+    const csrfHeaderName = getCsrfHeaderName()
+    if (csrf && !headers[csrfHeaderName]) {
+      headers[csrfHeaderName] = csrf
     }
   }
 
@@ -257,37 +275,42 @@ export async function api<T>(
       // Attempt automatic in-memory JWT refresh for ROLE_USER
       if (auth.refreshToken && !options._tokenRefreshed && !isRefreshEndpoint) {
         try {
-          const refreshRes = await fetch(env.apiBaseUrl + "/auth/refresh", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ refreshToken: auth.refreshToken }),
-          })
-          if (refreshRes.ok) {
-            const refreshData = await refreshRes.json()
-            const payload = refreshData?.data || refreshData
-            const newAccess = payload?.accessToken
-            const newRefresh = payload?.refreshToken
-            if (newAccess) {
-              auth.setTokens(newAccess, newRefresh || auth.refreshToken)
-              // Retry original request with fresh in-memory access token
-              return await api<T>(url, {
-                ...options,
-                _tokenRefreshed: true,
+          if (!refreshPromise) {
+            const refreshToken = auth.refreshToken
+            refreshPromise = (async () => {
+              const refreshRes = await fetch(env.apiBaseUrl + "/auth/refresh", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+                body: JSON.stringify({ refreshToken }),
               })
-            }
+              if (!refreshRes.ok) return false
+              const refreshData = await refreshRes.json()
+              const payload = refreshData?.data || refreshData
+              if (!payload?.accessToken) return false
+              auth.setTokens(payload.accessToken, payload.refreshToken || refreshToken)
+              return true
+            })()
+          }
+          const refreshed = await refreshPromise
+          if (refreshed) {
+            return await api<T>(url, { ...options, _tokenRefreshed: true })
           }
         } catch (refreshErr) {
           console.warn("[Auth] In-memory JWT refresh attempt failed:", refreshErr)
+        } finally {
+          refreshPromise = null
         }
       }
 
       // For any other protected endpoint, session has expired
+      const hadRefreshToken = !!auth.refreshToken
       const wasLoggedIn = auth.isAuthenticated
       auth.clearUserState()
 
       // Redirect to login only if not already on guest auth pages to avoid redirect loops
       const currentRouteName = router.currentRoute.value.name
-      if (currentRouteName !== "register" && currentRouteName !== "otp") {
+      if ((wasLoggedIn || hadRefreshToken) && currentRouteName !== "register" && currentRouteName !== "otp") {
         router.push({
           name: "register",
           query: wasLoggedIn ? { redirect: router.currentRoute.value.fullPath } : undefined,
@@ -302,14 +325,15 @@ export async function api<T>(
       // If CSRF rejected on a mutating request, attempt a single refresh and retry
       if (mutatingMethods.includes(method) && !options._csrfRetried) {
         console.warn(`[Security] 403 Forbidden on ${method} ${url}. Retrying with refreshed CSRF token...`)
-        const refreshedToken = await fetchServerCsrf()
+        const refreshedToken = await fetchServerCsrf(true)
         if (refreshedToken) {
+          const refreshedHeaderName = getCsrfHeaderName()
           return api<T>(url, {
             ...options,
             _csrfRetried: true,
             headers: {
               ...options.headers,
-              "X-XSRF-TOKEN": refreshedToken,
+              [refreshedHeaderName]: refreshedToken,
             },
           })
         }

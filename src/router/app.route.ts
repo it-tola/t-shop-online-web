@@ -36,6 +36,7 @@ const router = createRouter({
 					path: 'ai',
 					name: 'ai',
 					component: () => import('../views/AiChat.vue'),
+					meta: { requiresAuth: true },
 				},
 				{
 					path: 'aba',
@@ -267,8 +268,10 @@ const router = createRouter({
 router.beforeEach(async (to) => {
 	const auth = useAuthStore()
 
-	// Wait for server session initialization from HttpOnly cookie
-	if (!auth.authReady) {
+	// Public routes can render while profile restoration runs in the background.
+	// Protected and guest-only routes wait for the shared one-time /auth/me call.
+	const needsAuthState = Boolean(to.meta.requiresAuth || to.meta.requiresGuest || to.meta.roles || to.meta.role)
+	if (needsAuthState && !auth.authReady) {
 		await auth.initAuth()
 	}
 

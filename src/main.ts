@@ -154,7 +154,8 @@ if (Capacitor.isNativePlatform()) {
 }
 
 const auth = useAuthStore()
-await auth.initAuth()
+// Mount public routes immediately; protected routes await this shared initialization.
+void auth.initAuth()
 
 // Router
 app.use(router)
