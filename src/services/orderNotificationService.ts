@@ -21,6 +21,9 @@ class OrderNotificationService {
   private client: Client | null = null
   private connected = false
   private currentUserId: string | null = null
+  private supportSubscriptions: Array<{ unsubscribe: () => void }> = []
+  private supportFrameHandler: ((frame: any) => void) | null = null
+  private supportSubscriptionKey: string | null = null
   private onOrderUpdatedCallbacks: ((data: OrderStatusNotificationPayload) => void)[] = []
   private onChatMessageCallbacks: ((data: SupportMessageResponse) => void)[] = []
 
@@ -54,7 +57,8 @@ class OrderNotificationService {
     // Subscribe to Pinia auth state changes so connection is established as soon as user logs in
     authStore.$subscribe((_mutation, state) => {
       if (state.user?.id && state.isAuthenticated) {
-        this.connect(state.user.id)
+        if (this.currentUserId !== state.user.id) this.connect(state.user.id)
+        else this.syncSupportChatSubscriptions()
       } else if (!state.isAuthenticated) {
         this.disconnect()
       }
@@ -118,8 +122,12 @@ class OrderNotificationService {
       },
     })
 
-    this.client.onStompError = (frame) => {
+    this.client.onStompError = async (frame) => {
       console.error('[Notification STOMP Error]', frame.headers['message'], frame.body)
+      if (authStore.user?.role === 'ROLE_ADMIN') {
+        await authStore.fetchCurrentUser()
+        this.syncSupportChatSubscriptions()
+      }
     }
 
     this.client.onWebSocketError = (event) => {
@@ -218,17 +226,8 @@ class OrderNotificationService {
         }
       }
 
-      // Always subscribe to personal user topic (orders & customer chat)
-      this.client?.subscribe(`/topic/support/user/${userId}`, handleIncomingFrame)
-
-      // If user is Admin, also subscribe to admin topics
-      if (isAdmin) {
-        this.client?.subscribe(`/topic/support/admin/${userId}`, handleIncomingFrame)
-        this.client?.subscribe(`/topic/support/queue`, () => {
-          const chatStore = useChatStore()
-          chatStore.loadAdminConversations()
-        })
-      }
+      this.supportFrameHandler = handleIncomingFrame
+      this.syncSupportChatSubscriptions()
     }
 
     this.client.onDisconnect = () => {
@@ -382,6 +381,8 @@ class OrderNotificationService {
       const { notifyChatMessage } = useNotifications()
       const chatStore = useChatStore()
 
+      if (authStore.isAdmin && !authStore.canUseSupportChat) return
+
       if (!authStore.isAdmin) {
         // Customer: check personal support conversation
         const convo = await getMyConversation()
@@ -453,6 +454,7 @@ class OrderNotificationService {
 
   public disconnect() {
     this.stopPolling()
+    this.unsubscribeSupportChat()
     if (this.client) {
       try {
         this.client.deactivate()
@@ -461,7 +463,46 @@ class OrderNotificationService {
     }
     this.connected = false
     this.currentUserId = null
+    this.supportFrameHandler = null
+    this.supportSubscriptionKey = null
   }
+
+  private unsubscribeSupportChat() {
+    this.supportSubscriptions.forEach(subscription => {
+      try { subscription.unsubscribe() } catch {}
+    })
+    this.supportSubscriptions = []
+  }
+
+  public syncSupportChatSubscriptions() {
+    if (!this.connected || !this.client || !this.currentUserId) return
+
+    const authStore = useAuthStore()
+    const handler = this.supportFrameHandler
+    if (!handler) return
+    const accessKey = `${this.currentUserId}:${authStore.user?.role || ''}:${authStore.canUseSupportChat}`
+    if (this.supportSubscriptionKey === accessKey) return
+    this.supportSubscriptionKey = accessKey
+    this.unsubscribeSupportChat()
+    if (authStore.user?.role === 'ROLE_USER') {
+      this.supportSubscriptions.push(this.client.subscribe(`/topic/support/user/${this.currentUserId}`, handler))
+      return
+    }
+
+    if (!authStore.canUseSupportChat) {
+      useChatStore().clearAdminChat()
+      return
+    }
+
+    this.supportSubscriptions.push(this.client.subscribe(`/topic/support/admin/${this.currentUserId}`, handler))
+    this.supportSubscriptions.push(this.client.subscribe(`/topic/support/queue`, (frame) => {
+      // Queue events can carry the new message itself; process it immediately
+      // for the open chat and notification sound before refreshing queue state.
+      handler(frame)
+      void useChatStore().loadAdminConversations()
+    }))
+  }
+
 }
 
 export const orderNotificationService = new OrderNotificationService()

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, nextTick, onBeforeUnmount, watch } from 'vue'
 import { Trash, Truck, Bike, Lock, ShieldCheck, CircleOff } from 'lucide-vue-next'
-import image from "../assets/LogoStore.png"
+import image from "../assets/tola-store.png"
 import { useRouter, useRoute } from 'vue-router'
 import { useHead } from "@vueuse/head"
 import type { AddToCartResponse } from '../types/addToCart'

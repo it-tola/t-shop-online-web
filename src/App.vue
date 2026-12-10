@@ -9,7 +9,7 @@ import {
 import type { AddToCartResponse } from './types/addToCart.ts'
 import { useCartStore } from './stores/cartStore'
 import { useRouter, useRoute } from 'vue-router'
-import Logo from "../src/assets/LogoStore.png"
+import Logo from "../src/assets/tola-store.png"
 import SplashScreen from './utils/SplashScreen.vue'
 import { Menu, X, ChartColumnIncreasing, Logs, Tag, LayoutGrid, Package, DollarSign, TrendingUp, Bell, Settings, User, Users, Search, ScanBarcode, RefreshCw, BadgePercent, ChevronsLeft, ChevronsRight, MessageSquare, Globe, PanelLeftOpen, Moon, Sun } from 'lucide-vue-next'
 import UserDropdown from "./composables/UserDropDown.vue"
@@ -28,6 +28,7 @@ import { registerPush } from './composables/usePushNotifications'
 import DashboardSidebar from './components/DashboardSidebar.vue'
 import type { NavGroup } from './components/DashboardSidebar.vue'
 import { useTheme } from './composables/useTheme'
+import MotionTransition from './components/MotionTransition.vue'
 
 function toggleDesktopCollapse() {
   isDesktopCollapsed.value = !isDesktopCollapsed.value
@@ -41,6 +42,8 @@ const languageStore = useLanguageStore()
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
+const initialRouteReady = ref(false)
+void router.isReady().then(() => { initialRouteReady.value = true })
 const isSidebarOpen = ref(false)
 const productStore = useProductStore()
 const openMenu = ref(null)
@@ -197,40 +200,42 @@ const toggleMenu = (label: any) => {
 
 
 const navItems = computed<NavItem[]>(() => [
-  { icon: ChartColumnIncreasing, label: t('admin.nav.dashboard'), route: '/dashboard', roles: ['ADMIN', 'SUPERVISOR', 'MANAGER', 'DBA'] },
-  { icon: Users, label: t('admin.nav.userControl'), route: '/control-user', roles: ['ADMIN', 'DBA'] },
-  { icon: User, label: t('admin.nav.suppliers'), route: '/suppliers', roles: ['ADMIN', 'MANAGER'] },
-  { icon: Tag, label: t('admin.nav.brands'), route: '/brands', roles: ['ADMIN', 'MANAGER'] },
-
+  { icon: ChartColumnIncreasing, label: t('admin.nav.dashboard'), route: '/dashboard', roles: ['ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_MANAGER', 'ROLE_DBA'] },
+  { icon: Users, label: t('admin.nav.userControl'), route: '/control-user', roles: ['ROLE_ADMIN', 'ROLE_DBA'] },
+  { icon: User, label: t('admin.nav.suppliers'), route: '/suppliers', roles: ['ROLE_ADMIN', 'ROLE_MANAGER'] },
+  { icon: Tag, label: t('admin.nav.brands'), route: '/brands', roles: ['ROLE_ADMIN', 'ROLE_MANAGER'] },
   {
     icon: Package,
     label: t('admin.nav.products'),
-    roles: ['ADMIN', 'MANAGER'],
+    roles: ['ROLE_ADMIN', 'ROLE_MANAGER'],
     children: [
-      { label: t('admin.nav.categories'), route: '/categories', roles: ['ADMIN', 'MANAGER'] },
-      { label: t('admin.nav.colours'), route: '/colours', roles: ['ADMIN', 'MANAGER'] },
-      { label: t('admin.nav.createProduct'), route: '/products/create', roles: ['ADMIN', 'MANAGER'] },
-      { label: t('admin.nav.importProduct'), route: '/products/import', roles: ['ADMIN', 'MANAGER'] },
-      { label: t('admin.nav.productImages'), route: '/product-images', roles: ['ADMIN', 'MANAGER'] }
+      { label: t('admin.nav.categories'), route: '/categories', roles: ['ROLE_ADMIN', 'ROLE_MANAGER'] },
+      { label: t('admin.nav.colours'), route: '/colours', roles: ['ROLE_ADMIN', 'ROLE_MANAGER'] },
+      { label: t('admin.nav.createProduct'), route: '/products/create', roles: ['ROLE_ADMIN', 'ROLE_MANAGER'] },
+      { label: t('admin.nav.importProduct'), route: '/products/import', roles: ['ROLE_ADMIN', 'ROLE_MANAGER'] },
+      { label: t('admin.nav.productImages'), route: '/product-images', roles: ['ROLE_ADMIN', 'ROLE_MANAGER'] }
     ]
   },
-  { icon: ScanBarcode, label: t('admin.nav.scanBarcode'), route: '/scan-barcode', roles: ['ADMIN', 'SALE', 'MANAGER'] },
-  { icon: BadgePercent, label: t('admin.nav.quickSales'), route: '/sales', roles: ['ADMIN', 'SALE', 'SUPERVISOR', 'MANAGER'] },
-  { icon: LayoutGrid, label: t('admin.nav.customerOrders'), route: '/report-order-product', roles: ['ADMIN', 'SUPERVISOR', 'MANAGER', 'AUDIT'] },
-  { icon: MessageSquare, label: t('admin.nav.liveChat'), route: '/chart' },
-  { icon: DollarSign, label: t('admin.nav.pricing'), route: '/pricing', roles: ['ADMIN', 'SUPERVISOR', 'MANAGER'] },
-  { icon: TrendingUp, label: t('admin.nav.reports'), route: '/reports', roles: ['ADMIN', 'SUPERVISOR', 'MANAGER', 'AUDIT'] },
-  { icon: Logs, label: t('admin.nav.audit'), route: '/audit', roles: ['ADMIN', 'AUDIT', 'DBA'] }
+  { icon: ScanBarcode, label: t('admin.nav.scanBarcode'), route: '/scan-barcode', roles: ['ROLE_ADMIN', 'ROLE_SALE', 'ROLE_MANAGER'] },
+  { icon: BadgePercent, label: t('admin.nav.quickSales'), route: '/sales', roles: ['ROLE_ADMIN', 'ROLE_SALE', 'ROLE_SUPERVISOR', 'ROLE_MANAGER'] },
+  { icon: LayoutGrid, label: t('admin.nav.customerOrders'), route: '/report-order-product', roles: ['ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_MANAGER', 'ROLE_AUDIT'] },
+  { icon: MessageSquare, label: t('admin.nav.liveChat'), route: '/chart', roles: ['ROLE_ADMIN'] },
+  { icon: DollarSign, label: t('admin.nav.pricing'), route: '/pricing', roles: ['ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_MANAGER'] },
+  { icon: TrendingUp, label: t('admin.nav.reports'), route: '/reports', roles: ['ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_MANAGER', 'ROLE_AUDIT'] },
+  { icon: Logs, label: t('admin.nav.audit'), route: '/audit', roles: ['ROLE_ADMIN', 'ROLE_AUDIT', 'ROLE_DBA'] },
 ])
 
 function canView(item: { roles?: string[] }) {
   if (!item.roles?.length) return true
-  return hasAnyRole(authSession.role, item.roles, true)
+  // Match the route guard: honor every role on the restored /auth/me profile,
+  // not only its primary role field.
+  return hasAnyRole(authSession.roles, item.roles, true)
 }
 
 const filteredNavItems = computed(() => {
   return navItems.value
     .filter(canView)
+    .filter(item => item.route !== '/chart' || authSession.canUseSupportChat)
     .map(item => {
       if (!item.children) return item
       const children = item.children.filter(canView)
@@ -240,6 +245,11 @@ const filteredNavItems = computed(() => {
       }
     })
     .filter(item => !item.children || item.children.length > 0)
+})
+
+watch(() => authSession.canUseSupportChat, (enabled) => {
+  orderNotificationService.syncSupportChatSubscriptions()
+  if (!enabled && route.path === '/chart') router.replace('/dashboard')
 })
 
 // ─── New sidebar nav groups ──────────────────────────────────────────────────
@@ -336,7 +346,7 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
           </button>
 
           <!-- Chat -->
-          <button @click="router.push('/chart')" aria-label="Live Chat" :title="t('admin.header.chat')"
+          <button v-if="authSession.canUseSupportChat" @click="router.push('/chart')" aria-label="Live Chat" :title="t('admin.header.chat')"
             class="p-2 text-slate-500 dark:text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition active:scale-95 cursor-pointer touch-manipulation">
             <MessageSquare class="w-5 h-5" />
           </button>
@@ -372,17 +382,28 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
         </div>
       </header>
 
-      <ion-content class="flex-1 h-full" :scroll-y="true"
+      <ion-content class="flex-1 h-full min-h-0" :scroll-y="!route.meta.lockViewport"
         :style="isDark ? '--background: #0d1017;' : '--background: transparent;'">
-        <ion-refresher slot="fixed" @ionRefresh="handleRefresh($event)">
+        <ion-refresher v-if="!route.meta.lockViewport" slot="fixed" @ionRefresh="handleRefresh($event)">
           <ion-refresher-content></ion-refresher-content>
         </ion-refresher>
 
-        <div class="px-0 md:px-4 lg:px-0 py-6 space-y-6 animate-fade-in no-scrollbar dark:text-slate-100">
+        <div :class="[
+          'px-0 md:px-4 lg:px-0 py-6 space-y-6 animate-fade-in no-scrollbar dark:text-slate-100',
+          route.meta.lockViewport && 'h-full min-h-0 overflow-hidden !p-0 !space-y-0'
+        ]">
           <router-view v-slot="{ Component, route }">
-            <keep-alive :include="['UserInventory']">
-              <component :is="Component" :key="refreshKey" />
-            </keep-alive>
+            <div v-if="!initialRouteReady || (route.meta.requiresAuth && !authSession.authReady)"
+              class="min-h-[45vh] flex flex-col items-center justify-center gap-3 text-slate-500 dark:text-slate-400"
+              role="status" aria-live="polite">
+              <span class="loading loading-spinner loading-md text-emerald-600"></span>
+              <p class="text-sm font-medium">Restoring your session…</p>
+            </div>
+            <MotionTransition v-else>
+              <keep-alive :include="['UserInventory']">
+                <component :is="Component" :key="route.fullPath + ':' + refreshKey" />
+              </keep-alive>
+            </MotionTransition>
           </router-view>
         </div>
       </ion-content>
