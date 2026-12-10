@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import type { SupportConversationResponse } from '../types/chat'
 import type { ReportOrderProduct } from '../types/orderProduct'
 import { getReportOrderByUserId } from '../services/orderItemService'
-import Logo from '../assets/LogoStore.png'
+import Logo from '../assets/tola-store.png'
 import {
   User,
   ShoppingBag,

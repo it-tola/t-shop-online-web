@@ -122,7 +122,7 @@ export function useNotifications() {
       try {
         new Notification(title, {
           body,
-          icon: '/favicon.svg'
+          icon: '/tola-store.png'
         })
       } catch (e) {
         console.debug('Web notification error:', e)
@@ -165,7 +165,7 @@ export function useNotifications() {
       try {
         new Notification(title, {
           body,
-          icon: '/favicon.svg'
+          icon: '/tola-store.png'
         })
       } catch (e) {
         console.debug('Web notification error:', e)

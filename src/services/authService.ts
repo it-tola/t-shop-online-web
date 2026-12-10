@@ -89,6 +89,7 @@ function toAuthUser(raw: any): AuthUser {
     ipAddress: raw?.ipAddress || null,
     deviceName: raw?.deviceName || null,
     provider: raw?.provider || null,
+    supportChatEnabled: raw?.supportChatEnabled === true,
   }
 }
 
@@ -195,13 +196,23 @@ export async function login(request: LoginRequest): Promise<LoginResult> {
       auth.setTokens(rawData.accessToken, rawData.refreshToken)
     }
 
-    auth.setUser(user)
+    let finalUser = user
+    if (user.role !== "ROLE_USER") {
+      try {
+        finalUser = await fetchMe()
+      } catch {
+        auth.setUser(user)
+      }
+    } else {
+      auth.setUser(user)
+    }
+
     return {
-      ...user,
+      ...finalUser,
       mfaRequired: false,
       accessToken: rawData?.accessToken,
       refreshToken: rawData?.refreshToken,
-      user,
+      user: finalUser,
     }
   } catch (err: any) {
     auth.clearUserState()
@@ -457,7 +468,9 @@ export async function fetchMe(): Promise<AuthUser> {
   const auth = useAuthStore()
 
   try {
-    const response = await api<SingleResponse<any> | any>("/auth/me")
+    const response = await api<SingleResponse<any> | any>("/auth/me", {
+      signal: AbortSignal.timeout(20_000),
+    })
     const rawData = response?.data || response
     const user = toAuthUser(rawData)
 
@@ -496,6 +509,14 @@ export async function fetchAllUsers(page: number = 0, size: number = 10): Promis
   const response = await api<MultipleResponse<UserContent>>(`/auth/viewAll?${query}`)
   if (!response) throw new Error("Failed to fetch users")
   return response
+}
+
+export async function updateSupportChatAccess(adminUserId: string, enabled: boolean): Promise<{ userId: string; supportChatEnabled: boolean }> {
+  const response = await api<any>(`/admin/users/${encodeURIComponent(adminUserId)}/support-chat-access`, {
+    method: "PATCH",
+    body: JSON.stringify({ enabled }),
+  })
+  return response?.data || response
 }
 
 /**

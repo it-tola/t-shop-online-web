@@ -79,12 +79,6 @@ const router = createRouter({
 					component: () => import('../utils/ImagegenerateQrCode.vue'),
 				},
 				{
-					path: 'chart',
-					name: 'chart',
-					component: () => import('../utils/MainChart.vue'),
-					meta: { lockViewport: true }
-				},
-				{
 					path: 'product-detail/:id',
 					name: 'product-detail',
 					component: () => import('../views/Productdetail.vue'),
@@ -163,7 +157,7 @@ const router = createRouter({
 			path: '/chart',
 			name: '/chart',
 			component: () => import('../utils/MainChart.vue'),
-			meta: { lockViewport: true }
+			meta: { lockViewport: true, requiresAuth: true, supportChat: true }
 		},
 		{
 			path: '/suppliers',
@@ -273,6 +267,10 @@ router.beforeEach(async (to) => {
 	const needsAuthState = Boolean(to.meta.requiresAuth || to.meta.requiresGuest || to.meta.roles || to.meta.role)
 	if (needsAuthState && !auth.authReady) {
 		await auth.initAuth()
+	}
+
+	if (to.meta.supportChat && auth.isAdmin && !auth.canUseSupportChat) {
+		return auth.isLoggedIn ? { name: 'dashboard' } : { name: 'register', query: { redirect: to.fullPath } }
 	}
 
 	// 1. Check if route requires authentication

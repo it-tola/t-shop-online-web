@@ -11,15 +11,13 @@ import {
   type Ref,
 } from 'vue'
 import { useRoute } from 'vue-router'
-import logo from '../assets/LogoStore.png'
+import logo from '../assets/tola-store.png'
 import { useAuthStore } from '../stores/auth.store'
 import { useAiChatStore } from '../stores/aiChat.store'
 import { streamAiChatMessage } from '../services/AiChat'
 import type { ChatMessageDto, ChatSession } from '../types/AiChat'
 
-/* ------------------------------------------------------------------ */
 /*  Types                                                             */
-/* ------------------------------------------------------------------ */
 
 type MessageRole = 'user' | 'assistant'
 
@@ -42,9 +40,7 @@ interface NavItem {
   icon: () => VNode
 }
 
-/* ------------------------------------------------------------------ */
 /*  Constants                                                         */
-/* ------------------------------------------------------------------ */
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10 MB
 const TYPING_SPEED_MS = 12
@@ -61,14 +57,12 @@ const WRITING_STYLES = [
 type WritingStyle = (typeof WRITING_STYLES)[number]
 
 const EXAMPLE_PROMPTS = [
-  'Recommend a moisturizer for dry, sensitive skin',
-  'What products are best for reducing dark spots?',
-  'Where is my order #1234?',
-  'Compare two products and their key ingredients',
-] as const
-/* ------------------------------------------------------------------ */
+  'Recommend products based on my needs',
+  'Find the best products within my budget',
+  'Compare products and their ingredients',
+  'Track my order and delivery status',
+] as const;
 /*  Icon builder (static, so we define outside setup when possible)  */
-/* ------------------------------------------------------------------ */
 
 const createIcon = (
   paths: { tag: string; attrs: Record<string, string> }[]
@@ -90,9 +84,7 @@ const createIcon = (
     )
 }
 
-/* ------------------------------------------------------------------ */
 /*  Navigation config                                                 */
-/* ------------------------------------------------------------------ */
 
 const topNavItems: NavItem[] = [
   {
@@ -186,9 +178,7 @@ const bottomNavItems: NavItem[] = [
   },
 ]
 
-/* ------------------------------------------------------------------ */
 /*  Composable: useTimeOfDay                                          */
-/* ------------------------------------------------------------------ */
 
 function useTimeOfDay() {
   return computed(() => {
@@ -200,9 +190,7 @@ function useTimeOfDay() {
   })
 }
 
-/* ------------------------------------------------------------------ */
 /*  Composable: useAutoScroll                                         */
-/* ------------------------------------------------------------------ */
 
 function useAutoScroll(containerRef: Ref<HTMLDivElement | null>) {
   const shouldScroll = ref(true)
@@ -225,9 +213,7 @@ function useAutoScroll(containerRef: Ref<HTMLDivElement | null>) {
   return { scroll, handleScroll }
 }
 
-/* ------------------------------------------------------------------ */
 /*  Composable: useTypewriter                                         */
-/* ------------------------------------------------------------------ */
 
 function useTypewriter() {
   const activeMessageId = ref<string | null>(null)
@@ -289,9 +275,7 @@ function useTypewriter() {
   return { activeMessageId, type, abort }
 }
 
-/* ------------------------------------------------------------------ */
 /*  Setup                                                             */
-/* ------------------------------------------------------------------ */
 
 const route = useRoute()
 const userStore = useAuthStore()
@@ -319,9 +303,7 @@ const timeOfDay = useTimeOfDay()
 const { scroll: scrollToBottom, handleScroll } = useAutoScroll(messagesContainer)
 const { activeMessageId: typingMessageId, type: typeOutMessage, abort: abortTypewriter } = useTypewriter()
 
-/* ------------------------------------------------------------------ */
 /*  Computed                                                          */
-/* ------------------------------------------------------------------ */
 
 const fullName = computed(() => {
   const u = userStore.user
@@ -338,9 +320,7 @@ const isSendDisabled = computed(() => !messageInput.value.trim() || isProcessing
 
 const hasMessages = computed(() => messages.value.length > 0)
 
-/* ------------------------------------------------------------------ */
 /*  Helpers                                                           */
-/* ------------------------------------------------------------------ */
 
 function generateId(): string {
   return crypto.randomUUID()
@@ -372,9 +352,7 @@ function clearError() {
   errorMessage.value = null
 }
 
-/* ------------------------------------------------------------------ */
 /*  File Handling                                                     */
-/* ------------------------------------------------------------------ */
 
 function handleFileSelect(event: Event) {
   clearError()
@@ -401,9 +379,7 @@ function removeFile(index: number) {
   attachedFiles.value.splice(index, 1)
 }
 
-/* ------------------------------------------------------------------ */
 /*  Session Management                                                */
-/* ------------------------------------------------------------------ */
 
 async function loadSession(sessionId: string) {
   isLoadingSession.value = true
@@ -465,9 +441,7 @@ onMounted(async () => {
   }
 })
 
-/* ------------------------------------------------------------------ */
 /*  Chat Actions                                                      */
-/* ------------------------------------------------------------------ */
 
 function selectExample(text: string) {
   messageInput.value = text
@@ -550,9 +524,7 @@ async function handleSubmit() {
   }
 }
 
-/* ------------------------------------------------------------------ */
 /*  Watchers                                                          */
-/* ------------------------------------------------------------------ */
 
 // Only scroll when message count changes, not on every deep mutation
 watch(() => messages.value.length, scrollToBottom)
@@ -596,7 +568,8 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
           activeNav === item.id
             ? 'text-purple-600 bg-purple-50/80 font-medium'
             : 'text-slate-400 hover:text-slate-600 hover:bg-slate-100/70',
-        ]" :title="item.label" :aria-current="activeNav === item.id ? 'page' : undefined" @click="item.id === 'chat' ? startNewChat() : item.id === 'history' ? openHistory() : activeNav = item.id">
+        ]" :title="item.label" :aria-current="activeNav === item.id ? 'page' : undefined"
+          @click="item.id === 'chat' ? startNewChat() : item.id === 'history' ? openHistory() : activeNav = item.id">
           <component :is="item.icon" class="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
           <span v-if="activeNav === item.id"
             class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-purple-600 rounded-r-full" />
@@ -632,29 +605,38 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
 
     <!-- Main Content -->
     <main class="flex-1 flex flex-col max-w-4xl mx-auto w-full min-h-0 h-full overflow-hidden relative no-scrollbar">
-      <section v-if="activeNav === 'history'" class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-8" aria-label="Chat history">
+      <section v-if="activeNav === 'history'" class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-8"
+        aria-label="Chat history">
         <div class="max-w-3xl mx-auto">
           <div class="flex items-center justify-between gap-3 mb-6">
             <div>
               <h1 class="text-xl font-semibold text-slate-900">Chat history</h1>
               <p class="text-sm text-slate-500 mt-1">Your recent conversations</p>
             </div>
-            <button class="btn btn-sm rounded-lg bg-purple-600 text-white border-0 hover:bg-purple-700" @click="startNewChat">New chat</button>
+            <button class="btn btn-sm rounded-lg bg-purple-600 text-white border-0 hover:bg-purple-700"
+              @click="startNewChat">New chat</button>
           </div>
-          <div v-if="aiChatStore.historyLoading" class="py-12 text-center text-sm text-slate-500" role="status">Loading conversations…</div>
+          <div v-if="aiChatStore.historyLoading" class="py-12 text-center text-sm text-slate-500" role="status">Loading
+            conversations…</div>
           <div v-else-if="aiChatStore.sessions.length" class="space-y-2">
             <button v-for="session in aiChatStore.sessions" :key="session.id"
               class="w-full text-left p-4 rounded-xl bg-white border border-slate-200 hover:border-purple-300 hover:bg-purple-50/40 transition-colors"
               @click="selectHistorySession(session)">
-              <span class="block font-medium text-sm text-slate-800 truncate">{{ session.title || 'New conversation' }}</span>
-              <span class="block text-xs text-slate-400 mt-1">{{ new Date(session.lastMessageAt || session.lastActivityAt || session.updatedAt || session.createdAt).toLocaleString() }}</span>
+              <span class="block font-medium text-sm text-slate-800 truncate">{{ session.title || 'New conversation'
+              }}</span>
+              <span class="block text-xs text-slate-400 mt-1">{{ new Date(session.lastMessageAt ||
+                session.lastActivityAt || session.updatedAt || session.createdAt).toLocaleString() }}</span>
             </button>
           </div>
           <div v-else class="py-12 text-center text-sm text-slate-500">No conversations yet.</div>
           <div v-if="aiChatStore.historyTotalPages > 1" class="flex justify-between items-center mt-5">
-            <button class="btn btn-sm" :disabled="aiChatStore.historyPage <= 0 || aiChatStore.historyLoading" @click="loadHistoryPage(aiChatStore.historyPage - 1)">Previous</button>
-            <span class="text-xs text-slate-500">Page {{ aiChatStore.historyPage + 1 }} of {{ aiChatStore.historyTotalPages }}</span>
-            <button class="btn btn-sm" :disabled="aiChatStore.historyPage + 1 >= aiChatStore.historyTotalPages || aiChatStore.historyLoading" @click="loadHistoryPage(aiChatStore.historyPage + 1)">Next</button>
+            <button class="btn btn-sm" :disabled="aiChatStore.historyPage <= 0 || aiChatStore.historyLoading"
+              @click="loadHistoryPage(aiChatStore.historyPage - 1)">Previous</button>
+            <span class="text-xs text-slate-500">Page {{ aiChatStore.historyPage + 1 }} of {{
+              aiChatStore.historyTotalPages }}</span>
+            <button class="btn btn-sm"
+              :disabled="aiChatStore.historyPage + 1 >= aiChatStore.historyTotalPages || aiChatStore.historyLoading"
+              @click="loadHistoryPage(aiChatStore.historyPage + 1)">Next</button>
           </div>
         </div>
       </section>
@@ -688,8 +670,16 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
               </div>
 
               <!-- Bubble -->
-              <div class="min-w-0 max-w-[80%] sm:max-w-[70%] rounded-xl px-4 py-3 bg-white border border-slate-200 shadow-sm">
+              <!-- <div class="min-w-0 max-w-[80%] sm:max-w-[70%] rounded-xl px-4 py-3 bg-white border border-slate-200 shadow-sm">
                 <p class="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{{ msg.content }}</p>
+
+                <div class="text-[10px] mt-2 opacity-60" :class="msg.role === 'user' ? 'text-right' : 'text-left'">
+                  {{ formatTime(msg.timestamp) }}
+                </div>
+              </div> -->
+              <div
+                class="min-w-0 max-w-[80%] sm:max-w-[70%] overflow-hidden rounded-xl px-4 py-3 bg-white border border-slate-200 shadow-sm">
+                <p class="whitespace-pre-wrap break-words break-all">{{ msg.content }}</p>
 
                 <div class="text-[10px] mt-2 opacity-60" :class="msg.role === 'user' ? 'text-right' : 'text-left'">
                   {{ formatTime(msg.timestamp) }}
@@ -699,8 +689,9 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
               <!-- User Avatar -->
               <div v-if="msg.role === 'user'"
                 class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-gradient-to-br from-slate-700 to-slate-900 text-white">
-                <img v-if="profileAvatar && failedAvatarUrl !== profileAvatar" :src="profileAvatar" :alt="`${fullName} profile`"
-                  class="w-full h-full rounded-full object-cover" @error="handleAvatarError" />
+                <img v-if="profileAvatar && failedAvatarUrl !== profileAvatar" :src="profileAvatar"
+                  :alt="`${fullName} profile`" class="w-full h-full rounded-full object-cover"
+                  @error="handleAvatarError" />
                 <svg v-else xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
                   stroke="currentColor" stroke-width="2">
                   <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
@@ -833,138 +824,89 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
           </div>
 
           <!-- Toolbar -->
-        <div
-  class="flex flex-nowrap items-center justify-between gap-2 pt-3 border-t border-slate-100 w-full overflow-x-auto"
->
-  <!-- Left side -->
-  <div class="flex flex-nowrap items-center gap-2 min-w-0 shrink">
-    <input
-      ref="fileInput"
-      type="file"
-      multiple
-      class="hidden"
-      @change="handleFileSelect"
-    />
+          <div
+            class="flex flex-nowrap items-center justify-between gap-2 pt-3 border-t border-slate-100 w-full overflow-x-auto">
+            <!-- Left side -->
+            <div class="flex flex-nowrap items-center gap-2 min-w-0 shrink">
+              <input ref="fileInput" type="file" multiple class="hidden" @change="handleFileSelect" />
 
-    <!-- Attach -->
-    <button
-      class="btn btn-sm min-h-0 h-8 shrink-0 bg-slate-50 hover:bg-slate-100 border-slate-200 rounded-full font-medium text-slate-600 text-xs px-3 transition-colors"
-      @click="fileInput?.click()"
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        class="w-3.5 h-3.5 text-slate-500 mr-1.5"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <path
-          d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"
-        />
-      </svg>
+              <!-- Attach -->
+              <button
+                class="btn btn-sm min-h-0 h-8 shrink-0 bg-slate-50 hover:bg-slate-100 border-slate-200 rounded-full font-medium text-slate-600 text-xs px-3 transition-colors"
+                @click="fileInput?.click()">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-500 mr-1.5" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path
+                    d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                </svg>
 
-      <span class="hidden sm:inline">Attach</span>
-    </button>
+                <span class="hidden sm:inline">Attach</span>
+              </button>
 
-    <!-- Style -->
-    <div class="dropdown dropdown-top shrink-0">
-      <label
-        tabindex="0"
-        class="btn btn-sm min-h-0 h-8 bg-slate-50 hover:bg-slate-100 border-slate-200 rounded-full font-medium text-slate-600 text-xs px-3 flex items-center gap-1.5 transition-colors cursor-pointer"
-      >
-        <span class="max-w-[70px] truncate">
-          {{ selectedStyle }}
-        </span>
+              <!-- Style -->
+              <div class="dropdown dropdown-top shrink-0">
+                <label tabindex="0"
+                  class="btn btn-sm min-h-0 h-8 bg-slate-50 hover:bg-slate-100 border-slate-200 rounded-full font-medium text-slate-600 text-xs px-3 flex items-center gap-1.5 transition-colors cursor-pointer">
+                  <span class="max-w-[70px] truncate">
+                    {{ selectedStyle }}
+                  </span>
 
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          class="w-3.5 h-3.5 text-slate-400 shrink-0"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
-      </label>
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-400 shrink-0"
+                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </label>
 
-      <ul
-        tabindex="0"
-        class="dropdown-content z-[10] menu p-1.5 shadow-xl bg-white rounded-xl w-44 border border-slate-100 text-xs mb-1"
-      >
-        <li v-for="style in WRITING_STYLES" :key="style">
-          <a
-            :class="[
-              'rounded-lg py-2',
-              selectedStyle === style
-                ? 'bg-purple-50 text-purple-600 font-medium'
-                : 'hover:bg-slate-50',
-            ]"
-            @click="selectedStyle = style"
-          >
-            {{ style }}
-          </a>
-        </li>
-      </ul>
-    </div>
+                <ul tabindex="0"
+                  class="dropdown-content z-[10] menu p-1.5 shadow-xl bg-white rounded-xl w-44 border border-slate-100 text-xs mb-1">
+                  <li v-for="style in WRITING_STYLES" :key="style">
+                    <a :class="[
+                      'rounded-lg py-2',
+                      selectedStyle === style
+                        ? 'bg-purple-50 text-purple-600 font-medium'
+                        : 'hover:bg-slate-50',
+                    ]" @click="selectedStyle = style">
+                      {{ style }}
+                    </a>
+                  </li>
+                </ul>
+              </div>
 
-    <!-- Character count -->
-    <span
-      v-if="messageInput.length > 0"
-      class="text-[10px] text-slate-400 tabular-nums shrink-0"
-    >
-      {{ messageInput.length }}
-    </span>
-  </div>
+              <!-- Character count -->
+              <span v-if="messageInput.length > 0" class="text-[10px] text-slate-400 tabular-nums shrink-0">
+                {{ messageInput.length }}
+              </span>
+            </div>
 
-  <!-- Right side -->
-  <div class="flex flex-nowrap items-center gap-2 shrink-0">
-    <!-- Citation -->
-    <label class="label cursor-pointer gap-1.5 p-0 select-none">
-      <span class="label-text text-xs text-slate-500 font-medium hidden sm:inline">
-        Citation
-      </span>
+            <!-- Right side -->
+            <div class="flex flex-nowrap items-center gap-2 shrink-0">
+              <!-- Citation -->
+              <label class="label cursor-pointer gap-1.5 p-0 select-none">
+                <span class="label-text text-xs text-slate-500 font-medium hidden sm:inline">
+                  Citation
+                </span>
 
-      <input
-        v-model="citationEnabled"
-        type="checkbox"
-        class="toggle toggle-xs border-green-600 bg-green-600 checked:bg-green-600 checked:border-green-600"
-      />
-    </label>
+                <input v-model="citationEnabled" type="checkbox"
+                  class="toggle toggle-xs border-green-600 bg-green-600 checked:bg-green-600 checked:border-green-600" />
+              </label>
 
-    <!-- Send -->
-    <button
-      :disabled="isSendDisabled"
-      :aria-label="isProcessing ? 'AI is responding' : 'Send message'"
-      :class="[
-        'btn btn-sm btn-square rounded-xl transition-all duration-200 border-none shadow-sm shrink-0',
-        !isSendDisabled
-          ? 'bg-green-600 hover:bg-green-700 text-white shadow-green-500/20 hover:scale-105 active:scale-95'
-          : 'bg-slate-100 text-slate-300 cursor-not-allowed',
-      ]"
-      @click="handleSubmit"
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        class="w-4 h-4"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <path d="M5 12h14" />
-        <path d="m12 5 7 7-7 7" />
-      </svg>
-    </button>
-  </div>
-</div>
+              <!-- Send -->
+              <button :disabled="isSendDisabled" :aria-label="isProcessing ? 'AI is responding' : 'Send message'"
+                :class="[
+                  'btn btn-sm btn-square rounded-xl transition-all duration-200 border-none shadow-sm shrink-0',
+                  !isSendDisabled
+                    ? 'bg-green-600 hover:bg-green-700 text-white shadow-green-500/20 hover:scale-105 active:scale-95'
+                    : 'bg-slate-100 text-slate-300 cursor-not-allowed',
+                ]" @click="handleSubmit">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </main>

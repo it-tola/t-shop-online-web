@@ -5,7 +5,7 @@ import type { SupportMessageResponse } from '../types/chat'
 import { useChatStore } from '../stores/chat.store'
 import { useAuthStore } from '../stores/auth.store'
 import { orderNotificationService } from '../services/orderNotificationService'
-import Logo from '../assets/LogoStore.png'
+import Logo from '../assets/tola-store.png'
 import { ArrowLeft, User, Send, X, CornerUpLeft } from 'lucide-vue-next'
 
 const chatStore = useChatStore()
@@ -225,7 +225,7 @@ onBeforeUnmount(() => {
 
     <!-- Pinned Typing Controller Deck Bar -->
     <form
-      class="shrink-0 flex items-center gap-2 border-t border-slate-200 bg-white px-4 py-3"
+      class="sticky bottom-0 z-10 shrink-0 flex items-center gap-2 border-t border-slate-200 bg-white px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]"
       @submit.prevent="handleSendMessage"
     >
       <input
