@@ -29,6 +29,7 @@ import {
   CheckCircle2,
 } from 'lucide-vue-next'
 import { normalizeRole, toAppRole, VALID_ROLES } from '../utils/security'
+import { updateSupportChatAccess } from '../services/authService'
 
 const authStore = useAuthStore()
 
@@ -65,6 +66,7 @@ const formPhone = ref('')
 const formAddress = ref('')
 const formRole = ref<string>('ROLE_USER')
 const formStatus = ref<string>('ACTIVE')
+const updatingSupportAccess = ref(false)
 
 // Toast helper
 function showToast(msg: string) {
@@ -301,6 +303,25 @@ function openEditModal(user: UserContent) {
   formRole.value = user.role
   formStatus.value = user.status
   isModalOpen.value = true
+}
+
+async function setSupportChatAccess(enabled: boolean) {
+  if (!authStore.isSuperAdmin || !selectedUser.value || selectedUser.value.role !== 'ROLE_ADMIN') return
+  updatingSupportAccess.value = true
+  try {
+    const userId = getUserId(selectedUser.value)
+    const result = await updateSupportChatAccess(userId, enabled)
+    const nextValue = result.supportChatEnabled === true
+    selectedUser.value.supportChatEnabled = nextValue
+    const listedUser = users.value.find(user => getUserId(user) === userId)
+    if (listedUser) listedUser.supportChatEnabled = nextValue
+    showToast(`Support chat ${nextValue ? 'enabled' : 'disabled'} for this admin`)
+    if (userId === authStore.userId) await authStore.fetchCurrentUser()
+  } catch (error: any) {
+    showToast(error?.message || 'Failed to update support chat access')
+  } finally {
+    updatingSupportAccess.value = false
+  }
 }
 
 function saveUser() {
@@ -1164,6 +1185,32 @@ onMounted(() => {
                   selectedUser.ipAddress }})</span>
               </div>
             </div>
+          </div>
+
+          <div v-if="authStore.isSuperAdmin && selectedUser.role === 'ROLE_ADMIN'"
+            class="bg-slate-50 dark:bg-white/5 rounded-2xl p-3.5 border border-slate-100 dark:border-white/5">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <h4 class="font-bold text-slate-800 dark:text-slate-100 text-xs">Support chat access</h4>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Controls whether this admin sees and uses the support queue.</p>
+              </div>
+              <button type="button" role="switch" :aria-checked="selectedUser.supportChatEnabled === true"
+                :disabled="updatingSupportAccess"
+                @click="setSupportChatAccess(selectedUser.supportChatEnabled !== true)"
+                :class="[
+                  'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50',
+                  selectedUser.supportChatEnabled === true ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-600'
+                ]">
+                <span :class="[
+                  'inline-block h-4 w-4 rounded-full bg-white shadow transition-transform',
+                  selectedUser.supportChatEnabled === true ? 'translate-x-6' : 'translate-x-1'
+                ]" />
+              </button>
+            </div>
+            <span class="mt-2 block text-[10px] font-semibold"
+              :class="selectedUser.supportChatEnabled === true ? 'text-emerald-600' : 'text-slate-400'">
+              {{ updatingSupportAccess ? 'Updating…' : selectedUser.supportChatEnabled === true ? 'Enabled' : 'Disabled' }}
+            </span>
           </div>
 
           <!-- Primary Address Section -->

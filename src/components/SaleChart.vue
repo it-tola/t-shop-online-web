@@ -71,6 +71,16 @@
         </div>
       </div>
       <div
+        v-else-if="loadError"
+        class="absolute inset-0 flex flex-col items-center justify-center text-center text-slate-500 dark:text-slate-400 text-sm px-4"
+      >
+        <CalendarX2 class="w-8 h-8 text-amber-500/80 mb-2 stroke-[1.5]" />
+        <span>Sales chart data could not be loaded.</span>
+        <button type="button" class="mt-2 text-xs font-semibold text-brand-600 hover:underline" @click="loadReport">
+          Try again
+        </button>
+      </div>
+      <div
         v-else-if="!monthOptions.length || !currentRecords.length"
         class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 text-sm"
       >
@@ -233,6 +243,7 @@ export interface DailyReportItem {
 
 const orderStore = useOrderIteamStore();
 const loading = ref(false);
+const loadError = ref(false);
 const sortDesc = ref(true);
 
 function parseDateKey(dateKey: string | Date): Date {
@@ -528,12 +539,16 @@ const chartOptions = computed<ChartOptions<'line'>>(() => ({
 // -----------------------------
 // 4. Lifecycle & Watchers
 // -----------------------------
-onMounted(async () => {
+async function loadReport() {
   loading.value = true;
+  loadError.value = false;
   try {
     if (!orderStore.reportOrderProduct?.length) {
       await orderStore.handleReportOrderProduct();
     }
+  } catch (error) {
+    console.error('Failed to load sales chart:', error);
+    loadError.value = true;
   } finally {
     loading.value = false;
   }
@@ -546,7 +561,9 @@ onMounted(async () => {
   }
 
   setTimeout(buildDataset, 50);
-});
+}
+
+onMounted(loadReport);
 
 watch(selectedMonth, () => {
   buildDataset();
@@ -556,6 +573,7 @@ watch(
   dailyReportsByMonth,
   (newMap) => {
     const months = Object.keys(newMap).sort();
+    if (months.length) loadError.value = false;
     if (!selectedMonth.value || !newMap[selectedMonth.value]) {
       selectedMonth.value = newMap[currentMonth]
         ? currentMonth

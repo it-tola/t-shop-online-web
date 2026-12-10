@@ -15,6 +15,7 @@ import { useI18n } from 'vue-i18n'
 import { useLanguageStore } from '../stores/language.store'
 import { useProductStore } from '../stores/product.store.ts'
 import ShareModal from '../components/ShareModal.vue'
+import MotionTransition from '../components/MotionTransition.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -188,7 +189,7 @@ const navigateToSearch = (search: string) => {
 							{{ count }}
 						</span>
 					</button>
-					<button type="button" aria-label="Support Chat"
+					<button v-if="!authStore.isAdmin || authStore.canUseSupportChat" type="button" aria-label="Support Chat"
 						class="relative text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95 touch-manipulation"
 						@click="navigateTo('/chart')">
 						<MessageSquare class="w-6 h-6" />
@@ -243,10 +244,10 @@ const navigateToSearch = (search: string) => {
 				<div class="w-full max-w-7xl mx-auto px-1 flex flex-col flex-1 min-h-0"
 					:class="[isViewportLocked ? 'h-full' : '']">
 					<router-view v-slot="{ Component }">
-						<transition name="page-fade" appear>
+						<MotionTransition appear>
 							<component :is="Component" :key="userRefreshKey"
 								:class="[isViewportLocked ? 'w-full h-full flex flex-col min-h-0' : 'w-full h-auto']" />
-						</transition>
+						</MotionTransition>
 					</router-view>
 				</div>
 			</main>
@@ -318,26 +319,6 @@ const navigateToSearch = (search: string) => {
 </template>
 
 <style>
-.page-fade-enter-active {
-	transition: opacity 0.65s cubic-bezier(0.215, 0.610, 0.355, 1.000), transform 0.65s cubic-bezier(0.175, 0.885, 0.320, 1.100);
-}
-
-.page-fade-leave-active {
-	transition: opacity 0.4s cubic-bezier(0.25, 1, 0.5, 1), transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
-	position: absolute;
-	width: 100%;
-}
-
-.page-fade-enter-from {
-	opacity: 0;
-	transform: translateY(24px) scale(0.97);
-}
-
-.page-fade-leave-to {
-	opacity: 0;
-	transform: translateY(-8px) scale(0.99);
-}
-
 @keyframes scaleUp {
 	from {
 		transform: scale(0);

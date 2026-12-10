@@ -38,17 +38,20 @@ const totalOrder = ref( 0 )
 
 onMounted( async () =>
 {
-  await orderIteamStore.handleReportOrderProduct()
+  try {
+    if (!orderIteamStore.reportOrderProduct.length) {
+      await orderIteamStore.handleReportOrderProduct()
+    }
+  } catch (error) {
+    console.error('Failed to load dashboard sales summary:', error)
+  } finally {
+    orderItem.value = orderIteamStore.reportOrderProduct
 
-  orderItem.value = orderIteamStore.reportOrderProduct
-
-  const countAmount = orderItem.value
-    .filter( item => item.paymentStatus?.toUpperCase() === 'PAID' )
-    .reduce( ( acc, item ) => acc + item.totalPrice, 0 )
-
-  totalRevenue.value = countAmount
-  totalOrder.value = orderItem.value.length
-  totalSales.value = orderItem.value.filter( item => item.paymentStatus?.toUpperCase() === 'PAID' ).length
+    const paidOrders = orderItem.value.filter(item => item.paymentStatus?.toUpperCase() === 'PAID')
+    totalRevenue.value = paidOrders.reduce((sum, item) => sum + Number(item.totalPrice || 0), 0)
+    totalOrder.value = orderItem.value.length
+    totalSales.value = paidOrders.length
+  }
 } )
 
 const stats = computed<StatCardType[]>( () => [

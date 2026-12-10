@@ -1,30 +1,16 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import type { CategoryResponse } from '../types/category'
 import * as categoryService from '../services/categoryService'
-import {
-  Sparkles,
-  LayoutGrid,
-  Search,
-  X,
-  Check,
-  Image as ImageIcon,
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-vue-next'
+import { LayoutGrid, Search, X } from 'lucide-vue-next'
 
 const props = withDefaults(
   defineProps<{
     categories?: CategoryResponse[]
     selectedId?: string
-    rows?: number
+    limit?: number
   }>(),
-  {
-    categories: undefined,
-    selectedId: '',
-    rows: 2,
-  }
+  { categories: undefined, selectedId: '', limit: 8 }
 )
 
 const emit = defineEmits<{
@@ -35,47 +21,24 @@ const emit = defineEmits<{
 const apiCategories = ref<CategoryResponse[]>([])
 const isLoading = ref(false)
 const isModalOpen = ref(false)
-const modalSearchQuery = ref('')
+const query = ref('')
 
-const scrollContainerRef = ref<HTMLElement | null>(null)
-const canScrollLeft = ref(false)
-const canScrollRight = ref(false)
-let resizeObserver: ResizeObserver | null = null
-
-const displayCategories = computed<CategoryResponse[]>(() => {
-  if (props.categories && props.categories.length > 0) {
-    return props.categories.filter((c) => c.isActive !== false)
-  }
-  return apiCategories.value.filter((c) => c.isActive !== false)
+const displayCategories = computed(() => {
+  const source = props.categories?.length ? props.categories : apiCategories.value
+  return source.filter((c) => c.isActive !== false)
 })
 
-const actualRows = computed(() => {
-  if (props.rows && props.rows > 0) return props.rows
-  return 2
-})
+const visibleCategories = computed(() =>
+  displayCategories.value.slice(0, props.limit)
+)
 
-function checkScroll() {
-  const el = scrollContainerRef.value
-  if (!el) return
-  canScrollLeft.value = el.scrollLeft > 6
-  canScrollRight.value = el.scrollLeft + el.clientWidth < el.scrollWidth - 6
-}
+const isAll = computed(() => !props.selectedId || props.selectedId === 'all')
 
-function scrollRail(direction: 'left' | 'right') {
-  const el = scrollContainerRef.value
-  if (!el) return
-  const amount = direction === 'left' ? -220 : 220
-  el.scrollBy({ left: amount, behavior: 'smooth' })
-}
-
-const filteredModalCategories = computed(() => {
-  const q = modalSearchQuery.value.trim().toLowerCase()
+const results = computed(() => {
+  const q = query.value.trim().toLowerCase()
   if (!q) return displayCategories.value
-  return displayCategories.value.filter(
-    (c) =>
-      c.name.toLowerCase().includes(q) ||
-      (c.slug && c.slug.toLowerCase().includes(q)) ||
-      (c.description && c.description.toLowerCase().includes(q))
+  return displayCategories.value.filter((c) =>
+    [c.name, c.slug, c.description].some((v) => v?.toLowerCase().includes(q))
   )
 })
 
@@ -83,29 +46,22 @@ async function fetchCategories() {
   isLoading.value = true
   try {
     const res = await categoryService.getCategory()
-    if (res?.data && Array.isArray(res.data)) {
-      apiCategories.value = res.data
-    }
+    if (Array.isArray(res?.data)) apiCategories.value = res.data
   } catch (err) {
-    console.warn('CategoryList failed to fetch from /category?status=true:', err)
+    console.warn('CategoryList failed to fetch categories:', err)
     try {
       const fallback = await categoryService.getAllCategory()
-      if (fallback?.data && Array.isArray(fallback.data)) {
-        apiCategories.value = fallback.data
-      }
-    } catch (_) { }
+      if (Array.isArray(fallback?.data)) apiCategories.value = fallback.data
+    } catch (fallbackErr) {
+      console.warn('CategoryList fallback failed:', fallbackErr)
+    }
   } finally {
     isLoading.value = false
-    nextTick(() => checkScroll())
   }
 }
 
-function handleSelect(id: string) {
-  emit('select', id)
-}
-
 function openModal() {
-  modalSearchQuery.value = ''
+  query.value = ''
   isModalOpen.value = true
   emit('view-all')
 }
@@ -119,393 +75,297 @@ function selectFromModal(id: string) {
   closeModal()
 }
 
-// Touch swipe-down to dismiss bottom sheet
 let touchStartY = 0
-let touchCurrentY = 0
-
-function onTouchStart(e: TouchEvent) {
-  if (e.touches[0]) {
-    touchStartY = e.touches[0].clientY
-    touchCurrentY = touchStartY
-  }
+const onTouchStart = (e: TouchEvent) => (touchStartY = e.touches[0]?.clientY ?? 0)
+function onTouchEnd(e: TouchEvent) {
+  const endY = e.changedTouches[0]?.clientY ?? touchStartY
+  if (endY - touchStartY > 60) closeModal()
 }
 
-function onTouchMove(e: TouchEvent) {
-  if (e.touches[0]) {
-    touchCurrentY = e.touches[0].clientY
-  }
+function onKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape') closeModal()
 }
 
-function onTouchEnd() {
-  const deltaY = touchCurrentY - touchStartY
-  // Swiped down by more than 60px -> close sheet
-  if (deltaY > 60) {
-    closeModal()
-  }
-  touchStartY = 0
-  touchCurrentY = 0
-}
-
-defineExpose({
-  openModal,
-  closeModal,
-  isModalOpen,
+watch(isModalOpen, (open) => {
+  document.body.style.overflow = open ? 'hidden' : ''
+  if (open) window.addEventListener('keydown', onKeydown)
+  else window.removeEventListener('keydown', onKeydown)
 })
 
 onMounted(() => {
-  if (!props.categories || props.categories.length === 0) {
-    fetchCategories()
-  }
-  nextTick(() => {
-    checkScroll()
-    if (scrollContainerRef.value && typeof ResizeObserver !== 'undefined') {
-      resizeObserver = new ResizeObserver(() => checkScroll())
-      resizeObserver.observe(scrollContainerRef.value)
-    }
-  })
+  if (!props.categories?.length) fetchCategories()
 })
 
 onBeforeUnmount(() => {
-  if (resizeObserver) {
-    resizeObserver.disconnect()
-    resizeObserver = null
-  }
+  window.removeEventListener('keydown', onKeydown)
+  if (isModalOpen.value) document.body.style.overflow = ''
 })
 
-watch(
-  () => [displayCategories.value.length, props.categories],
-  () => {
-    nextTick(() => checkScroll())
-  },
-  { deep: true }
-)
+defineExpose({ openModal, closeModal, isModalOpen })
 </script>
 
 <template>
-  <div class="w-full">
-    <!-- Section Header: Category label + Quick 'View All' link -->
-    <div class="flex items-center justify-between px-2 sm:px-3 pb-1.5 pt-0.5">
-      <div class="flex items-center gap-2">
-        <span class="fs-xs sm:fs-sm font-bold text-slate-800 dark:text-slate-100 tracking-tight">
-          Categories
-        </span>
-        <span v-if="displayCategories.length > 0"
-          class="fs-2xs font-bold text-color bg-color-light px-2 py-0.5 rounded-full border border-color-soft">
-          {{ displayCategories.length }}
-        </span>
-      </div>
+  <section class="w-full">
+    <!-- Header -->
+    <header class="flex items-center justify-between px-4 pb-4">
+      <h2 class="text-[15px] font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
+        Shop by category
+      </h2>
+      <button
+        type="button"
+        class="text-[13px] font-medium text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition-colors"
+        @click="openModal"
+      >
+        See all
+      </button>
+    </header>
 
-      <!-- Quick 'View All' Button (Always visible at top-right, never scrolled away) -->
-      <button type="button" @click="openModal"
-        class="inline-flex items-center gap-1 fs-xs font-semibold text-color hover:underline cursor-pointer transition-colors active:scale-95"
-        title="View all categories">
-        <span>View All</span>
-        <ChevronRight :size="14" />
+    <!-- Clean icon grid — no boxes, no borders, no radius -->
+    <div class="grid grid-cols-4 gap-y-6 gap-x-2 px-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
+      <!-- All products -->
+      <button
+        type="button"
+        class="cat"
+        :class="{ 'cat-active': isAll }"
+        :aria-pressed="isAll"
+        @click="emit('select', '')"
+      >
+        <span class="icon">
+          <LayoutGrid :size="28" stroke-width="1.5" class="text-emerald-500" />
+        </span>
+        <span class="label">All</span>
+      </button>
+
+      <!-- Skeletons -->
+      <template v-if="isLoading && !displayCategories.length">
+        <div v-for="n in 7" :key="n" class="flex flex-col items-center gap-2.5">
+          <div class="h-11 w-11 rounded-lg bg-neutral-100 dark:bg-white/5 animate-pulse" />
+          <div class="h-3 w-10 rounded bg-neutral-100 dark:bg-white/5 animate-pulse" />
+        </div>
+      </template>
+
+      <!-- Categories -->
+      <button
+        v-for="cat in visibleCategories"
+        :key="cat.id"
+        type="button"
+        class="cat"
+        :class="{ 'cat-active': selectedId === cat.id }"
+        :aria-pressed="selectedId === cat.id"
+        :title="cat.name"
+        @click="emit('select', cat.id)"
+      >
+        <span class="icon">
+          <img
+            v-if="cat.imageUrl"
+            :src="cat.imageUrl"
+            alt=""
+            loading="lazy"
+            class="h-11 w-11 object-contain"
+          />
+          <span
+            v-else
+            class="flex h-11 w-11 items-center justify-center text-lg font-semibold text-neutral-400"
+          >
+            {{ cat.name.charAt(0).toUpperCase() }}
+          </span>
+        </span>
+        <span class="label">{{ cat.name }}</span>
       </button>
     </div>
 
-    <!-- Horizontal Scrollable Category Bar (2 Rows with Smooth Scrolling) -->
-    <div class="relative w-full group/rail">
-      <!-- Left scroll arrow button (visible on desktop/tablet when can scroll left) -->
-      <button v-if="canScrollLeft" type="button" @click="scrollRail('left')"
-        class="hidden sm:flex absolute left-1 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/95 dark:bg-[#1a1e27]/95 shadow-md border border-slate-200/80 dark:border-white/10 items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-app/10 hover:text-color transition-all cursor-pointer backdrop-blur-xs"
-        aria-label="Scroll categories left">
-        <ChevronLeft :size="18" />
-      </button>
-
-      <!-- Right scroll arrow button (visible on desktop/tablet when can scroll right) -->
-      <button v-if="canScrollRight" type="button" @click="scrollRail('right')"
-        class="hidden sm:flex absolute right-1 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/95 dark:bg-[#1a1e27]/95 shadow-md border border-slate-200/80 dark:border-white/10 items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-app/10 hover:text-color transition-all cursor-pointer backdrop-blur-xs"
-        aria-label="Scroll categories right">
-        <ChevronRight :size="18" />
-      </button>
-
-      <!-- 2-Row Category Grid -->
-      <div ref="scrollContainerRef" @scroll.passive="checkScroll"
-        class="grid grid-flow-col auto-cols-max gap-x-2.5 sm:gap-x-3.5 gap-y-2 sm:gap-y-2.5 overflow-x-auto no-scrollbar py-2 px-1 sm:px-2 pr-10 sm:pr-12 scroll-smooth items-start"
-        :style="{
-          gridTemplateRows: `repeat(${actualRows}, minmax(0, auto))`,
-        }">
-        <!-- 'All Products' Item -->
-        <button type="button" @click="handleSelect('')"
-          class="group flex flex-col items-center gap-1 shrink-0 transition-all duration-200 cursor-pointer active:scale-95 w-[66px] sm:w-[74px]">
-          <div
-            class="relative w-12 h-12 sm:w-13 sm:h-13 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-xs"
-            :class="!selectedId || selectedId === 'all'
-                ? 'bg-color text-white ring-2 ring-color ring-offset-2 dark:ring-offset-[#111318] shadow-md shadow-app/25 scale-105'
-                : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10'
-              ">
-            <Sparkles :size="20" class="transition-transform group-hover:rotate-12" />
-          </div>
-          <span
-            class="text-[11px] sm:fs-xs font-semibold tracking-tight transition-colors truncate w-full text-center px-0.5"
-            :class="!selectedId || selectedId === 'all'
-                ? 'text-color font-bold'
-                : 'text-slate-600 dark:text-slate-400'
-              ">
-            All
-          </span>
-        </button>
-
-        <!-- Skeletons while loading from API -->
-        <template v-if="isLoading && displayCategories.length === 0">
-          <div v-for="n in 8" :key="'cat-skel-' + n"
-            class="flex flex-col items-center gap-1 shrink-0 animate-pulse w-[66px] sm:w-[74px]">
-            <div class="w-12 h-12 sm:w-13 sm:h-13 rounded-2xl bg-slate-200 dark:bg-white/10"></div>
-            <div class="w-10 h-2 bg-slate-200 dark:bg-white/10 rounded mt-1"></div>
-          </div>
-        </template>
-
-        <!-- Dynamic Category Items from API -->
-        <button v-for="cat in displayCategories" :key="cat.id" type="button" @click="handleSelect(cat.id)"
-          class="group flex flex-col items-center gap-1 shrink-0 transition-all duration-200 cursor-pointer active:scale-95 w-[66px] sm:w-[74px]">
-          <!-- Thumbnail Container with Active Ring -->
-          <div
-            class="relative w-12 h-12 sm:w-13 sm:h-13 rounded-2xl overflow-hidden p-0.5 transition-all duration-300 shadow-xs"
-            :class="selectedId === cat.id
-                ? 'ring-2 ring-color ring-offset-2 dark:ring-offset-[#111318] shadow-md shadow-app/25 scale-105 bg-white dark:bg-[#111318]'
-                : 'bg-slate-100 dark:bg-white/5 border border-slate-200/60 dark:border-white/10 hover:border-app/40'
-              ">
-            <img v-if="cat.imageUrl" :src="cat.imageUrl" :alt="cat.name"
-              class="w-full h-full object-cover rounded-[14px]" loading="lazy" />
-            <div v-else
-              class="w-full h-full flex items-center justify-center bg-color-light text-color font-bold fs-xs rounded-[14px]">
-              {{ cat.name.slice(0, 2).toUpperCase() }}
-            </div>
-
-            <!-- Active Check Badge -->
-            <span v-if="selectedId === cat.id"
-              class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-color text-white flex items-center justify-center shadow-xs">
-              <Check :size="10" stroke-width="3" />
-            </span>
-          </div>
-
-          <!-- Label -->
-          <span class="text-[11px] sm:fs-xs tracking-tight transition-colors truncate w-full text-center px-0.5"
-            :class="selectedId === cat.id
-                ? 'text-color font-bold'
-                : 'text-slate-700 dark:text-slate-300 font-medium group-hover:text-color'
-              " :title="cat.name">
-            {{ cat.name }}
-          </span>
-        </button>
-
-        <!-- 'View All' Modal Trigger Button -->
-        <button type="button" @click="openModal"
-          class="group flex flex-col items-center gap-1 shrink-0 transition-all duration-200 cursor-pointer active:scale-95 w-[66px] sm:w-[74px]"
-          title="Open all categories">
-          <div
-            class="w-12 h-12 sm:w-13 sm:h-13 rounded-2xl flex items-center justify-center bg-color-light text-color border border-color-soft hover:bg-app/20 transition-colors shadow-xs">
-            <LayoutGrid :size="20" class="transition-transform group-hover:scale-110" />
-          </div>
-          <span
-            class="text-[11px] sm:fs-xs font-semibold text-color tracking-tight truncate w-full text-center px-0.5">
-            View All
-          </span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Top-Up Style Modal / Bottom Sheet Popup (Teleported to body with high z-index & slow under-to-top animation) -->
+    <!-- Modal -->
     <Teleport to="body">
-      <Transition name="sheet-slide-up">
-        <div v-if="isModalOpen" class="modal modal-open modal-bottom sm:modal-middle z-[9999]" role="dialog"
-          aria-modal="true">
+      <Transition name="sheet">
+        <div
+          v-if="isModalOpen"
+          class="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center bg-black/40"
+          @click.self="closeModal"
+        >
           <div
-            class="modal-box w-full max-sm:max-w-full max-sm:rounded-t-[32px] max-sm:rounded-b-none sm:rounded-3xl sm:max-w-lg bg-white dark:bg-[#111318] p-0 overflow-hidden shadow-2xl border border-emerald-100/60 dark:border-white/10"
-            @touchstart.passive="onTouchStart" @touchmove.passive="onTouchMove" @touchend="onTouchEnd">
-            <!-- Mobile Swipe/Drag Handle at Top (Slide down to close) -->
+            role="dialog"
+            aria-modal="true"
+            aria-label="All categories"
+            class="panel flex max-h-[85dvh] w-full flex-col rounded-t-2xl bg-white text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 sm:max-w-md sm:rounded-2xl sm:border sm:border-neutral-200/70 sm:shadow-xl sm:shadow-black/10 dark:sm:border-white/10"
+          >
             <div
-              class="sm:hidden pt-2.5 pb-1 flex justify-center bg-color cursor-grab active:cursor-grabbing"
-              title="Swipe down to close">
-              <div class="w-12 h-1.5 rounded-full bg-white/40"></div>
-            </div>
-
-            <!-- TopUp Style Header Banner using global bg-color -->
-            <div
-              class="rounded-b-3xl sm:rounded-b-none bg-color p-5 sm:p-6 text-white shadow-lg shadow-black/10 relative overflow-hidden">
-              <!-- Decorative scattered shapes -->
-              <span class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-white/10 pointer-events-none"></span>
-              <span class="absolute left-1/3 -top-10 w-20 h-20 rounded-full bg-white/5 pointer-events-none"></span>
-
-              <!-- Header Bar -->
-              <div class="flex items-center justify-between relative z-10">
-                <div class="flex items-center gap-2.5">
-                  <div
-                    class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/20 shadow-xs">
-                    <LayoutGrid :size="20" class="text-white" />
-                  </div>
-                  <div>
-                    <h3 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">
-                      All Categories
-                    </h3>
-                    <p class="text-white/80 text-xs">
-                      Filter skincare catalog by formula & category
-                    </p>
-                  </div>
-                </div>
-
-                <!-- Close Button -->
-                <button type="button" @click="closeModal"
-                  class="btn btn-sm btn-circle bg-white/15 hover:bg-white/25 text-white border-0 backdrop-blur-md transition-colors"
-                  aria-label="Close">
-                  <X :size="16" />
-                </button>
-              </div>
-
-              <!-- Total Categories Pill -->
-              <div class="flex items-center justify-between mt-4 relative z-10">
-                <div
-                  class="badge bg-white/20 text-white border border-white/30 text-xs font-semibold py-1 px-2.5 rounded-full">
-                  {{ displayCategories.length }} Categories Available
-                </div>
-
-                <button type="button" @click="selectFromModal('')"
-                  class="text-xs font-bold text-white hover:underline flex items-center gap-1 cursor-pointer">
-                  <span>Reset to All</span>
+              class="px-4 pt-3 pb-3 sm:px-5 sm:pt-5"
+              @touchstart.passive="onTouchStart"
+              @touchend="onTouchEnd"
+            >
+              <div class="mx-auto mb-3 h-1 w-9 rounded-full bg-neutral-300 dark:bg-neutral-700 sm:hidden" />
+              <div class="flex items-center justify-between gap-3">
+                <h3 class="text-lg font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
+                  All categories
+                </h3>
+                <button
+                  type="button"
+                  class="flex h-8 w-8 items-center justify-center rounded-full text-neutral-500 hover:bg-neutral-100 dark:hover:bg-white/10"
+                  aria-label="Close"
+                  @click="closeModal"
+                >
+                  <X :size="18" stroke-width="2" />
                 </button>
               </div>
             </div>
 
-            <!-- Modal Body Content -->
-            <div class="p-4 sm:p-6 space-y-4 max-h-[60vh] overflow-y-auto">
-              <!-- Search Bar inside modal -->
-              <div class="relative">
-                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
-                  <Search :size="15" />
-                </span>
-                <input v-model="modalSearchQuery" type="text"
-                  placeholder="Search categories (e.g. Cleanser, Sunscreen)..."
-                  class="input input-sm w-full pl-9 pr-8 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 dark:text-slate-100 focus:border-[#14A44D] focus:ring-1 focus:ring-[#14A44D] text-xs" />
-                <button v-if="modalSearchQuery" type="button" @click="modalSearchQuery = ''"
-                  class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
-                  <X :size="13" />
+            <label
+              class="mx-4 sm:mx-5 flex items-center gap-2.5 rounded-xl border border-neutral-200/80 bg-neutral-50 px-3.5 focus-within:border-neutral-300 focus-within:ring-2 focus-within:ring-neutral-900/5 dark:border-white/10 dark:bg-white/[0.04]"
+            >
+              <Search :size="16" class="shrink-0 text-neutral-400" stroke-width="2" />
+              <input
+                v-model="query"
+                type="search"
+                placeholder="Search categories"
+                aria-label="Search categories"
+                class="h-11 w-full bg-transparent text-[15px] text-neutral-900 outline-none placeholder:text-neutral-400 dark:text-neutral-100 sm:text-sm"
+              />
+            </label>
+
+            <div class="overflow-y-auto px-3 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+              <div class="grid grid-cols-4 gap-y-6 gap-x-2">
+                <button
+                  v-if="!query"
+                  type="button"
+                  class="cat"
+                  :class="{ 'cat-active': isAll }"
+                  @click="selectFromModal('')"
+                >
+                  <span class="icon">
+                    <LayoutGrid :size="28" stroke-width="1.5" class="text-emerald-500" />
+                  </span>
+                  <span class="label">All</span>
                 </button>
-              </div>
 
-              <!-- 'All Products' Option Card -->
-              <button type="button" @click="selectFromModal('')"
-                class="w-full text-left p-3 rounded-2xl border transition-all duration-200 flex items-center justify-between gap-3 cursor-pointer"
-                :class="!selectedId || selectedId === 'all'
-                    ? 'border-color bg-color-light ring-1 ring-color'
-                    : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#161a23] hover:border-app/30'
-                  ">
-                <div class="flex items-center gap-3">
-                  <div
-                    class="w-12 h-12 rounded-xl bg-color text-white flex items-center justify-center shrink-0 shadow-xs">
-                    <Sparkles :size="20" />
-                  </div>
-                  <div>
-                    <p class="fs-xs sm:fs-sm font-bold text-slate-800 dark:text-slate-100">
-                      All Products
-                    </p>
-                    <p class="text-[11px] text-slate-400 dark:text-slate-500">
-                      Display entire inventory without category filter
-                    </p>
-                  </div>
-                </div>
-
-                <CheckCircle2 v-if="!selectedId || selectedId === 'all'" :size="18"
-                  class="text-color shrink-0" />
-              </button>
-
-              <!-- Grid of Categories (2 Columns on all devices) -->
-              <div class="grid grid-cols-2 gap-2 sm:gap-2.5">
-                <button v-for="cat in filteredModalCategories" :key="'modal-' + cat.id" type="button"
+                <button
+                  v-for="cat in results"
+                  :key="cat.id"
+                  type="button"
+                  class="cat"
+                  :class="{ 'cat-active': selectedId === cat.id }"
                   @click="selectFromModal(cat.id)"
-                  class="text-left p-2 sm:p-3 rounded-2xl border transition-all duration-200 flex items-center justify-between gap-1.5 sm:gap-2.5 cursor-pointer"
-                  :class="selectedId === cat.id
-                      ? 'border-color bg-color-light ring-1 ring-color shadow-xs'
-                      : 'border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#161a23] hover:border-app/30'
-                    ">
-                  <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                    <div
-                      class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 shrink-0 shadow-2xs">
-                      <img v-if="cat.imageUrl" :src="cat.imageUrl" :alt="cat.name" class="w-full h-full object-cover"
-                        loading="lazy" />
-                      <div v-else
-                        class="w-full h-full flex items-center justify-center bg-color-light text-color font-bold fs-xs">
-                        {{ cat.name.slice(0, 2).toUpperCase() }}
-                      </div>
-                    </div>
-
-                    <div class="min-w-0">
-                      <p class="fs-xs font-bold text-slate-800 dark:text-slate-100 truncate">
-                        {{ cat.name }}
-                      </p>
-                      <p class="fs-2xs text-slate-400 dark:text-slate-500 line-clamp-1 mt-0.5">
-                        {{ cat.description || cat.slug || 'Skincare' }}
-                      </p>
-                    </div>
-                  </div>
-
-                  <CheckCircle2 v-if="selectedId === cat.id" :size="16"
-                    class="text-color shrink-0" />
+                >
+                  <span class="icon">
+                    <img
+                      v-if="cat.imageUrl"
+                      :src="cat.imageUrl"
+                      alt=""
+                      loading="lazy"
+                      class="h-11 w-11 object-contain"
+                    />
+                    <span
+                      v-else
+                      class="flex h-11 w-11 items-center justify-center text-lg font-semibold text-neutral-400"
+                    >
+                      {{ cat.name.charAt(0).toUpperCase() }}
+                    </span>
+                  </span>
+                  <span class="label">{{ cat.name }}</span>
                 </button>
               </div>
-            </div>
 
-            <!-- Footer -->
-            <div
-              class="p-4 bg-slate-50 dark:bg-white/5 border-t border-slate-100 dark:border-white/10 flex items-center justify-end">
-              <button type="button" @click="closeModal"
-                class="btn bg-color hover-bg-color text-white btn-sm rounded-xl px-5 fs-xs border-0">
-                Done
-              </button>
+              <p
+                v-if="query && !results.length"
+                class="px-3 py-10 text-center text-sm text-neutral-500"
+              >
+                No category matches “{{ query }}”.
+              </p>
             </div>
           </div>
-
-          <form method="dialog" class="modal-backdrop bg-black/60 backdrop-blur-xs">
-            <button type="button" @click="closeModal">close</button>
-          </form>
         </div>
       </Transition>
     </Teleport>
-  </div>
+  </section>
 </template>
 
 <style scoped>
-/* Under to Top (Slide-up) Slow Animation */
-.sheet-slide-up-enter-active {
-  transition: opacity 0.45s ease;
+/* Cell: pure vertical stack, zero chrome */
+.cat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.15rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.sheet-slide-up-leave-active {
-  transition: opacity 0.35s ease;
+.cat:active .icon {
+  transform: scale(0.92);
 }
 
-.sheet-slide-up-enter-active .modal-box {
-  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease;
+/* Icon — no background, no border, no radius */
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  transition: transform 0.12s ease;
 }
 
-.sheet-slide-up-leave-active .modal-box {
-  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+/* Label */
+.label {
+  max-width: 4.5rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: rgb(64 64 64);
+  text-align: center;
+  line-height: 1.25;
 }
 
-.sheet-slide-up-enter-from {
+:global(.dark) .label {
+  color: rgb(212 212 212);
+}
+
+/* Selected: only the text gets a soft accent */
+.cat-active .label {
+  color: rgb(5 150 105);
+  font-weight: 600;
+}
+
+:global(.dark) .cat-active .label {
+  color: rgb(52 211 153);
+}
+
+/* Sheet transition */
+.sheet-enter-active,
+.sheet-leave-active {
+  transition: opacity 0.22s ease;
+}
+
+.sheet-enter-active .panel,
+.sheet-leave-active .panel {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sheet-enter-from,
+.sheet-leave-to {
   opacity: 0;
 }
 
-.sheet-slide-up-leave-to {
-  opacity: 0;
+.sheet-enter-from .panel,
+.sheet-leave-to .panel {
+  transform: translateY(1.25rem);
 }
 
-.sheet-slide-up-enter-from .modal-box {
-  transform: translateY(100%);
-  opacity: 0.6;
+@media (min-width: 640px) {
+  .sheet-enter-from .panel,
+  .sheet-leave-to .panel {
+    transform: translateY(0.5rem) scale(0.98);
+  }
 }
 
-.sheet-slide-up-leave-to .modal-box {
-  transform: translateY(100%);
-  opacity: 0;
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+@media (prefers-reduced-motion: reduce) {
+  .sheet-enter-active .panel,
+  .sheet-leave-active .panel {
+    transition: none;
+  }
 }
 </style>
