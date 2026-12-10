@@ -16,15 +16,16 @@ export const useAiChatStore = defineStore("aiChatStore", {
   }),
 
   actions: {
-    async loadHistory(page = this.historyPage): Promise<ChatHistoryPage> {
+    async loadHistory(page?: number): Promise<ChatHistoryPage> {
+      const targetPage = page ?? this.historyPage
       const generation = this.stateGeneration
       this.historyLoading = true
       try {
-        const result = await getChatHistory(page, this.historySize)
+        const result = await getChatHistory(targetPage, this.historySize)
         if (generation !== this.stateGeneration) return result
         const sessions = Array.isArray(result) ? result : (result.content || (result as any).sessions || [])
         this.sessions = sessions
-        this.historyPage = page
+        this.historyPage = targetPage
         this.historyTotalPages = Number((result as any).totalPages || 0)
         this.historyLoaded = true
         return result

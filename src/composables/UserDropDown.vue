@@ -2,7 +2,7 @@
 import { ref, computed } from "vue"
 import { useClickOutside } from "../composables/useClickOutside.ts"
 import { logout } from "../services/authService.ts"
-import LogoStore from "../assets/LogoStore.png"
+import LogoStore from "../assets/tola-store.png"
 import { LogOut, User, ArrowLeftRight, ChevronUp, ChevronDown, ChevronRight } from "lucide-vue-next"
 import { useRouter } from "vue-router"
 import Swal from "sweetalert2"

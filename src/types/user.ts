@@ -51,6 +51,7 @@ export interface AuthUser {
 	ipAddress?: string | null
 	deviceName?: string | null
 	provider?: string | null
+	supportChatEnabled?: boolean
 	address?: string | null
 	addresses?: UserAddressItem[]
 }
@@ -85,6 +86,7 @@ export interface UserContent {
 	phoneNumber: string | null
 	avatar?: string | null
 	provider?: string | null
+	supportChatEnabled?: boolean
 	role: Role | UserRole
 	status: 'ACTIVE' | 'INACTIVE' | string
 	ipAddress?: string | null

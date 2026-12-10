@@ -159,6 +159,4 @@ void auth.initAuth()
 
 // Router
 app.use(router)
-await router.isReady()
-
 app.mount("#app")

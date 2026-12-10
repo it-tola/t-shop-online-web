@@ -3,6 +3,7 @@ import type { SendSupportMessageRequest, SupportConversationResponse, SupportMes
 import { sendUserMessage, sendAdminReply, getMyConversation, getMessages, getOpenQueue, getMyTickets } from "../services/ChatService"
 
 import { soundService } from "../utils/soundService"
+import { useAuthStore } from "./auth.store"
 
 export const useChatStore = defineStore("chat", {
 	state: () => ({
@@ -35,6 +36,7 @@ export const useChatStore = defineStore("chat", {
 		},
 
 		async loadAdminConversations() {
+			if (!useAuthStore().canUseSupportChat) return
 			try {
 				this.loading = true
 				this.error = null
@@ -43,15 +45,26 @@ export const useChatStore = defineStore("chat", {
 					getMyTickets()
 				])
 				this.adminConversations = [...(tickets || []), ...(queue || [])]
-			} catch (err) {
+			} catch (err: any) {
 				console.error("loadAdminConversations failed", err)
+				if (err?.status === 403 || !useAuthStore().canUseSupportChat) {
+					this.clearAdminChat()
+				}
 				this.error = "Failed to load admin support tickets"
 			} finally {
 				this.loading = false
 			}
 		},
 
+		clearAdminChat() {
+			this.adminConversations = []
+			this.conversation = null
+			this.messages = []
+			this.error = null
+		},
+
 		async selectConversation(conversationId: string, conversation?: SupportConversationResponse) {
+			if (!useAuthStore().canUseSupportChat) return
 			try {
 				this.loading = true
 				this.error = null
@@ -77,8 +90,11 @@ export const useChatStore = defineStore("chat", {
 
 				const msgs = await getMessages(conversationId)
 				this.messages = msgs || []
-			} catch (err) {
+			} catch (err: any) {
 				console.error("selectConversation failed", err)
+				if (err?.status === 403 || !useAuthStore().canUseSupportChat) {
+					this.clearAdminChat()
+				}
 				this.error = "Failed to load conversation messages"
 			} finally {
 				this.loading = false
@@ -111,6 +127,7 @@ export const useChatStore = defineStore("chat", {
 		},
 
 		async sendAdminReply(request: SendSupportMessageRequest) {
+			if (!useAuthStore().canUseSupportChat) return null
 			try {
 				this.loading = true
 				this.error = null
@@ -123,8 +140,11 @@ export const useChatStore = defineStore("chat", {
 					}
 				}
 				return newReply
-			} catch (err) {
+			} catch (err: any) {
 				console.error("sendAdminReply failed", err)
+				if (err?.status === 403 || !useAuthStore().canUseSupportChat) {
+					this.clearAdminChat()
+				}
 				this.error = "Failed to send reply"
 				return null
 			} finally {

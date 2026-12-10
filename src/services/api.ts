@@ -80,6 +80,16 @@ export interface ApiOptions extends RequestInit {
   turnstileToken?: string // Cloudflare Turnstile token
 }
 
+export class ApiError extends Error {
+  public readonly status: number
+
+  constructor(message: string, status: number) {
+    super(message)
+    this.name = "ApiError"
+    this.status = status
+  }
+}
+
 /**
  * Hardened Fetch API wrapper designed for Spring Boot BFF session & hybrid encryption authentication.
  *
@@ -339,14 +349,19 @@ export async function api<T>(
         }
       }
 
+      const isSupportChatRequest = /^\/chat\/(admin\/(queue|my-tickets|reply)|conversations\/[^/]+\/messages)(\?|$)/.test(url)
+      if (isSupportChatRequest && auth.user?.role === "ROLE_ADMIN") {
+        await auth.fetchCurrentUser()
+      }
+
       console.warn(`[Security] 403 Forbidden on ${url}. Access denied or CSRF rejected.`)
       const errorMessage = errorData?.message || errorData?.error || "Access denied. You do not have permission for this resource."
-      throw new Error(errorMessage)
+      throw new ApiError(errorMessage, 403)
     }
 
     // ─── Other Errors (4xx, 5xx) ───────────────────────────────────────────
     const errorMessage = errorData?.message || errorData?.error || `API error ${res.status} on ${url}`
-    throw new Error(errorMessage)
+    throw new ApiError(errorMessage, res.status)
   } catch (err: any) {
     const isExpectedGuestAuth = url.includes("/auth/me") && err?.message === "Unauthenticated session."
     if (!isExpectedGuestAuth) {

@@ -255,6 +255,89 @@ html[lang="en"],
   background-color: var(--app-color-hover);
 }
 
+/* Shared motion primitives used by storefront and admin route transitions. */
+.page-motion-enter-active,
+.page-motion-leave-active {
+  transition: opacity 180ms ease, transform 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: opacity, transform;
+}
+
+.page-motion-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.page-motion-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+/* Keep everyday controls responsive without overriding their layout transforms. */
+button,
+a,
+input,
+select,
+textarea {
+  transition-property: color, background-color, border-color, box-shadow, opacity, filter;
+  transition-duration: 160ms;
+  transition-timing-function: ease;
+}
+
+button:not(:disabled):hover,
+a:hover {
+  filter: brightness(0.97);
+}
+
+button:not(:disabled):active {
+  filter: brightness(0.93);
+}
+
+.card,
+.modal-box,
+dialog > :not(form):not(.modal-backdrop) {
+  transition: box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.card:hover {
+  box-shadow: 0 8px 22px rgb(15 23 42 / 0.07);
+}
+
+dialog[open]::backdrop {
+  animation: modal-backdrop-in 180ms ease both;
+}
+
+dialog[open] > .modal-box,
+dialog[open] > div {
+  animation: modal-content-in 200ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes modal-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modal-content-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .page-motion-enter-from,
+  .page-motion-leave-to {
+    transform: none !important;
+  }
+}
+
 .text-color {
   color: var(--app-color-text);
 }
