@@ -9,12 +9,12 @@ export const useProductReviewStore = defineStore("productReview", {
     },
     actions: {
         async createReview(productId: string, review: ReviewCreateRequest) {
-            const response = await import("../services/ProductReviewsService").then(module => module.createReview(productId, review));
-            this.productReviewPage = response;
+            await import("../services/ProductReviewsService").then(module => module.createReview(productId, review));
         },
-        async getMessageProductReviews(productId: string) {
-            const response = await import("../services/ProductReviewsService").then(module => module.getMessageProductReviews(productId));
+        async getMessageProductReviews(productId: string, page = 0, size = 10) {
+            const response = await import("../services/ProductReviewsService").then(module => module.getMessageProductReviews(productId, page, size));
             this.productReviewPage = response;
+            return response;
         }
     }
 })

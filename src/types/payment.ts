@@ -25,13 +25,14 @@ export interface BakongCheckPaymentRequest {
 }
 
 export interface BakongCheckPaymentResponse {
-  responseCode: number;
-  responseMessage: string;
+  responseCode?: number | string;
+  responseMessage?: string;
+  error?: string;
   data?: {
     hash: string;
     amount: number;
     currency: string;
-  };
+  } | null;
 }
 
 export interface PayWayQrRequest {

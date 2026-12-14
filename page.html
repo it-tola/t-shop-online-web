@@ -1,0 +1,444 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KHQR Payment — Secure QR Payment</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="10a37f8989b3b9e4===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'khqr-red': '#D32F3F',
+        'on-khqr-red': '#FFFFFF',
+        'khqr-red-hover': '#B91C2C',
+        'khqr-red-tint': '#FEF2F2',
+        'page-bg': '#F8F9FA',
+        'card-bg': '#FFFFFF',
+        'ink-primary': '#111827',
+        'ink-secondary': '#4B5563',
+        'ink-muted': '#6B7280',
+        'border-subtle': '#E5E7EB',
+        'border-dashed': '#D1D5DB',
+        'success': '#15803D',
+        'success-bg': '#DCFCE7',
+        'on-success-bg': '#14532D',
+        'warning': '#B45309',
+        'warning-bg': '#FEF3C7',
+        'on-warning-bg': '#78350F',
+        'error': '#B91C2C',
+        'error-bg': '#FEE2E2',
+        'on-error-bg': '#7F1D1D',
+        'light-primary': '#B00F2A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D32F3F',
+        'light-on-primary-container': '#FFFFFF',
+        'light-surface': '#FFFFFF',
+        'light-surface-container-low': '#F8F9FA',
+        'light-surface-container': '#F3F4F6',
+        'light-on-surface': '#111827',
+        'light-on-surface-variant': '#4B5563',
+        'light-outline': '#9CA3AF',
+        'light-outline-variant': '#E5E7EB',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'card': '14px',
+        'lg': '14px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Mulish:wght@600;700;800&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-page-bg text-ink-primary font-body antialiased">
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-gutter-md sm:px-gutter-lg py-gutter-lg sm:py-section flex flex-col gap-gutter-lg">
+      <!-- Instruction + State Preview Controls -->
+     
+      <!-- Three KHQR Cards Grid: 1 col mobile, 2 cols tablet, 3 cols desktop -->
+      <section aria-label="KHQR Payment Options" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+        <article id="card-usd" data-component-id="card-action" data-component-type="card" data-component-variant="action" data-card-key="usd" class="khqr-card relative bg-card-bg rounded-card border border-border-subtle shadow-[0_10px_30px_-8px_rgba(17,24,39,0.08),0_2px_8px_-2px_rgba(17,24,39,0.04)] overflow-hidden flex flex-col justify-between transition-all duration-state-change ease-state-change hover:-translate-y-0.5 hover:shadow-[0_16px_36px_-8px_rgba(17,24,39,0.12),0_4px_12px_-2px_rgba(17,24,39,0.06)]">
+          <div>
+            <!-- Signature Red KHQR Header with Chamfered Right Corner -->
+            <div class="relative bg-khqr-red text-on-khqr-red h-14 flex items-center justify-center px-gutter-lg">
+              <svg width="68" height="19" viewBox="0 0 116 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="KHQR">
+                <path d="M2 4H7.5V14.5L17.5 4H24.5L13.5 15.5L25 28H17.8L7.5 16.8V28H2V4Z" fill="#FFFFFF"></path>
+                <path d="M29 4H34.5V13.5H46.5V4H52V28H46.5V18.5H34.5V28H29V4Z" fill="#FFFFFF"></path>
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M58 4H80C82.2091 4 84 5.79086 84 8V24C84 24.5 83.9 25 83.7 25.4L87 28.5L83.2 31.5L79.5 28H62C59.7909 28 58 26.2091 58 24V4ZM63.5 9.5V22.5H78.5V9.5H63.5Z" fill="#FFFFFF"></path>
+                <rect x="67" y="13" width="8" height="6" rx="1" fill="#FFFFFF"></rect>
+                <path d="M91 4H105C110.2 4 114 7.5 114 12.2C114 15.9 111.7 18.8 108.1 19.9L114.5 28H107.8L102 20.5H96.5V28H91V4ZM96.5 9V15.8H104.5C107.1 15.8 108.5 14.4 108.5 12.4C108.5 10.4 107.1 9 104.5 9H96.5Z" fill="#FFFFFF"></path>
+              </svg>
+              <svg class="absolute -bottom-5 right-0 w-6 h-5 text-khqr-red pointer-events-none" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true">
+                <polygon points="0,0 24,0 24,20"></polygon>
+              </svg>
+            </div>
+
+            <!-- Merchant & Amount Section -->
+            <div class="px-gutter-lg pt-gutter-lg pb-gutter-md border-b border-dashed border-border-dashed min-h-[104px] flex flex-col justify-start">
+              <p class="font-body text-label-md text-ink-secondary uppercase tracking-wider" data-design-text-token="label-md">
+                MR KIMHAK LONG
+              </p>
+              <div class="flex items-baseline gap-1.5 mt-1">
+                <span class="font-headline text-headline-lg text-ink-primary tabular-nums" data-design-text-token="headline-lg">$2.50</span>
+                <span class="font-body text-label-md text-ink-secondary font-semibold" data-design-text-token="label-md">USD</span>
+              </div>
+            </div>
+
+            <!-- Centered QR Code Section -->
+            <div class="px-gutter-lg pt-gutter-lg pb-gutter-md flex flex-col items-center justify-center relative">
+              <div class="qr-stage relative w-52 h-52 flex items-center justify-center rounded bg-card-bg p-2">
+                <div id="qr-usd" class="w-full h-full flex items-center justify-center"></div>
+                <div class="qr-emblem absolute inset-0 m-auto w-9 h-9 rounded-full bg-card-bg flex items-center justify-center shadow-sm pointer-events-none">
+                  <div class="w-7 h-7 rounded-full bg-khqr-red flex items-center justify-center">
+                    <span class="font-headline text-on-khqr-red text-label-sm font-extrabold" data-design-text-token="label-sm">$</span>
+                  </div>
+                </div>
+                <div class="qr-overlay hidden absolute inset-0 rounded bg-card-bg/95 flex-col items-center justify-center text-center p-4 gap-2 transition-opacity duration-surface-enter"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Footer: Reference & Actions -->
+          <footer class="px-gutter-lg pb-gutter-lg pt-gutter-sm flex flex-col gap-gutter-sm border-t border-border-subtle bg-light-surface-container-low">
+            <div class="flex items-center justify-between gap-2 pt-2">
+              <span class="font-body text-label-sm text-ink-secondary" data-design-text-token="label-sm">Reference</span>
+              <span class="font-mono text-mono-sm text-ink-primary tabular-nums" data-ref-code="KHQR-USD-8843" data-design-text-token="mono-sm">KHQR-USD-8843</span>
+            </div>
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <button type="button" data-copy-ref="KHQR-USD-8843" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="copy-btn inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-card-bg text-ink-primary border border-border-subtle font-label text-label-md hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-khqr-red transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
+                <span class="copy-label" data-design-text-token="label-md">Copy Ref</span>
+              </button>
+              <button type="button" data-download-card="usd" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="download-btn inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-khqr-red text-on-khqr-red font-label text-label-md hover:bg-khqr-red-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-khqr-red transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
+                <span data-design-text-token="label-md">Download</span>
+              </button>
+            </div>
+          </footer>
+        </article>
+
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      // EMVCo KHQR TLV helper + CRC16-CCITT (0xFFFF)
+      function tlv(tag, value) {
+        var len = String(value.length).padStart(2, '0');
+        return tag + len + value;
+      }
+
+      function crc16Ccitt(str) {
+        var crc = 0xFFFF;
+        for (var i = 0; i < str.length; i++) {
+          crc ^= str.charCodeAt(i) << 8;
+          for (var j = 0; j < 8; j++) {
+            crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+            crc &= 0xFFFF;
+          }
+        }
+        return crc.toString(16).toUpperCase().padStart(4, '0');
+      }
+
+      function buildKhqrPayload(opts) {
+        var merchantAccount = tlv('00', 'kimhak_long@aclb') + tlv('01', '012345678');
+        var payload =
+          tlv('00', '01') +
+          tlv('01', opts.amount ? '12' : '11') +
+          tlv('29', merchantAccount) +
+          tlv('52', '5999') +
+          tlv('53', opts.currencyCode) +
+          (opts.amount ? tlv('54', opts.amount) : '') +
+          tlv('58', 'KH') +
+          tlv('59', opts.merchantName) +
+          tlv('60', 'Phnom Penh') +
+          tlv('62', tlv('01', opts.reference)) +
+          '6304';
+        return payload + crc16Ccitt(payload);
+      }
+
+      var cardsConfig = {
+        open: {
+          containerId: 'qr-open',
+          merchantName: 'MR KIMHAK LONG',
+          amountLabel: '',
+          currencyCode: '116',
+          amount: null,
+          reference: 'KHQR-OPEN-8841'
+        },
+        khr: {
+          containerId: 'qr-khr',
+          merchantName: 'MR KIMHAK LONG',
+          amountLabel: '10,000 KHR',
+          currencyCode: '116',
+          amount: '10000',
+          reference: 'KHQR-KHR-8842'
+        },
+        usd: {
+          containerId: 'qr-usd',
+          merchantName: 'MR KIMHAK LONG',
+          amountLabel: '$2.50 USD',
+          currencyCode: '840',
+          amount: '2.50',
+          reference: 'KHQR-USD-8843'
+        }
+      };
+
+      function renderQrCodes() {
+        Object.keys(cardsConfig).forEach(function (key) {
+          var cfg = cardsConfig[key];
+          var el = document.getElementById(cfg.containerId);
+          if (!el) return;
+          var khqrString = buildKhqrPayload(cfg);
+          cfg.khqrPayload = khqrString;
+
+          if (typeof window.qrcode === 'function') {
+            var qr = window.qrcode(0, 'H');
+            qr.addData(khqrString);
+            qr.make();
+            el.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+            var svg = el.querySelector('svg');
+            if (svg) {
+              svg.setAttribute('class', 'w-full h-full');
+              svg.setAttribute('aria-label', 'KHQR Code for ' + cfg.reference);
+            }
+          }
+        });
+      }
+
+      // Countdown Timer (15:00 -> 00:00)
+      var remainingSeconds = 15 * 60 - 1;
+      var timerEl = document.getElementById('countdown-timer');
+      var timerInterval = setInterval(function () {
+        if (remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          setPaymentState('expired');
+          return;
+        }
+        remainingSeconds -= 1;
+        var mins = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+        var secs = String(remainingSeconds % 60).padStart(2, '0');
+        if (timerEl) timerEl.textContent = mins + ':' + secs;
+      }, 1000);
+
+      // Payment State Controller (Pending / Loading / Success / Failed / Expired)
+      var stateMeta = {
+        pending: {
+          badgeText: 'Awaiting payment',
+          badgeBg: 'bg-warning-bg text-on-warning-bg',
+          dotBg: 'bg-warning',
+          overlayHtml: ''
+        },
+        loading: {
+          badgeText: 'Generating KHQR...',
+          badgeBg: 'bg-light-surface-container text-ink-secondary',
+          dotBg: 'bg-ink-secondary animate-pulse',
+          overlayHtml:
+            '<span class="material-symbols-outlined text-[32px] text-khqr-red animate-spin" aria-hidden="true">progress_activity</span>' +
+            '<p class="font-label text-label-md text-ink-primary">Fetching live KHQR...</p>'
+        },
+        success: {
+          badgeText: 'Payment confirmed',
+          badgeBg: 'bg-success-bg text-on-success-bg',
+          dotBg: 'bg-success',
+          overlayHtml:
+            '<span class="material-symbols-outlined text-[36px] text-success" style="font-variation-settings:\'FILL\' 1;" aria-hidden="true">check_circle</span>' +
+            '<p class="font-headline text-title-md text-ink-primary">Payment Confirmed</p>' +
+            '<p class="font-body text-body-sm text-ink-secondary">Verified by Bakong</p>'
+        },
+        failed: {
+          badgeText: 'Payment failed',
+          badgeBg: 'bg-error-bg text-on-error-bg',
+          dotBg: 'bg-error',
+          overlayHtml:
+            '<span class="material-symbols-outlined text-[36px] text-error" aria-hidden="true">error</span>' +
+            '<p class="font-headline text-title-md text-ink-primary">Payment Failed</p>' +
+            '<button type="button" data-reset-state="pending" class="mt-1 px-3 py-1.5 rounded bg-khqr-red text-on-khqr-red font-label text-label-md hover:bg-khqr-red-hover">Retry Payment</button>'
+        },
+        expired: {
+          badgeText: 'Session expired',
+          badgeBg: 'bg-error-bg text-on-error-bg',
+          dotBg: 'bg-error',
+          overlayHtml:
+            '<span class="material-symbols-outlined text-[36px] text-ink-secondary" aria-hidden="true">timer_off</span>' +
+            '<p class="font-headline text-title-md text-ink-primary">QR Expired</p>' +
+            '<button type="button" data-reset-state="pending" class="mt-1 px-3 py-1.5 rounded bg-khqr-red text-on-khqr-red font-label text-label-md hover:bg-khqr-red-hover">Regenerate QR</button>'
+        }
+      };
+
+      function setPaymentState(state) {
+        var meta = stateMeta[state] || stateMeta.pending;
+        var badge = document.getElementById('global-status-badge');
+        var dot = document.getElementById('global-status-dot');
+        var text = document.getElementById('global-status-text');
+
+        if (badge) {
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-label text-label-md ' + meta.badgeBg;
+        }
+        if (dot) {
+          dot.className = 'w-2 h-2 rounded-full ' + meta.dotBg;
+        }
+        if (text) {
+          text.textContent = meta.badgeText;
+        }
+
+        document.querySelectorAll('.state-btn').forEach(function (btn) {
+          var isActive = btn.getAttribute('data-state-btn') === state;
+          btn.className = isActive
+            ? 'state-btn px-2.5 py-1 rounded-sm font-label text-label-md bg-khqr-red text-on-khqr-red transition-colors duration-state-change'
+            : 'state-btn px-2.5 py-1 rounded-sm font-label text-label-md text-ink-secondary hover:text-ink-primary hover:bg-light-surface-container transition-colors duration-state-change';
+        });
+
+        document.querySelectorAll('.qr-overlay').forEach(function (overlay) {
+          if (state === 'pending') {
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+            overlay.innerHTML = '';
+          } else {
+            overlay.innerHTML = meta.overlayHtml;
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+          }
+        });
+      }
+
+      document.addEventListener('click', function (e) {
+        var stateBtn = e.target.closest('[data-state-btn]');
+        if (stateBtn) {
+          setPaymentState(stateBtn.getAttribute('data-state-btn'));
+          return;
+        }
+        var resetBtn = e.target.closest('[data-reset-state]');
+        if (resetBtn) {
+          remainingSeconds = 15 * 60 - 1;
+          setPaymentState(resetBtn.getAttribute('data-reset-state'));
+          return;
+        }
+        var copyBtn = e.target.closest('[data-copy-ref]');
+        if (copyBtn) {
+          var ref = copyBtn.getAttribute('data-copy-ref');
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(ref).catch(function () {});
+          }
+          var lbl = copyBtn.querySelector('.copy-label');
+          if (lbl) {
+            lbl.textContent = 'Copied!';
+            setTimeout(function () { lbl.textContent = 'Copy Ref'; }, 1500);
+          }
+          return;
+        }
+        var dlBtn = e.target.closest('[data-download-card]');
+        if (dlBtn) {
+          var key = dlBtn.getAttribute('data-download-card');
+          var cfg = cardsConfig[key];
+          var svgEl = document.querySelector('#' + cfg.containerId + ' svg');
+          if (!svgEl) return;
+          var svgData = new XMLSerializer().serializeToString(svgEl);
+          var img = new Image();
+          var svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+          var url = URL.createObjectURL(svgBlob);
+          img.onload = function () {
+            var canvas = document.createElement('canvas');
+            canvas.width = 400;
+            canvas.height = 480;
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, 400, 480);
+            ctx.fillStyle = '#D32F3F';
+            ctx.fillRect(0, 0, 400, 64);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 24px Mulish, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('KHQR', 200, 41);
+            ctx.fillStyle = '#111827';
+            ctx.textAlign = 'left';
+            ctx.font = 'bold 14px Instrument Sans, sans-serif';
+            ctx.fillText(cfg.merchantName, 32, 100);
+            if (cfg.amountLabel) {
+              ctx.font = 'bold 24px Mulish, sans-serif';
+              ctx.fillText(cfg.amountLabel, 32, 134);
+            }
+            ctx.drawImage(img, 60, 170, 280, 280);
+            URL.revokeObjectURL(url);
+            var a = document.createElement('a');
+            a.download = cfg.reference + '.png';
+            a.href = canvas.toDataURL('image/png');
+            a.click();
+          };
+          img.src = url;
+        }
+      });
+
+      renderQrCodes();
+    })();
+  </script>
+
+
+</body></html>

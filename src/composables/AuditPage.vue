@@ -141,7 +141,7 @@ const stats = computed(() => [
         <button
           aria-label="exportLogs"
           @click="exportLogs"
-          class="inline-flex items-center gap-2 rounded-lg border border-emerald-600 bg-white px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-emerald-700 transition-colors hover:bg-emerald-50 cursor-pointer"
+          class="inline-flex items-center gap-2 rounded-md border border-emerald-600 bg-white px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-emerald-700 transition-colors hover:bg-emerald-50 cursor-pointer"
         >
           Export
         </button>
@@ -149,7 +149,7 @@ const stats = computed(() => [
           aria-label="refresh"
           @click="refresh"
           :disabled="auditStore.loading"
-          class="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-white shadow-sm transition-colors hover:bg-emerald-800 disabled:opacity-50 cursor-pointer"
+          class="inline-flex items-center gap-2 rounded-md bg-emerald-700 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-white shadow-sm transition-colors hover:bg-emerald-800 disabled:opacity-50 cursor-pointer"
         >
           Refresh
         </button>
@@ -162,7 +162,7 @@ const stats = computed(() => [
     </div>
 
     <!-- Table Card -->
-    <div class="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+    <div class="rounded-md border border-slate-200 bg-white overflow-hidden">
       <div class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between">
         <SearchInput v-model="search" />
         <span class="text-xs text-slate-500">

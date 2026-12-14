@@ -4,7 +4,8 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
       <div>
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-brand-50 dark:bg-brand-500/10 border border-brand-200/60 dark:border-brand-500/20 flex items-center justify-center text-brand-600 dark:text-brand-400">
+          <div
+            class="w-8 h-8 rounded-xl bg-brand-50 dark:bg-brand-500/10 border border-brand-200/60 dark:border-brand-500/20 flex items-center justify-center text-brand-600 dark:text-brand-400">
             <TrendingUp class="w-4 h-4" />
           </div>
           <div>
@@ -21,15 +22,14 @@
       <!-- Month Selector -->
       <div class="flex items-center gap-2 self-start sm:self-auto">
         <div class="relative">
-          <select
-            v-model="selectedMonth"
-            class="select select-sm pl-8 pr-8 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 font-medium text-xs focus:ring-2 focus:ring-brand-500/20 cursor-pointer"
-          >
+          <select v-model="selectedMonth"
+            class="select select-sm pl-8 pr-8 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 font-medium text-xs focus:ring-2 focus:ring-brand-500/20 cursor-pointer">
             <option v-for="m in monthOptions" :key="m.value" :value="m.value">
               {{ m.label }}
             </option>
           </select>
-          <CalendarDays class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <CalendarDays
+            class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
         </div>
       </div>
     </div>
@@ -64,26 +64,23 @@
 
     <!-- Chart Container -->
     <div class="h-[300px] w-full relative">
-      <div v-if="loading" class="absolute inset-0 flex items-center justify-center text-slate-400 dark:text-slate-500 text-sm">
+      <div v-if="loading"
+        class="absolute inset-0 flex items-center justify-center text-slate-400 dark:text-slate-500 text-sm">
         <div class="flex items-center gap-2">
           <span class="loading loading-spinner loading-sm text-brand-600"></span>
           <span>Loading sales timeline...</span>
         </div>
       </div>
-      <div
-        v-else-if="loadError"
-        class="absolute inset-0 flex flex-col items-center justify-center text-center text-slate-500 dark:text-slate-400 text-sm px-4"
-      >
+      <div v-else-if="loadError"
+        class="absolute inset-0 flex flex-col items-center justify-center text-center text-slate-500 dark:text-slate-400 text-sm px-4">
         <CalendarX2 class="w-8 h-8 text-amber-500/80 mb-2 stroke-[1.5]" />
         <span>Sales chart data could not be loaded.</span>
         <button type="button" class="mt-2 text-xs font-semibold text-brand-600 hover:underline" @click="loadReport">
           Try again
         </button>
       </div>
-      <div
-        v-else-if="!monthOptions.length || !currentRecords.length"
-        class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 text-sm"
-      >
+      <div v-else-if="!monthOptions.length || !currentRecords.length"
+        class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 text-sm">
         <CalendarX2 class="w-8 h-8 text-slate-300 dark:text-slate-600 mb-2 stroke-[1.5]" />
         <span>No paid orders recorded yet.</span>
       </div>
@@ -96,7 +93,8 @@
         <div>
           <div class="flex items-center gap-2">
             <h4 class="text-sm font-semibold text-slate-800 dark:text-slate-100">Date Report</h4>
-            <span v-if="currentRecords.length" class="px-2 py-0.5 text-xs font-medium rounded-full bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300">
+            <span v-if="currentRecords.length"
+              class="px-2 py-0.5 text-xs font-medium rounded-full bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300">
               {{ currentRecords.length }} {{ currentRecords.length === 1 ? 'recorded date' : 'recorded dates' }}
             </span>
           </div>
@@ -106,12 +104,8 @@
         </div>
 
         <!-- Sort toggle button -->
-        <button
-          v-if="currentRecords.length > 1"
-          @click="sortDesc = !sortDesc"
-          type="button"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors self-start sm:self-auto cursor-pointer"
-        >
+        <button v-if="currentRecords.length > 1" @click="sortDesc = !sortDesc" type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors self-start sm:self-auto cursor-pointer">
           <ArrowUpDown class="w-3.5 h-3.5" />
           <span>{{ sortDesc ? 'Newest first' : 'Oldest first' }}</span>
         </button>
@@ -123,13 +117,12 @@
       </div>
 
       <!-- Empty State -->
-      <div
-        v-else-if="!reportList.length"
-        class="py-10 flex flex-col items-center justify-center text-center rounded-xl bg-slate-50/50 dark:bg-white/[0.02] border border-dashed border-slate-200 dark:border-white/10"
-      >
+      <div v-else-if="!reportList.length"
+        class="py-10 flex flex-col items-center justify-center text-center rounded-xl bg-slate-50/50 dark:bg-white/[0.02] border border-dashed border-slate-200 dark:border-white/10">
         <CalendarX2 class="w-10 h-10 text-slate-300 dark:text-slate-600 mb-2 stroke-[1.5]" />
         <p class="text-sm font-medium text-slate-600 dark:text-slate-300">No paid sales recorded</p>
-        <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">There are no paid orders for {{ selectedMonthLabel || 'this period' }}.</p>
+        <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">There are no paid orders for {{ selectedMonthLabel ||
+          'this period' }}.</p>
       </div>
 
       <!-- Date Cards List / Grid -->

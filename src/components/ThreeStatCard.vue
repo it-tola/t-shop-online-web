@@ -1,6 +1,6 @@
 <template>
   <div
-    class="bg-white dark:bg-[#111318] flex flex-col sm:flex-row items-start sm:items-center animate-slide-up shadow-xs sm:shadow border border-slate-100 dark:border-white/5 rounded-xl sm:rounded-2xl p-2.5 sm:p-5 lg:p-6 gap-2 sm:gap-3 transition-all min-w-0"
+    class="flex flex-col sm:flex-row items-start sm:items-center animate-slide-up border border-slate-100 rounded:md sm:rounded-md p-2.5 sm:p-5 lg:p-6 gap-2 sm:gap-3 transition-all min-w-0"
     :style="{ animationDelay: `${delay}ms` }">
     <!-- Icon Container: in dark mode, no bg-color box — show ONLY the icon -->
     <div class="w-7 h-7 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-emerald-50 dark:bg-transparent flex items-center justify-center shrink-0">

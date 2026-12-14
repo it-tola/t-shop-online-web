@@ -90,6 +90,10 @@ function toAuthUser(raw: any): AuthUser {
     deviceName: raw?.deviceName || null,
     provider: raw?.provider || null,
     supportChatEnabled: raw?.supportChatEnabled === true,
+    // Keep profile fields already defined by the API model instead of silently
+    // discarding them while normalizing the auth response.
+    address: typeof raw?.address === "string" ? raw.address : null,
+    addresses: Array.isArray(raw?.addresses) ? raw.addresses : [],
   }
 }
 

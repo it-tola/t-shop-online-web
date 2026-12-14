@@ -14,136 +14,126 @@ const authStore = useAuthStore()
 const languageStore = useLanguageStore()
 const { t, locale } = useI18n()
 
-const isCoverFullscreenOpen = ref( false )
-const isLanguageSwitcherOpen = ref( false )
+const isCoverFullscreenOpen = ref(false)
+const isLanguageSwitcherOpen = ref(false)
 const coverImageUrl = 'https://imgs.search.brave.com/uCzn1zNPYv3mBSrI4sSj1LKfcKbd-bsav2rZun6pVPw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9waG90//b3N3ZWVrLmluL3dw/LWNvbnRlbnQvdXBs/b2Fkcy9DdXRlLVdo/YXRzQXBwLUdpcmwt/UGljLTEuanBn'
 
-const navigate = ( route: string ) =>
-{
-	if ( !route ) return
-	router.push( route );
+const navigate = (route: string) => {
+	if (!route) return
+	router.push(route);
 }
 
-const fullName = computed( () =>
-{
-	if ( authStore.user )
-	{
-		return `${ authStore.user.firstName } ${ authStore.user.lastName }`
+const fullName = computed(() => {
+	if (authStore.user) {
+		return `${authStore.user.firstName} ${authStore.user.lastName}`
 	}
-	return t( 'profile.guestUser' )
-} )
+	return t('profile.guestUser')
+})
 
-const role = computed( () => authStore.user?.role || 'Guest' )
-const userEmail = computed( () => authStore.user?.email || '' )
-const isGoogleUser = computed( () => {
+const role = computed(() => authStore.user?.role || 'Guest')
+const userEmail = computed(() => authStore.user?.email || '')
+const isGoogleUser = computed(() => {
 	const prov = (authStore.user?.provider || '').toUpperCase()
 	return prov.includes('GOOGLE') || (Boolean(authStore.user?.email) && !authStore.user?.phoneNumber)
-} )
+})
 const hasAdminAccess = computed(() => {
 	const r = (authStore.user?.role || authStore.normalizedRole || '').toUpperCase()
 	return r.includes('ADMIN') || r.includes('MANAGER') || r.includes('SUPERVISOR') || r.includes('SALE') || r.includes('DBA')
 })
-const userInitials = computed( () =>
-{
-	if ( authStore.user )
-	{
-		const first = authStore.user.firstName ? authStore.user.firstName.charAt( 0 ) : ''
-		const last = authStore.user.lastName ? authStore.user.lastName.charAt( 0 ) : ''
-		return ( first + last ).toUpperCase() || 'GU'
+const userInitials = computed(() => {
+	if (authStore.user) {
+		const first = authStore.user.firstName ? authStore.user.firstName.charAt(0) : ''
+		const last = authStore.user.lastName ? authStore.user.lastName.charAt(0) : ''
+		return (first + last).toUpperCase() || 'GU'
 	}
 	return 'GU'
-} )
+})
 
-const handleLogout = () =>
-{
-	Swal.fire( {
-		title: t( 'profile.logout_confirm.title' ),
+const handleLogout = () => {
+	Swal.fire({
+		title: t('profile.logout_confirm.title'),
 		icon: 'question',
 		showCancelButton: true,
 		confirmButtonColor: '#2cbe24',
 		cancelButtonColor: ' #e11d48',
-		confirmButtonText: t( 'profile.logout_confirm.confirm' ),
-		cancelButtonText: t( 'profile.logout_confirm.cancel' )
-	} ).then( async ( result ) =>
-	{
-		if ( result.isConfirmed )
-		{
+		confirmButtonText: t('profile.logout_confirm.confirm'),
+		cancelButtonText: t('profile.logout_confirm.cancel')
+	}).then(async (result) => {
+		if (result.isConfirmed) {
 			await authStore.logout()
-			router.push( '/register' )
+			router.push('/register')
 		}
-	} )
+	})
 }
 
-const menuItems = computed<ProfileMenuItem[]>( () => [
+const menuItems = computed<ProfileMenuItem[]>(() => [
 	{
-		label: t( 'profile.menu.aboutStore' ),
-		subtitle: t( 'profile.menu.aboutStoreSubtitle' ),
+		label: t('profile.menu.aboutStore'),
+		subtitle: t('profile.menu.aboutStoreSubtitle'),
 		icon: Info,
 		iconBg: 'rgba(16, 185, 129, 0.1)',
 		route: ''
 	},
 	{
-		label: t( 'profile.menu.language' ),
-		subtitle: t( 'profile.menu.languageSubtitle' ),
+		label: t('profile.menu.language'),
+		subtitle: t('profile.menu.languageSubtitle'),
 		icon: Settings,
 		iconBg: 'rgba(59, 130, 246, 0.1)',
 		route: '__language__'   // special marker
 	},
 	{
-		label: t( 'profile.menu.favorites' ),
-		subtitle: t( 'profile.menu.favoritesSubtitle' ),
+		label: t('profile.menu.favorites'),
+		subtitle: t('profile.menu.favoritesSubtitle'),
 		icon: Heart,
 		iconBg: 'rgba(244, 63, 94, 0.1)',
 		route: '/favourite'
 	},
 	{
-		label: t( 'profile.menu.wallet' ),
-		subtitle: t( 'profile.menu.walletSubtitle' ),
+		label: t('profile.menu.wallet'),
+		subtitle: t('profile.menu.walletSubtitle'),
 		icon: Wallet,
 		iconBg: 'rgba(107, 114, 128, 0.1)',
 		route: 'TopUpWallet'
 	},
-] )
+])
 
-const legalItems = computed<ProfileMenuItem[]>( () => [
+const legalItems = computed<ProfileMenuItem[]>(() => [
 	{
-		label: t( 'profile.legal.faq' ),
-		subtitle: t( 'profile.legal.faqSubtitle' ),
+		label: t('profile.legal.faq'),
+		subtitle: t('profile.legal.faqSubtitle'),
 		icon: Info,
 		iconBg: 'rgba(59, 130, 246, 0.1)',
 		route: ''
 	},
 	{
-		label: t( 'profile.legal.terms' ),
-		subtitle: t( 'profile.legal.termsSubtitle' ),
+		label: t('profile.legal.terms'),
+		subtitle: t('profile.legal.termsSubtitle'),
 		icon: BookCheck,
 		iconBg: 'rgba(139, 92, 246, 0.1)',
 		route: ''
 	},
 	{
-		label: t( 'profile.legal.privacy' ),
-		subtitle: t( 'profile.legal.privacySubtitle' ),
+		label: t('profile.legal.privacy'),
+		subtitle: t('profile.legal.privacySubtitle'),
 		icon: BookCheck,
 		iconBg: 'rgba(20, 184, 166, 0.1)',
 		route: ''
 	},
-		{
-		label: t( 'profile.account.terms' ) || 'Account & Security',
-		subtitle: t( 'profile.account.termsSubtitle' ) || 'Passwords, biometric & credentials',
+	{
+		label: t('profile.account.terms') || 'Account & Security',
+		subtitle: t('profile.account.termsSubtitle') || 'Passwords, biometric & credentials',
 		icon: ShieldCheck,
 		iconBg: 'rgba(20, 164, 77, 0.1)',
 		route: '/account-security'
 	},
-] )
+])
 
-function handleMenuClick ( item: ProfileMenuItem )
-{
-	if ( item.route === '__language__' )
-	{
+function handleMenuClick(item: ProfileMenuItem) {
+	if (item.route === '__language__') {
 		isLanguageSwitcherOpen.value = true
 		return
 	}
-	navigate( item.route )
+	navigate(item.route)
 }
 </script>
 
@@ -152,20 +142,13 @@ function handleMenuClick ( item: ProfileMenuItem )
 		<div class="relative">
 			<!-- Top Floating Navigation (Back / Admin Dashboard) -->
 			<div class="absolute top-4 left-4 z-20 flex items-center gap-2 pointer-events-auto">
-				<button
-					type="button"
-					@click="router.back()"
-					class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/60 hover:bg-black/80 text-white backdrop-blur-md transition-all text-xs font-semibold shadow-lg active:scale-95 cursor-pointer"
-				>
+				<button type="button" @click="router.back()"
+					class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/60 hover:bg-black/80 text-white backdrop-blur-md transition-all text-xs font-semibold shadow-lg active:scale-95 cursor-pointer">
 					<ArrowLeft class="w-4 h-4" />
 					<span>{{ t('common.back') || 'Back' }}</span>
 				</button>
-				<button
-					v-if="hasAdminAccess"
-					type="button"
-					@click="router.push('/dashboard')"
-					class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#14A44D] hover:bg-[#14A44D]/90 text-white transition-all text-xs font-semibold shadow-lg active:scale-95 cursor-pointer"
-				>
+				<button v-if="hasAdminAccess" type="button" @click="router.push('/dashboard')"
+					class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#14A44D] hover:bg-[#14A44D]/90 text-white transition-all text-xs font-semibold shadow-lg active:scale-95 cursor-pointer">
 					<LayoutDashboard class="w-4 h-4" />
 					<span>Admin Dashboard</span>
 				</button>
@@ -174,7 +157,7 @@ function handleMenuClick ( item: ProfileMenuItem )
 			<!-- Clickable Cover Container -->
 			<div @click="isCoverFullscreenOpen = true"
 				class="relative w-full aspect-video md:aspect-[21/9] overflow-hidden cursor-zoom-in group">
-				<img fetchpriority="high" :src=" coverImageUrl " alt="Cover"
+				<img fetchpriority="high" :src="coverImageUrl" alt="Cover"
 					class="w-full h-full object-cover transition duration-300 group-hover:scale-[1.02]" />
 
 				<svg class="absolute inset-0 w-full h-full opacity-[0.15] mix-blend-overlay pointer-events-none"
@@ -202,8 +185,8 @@ function handleMenuClick ( item: ProfileMenuItem )
 				<div class="relative">
 					<div
 						class="w-28 h-28 rounded-full overflow-hidden bg-white flex items-center justify-center text-3xl font-bold uppercase border-4 border-white shadow-lg transition-all duration-300 hover:scale-105">
-						<img fetchpriority="high" v-if=" authStore.user?.avatar " :src=" authStore.user.avatar " alt="User Avatar"
-							class="w-full h-full object-cover" />
+						<img fetchpriority="high" v-if="authStore.user?.avatar" :src="authStore.user.avatar"
+							alt="User Avatar" class="w-full h-full object-cover" />
 						<span v-else
 							class="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-500 to-purple-600 text-white">
 							{{ userInitials }}
@@ -225,8 +208,7 @@ function handleMenuClick ( item: ProfileMenuItem )
 					</p>
 
 					<!-- Google Provider Pill -->
-					<p
-						v-if="isGoogleUser"
+					<p v-if="isGoogleUser"
 						class="text-[11px] font-semibold tracking-wider text-slate-700 bg-white px-3 py-1 rounded-full inline-flex items-center gap-1.5 border border-slate-200 shadow-2xs">
 						<svg class="w-3.5 h-3.5" viewBox="0 0 24 24">
 							<path fill="#4285F4"
@@ -247,26 +229,26 @@ function handleMenuClick ( item: ProfileMenuItem )
 		<div class="px-1 mt-6 max-w-md mx-auto">
 			<!-- Action Menu Grid -->
 			<div class="grid grid-cols-2 gap-3">
-				<div v-for=" item in menuItems " :key=" item.label " @click="handleMenuClick( item )"
-					class="bg-white rounded-xl border border-slate-100 shadow-sm p-4 flex flex-col items-center text-center gap-2.5 cursor-pointer hover:shadow-md hover:-translate-y-0.5 transition-all">
-					<div class="w-11 h-11 rounded-xl flex items-center justify-center"
-						:style=" { background: item.iconBg } ">
-						<component :is=" item.icon " class="w-5 h-5 text-slate-700" />
+				<div v-for="item in menuItems" :key="item.label" @click="handleMenuClick(item)"
+					class="bg-white rounded-md border border-slate-100 p-4 flex flex-col items-center text-center gap-2.5 cursor-pointer hover:shadow-md hover:-translate-y-0.5 transition-all">
+					<div class="w-11 h-11 rounded-md flex items-center justify-center"
+						:style="{ background: item.iconBg }">
+						<component :is="item.icon" class="w-5 h-5 text-slate-700" />
 					</div>
 					<h4 class="text-slate-800 font-bold text-sm">{{ item.label }}</h4>
 				</div>
 			</div>
 
 			<p class="mt-7 mb-2 text-[11px] font-bold tracking-wider uppercase text-slate-400 px-1">
-				{{ t( 'profile.accountSettings' ) }}
+				{{ t('profile.accountSettings') }}
 			</p>
 
-			<div class="bg-white rounded border border-slate-100 shadow-sm overflow-hidden">
-				<div v-for=" ( item, index ) in legalItems " :key=" item.label " @click="navigate( item.route )"
+			<div class="bg-white rounded-md border border-slate-100 overflow-hidden">
+				<div v-for="(item, index) in legalItems" :key="item.label" @click="navigate(item.route)"
 					class="flex items-center justify-between px-5 py-4 hover:bg-slate-50 cursor-pointer transition-colors group"
-					:class=" { 'border-b border-slate-100': index < legalItems.length - 1 } ">
+					:class="{ 'border-b border-slate-100': index < legalItems.length - 1 }">
 					<div class="flex items-center gap-1">
-						<component :is=" item.icon " class="w-4.5 h-4.5 text-slate-400 shrink-0" />
+						<component :is="item.icon" class="w-4.5 h-4.5 text-slate-400 shrink-0" />
 						<h4 class="text-slate-800 font-semibold text-sm">{{ item.label }}</h4>
 					</div>
 					<ChevronRight class="w-4 h-4 text-slate-300 group-hover:text-emerald-600 transition-colors" />
@@ -274,20 +256,20 @@ function handleMenuClick ( item: ProfileMenuItem )
 			</div>
 
 			<!-- Logout Button Control element -->
-			<button @click=" handleLogout " aria-label="logout"
-				class="mt-4 w-full bg-white rounded-2xl border border-rose-100 shadow-sm px-5 py-4 flex items-center gap-3.5 text-rose-600 font-semibold text-sm hover:bg-rose-50 transition-colors">
+			<button @click="handleLogout" aria-label="logout"
+				class="mt-4 w-full bg-white rounded-md border border-rose-100 px-5 py-4 flex items-center gap-3.5 text-rose-600 font-semibold text-sm hover:bg-rose-50 transition-colors">
 				<LogOut class="w-4.5 h-4.5" />
-				{{ t( 'profile.logout' ) }}
+				{{ t('profile.logout') }}
 			</button>
 
 			<p class="mt-6 mb-4 text-[10px] font-bold tracking-wider uppercase text-slate-400 text-center">
-				{{ t( 'profile.version' ) }}
+				{{ t('profile.version') }}
 			</p>
 		</div>
 	</div>
 
 	<Teleport to="body">
-		<div v-if=" isCoverFullscreenOpen "
+		<div v-if="isCoverFullscreenOpen"
 			class="fixed inset-0 z-[200] bg-black/95 flex items-center justify-center animate-fade-in"
 			@click="isCoverFullscreenOpen = false">
 			<button type="button" @click="isCoverFullscreenOpen = false" aria-label="Close fullscreen cover"
@@ -297,14 +279,14 @@ function handleMenuClick ( item: ProfileMenuItem )
 				</svg>
 			</button>
 			<div class="max-w-full max-h-full p-4 flex items-center justify-center select-none">
-				<img fetchpriority="high" :src=" coverImageUrl " alt="Fullscreen Cover View"
+				<img fetchpriority="high" :src="coverImageUrl" alt="Fullscreen Cover View"
 					class="max-w-full max-h-[90vh] object-contain rounded-sm shadow-2xl" />
 			</div>
 		</div>
 	</Teleport>
 
 	<!-- Language Switcher Modal -->
-	<LanguageSwitcher v-if=" isLanguageSwitcherOpen " @close="isLanguageSwitcherOpen = false" />
+	<LanguageSwitcher v-if="isLanguageSwitcherOpen" @close="isLanguageSwitcherOpen = false" />
 </template>
 
 <style scoped>

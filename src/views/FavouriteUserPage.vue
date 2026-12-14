@@ -2,12 +2,11 @@
 import { reactive, ref, computed, onMounted } from 'vue'
 import { ShoppingCart, Check, CircleOff } from 'lucide-vue-next'
 import *as AddFavourite from "../services/addFavouriteService"
-import type { AddFavouriteResponse, AddFavouriteRequest } from '../types/AddFavourite'
+import type { AddFavouriteResponse } from '../types/AddFavourite'
 import { useRouter } from 'vue-router'
 import { useCartStore } from '../stores/cartStore'
 import { useAuthStore } from '../stores/auth.store'
 import type { AddToCartRequest } from '../types/addToCart'
-import * as AddToCartService from "../services/addToCartService"
 import Swal from 'sweetalert2'
 
 const router = useRouter()

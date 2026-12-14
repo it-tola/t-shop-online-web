@@ -53,8 +53,9 @@ function normalizeReportProduct(item: any): ReportOrderProduct {
 
 	// Backend enum OrderStatus only has: PENDING, PROCESSING, SHIPPING, DELIVERED, CANCELLED, REFUNDED.
 	// If an older database record has 'PAID' as orderStatus, normalize to 'PROCESSING'
-	const rawStatus = (item.orderStatus || '').toUpperCase();
-	const orderStatus = rawStatus === 'PAID' ? 'PROCESSING' : (item.orderStatus || 'PENDING');
+	const sourceStatus = item.orderStatus || item.order?.orderStatus || item.order?.status || '';
+	const rawStatus = String(sourceStatus).trim().toUpperCase();
+	const orderStatus = rawStatus === 'PAID' ? 'PROCESSING' : (sourceStatus || 'PENDING');
 
 	return {
 		...item,

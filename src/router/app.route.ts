@@ -178,9 +178,9 @@ const router = createRouter({
 			meta: { requiresAuth: true, roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_MANAGER'] as Role[] },
 		},
 		{
-			path: '/pricing',
-			name: 'pricing',
-			component: () => import('../components/DashboardAdminPage.vue'),
+			path: '/history-transaction',
+			name: 'historyTransaction',
+			component: () => import('../components/HistoryTransaction.vue'),
 			meta: { requiresAuth: true, roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_MANAGER'] as Role[] },
 		},
 		{
@@ -237,7 +237,14 @@ const router = createRouter({
 			component: () => import('../components/User.vue'),
 			meta: { requiresAuth: true, roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_DBA'] as Role[] },
 		},
-		// ─── Utility & Error Routes ──────────────────────────────────────────────
+		{
+			path: '/profile-setting',
+			name: 'profile-setting',
+			// @ts-ignore Vue SFC declaration is unavailable in this project configuration.
+			component: () => import('../components/ProfileDetail.vue'),
+			meta: { requiresAuth: true }
+		},
+		// ─── Utility & Error Routes 
 		{
 			path: '/403',
 			name: '403',

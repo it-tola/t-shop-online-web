@@ -7,7 +7,7 @@
 
 		<!-- Search & Filter Bar -->
 		<div
-			class="bg-white dark:bg-[#111318] rounded-2xl p-3 sm:p-4 border border-slate-100 dark:border-white/5 shadow-xs flex flex-wrap items-center justify-between gap-3 transition-colors">
+			class="bg-white dark:bg-[#111318] rounded-md p-4 sm:p-4 border border-slate-100 dark:border-white/5 flex flex-wrap items-center justify-between gap-3 transition-colors">
 			<div class="flex flex-wrap items-center gap-2 flex-1 max-w-3xl">
 				<!-- Search Input -->
 				<div class="relative flex-1 min-w-[220px]">
@@ -50,7 +50,7 @@
 
 		<!-- Desktop Table (hidden on mobile) -->
 		<div
-			class="hidden sm:block bg-white dark:bg-[#111318] rounded-2xl border border-slate-100 dark:border-white/5 shadow-xs overflow-hidden transition-colors">
+			class="hidden sm:block bg-white dark:bg-[#111318] rounded-md border border-slate-100 dark:border-white/5 overflow-hidden transition-colors">
 			<div class="overflow-x-auto">
 				<table class="table">
 					<thead>
@@ -640,7 +640,11 @@ const currentPage = ref(1)
 const pageSize = ref(10)
 
 const filteredOrders = computed(() => {
-	let list = reportOrderProduct.value || []
+	// Legacy orders may use "delivery" instead of the current DELIVERED status.
+	// Keep those out of this report regardless of the active filters.
+	let list = (reportOrderProduct.value || []).filter(
+		item => (item.orderStatus || '').trim().toUpperCase() !== 'DELIVERED'
+	)
 
 	if (searchQuery.value.trim()) {
 		const q = searchQuery.value.toLowerCase().trim()
