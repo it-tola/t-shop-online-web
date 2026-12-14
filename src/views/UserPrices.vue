@@ -438,7 +438,7 @@ watch(selectedMode, (newMode) => {
 				<button @click="triggerFileInput" class="flex flex-col items-center gap-1 group">
 					<div
 						class="w-12 h-12 rounded-2xl bg-emerald-950/40 backdrop-blur-md border border-emerald-500/20 flex items-center justify-center group-hover:bg-emerald-900/40 active:scale-90 transition-all duration-200 overflow-hidden shadow-sm">
-						<img fetchpriority="high" v-if="scanHistory[0]" :src="scanHistory[0].image" 
+						<img fetchpriority="high" v-if="scanHistory[0]" :src="scanHistory[0].image"
 							class="w-full h-full object-cover" alt="Recent scan" />
 						<svg v-else class="w-5 h-5 text-emerald-200" fill="none" viewBox="0 0 24 24"
 							stroke="currentColor" stroke-width="2">
@@ -494,7 +494,8 @@ watch(selectedMode, (newMode) => {
 					<div class="flex items-start gap-4 mb-5">
 						<div
 							class="w-20 h-20 rounded-2xl overflow-hidden bg-slate-800 flex-shrink-0 border border-emerald-500/20 shadow-sm">
-							<img fetchpriority="high" :src="scanResult.image" class="w-full h-full object-cover" alt="Product" />
+							<img fetchpriority="high" :src="scanResult.image" class="w-full h-full object-cover"
+								alt="Product" />
 						</div>
 						<div class="flex-1 min-w-0">
 							<div class="flex items-center gap-2 mb-1">
@@ -554,7 +555,8 @@ watch(selectedMode, (newMode) => {
 		</Transition>
 
 		<!-- Hidden Controls -->
-		<input aria-label="hidden" ref="fileInputRef" type="file" accept="image/*" class="hidden" @change="handleFileUpload" />
+		<input aria-label="hidden" ref="fileInputRef" type="file" accept="image/*" class="hidden"
+			@change="handleFileUpload" />
 		<canvas ref="canvasRef" class="hidden" />
 	</div>
 </template>

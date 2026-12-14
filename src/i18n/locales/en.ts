@@ -151,6 +151,7 @@ export default {
       quickSales: 'Quick Sales',
       customerOrders: 'Customer Orders',
       liveChat: 'Live Chat',
+      historyTransaction: 'Transaction History',
       pricing: 'Payments',
       reports: 'Reports',
       audit: 'System Audit',

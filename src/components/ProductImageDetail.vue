@@ -87,9 +87,8 @@ function addFiles(files: FileList | File[]) {
   const remaining = maxFiles - assets.value.length
 
   if (incoming.length > remaining) {
-    limitMessage.value = `You can only upload up to ${maxFiles} images at once. ${
-      remaining > 0 ? `Added the first ${remaining}.` : 'No more images can be added.'
-    }`
+    limitMessage.value = `You can only upload up to ${maxFiles} images at once. ${remaining > 0 ? `Added the first ${remaining}.` : 'No more images can be added.'
+      }`
   } else {
     limitMessage.value = ''
   }
@@ -224,10 +223,8 @@ async function handleCreate() {
             Media &amp; Assets
           </h2>
 
-          <select
-            v-model="selectedProductId"
-            class="text-sm border border-border rounded-md px-2 py-1 bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
-          >
+          <select v-model="selectedProductId"
+            class="text-sm border border-border rounded-md px-2 py-1 bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40">
             <option value="" disabled>Select a product</option>
             <option v-for="pro in productList" :key="pro.id" :value="pro.id">
               {{ pro.name }}
@@ -243,11 +240,8 @@ async function handleCreate() {
           </div>
 
           <div v-else-if="productDetail" class="flex gap-3">
-            <img fetchpriority="high"
-              :src="productDetail.thumbnail"
-              :alt="productDetail.name"
-              class="w-16 h-16 rounded-md object-cover flex-shrink-0 bg-base-300"
-            />
+            <img fetchpriority="high" :src="productDetail.thumbnail" :alt="productDetail.name"
+              class="w-16 h-16 rounded-md object-cover flex-shrink-0 bg-base-300" />
             <div class="min-w-0 flex-1">
               <p class="font-medium text-sm truncate">{{ productDetail.name }}</p>
               <p class="text-xs text-base-content/60">
@@ -259,13 +253,8 @@ async function handleCreate() {
 
               <!-- Existing images already on this product -->
               <div v-if="productDetail.productImages.length" class="flex gap-1.5 mt-2 flex-wrap">
-                <img
-                  v-for="img in productDetail.productImages"
-                  :key="img.id"
-                  :src="img.url"
-                  class="w-8 h-8 rounded object-cover border border-base-300"
-                  :alt="productDetail.name"
-                />
+                <img v-for="img in productDetail.productImages" :key="img.id" :src="img.url"
+                  class="w-8 h-8 rounded object-cover border border-base-300" :alt="productDetail.name" />
               </div>
               <p v-else class="text-xs text-base-content/40 mt-2">No images yet for this product.</p>
             </div>
@@ -279,20 +268,10 @@ async function handleCreate() {
           :class="[
             isDragging ? 'border-primary bg-primary/5' : 'border-base-300 bg-base-200/40 hover:bg-base-200/70',
             !selectedProductId ? 'opacity-50 cursor-not-allowed' : ''
-          ]"
-          @dragover.prevent="onDragOver"
-          @dragleave.prevent="isDragging = false"
-          @drop.prevent="onDrop"
-          @click="onZoneClick"
-        >
-          <input
-            ref="fileInput"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            multiple
-            class="hidden"
-            @change="handleFileSelect"
-          />
+          ]" @dragover.prevent="onDragOver" @dragleave.prevent="isDragging = false" @drop.prevent="onDrop"
+          @click="onZoneClick">
+          <input ref="fileInput" type="file" accept="image/jpeg,image/png,image/webp" multiple class="hidden"
+            @change="handleFileSelect" />
           <div class="bg-base-100 shadow rounded-full p-3 mb-3">
             <CloudUpload class="w-5 h-5 text-primary" />
           </div>
@@ -312,7 +291,8 @@ async function handleCreate() {
             <p class="text-xs font-medium text-base-content/60">
               Uploading Assets ({{ assets.length }})
             </p>
-            <button aria-label="Copy all IDs" v-if="completedAssets.length" type="button" class="btn btn-ghost btn-xs gap-1" @click="copyAllIds">
+            <button aria-label="Copy all IDs" v-if="completedAssets.length" type="button"
+              class="btn btn-ghost btn-xs gap-1" @click="copyAllIds">
               <CheckIcon v-if="copiedAll" class="w-3 h-3 text-success" />
               <CopyIcon v-else class="w-3 h-3" />
               {{ copiedAll ? 'Copied!' : 'Copy all IDs' }}
@@ -320,28 +300,36 @@ async function handleCreate() {
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div v-for="asset in assets" :key="asset.id" class="flex flex-col gap-2 border border-base-300 rounded-lg px-3 py-2 bg-base-100">
+            <div v-for="asset in assets" :key="asset.id"
+              class="flex flex-col gap-2 border border-base-300 rounded-lg px-3 py-2 bg-base-100">
               <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-md overflow-hidden bg-base-200 flex-shrink-0 flex items-center justify-center">
-                  <img loading="lazy" v-if="asset.previewUrl" :src="asset.previewUrl" :alt="asset.label || asset.name" class="w-full h-full object-cover" />
+                <div
+                  class="w-8 h-8 rounded-md overflow-hidden bg-base-200 flex-shrink-0 flex items-center justify-center">
+                  <img loading="lazy" v-if="asset.previewUrl" :src="asset.previewUrl" :alt="asset.label || asset.name"
+                    class="w-full h-full object-cover" />
                   <ImageIcon v-else class="w-4 h-4 text-base-content/40" />
                 </div>
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-xs truncate">{{ asset.name }}</span>
-                    <span class="text-xs flex-shrink-0" :class="asset.status === 'error' ? 'text-error' : 'text-primary'">
-                      {{ asset.status === 'waiting' ? 'Waiting...' : asset.status === 'error' ? 'Failed' : `${asset.progress}%` }}
+                    <span class="text-xs flex-shrink-0"
+                      :class="asset.status === 'error' ? 'text-error' : 'text-primary'">
+                      {{ asset.status === 'waiting' ? 'Waiting...' : asset.status === 'error' ? 'Failed' :
+                        `${asset.progress}%` }}
                     </span>
                   </div>
-                  <progress class="progress progress-primary w-full h-1 mt-1" :class="{ 'progress-error': asset.status === 'error' }" :value="asset.progress" max="100" />
+                  <progress class="progress progress-primary w-full h-1 mt-1"
+                    :class="{ 'progress-error': asset.status === 'error' }" :value="asset.progress" max="100" />
                 </div>
-                <button type="button" class="btn btn-ghost btn-xs btn-circle flex-shrink-0" aria-label="Remove asset" @click="removeAsset(asset.id)">
+                <button type="button" class="btn btn-ghost btn-xs btn-circle flex-shrink-0" aria-label="Remove asset"
+                  @click="removeAsset(asset.id)">
                   <Trash2Icon class="w-3.5 h-3.5" />
                 </button>
               </div>
 
               <div v-if="asset.status === 'error'" class="pl-10">
-                <button type="button" aria-label="Retry upload" class="btn btn-ghost btn-xs text-error" @click="retryAsset(asset)">
+                <button type="button" aria-label="Retry upload" class="btn btn-ghost btn-xs text-error"
+                  @click="retryAsset(asset)">
                   Retry upload
                 </button>
               </div>
@@ -349,12 +337,14 @@ async function handleCreate() {
               <div v-if="asset.status === 'done'" class="space-y-1.5 pl-10">
                 <div class="flex items-center gap-1.5">
                   <span class="text-[10px] font-mono text-base-content/50 truncate">{{ asset.imageId }}</span>
-                  <button aria-label="Copy image ID" type="button" class="btn btn-ghost btn-xs btn-circle" :class="copiedId === asset.imageId && 'text-success'" @click="copyId(asset.imageId!)">
+                  <button aria-label="Copy image ID" type="button" class="btn btn-ghost btn-xs btn-circle"
+                    :class="copiedId === asset.imageId && 'text-success'" @click="copyId(asset.imageId!)">
                     <CheckIcon v-if="copiedId === asset.imageId" class="w-3 h-3" />
                     <CopyIcon v-else class="w-3 h-3" />
                   </button>
                 </div>
-                <input v-model="asset.label" type="text" placeholder="Add alt text / label…" class="input input-xs input-ghost w-full px-0 focus:px-2 focus:input-bordered" />
+                <input v-model="asset.label" type="text" placeholder="Add alt text / label…"
+                  class="input input-xs input-ghost w-full px-0 focus:px-2 focus:input-bordered" />
               </div>
             </div>
           </div>

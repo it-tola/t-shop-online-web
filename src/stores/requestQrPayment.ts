@@ -10,9 +10,12 @@ export const useQrPaymentStore = defineStore("order", () => {
 	const generateQrPaymentRequest = async (request: RequestQrPaymentRequest): Promise<RequestQrPaymentResponse | null> => {
 		const response = await generateQrPayment(request);
 
+		if (response?.error) {
+			throw new Error(response.error);
+		}
+
 		if (!response?.qr) {
-			console.error("QR API returned empty response");
-			return null;
+			throw new Error("Bakong did not return a payment QR code.");
 		}
 
 		qrCode.value = response;

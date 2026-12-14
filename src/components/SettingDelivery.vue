@@ -317,17 +317,14 @@ function formatCurrency(val: number | string | undefined | null): string {
       </div>
 
       <div class="flex items-center gap-2 w-full sm:w-auto">
-        <button
-          @click="loadData"
-          :disabled="deliverySettingStore.isLoading"
+        <button @click="loadData" :disabled="deliverySettingStore.isLoading"
           class="btn btn-outline btn-sm sm:btn-md gap-1.5 border-slate-200 text-slate-700 hover:bg-slate-100 text-xs sm:text-sm flex-1 sm:flex-none"
           title="Refresh Data">
           <RefreshCw class="w-3.5 h-3.5 sm:w-4 sm:h-4" :class="{ 'animate-spin': deliverySettingStore.isLoading }" />
           <span>Refresh</span>
         </button>
 
-        <button
-          @click="openCreateModal"
+        <button @click="openCreateModal"
           class="btn bg-[#14A44D] hover:bg-[#118c41] text-white btn-sm sm:btn-md gap-1.5 shadow-xs transition-all border-0 text-xs sm:text-sm flex-1 sm:flex-none cursor-pointer">
           <Plus class="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           <span>Add Method</span>
@@ -344,7 +341,8 @@ function formatCurrency(val: number | string | undefined | null): string {
           <Truck class="w-4 h-4 sm:w-6 sm:h-6" />
         </div>
         <div class="min-w-0 w-full sm:w-auto">
-          <p class="text-[10px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider truncate">Total Methods</p>
+          <p class="text-[10px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider truncate">Total Methods
+          </p>
           <h3 class="text-sm sm:text-2xl font-bold text-slate-800 mt-0.5 truncate">{{ totalCount }}</h3>
         </div>
       </div>
@@ -368,7 +366,8 @@ function formatCurrency(val: number | string | undefined | null): string {
           <Sparkles class="w-4 h-4 sm:w-6 sm:h-6" />
         </div>
         <div class="min-w-0 w-full sm:w-auto">
-          <p class="text-[10px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider truncate">Free Shipping</p>
+          <p class="text-[10px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider truncate">Free Shipping
+          </p>
           <h3 class="text-sm sm:text-2xl font-bold text-slate-800 mt-0.5 truncate">{{ freeShippingCount }}</h3>
         </div>
       </div>
@@ -383,17 +382,10 @@ function formatCurrency(val: number | string | undefined | null): string {
           <Search class="w-4 h-4" />
         </span>
 
-        <input
-          ref="searchInput"
-          v-model="searchQuery"
-          type="text"
-          placeholder="Search by method name or fee..."
+        <input ref="searchInput" v-model="searchQuery" type="text" placeholder="Search by method name or fee..."
           class="input input-sm sm:input-md w-full pl-9 pr-8 rounded-xl text-xs sm:text-sm bg-white border border-slate-200 focus:outline-none focus:border-[#14A44D] focus:ring-1 focus:ring-[#14A44D]" />
 
-        <button
-          v-if="searchQuery"
-          type="button"
-          @click="clearSearch"
+        <button v-if="searchQuery" type="button" @click="clearSearch"
           class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
           aria-label="Clear search">
           <X class="w-3.5 h-3.5" />
@@ -402,11 +394,11 @@ function formatCurrency(val: number | string | undefined | null): string {
 
       <!-- Status Filter -->
       <div class="flex items-center gap-2">
-        <div class="flex items-center gap-1.5 bg-slate-50 rounded-xl px-2.5 py-1 sm:py-0 border border-slate-200 w-full sm:w-auto">
+        <div
+          class="flex items-center gap-1.5 bg-slate-50 rounded-xl px-2.5 py-1 sm:py-0 border border-slate-200 w-full sm:w-auto">
           <Filter class="w-3.5 h-3.5 text-slate-400 shrink-0" />
           <span class="text-[11px] font-semibold text-slate-500 shrink-0">Status:</span>
-          <select
-            v-model="statusFilter"
+          <select v-model="statusFilter"
             class="select select-ghost select-xs sm:select-sm font-medium w-full text-xs focus:outline-none bg-transparent">
             <option value="all">All Status</option>
             <option value="active">Active</option>
@@ -450,8 +442,7 @@ function formatCurrency(val: number | string | undefined | null): string {
         <p class="text-xs text-slate-400 max-w-xs mx-auto mb-4">
           {{ searchQuery ? 'No methods match your search filter.' : 'Add your first delivery method with fee and shipping rules.' }}
         </p>
-        <button v-if="searchQuery || statusFilter !== 'all'"
-          @click="clearSearch(); statusFilter = 'all'"
+        <button v-if="searchQuery || statusFilter !== 'all'" @click="clearSearch(); statusFilter = 'all'"
           class="btn btn-xs btn-ghost text-xs">
           Reset Filters
         </button>
@@ -463,7 +454,7 @@ function formatCurrency(val: number | string | undefined | null): string {
       <!-- Mobile Delivery Cards -->
       <div v-else v-for="item in paginatedData" :key="'mob-' + item.id"
         class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-100 flex flex-col gap-3 transition-all hover:border-slate-200">
-        
+
         <!-- Top Row: Icon + Method Name + Status Badge -->
         <div class="flex items-start justify-between gap-2.5">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
@@ -483,8 +474,7 @@ function formatCurrency(val: number | string | undefined | null): string {
           </div>
 
           <!-- Status Badge -->
-          <span
-            class="badge badge-sm font-bold text-[10px] px-2 py-0.5 shrink-0 border-0 text-white"
+          <span class="badge badge-sm font-bold text-[10px] px-2 py-0.5 shrink-0 border-0 text-white"
             :class="item.isActive ? 'bg-[#14A44D]' : 'bg-red-500'">
             {{ item.isActive ? 'Active' : 'Inactive' }}
           </span>
@@ -494,9 +484,10 @@ function formatCurrency(val: number | string | undefined | null): string {
         <div class="flex items-center justify-between rounded-xl px-3 py-2 border text-xs"
           :class="Number(item.settingValue) === 0 ? 'bg-purple-50/60 border-purple-100' : 'bg-slate-50 border-slate-100'">
           <span class="text-slate-500 font-medium">Shipping Fee:</span>
-          
+
           <div v-if="Number(item.settingValue) === 0" class="flex items-center gap-1.5">
-            <span class="badge badge-sm bg-purple-600 text-white font-extrabold text-[10px] px-2 py-0.5 border-0 shadow-2xs">
+            <span
+              class="badge badge-sm bg-purple-600 text-white font-extrabold text-[10px] px-2 py-0.5 border-0 shadow-2xs">
               FREE SHIPPING
             </span>
             <span class="font-extrabold text-sm text-purple-700">$0.00</span>
@@ -511,12 +502,8 @@ function formatCurrency(val: number | string | undefined | null): string {
         <div class="flex items-center justify-between pt-2 border-t border-slate-100">
           <!-- Toggle switch -->
           <label class="flex items-center gap-2 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              :checked="item.isActive"
-              @change="toggleActive(item.id, $event)"
-              class="toggle toggle-success toggle-xs cursor-pointer"
-              aria-label="Toggle method status" />
+            <input type="checkbox" :checked="item.isActive" @change="toggleActive(item.id, $event)"
+              class="toggle toggle-success toggle-xs cursor-pointer" aria-label="Toggle method status" />
             <span class="text-[11px] font-bold" :class="item.isActive ? 'text-[#14A44D]' : 'text-slate-400'">
               {{ item.isActive ? 'Active' : 'Disabled' }}
             </span>
@@ -524,16 +511,14 @@ function formatCurrency(val: number | string | undefined | null): string {
 
           <!-- Edit & Delete Buttons -->
           <div class="flex items-center gap-1.5">
-            <button
-              @click="openEditModal(item)"
+            <button @click="openEditModal(item)"
               class="btn btn-ghost btn-xs rounded-lg text-slate-600 hover:text-amber-600 hover:bg-amber-50 px-2.5 gap-1"
               title="Edit Method">
               <SquarePen class="w-3.5 h-3.5 text-amber-500" />
               <span class="text-[11px]">Edit</span>
             </button>
 
-            <button
-              @click="handleDelete(item)"
+            <button @click="handleDelete(item)"
               class="btn btn-ghost btn-xs rounded-lg text-slate-400 hover:text-error hover:bg-error/10 px-2"
               title="Delete Method">
               <Trash2 class="w-3.5 h-3.5" />
@@ -551,27 +536,32 @@ function formatCurrency(val: number | string | undefined | null): string {
           <thead>
             <tr class="bg-slate-50 border-b border-slate-100 text-xs text-slate-500 font-bold uppercase tracking-wider">
               <th class="py-3 px-4">
-                <button type="button" class="flex items-center gap-1.5 hover:text-slate-800" @click="handleSort('settingKey')">
+                <button type="button" class="flex items-center gap-1.5 hover:text-slate-800"
+                  @click="handleSort('settingKey')">
                   <span>Method Name</span>
                 </button>
               </th>
               <th class="py-3 px-4">
-                <button type="button" class="flex items-center gap-1.5 hover:text-slate-800" @click="handleSort('settingValue')">
+                <button type="button" class="flex items-center gap-1.5 hover:text-slate-800"
+                  @click="handleSort('settingValue')">
                   <span>Shipping Fee</span>
                 </button>
               </th>
               <th class="py-3 px-4">
-                <button type="button" class="flex items-center gap-1.5 hover:text-slate-800" @click="handleSort('isActive')">
+                <button type="button" class="flex items-center gap-1.5 hover:text-slate-800"
+                  @click="handleSort('isActive')">
                   <span>Status</span>
                 </button>
               </th>
               <th class="py-3 px-4">
-                <button type="button" class="flex items-center gap-1.5 hover:text-slate-800" @click="handleSort('createdAt')">
+                <button type="button" class="flex items-center gap-1.5 hover:text-slate-800"
+                  @click="handleSort('createdAt')">
                   <span>Created At</span>
                 </button>
               </th>
               <th class="py-3 px-4">
-                <button type="button" class="flex items-center gap-1.5 hover:text-slate-800" @click="handleSort('updatedAt')">
+                <button type="button" class="flex items-center gap-1.5 hover:text-slate-800"
+                  @click="handleSort('updatedAt')">
                   <span>Updated At</span>
                 </button>
               </th>
@@ -588,11 +578,21 @@ function formatCurrency(val: number | string | undefined | null): string {
                   <div class="w-32 h-3.5 bg-slate-200 rounded"></div>
                 </div>
               </td>
-              <td class="py-4 px-4"><div class="w-16 h-4 bg-slate-200 rounded"></div></td>
-              <td class="py-4 px-4"><div class="w-14 h-5 bg-slate-200 rounded-full"></div></td>
-              <td class="py-4 px-4"><div class="w-20 h-3 bg-slate-100 rounded"></div></td>
-              <td class="py-4 px-4"><div class="w-20 h-3 bg-slate-100 rounded"></div></td>
-              <td class="py-4 px-4 text-right"><div class="w-20 h-6 bg-slate-200 rounded ml-auto"></div></td>
+              <td class="py-4 px-4">
+                <div class="w-16 h-4 bg-slate-200 rounded"></div>
+              </td>
+              <td class="py-4 px-4">
+                <div class="w-14 h-5 bg-slate-200 rounded-full"></div>
+              </td>
+              <td class="py-4 px-4">
+                <div class="w-20 h-3 bg-slate-100 rounded"></div>
+              </td>
+              <td class="py-4 px-4">
+                <div class="w-20 h-3 bg-slate-100 rounded"></div>
+              </td>
+              <td class="py-4 px-4 text-right">
+                <div class="w-20 h-6 bg-slate-200 rounded ml-auto"></div>
+              </td>
             </tr>
 
             <!-- Data Rows -->
@@ -629,8 +629,7 @@ function formatCurrency(val: number | string | undefined | null): string {
 
               <!-- Status -->
               <td class="py-3.5 px-4">
-                <span
-                  class="badge text-xs font-bold px-2.5 py-1 text-white border-0"
+                <span class="badge text-xs font-bold px-2.5 py-1 text-white border-0"
                   :class="row.isActive ? 'bg-[#14A44D]' : 'bg-red-500'">
                   {{ row.isActive ? 'Active' : 'Inactive' }}
                 </span>
@@ -651,25 +650,19 @@ function formatCurrency(val: number | string | undefined | null): string {
                 <div class="flex items-center justify-end gap-1.5">
                   <!-- Toggle Switch -->
                   <label class="cursor-pointer mr-1" title="Toggle active status">
-                    <input
-                      type="checkbox"
-                      :checked="row.isActive"
-                      @change="toggleActive(row.id, $event)"
-                      class="toggle toggle-success toggle-sm"
-                      aria-label="Toggle active" />
+                    <input type="checkbox" :checked="row.isActive" @change="toggleActive(row.id, $event)"
+                      class="toggle toggle-success toggle-sm" aria-label="Toggle active" />
                   </label>
 
                   <!-- Edit Button -->
-                  <button
-                    @click="openEditModal(row)"
+                  <button @click="openEditModal(row)"
                     class="btn btn-ghost btn-circle btn-sm text-slate-500 hover:text-amber-600 hover:bg-amber-50"
                     title="Edit Method">
                     <SquarePen class="w-4 h-4" />
                   </button>
 
                   <!-- Delete Button -->
-                  <button
-                    @click="handleDelete(row)"
+                  <button @click="handleDelete(row)"
                     class="btn btn-ghost btn-circle btn-sm text-slate-400 hover:text-error hover:bg-error/10"
                     title="Delete Method">
                     <Trash2 class="w-4 h-4" />
@@ -700,9 +693,12 @@ function formatCurrency(val: number | string | undefined | null): string {
       </div>
 
       <!-- Pagination (Responsive for Mobile & Desktop) -->
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-t border-slate-100 bg-white">
+      <div
+        class="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-t border-slate-100 bg-white">
         <p class="text-xs text-slate-500">
-          Showing <span class="font-semibold text-slate-700">{{ paginatedData.length ? (currentPage - 1) * pageSize + 1 : 0 }}–{{ Math.min(currentPage * pageSize, sortedData.length) }}</span> of <span class="font-semibold text-slate-700">{{ sortedData.length }}</span> methods
+          Showing <span class="font-semibold text-slate-700">{{ paginatedData.length ? (currentPage - 1) * pageSize + 1
+            : 0 }}–{{ Math.min(currentPage * pageSize, sortedData.length) }}</span> of <span
+            class="font-semibold text-slate-700">{{ sortedData.length }}</span> methods
         </p>
 
         <!-- Controls -->
@@ -713,11 +709,9 @@ function formatCurrency(val: number | string | undefined | null): string {
           </span>
 
           <div class="flex items-center gap-1">
-            <button
-              aria-label="Previous page"
+            <button aria-label="Previous page"
               class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-              :disabled="currentPage === 1"
-              @click="goToPage(currentPage - 1)">
+              :disabled="currentPage === 1" @click="goToPage(currentPage - 1)">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
               </svg>
@@ -725,25 +719,19 @@ function formatCurrency(val: number | string | undefined | null): string {
 
             <!-- Numbered buttons: hidden on mobile, visible on sm+ -->
             <div class="hidden sm:flex items-center gap-1">
-              <button
-                v-for="p in totalPages"
-                :key="p"
-                @click="goToPage(p)"
-                :class="[
-                  'w-8 h-8 rounded-lg text-sm font-medium transition-colors cursor-pointer',
-                  currentPage === p
-                    ? 'bg-[#14A44D] text-white shadow-xs'
-                    : 'text-slate-500 hover:bg-slate-100'
-                ]">
+              <button v-for="p in totalPages" :key="p" @click="goToPage(p)" :class="[
+                'w-8 h-8 rounded-lg text-sm font-medium transition-colors cursor-pointer',
+                currentPage === p
+                  ? 'bg-[#14A44D] text-white shadow-xs'
+                  : 'text-slate-500 hover:bg-slate-100'
+              ]">
                 {{ p }}
               </button>
             </div>
 
-            <button
-              aria-label="Next page"
+            <button aria-label="Next page"
               class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-              :disabled="currentPage === totalPages"
-              @click="goToPage(currentPage + 1)">
+              :disabled="currentPage === totalPages" @click="goToPage(currentPage + 1)">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
               </svg>
@@ -755,12 +743,12 @@ function formatCurrency(val: number | string | undefined | null): string {
 
     <!-- CREATE & EDIT MODAL (Mobile Bottom-Sheet & Desktop Centered Dialog) -->
     <div v-if="isModalOpen" class="modal modal-open modal-bottom sm:modal-middle z-50">
-      <div class="modal-box w-full max-sm:max-w-full max-sm:rounded-t-[28px] max-sm:rounded-b-none max-sm:p-4 max-sm:pb-8 sm:rounded-3xl sm:max-w-md bg-white text-slate-800 relative shadow-2xl border border-slate-100">
+      <div
+        class="modal-box w-full max-sm:max-w-full max-sm:rounded-t-[28px] max-sm:rounded-b-none max-sm:p-4 max-sm:pb-8 sm:rounded-3xl sm:max-w-md bg-white text-slate-800 relative shadow-2xl border border-slate-100">
         <!-- Mobile drag handle indicator -->
         <div class="sm:hidden w-12 h-1 bg-slate-300 rounded-full mx-auto mb-3"></div>
 
-        <button
-          @click="isModalOpen = false"
+        <button @click="isModalOpen = false"
           class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3 text-slate-400 hover:text-slate-600"
           aria-label="Close modal">
           <X class="w-4 h-4" />
@@ -787,11 +775,7 @@ function formatCurrency(val: number | string | undefined | null): string {
             Quick Presets
           </label>
           <div class="flex flex-wrap gap-1.5">
-            <button
-              v-for="preset in presets"
-              :key="preset.key"
-              type="button"
-              @click="applyPreset(preset)"
+            <button v-for="preset in presets" :key="preset.key" type="button" @click="applyPreset(preset)"
               class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer active:scale-95"
               :class="formSettingKey === preset.key
                 ? 'bg-[#14A44D] text-white border-[#14A44D] shadow-2xs'
@@ -808,10 +792,7 @@ function formatCurrency(val: number | string | undefined | null): string {
               <span class="label-text text-xs font-bold text-slate-700">Setting Key (Method Name) *</span>
             </label>
             <div class="relative">
-              <input
-                v-model="formSettingKey"
-                type="text"
-                placeholder="e.g. Shipping Free"
+              <input v-model="formSettingKey" type="text" placeholder="e.g. Shipping Free"
                 class="input input-bordered input-sm sm:input-md w-full rounded-xl text-xs sm:text-sm bg-white border border-slate-200 focus:outline-none focus:border-[#14A44D] focus:ring-1 focus:ring-[#14A44D]"
                 required />
             </div>
@@ -824,27 +805,22 @@ function formatCurrency(val: number | string | undefined | null): string {
               <label class="label p-0">
                 <span class="label-text text-xs font-bold text-slate-700">Shipping Fee (USD) *</span>
               </label>
-              <button
-                type="button"
-                @click="formSettingValue = 0.0"
+              <button type="button" @click="formSettingValue = 0.0"
                 class="text-[11px] font-bold text-[#14A44D] hover:underline cursor-pointer">
                 Set Free ($0.00)
               </button>
             </div>
             <div class="relative">
-              <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none font-bold text-sm">
+              <span
+                class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none font-bold text-sm">
                 $
               </span>
-              <input
-                v-model.number="formSettingValue"
-                type="number"
-                min="0"
-                step="0.01"
-                placeholder="0.00"
+              <input v-model.number="formSettingValue" type="number" min="0" step="0.01" placeholder="0.00"
                 class="input input-bordered input-sm sm:input-md w-full pl-7 rounded-xl text-xs sm:text-sm bg-white border border-slate-200 focus:outline-none focus:border-[#14A44D] focus:ring-1 focus:ring-[#14A44D]"
                 required />
             </div>
-            <div v-if="Number(formSettingValue) === 0" class="mt-1.5 p-2 bg-purple-50 border border-purple-200 rounded-lg flex items-center gap-1.5 text-purple-700 text-[11px] font-semibold">
+            <div v-if="Number(formSettingValue) === 0"
+              class="mt-1.5 p-2 bg-purple-50 border border-purple-200 rounded-lg flex items-center gap-1.5 text-purple-700 text-[11px] font-semibold">
               <Sparkles class="w-3.5 h-3.5 shrink-0" />
               <span>Free Shipping: Customers selecting this option will not be charged.</span>
             </div>
@@ -852,15 +828,10 @@ function formatCurrency(val: number | string | undefined | null): string {
 
           <!-- Action Buttons -->
           <div class="flex items-center justify-end gap-2.5 mt-5 pt-3.5 border-t border-slate-100">
-            <button
-              type="button"
-              @click="isModalOpen = false"
-              class="btn btn-ghost btn-sm rounded-xl text-xs">
+            <button type="button" @click="isModalOpen = false" class="btn btn-ghost btn-sm rounded-xl text-xs">
               Cancel
             </button>
-            <button
-              type="submit"
-              :disabled="isSubmitting"
+            <button type="submit" :disabled="isSubmitting"
               class="btn bg-[#14A44D] hover:bg-[#118c41] text-white btn-sm rounded-xl px-4 text-xs border-0 shadow-xs cursor-pointer">
               <RefreshCw v-if="isSubmitting" class="w-3.5 h-3.5 animate-spin" />
               <span>{{ isSubmitting ? 'Saving...' : (isEditMode ? 'Update Method' : 'Create Method') }}</span>

@@ -2,21 +2,19 @@
 import { ref, computed, nextTick, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import ImagegenerateQrCode from '../utils/ImagegenerateQrCode.vue'
-import
-{
-	Truck,
-	Bike,
-	CreditCard,
-	Wallet,
-	Lock,
-	ShieldCheck,
-	ChevronDown,
+import {
+Truck,
+Bike,
+CreditCard,
+Wallet,
+Lock,
+ShieldCheck,
+ChevronDown,
 } from 'lucide-vue-next'
 
 const router = useRouter();
 
-interface WalletOption
-{
+interface WalletOption {
 	id: string
 	name: string
 	description: string
@@ -24,8 +22,7 @@ interface WalletOption
 	logoBg: string
 	logoTextColor: string
 }
-interface OrderItem
-{
+interface OrderItem {
 	id: string
 	name: string
 	variant: string
@@ -34,8 +31,7 @@ interface OrderItem
 	image: string
 }
 
-interface ShippingForm
-{
+interface ShippingForm {
 	firstName: string
 	lastName: string
 	address: string
@@ -44,16 +40,16 @@ interface ShippingForm
 	zip: string
 }
 
-const shipping = ref<ShippingForm>( {
+const shipping = ref<ShippingForm>({
 	firstName: 'John',
 	lastName: 'Doe',
 	address: '123 Luxury Ave, Suite 400',
 	city: 'New York',
 	state: 'NY',
 	zip: '10001',
-} )
+})
 
-const items = ref<OrderItem[]>( [
+const items = ref<OrderItem[]>([
 	{
 		id: 'tote',
 		name: 'Signature Leather Tote',
@@ -72,12 +68,11 @@ const items = ref<OrderItem[]>( [
 		image:
 			'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=200&q=80',
 	},
-] )
+])
 
 type DeliveryMethodId = 'standard' | 'express'
 
-interface DeliveryMethod
-{
+interface DeliveryMethod {
 	id: DeliveryMethodId
 	label: string
 	detail: string
@@ -89,85 +84,80 @@ const deliveryMethods: DeliveryMethod[] = [
 	{ id: 'express', label: 'Express Delivery', detail: 'Next business day', price: 10000 },
 ]
 
-const selectedDelivery = ref<DeliveryMethodId>( 'standard' )
+const selectedDelivery = ref<DeliveryMethodId>('standard')
 
 type PaymentTab = 'card' | 'wallet'
-const paymentTab = ref<PaymentTab>( 'card' )
+const paymentTab = ref<PaymentTab>('card')
 
-const card = ref( {
+const card = ref({
 	name: '',
 	number: '',
 	expiry: '',
 	cvv: '',
-} )
+})
 
-const subtotal = computed( () =>
-	items.value.reduce( ( sum, item ) => sum + item.price * item.qty, 0 )
+const subtotal = computed(() =>
+	items.value.reduce((sum, item) => sum + item.price * item.qty, 0)
 )
 
-const shippingCost = computed( () =>
-{
-	const method = deliveryMethods.find( ( m ) => m.id === selectedDelivery.value )
+const shippingCost = computed(() => {
+	const method = deliveryMethods.find((m) => m.id === selectedDelivery.value)
 	return method ? method.price : 0
-} )
+})
 
 const taxRate = 0.08
-const tax = computed( () => subtotal.value * taxRate )
+const tax = computed(() => subtotal.value * taxRate)
 
-const total = computed( () => subtotal.value + shippingCost.value + tax.value )
+const total = computed(() => subtotal.value + shippingCost.value + tax.value)
 
-const currency = ( value: number ) =>
-	value.toLocaleString( 'en-US', { style: 'currency', currency: 'USD' } )
-const formError = ref<string | null>( null )
+const currency = (value: number) =>
+	value.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
+const formError = ref<string | null>(null)
 
-const validateShipping = (): string | null =>
-{
+const validateShipping = (): string | null => {
 	const { firstName, lastName, address, city, state, zip } = shipping.value
-	if ( !firstName.trim() || !lastName.trim() )
+	if (!firstName.trim() || !lastName.trim())
 		return 'Please enter your first and last name.'
-	if ( !address.trim() )
+	if (!address.trim())
 		return 'Please enter a shipping address.'
-	if ( !city.trim() )
+	if (!city.trim())
 		return 'Please enter a city.'
-	if ( !state.trim() )
+	if (!state.trim())
 		return 'Please select a state.'
-	if ( !/^\d{5}(-\d{4})?$/.test( zip.trim() ) )
+	if (!/^\d{5}(-\d{4})?$/.test(zip.trim()))
 		return 'Please enter a valid ZIP code.'
 	return null
 }
 
-const validateCard = (): string | null =>
-{
-	if ( !card.value.name.trim() )
+const validateCard = (): string | null => {
+	if (!card.value.name.trim())
 		return 'Please enter the cardholder name.'
-	const digits = card.value.number.replace( /\s+/g, '' )
-	if ( !/^\d{13,19}$/.test( digits ) )
+	const digits = card.value.number.replace(/\s+/g, '')
+	if (!/^\d{13,19}$/.test(digits))
 		return 'Please enter a valid card number.'
-	if ( !/^(0[1-9]|1[0-2])\/\d{2}$/.test( card.value.expiry.trim() ) )
+	if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(card.value.expiry.trim()))
 		return 'Please enter expiry as MM/YY.'
-	if ( !/^\d{3,4}$/.test( card.value.cvv.trim() ) )
+	if (!/^\d{3,4}$/.test(card.value.cvv.trim()))
 		return 'Please enter a valid CVV.'
 	return null
 }
 
-const validateOrder = (): string | null =>
-{
+const validateOrder = (): string | null => {
 	const shippingError = validateShipping()
-	if ( shippingError ) return shippingError
+	if (shippingError) return shippingError
 
-	if ( paymentTab.value === 'card' )
-	{
+	if (paymentTab.value === 'card') {
 		const cardError = validateCard()
-		if ( cardError ) return cardError
+		if (cardError) return cardError
 	}
 
 	return null
 }
-const isPlacingOrder = ref( false )
-const showQrModal = ref( false )
-const qrModalRef = ref<InstanceType<typeof ImagegenerateQrCode> | null>( null )
+const isPlacingOrder = ref(false)
+const showQrModal = ref(false)
+const qrModalRef = ref<InstanceType<typeof ImagegenerateQrCode> | null>(null)
 
-const selectedWallet = ref<string>( 'aba' )
+const selectedWallet = ref<string>('aba')
 
 const walletOptions: WalletOption[] = [
 	{
@@ -190,31 +180,25 @@ const walletOptions: WalletOption[] = [
 
 /* Countdown timer used while the QR payment modal is open */
 const QR_TIMEOUT_SECONDS = 60
-const timeLeft = ref( QR_TIMEOUT_SECONDS )
+const timeLeft = ref(QR_TIMEOUT_SECONDS)
 let timer: ReturnType<typeof setInterval> | null = null
-const stopTimer = () =>
-{
-	if ( timer )
-	{
-		clearInterval( timer )
+const stopTimer = () => {
+	if (timer) {
+		clearInterval(timer)
 		timer = null
 	}
 }
 
-const closeQrModal = () =>
-{
+const closeQrModal = () => {
 	showQrModal.value = false
 	stopTimer()
 }
 
-const startTimer = () =>
-{
+const startTimer = () => {
 	stopTimer()
 	timeLeft.value = QR_TIMEOUT_SECONDS
-	timer = setInterval( () =>
-	{
-		if ( timeLeft.value <= 1 )
-		{
+	timer = setInterval(() => {
+		if (timeLeft.value <= 1) {
 			timeLeft.value = 0
 			stopTimer()
 			closeQrModal()
@@ -222,45 +206,39 @@ const startTimer = () =>
 			return
 		}
 		timeLeft.value -= 1
-	}, 1000 )
+	}, 1000)
 }
 
-const placeOrder = () =>
-{
+const placeOrder = () => {
 	isPlacingOrder.value = true
-	setTimeout( () =>
-	{
+	setTimeout(() => {
 		isPlacingOrder.value = false
-	}, 1200 )
+	}, 1200)
 }
 
-const openModal = async () =>
-{
+const openModal = async () => {
 	formError.value = validateOrder()
-	if ( formError.value ) return
+	if (formError.value) return
 
-	if ( paymentTab.value === 'card' )
-	{
+	if (paymentTab.value === 'card') {
 		placeOrder()
 		return
 	}
 
 	isPlacingOrder.value = true
 
-	setTimeout( async () =>
-	{
+	setTimeout(async () => {
 		showQrModal.value = true
 		isPlacingOrder.value = false
 		startTimer()
 		await nextTick()
 		qrModalRef.value?.openModal()
-	}, 1000 )
+	}, 1000)
 }
 
-onBeforeUnmount( () =>
-{
+onBeforeUnmount(() => {
 	stopTimer()
-} )
+})
 </script>
 
 <template>
@@ -273,7 +251,7 @@ onBeforeUnmount( () =>
 				</p>
 			</header>
 
-			<p v-if=" formError "
+			<p v-if="formError"
 				class="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
 				role="alert">
 				{{ formError }}
@@ -291,14 +269,14 @@ onBeforeUnmount( () =>
 							<div>
 								<label for="firstName" class="mb-1.5 block text-xs font-medium text-slate-500">First
 									name</label>
-								<input aria-label="First Name" id="firstName" v-model=" shipping.firstName " type="text"
+								<input aria-label="First Name" id="firstName" v-model="shipping.firstName" type="text"
 									autocomplete="given-name"
 									class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
 							</div>
 							<div>
 								<label for="lastName" class="mb-1.5 block text-xs font-medium text-slate-500">Last
 									name</label>
-								<input aria-label="Last Name" id="lastName" v-model=" shipping.lastName " type="text"
+								<input aria-label="Last Name" id="lastName" v-model="shipping.lastName" type="text"
 									autocomplete="family-name"
 									class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
 							</div>
@@ -306,14 +284,15 @@ onBeforeUnmount( () =>
 							<div class="sm:col-span-2">
 								<label for="address"
 									class="mb-1.5 block text-xs font-medium text-slate-500">Address</label>
-								<input aria-label="Address" id="address" v-model=" shipping.address " type="text"
+								<input aria-label="Address" id="address" v-model="shipping.address" type="text"
 									autocomplete="street-address"
 									class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
 							</div>
 
 							<div>
 								<label for="city" class="mb-1.5 block text-xs font-medium text-slate-500">City</label>
-								<input aria-label="City" id="city" v-model=" shipping.city " type="text" autocomplete="address-level2"
+								<input aria-label="City" id="city" v-model="shipping.city" type="text"
+									autocomplete="address-level2"
 									class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
 							</div>
 
@@ -322,7 +301,7 @@ onBeforeUnmount( () =>
 									<label for="state"
 										class="mb-1.5 block text-xs font-medium text-slate-500">State</label>
 									<div class="relative">
-										<select id="state" v-model=" shipping.state "
+										<select id="state" v-model="shipping.state"
 											class="w-full appearance-none rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100">
 											<option value="NY">NY</option>
 											<option value="CA">CA</option>
@@ -336,7 +315,8 @@ onBeforeUnmount( () =>
 								<div>
 									<label for="zip" class="mb-1.5 block text-xs font-medium text-slate-500">ZIP
 										Code</label>
-									<input aria-label="ZIP Code" id="zip" v-model=" shipping.zip " type="text" autocomplete="postal-code"
+									<input aria-label="ZIP Code" id="zip" v-model="shipping.zip" type="text"
+										autocomplete="postal-code"
 										class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
 								</div>
 							</div>
@@ -351,10 +331,10 @@ onBeforeUnmount( () =>
 						</h2>
 
 						<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-							<button v-for=" method in deliveryMethods " :key=" method.id " type="button"
+							<button v-for="method in deliveryMethods" :key="method.id" type="button"
 								@click="selectedDelivery = method.id"
 								class="flex items-start justify-between rounded-lg border p-4 text-left transition"
-								:class=" selectedDelivery === method.id
+								:class="selectedDelivery === method.id
 									? 'border-indigo-500 bg-indigo-50/60 ring-1 ring-indigo-200'
 									: 'border-slate-200 hover:border-slate-300'
 									">
@@ -362,16 +342,16 @@ onBeforeUnmount( () =>
 									<p class="text-sm font-semibold text-slate-900">{{ method.label }}</p>
 									<p class="mt-1 text-xs text-slate-500">{{ method.detail }}</p>
 									<p class="mt-2 text-sm font-semibold text-slate-900">
-										{{ method.price === 0 ? 'Free' : currency( method.price ) }}
+										{{ method.price === 0 ? 'Free' : currency(method.price) }}
 									</p>
 								</div>
 								<span
 									class="mt-0.5 inline-flex h-4 w-4 flex-none items-center justify-center rounded-full border"
-									:class=" selectedDelivery === method.id
+									:class="selectedDelivery === method.id
 										? 'border-indigo-600'
 										: 'border-slate-300'
 										">
-									<span v-if=" selectedDelivery === method.id "
+									<span v-if="selectedDelivery === method.id"
 										class="h-2 w-2 rounded-full bg-indigo-600" />
 								</span>
 							</button>
@@ -384,8 +364,8 @@ onBeforeUnmount( () =>
 						<h2 class="mb-4 text-base font-semibold text-slate-900">Order summary</h2>
 
 						<ul class="space-y-4">
-							<li v-for=" item in items " :key=" item.id " class="flex gap-3">
-								<img fetchpriority="high" :src=" item.image " :alt=" item.name "
+							<li v-for="item in items" :key="item.id" class="flex gap-3">
+								<img fetchpriority="high" :src="item.image" :alt="item.name"
 									class="h-14 w-14 flex-none rounded-lg object-cover" loading="lazy" />
 								<div class="flex-1 text-sm">
 									<p class="font-medium text-slate-900">{{ item.name }}</p>
@@ -393,7 +373,7 @@ onBeforeUnmount( () =>
 										{{ item.variant }} | Qty: {{ item.qty }}
 									</p>
 									<p class="mt-1.5 font-semibold text-slate-900">
-										{{ currency( item.price ) }}
+										{{ currency(item.price) }}
 									</p>
 								</div>
 							</li>
@@ -404,17 +384,17 @@ onBeforeUnmount( () =>
 						<dl class="space-y-2 text-sm">
 							<div class="flex justify-between text-slate-500">
 								<dt>Subtotal</dt>
-								<dd class="text-slate-700">{{ currency( subtotal ) }}</dd>
+								<dd class="text-slate-700">{{ currency(subtotal) }}</dd>
 							</div>
 							<div class="flex justify-between text-slate-500">
 								<dt>Shipping</dt>
 								<dd class="text-slate-700">
-									{{ shippingCost === 0 ? 'Free' : currency( shippingCost ) }}
+									{{ shippingCost === 0 ? 'Free' : currency(shippingCost) }}
 								</dd>
 							</div>
 							<div class="flex justify-between text-slate-500">
 								<dt>Tax</dt>
-								<dd class="text-slate-700">{{ currency( tax ) }}</dd>
+								<dd class="text-slate-700">{{ currency(tax) }}</dd>
 							</div>
 						</dl>
 
@@ -422,7 +402,7 @@ onBeforeUnmount( () =>
 
 						<div class="flex items-center justify-between">
 							<span class="text-sm font-semibold text-slate-900">Total</span>
-							<span class="text-lg font-bold text-indigo-600">{{ currency( total ) }}</span>
+							<span class="text-lg font-bold text-indigo-600">{{ currency(total) }}</span>
 						</div>
 					</section>
 
@@ -432,7 +412,7 @@ onBeforeUnmount( () =>
 						<div class="mb-4 grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1">
 							<button type="button" @click="paymentTab = 'card'"
 								class="flex items-center justify-center gap-1.5 rounded-md py-2 text-xs font-semibold transition"
-								:class=" paymentTab === 'card'
+								:class="paymentTab === 'card'
 									? 'bg-indigo-600 text-white shadow-sm'
 									: 'text-slate-500 hover:text-slate-700'
 									">
@@ -441,7 +421,7 @@ onBeforeUnmount( () =>
 							</button>
 							<button type="button" @click="paymentTab = 'wallet'"
 								class="flex items-center justify-center gap-1.5 rounded-md py-2 text-xs font-semibold transition"
-								:class=" paymentTab === 'wallet'
+								:class="paymentTab === 'wallet'
 									? 'bg-indigo-600 text-white shadow-sm'
 									: 'text-slate-500 hover:text-slate-700'
 									">
@@ -450,19 +430,19 @@ onBeforeUnmount( () =>
 							</button>
 						</div>
 
-						<div v-if=" paymentTab === 'card' " class="space-y-4">
+						<div v-if="paymentTab === 'card'" class="space-y-4">
 							<div>
 								<label for="cardName" class="mb-1.5 block text-xs font-medium text-slate-500">Cardholder
 									Name</label>
-								<input aria-label="Cardholder Name" id="cardName" v-model=" card.name " type="text" placeholder="John Doe"
-									autocomplete="cc-name"
+								<input aria-label="Cardholder Name" id="cardName" v-model="card.name" type="text"
+									placeholder="John Doe" autocomplete="cc-name"
 									class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" />
 							</div>
 							<div>
 								<label for="cardNumber" class="mb-1.5 block text-xs font-medium text-slate-500">Card
 									Number</label>
 								<div class="relative">
-									<input aria-label="Card Number" id="cardNumber" v-model=" card.number " type="text"
+									<input aria-label="Card Number" id="cardNumber" v-model="card.number" type="text"
 										placeholder="•••• •••• •••• 4421" autocomplete="cc-number"
 										class="w-full rounded-lg border border-slate-200 px-3 py-2.5 pr-9 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" />
 									<CreditCard
@@ -473,15 +453,15 @@ onBeforeUnmount( () =>
 								<div>
 									<label for="cardExpiry"
 										class="mb-1.5 block text-xs font-medium text-slate-500">Expiry Date</label>
-									<input aria-label="Card Expiry Date" id="cardExpiry" v-model=" card.expiry " type="text" placeholder="MM/YY"
-										autocomplete="cc-exp"
+									<input aria-label="Card Expiry Date" id="cardExpiry" v-model="card.expiry"
+										type="text" placeholder="MM/YY" autocomplete="cc-exp"
 										class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" />
 								</div>
 								<div>
 									<label for="cardCvv"
 										class="mb-1.5 block text-xs font-medium text-slate-500">CVV</label>
-									<input aria-label="Card CVV" id="cardCvv" v-model=" card.cvv " type="text" placeholder="•••"
-										autocomplete="cc-csc"
+									<input aria-label="Card CVV" id="cardCvv" v-model="card.cvv" type="text"
+										placeholder="•••" autocomplete="cc-csc"
 										class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" />
 								</div>
 							</div>
@@ -490,26 +470,26 @@ onBeforeUnmount( () =>
 						<div v-else
 							class="rounded-lg border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">
 							<div class="space-y-3">
-								<button v-for=" option in walletOptions " :key=" option.id " type="button"
+								<button v-for="option in walletOptions" :key="option.id" type="button"
 									@click="selectedWallet = option.id"
 									class="flex w-full items-center justify-between rounded-full border-2 px-4 py-3 transition"
-									:class=" selectedWallet === option.id
+									:class="selectedWallet === option.id
 										? 'border-[#49ad35] bg-color'
 										: 'border-[#49ad35]/60 bg-white hover:border-[#49ad35]'
 										">
 									<div class="flex items-center gap-3">
 										<span
 											class="flex h-9 w-9 flex-none items-center justify-center rounded-full text-[9px] font-extrabold leading-none"
-											:class=" [ option.logoBg, option.logoTextColor ] ">
+											:class="[option.logoBg, option.logoTextColor]">
 											{{ option.logoText }}
 										</span>
 										<span class="text-left">
 											<span class="block text-sm font-bold"
-												:class=" selectedWallet === option.id ? 'text-white' : 'text-slate-900' ">
+												:class="selectedWallet === option.id ? 'text-white' : 'text-slate-900'">
 												{{ option.name }}
 											</span>
 											<span class="block text-xs font-medium"
-												:class=" selectedWallet === option.id ? 'text-white/90' : 'text-slate-500' ">
+												:class="selectedWallet === option.id ? 'text-white/90' : 'text-slate-500'">
 												{{ option.description }}
 											</span>
 										</span>
@@ -517,18 +497,18 @@ onBeforeUnmount( () =>
 
 									<span
 										class="flex h-5 w-5 flex-none items-center justify-center rounded-full border-2"
-										:class=" selectedWallet === option.id
+										:class="selectedWallet === option.id
 											? 'border-white'
 											: 'border-[#f5a3bb]'
 											">
-										<span v-if=" selectedWallet === option.id "
+										<span v-if="selectedWallet === option.id"
 											class="h-2.5 w-2.5 rounded-full bg-white" />
 									</span>
 								</button>
 							</div>
 						</div>
 
-						<button type="button" :disabled=" isPlacingOrder " @click=" openModal "
+						<button type="button" :disabled="isPlacingOrder" @click="openModal"
 							class="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-70">
 
 							<Lock class="h-4 w-4" />

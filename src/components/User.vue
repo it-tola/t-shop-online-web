@@ -12,7 +12,6 @@ import {
   Search,
   Filter,
   Mail,
-  Phone,
   MessageSquare,
   Edit,
   Trash2,
@@ -27,6 +26,10 @@ import {
   Globe,
   Home,
   CheckCircle2,
+  Download,
+  Clock,
+  AlertTriangle,
+  UserPlus,
 } from 'lucide-vue-next'
 import { normalizeRole, toAppRole, VALID_ROLES } from '../utils/security'
 import { updateSupportChatAccess } from '../services/authService'
@@ -46,12 +49,13 @@ const pageSize = ref(10)
 const totalPages = ref(1)
 const totalElements = ref(0)
 
-// Filter States
+// Filter & Selection States
 const searchQuery = ref('')
 const selectedRole = ref<string>('All')
 const selectedStatus = ref<string>('All')
+const selectedIds = ref<Set<string>>(new Set())
 
-// Detail Modal
+// Detail Drawer
 const selectedUser = ref<UserContent | null>(null)
 const isDetailModalOpen = ref(false)
 
@@ -68,7 +72,17 @@ const formRole = ref<string>('ROLE_USER')
 const formStatus = ref<string>('ACTIVE')
 const updatingSupportAccess = ref(false)
 
-// Toast helper
+// Confirm Dialog State (Deactivate / Delete)
+const confirmDialog = ref<{
+  open: boolean
+  type: 'deactivate' | 'delete'
+  user: UserContent | null
+}>({
+  open: false,
+  type: 'deactivate',
+  user: null,
+})
+
 function showToast(msg: string) {
   toastMessage.value = msg
   setTimeout(() => {
@@ -76,7 +90,6 @@ function showToast(msg: string) {
   }, 2500)
 }
 
-// Copy helper
 async function copyToClipboard(text: string, idKey?: string) {
   if (!text) return
   try {
@@ -91,7 +104,6 @@ async function copyToClipboard(text: string, idKey?: string) {
   }
 }
 
-// Format Name & Initials
 function getFullName(u: UserContent): string {
   return [u.firstName, u.lastName].filter(Boolean).join(' ').trim() || u.email
 }
@@ -104,22 +116,6 @@ function getInitials(u: UserContent): string {
   const first = u.firstName ? u.firstName.charAt(0).toUpperCase() : ''
   const last = u.lastName ? u.lastName.charAt(0).toUpperCase() : ''
   return (first + last) || u.email.charAt(0).toUpperCase() || 'U'
-}
-
-function getAvatarBg(email: string): string {
-  const colors = [
-    'from-blue-500 to-indigo-600',
-    'from-emerald-500 to-teal-600',
-    'from-purple-500 to-pink-600',
-    'from-amber-500 to-orange-600',
-    'from-rose-500 to-red-600',
-    'from-cyan-500 to-blue-600'
-  ]
-  let hash = 0
-  for (let i = 0; i < email.length; i++) {
-    hash = email.charCodeAt(i) + ((hash << 5) - hash)
-  }
-  return colors[Math.abs(hash) % colors.length]
 }
 
 // Fetch users directly from /auth/viewAll API endpoint
@@ -140,9 +136,10 @@ async function fetchUsers(page = currentPage.value - 1, size = pageSize.value) {
       ...item,
       userId: item.userId || item.id || '',
       id: item.id || item.userId || '',
-      addresses: Array.isArray(item.addresses) ? item.addresses : []
+      addresses: Array.isArray(item.addresses) ? item.addresses : [],
     }))
 
+    selectedIds.value.clear()
     currentPage.value = (typeof res?.number === 'number' ? res.number : page) + 1
     pageSize.value = res?.size || size
     totalElements.value = typeof res?.totalElements === 'number' ? res.totalElements : content.length
@@ -161,37 +158,48 @@ async function fetchUsers(page = currentPage.value - 1, size = pageSize.value) {
 // Stats computed properties
 const totalUsersCount = computed(() => totalElements.value || users.value.length)
 const activeUsersCount = computed(() => users.value.filter(u => u.status === 'ACTIVE').length)
-const adminUsersCount = computed(() => users.value.filter(u => toAppRole(u.role) === 'ADMIN' || toAppRole(u.role) === 'SUPER_ADMIN').length)
+const pendingOrInactiveCount = computed(() => users.value.filter(u => u.status !== 'ACTIVE').length)
+const adminUsersCount = computed(() =>
+  users.value.filter(u => {
+    const role = toAppRole(u.role)
+    return role === 'ADMIN' || role === 'SUPER_ADMIN'
+  }).length
+)
 
 function getRoleBadgeMeta(roleStr: string) {
   const norm = toAppRole(roleStr) || 'USER'
   switch (norm) {
     case 'SUPER_ADMIN':
-      return { label: 'Super Admin', class: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900/60' }
+      return { label: 'Super Admin', class: 'gc-badge-info' }
     case 'ADMIN':
-      return { label: 'Admin', class: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-900/60' }
+      return { label: 'Admin', class: 'gc-badge-success' }
     case 'SUPERVISOR':
-      return { label: 'Supervisor', class: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-900/60' }
+      return { label: 'Supervisor', class: 'gc-badge-info' }
     case 'MANAGER':
-      return { label: 'Manager', class: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900/60' }
+      return { label: 'Manager', class: 'gc-badge-success' }
     case 'AUDIT':
-      return { label: 'Audit', class: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900/60' }
+      return { label: 'Audit', class: 'gc-badge-warning' }
     case 'DBA':
-      return { label: 'DBA', class: 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/40 dark:text-teal-300 dark:border-teal-900/60' }
+      return { label: 'DBA', class: 'gc-badge-info' }
     case 'SALE':
-      return { label: 'Sales', class: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-900/60' }
+      return { label: 'Sales', class: 'gc-badge-success' }
     default:
-      return { label: 'User', class: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-white/5 dark:text-slate-300 dark:border-white/10' }
+      return { label: 'Customer', class: 'gc-badge-neutral' }
   }
 }
 
-// Telegram deep link formatter
+function getStatusBadgeClass(status: string) {
+  const s = (status || '').toUpperCase()
+  if (s === 'ACTIVE') return 'gc-badge-success'
+  if (s === 'PENDING') return 'gc-badge-warning'
+  return 'gc-badge-error'
+}
+
+// Contact formatters
 function getTelegramUrl(phone: string | null | undefined): string {
   if (!phone) return '#'
   let clean = phone.replace(/[^\d+]/g, '')
-  if (clean.startsWith('+')) {
-    return `https://t.me/${clean}`
-  }
+  if (clean.startsWith('+')) return `https://t.me/${clean}`
   if (clean.startsWith('0')) {
     clean = '+855' + clean.slice(1)
     return `https://t.me/${clean}`
@@ -199,20 +207,16 @@ function getTelegramUrl(phone: string | null | undefined): string {
   return `https://t.me/+${clean}`
 }
 
-// SMS link formatter
 function getSmsUrl(phone: string | null | undefined): string {
   if (!phone) return '#'
-  const clean = phone.replace(/[^\d+]/g, '')
-  return `sms:${clean}`
+  return `sms:${phone.replace(/[^\d+]/g, '')}`
 }
 
-// Mailto link formatter
 function getMailtoUrl(email: string | null | undefined): string {
-  if (!email) return '#'
-  return `mailto:${email}`
+  return email ? `mailto:${email}` : '#'
 }
 
-// Filtered users for search & local filters
+// Filtered users
 const filteredUsers = computed(() => {
   return users.value.filter(u => {
     const q = searchQuery.value.trim().toLowerCase()
@@ -237,13 +241,87 @@ const filteredUsers = computed(() => {
 
     const matchesStatus =
       selectedStatus.value === 'All' ||
-      u.status === selectedStatus.value
+      (u.status || '').toUpperCase() === selectedStatus.value
 
     return matchesSearch && matchesRole && matchesStatus
   })
 })
 
-// Pagination matching other admin pages
+// Selection helpers
+const allFilteredSelected = computed(() => {
+  return filteredUsers.value.length > 0 && filteredUsers.value.every(u => selectedIds.value.has(getUserId(u)))
+})
+
+function toggleSelectAll(checked: boolean) {
+  const next = new Set(selectedIds.value)
+  if (checked) {
+    filteredUsers.value.forEach(u => next.add(getUserId(u)))
+  } else {
+    filteredUsers.value.forEach(u => next.delete(getUserId(u)))
+  }
+  selectedIds.value = next
+}
+
+function toggleSelectRow(uid: string, checked: boolean) {
+  const next = new Set(selectedIds.value)
+  if (checked) next.add(uid)
+  else next.delete(uid)
+  selectedIds.value = next
+}
+
+function bulkUpdateStatus(nextStatus: 'ACTIVE' | 'INACTIVE') {
+  users.value.forEach(u => {
+    if (selectedIds.value.has(getUserId(u))) {
+      u.status = nextStatus
+    }
+  })
+  const count = selectedIds.value.size
+  selectedIds.value = new Set()
+  showToast(`Updated ${count} user${count > 1 ? 's' : ''} to ${nextStatus}`)
+}
+
+function resetFilters() {
+  searchQuery.value = ''
+  selectedRole.value = 'All'
+  selectedStatus.value = 'All'
+}
+
+// Export CSV
+function exportUsersCsv() {
+  const rows = filteredUsers.value
+  if (!rows.length) {
+    showToast('No users to export')
+    return
+  }
+  const escape = (val: unknown) => `"${String(val ?? '').replace(/"/g, '""')}"`
+  const header = ['User ID', 'Name', 'Email', 'Phone', 'Role', 'Status', 'Device', 'IP Address', 'Address']
+  const lines = [
+    header.map(escape).join(','),
+    ...rows.map(u =>
+      [
+        getUserId(u),
+        getFullName(u),
+        u.email,
+        u.phoneNumber || u.addresses?.[0]?.phoneNumber || '',
+        getRoleBadgeMeta(u.role).label,
+        u.status,
+        u.deviceName || '',
+        u.ipAddress || '',
+        u.address || u.addresses?.[0]?.address || '',
+      ].map(escape).join(',')
+    ),
+  ]
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `users-export-${new Date().toISOString().slice(0, 10)}.csv`
+  link.click()
+  URL.revokeObjectURL(url)
+  showToast(`Exported ${rows.length} user${rows.length > 1 ? 's' : ''}`)
+}
+
+// Pagination
 const displayedPages = computed(() => {
   const total = totalPages.value
   const cur = currentPage.value
@@ -254,9 +332,7 @@ const displayedPages = computed(() => {
   if (cur > 3) pages.push('…')
   const start = Math.max(2, cur - 1)
   const end = Math.min(total - 1, cur + 1)
-  for (let i = start; i <= end; i++) {
-    pages.push(i)
-  }
+  for (let i = start; i <= end; i++) pages.push(i)
   if (cur < total - 2) pages.push('…')
   pages.push(total)
   return pages
@@ -273,7 +349,7 @@ function handlePageSizeChange() {
   fetchUsers(0, pageSize.value)
 }
 
-// Modals Handlers
+// Modals & Drawer Handlers
 function openDetailModal(user: UserContent) {
   selectedUser.value = user
   isDetailModalOpen.value = true
@@ -341,7 +417,10 @@ function saveUser() {
         phoneNumber: formPhone.value || null,
         address: formAddress.value || users.value[idx].address || null,
         role: formRole.value,
-        status: formStatus.value
+        status: formStatus.value,
+      }
+      if (selectedUser.value && getUserId(selectedUser.value) === editUserId.value) {
+        selectedUser.value = users.value[idx]
       }
       showToast('User updated successfully')
     }
@@ -361,17 +440,21 @@ function saveUser() {
       status: formStatus.value,
       ipAddress: '127.0.0.1',
       deviceName: navigator.userAgent.includes('Chrome') ? 'Chrome / Web' : 'Browser Session',
-      addresses: formAddress.value ? [{
-        id: crypto.randomUUID ? crypto.randomUUID() : 'addr_' + Date.now(),
-        address: formAddress.value,
-        phoneNumber: formPhone.value || null,
-        recipientName: [formFirstName.value, formLastName.value].filter(Boolean).join(' '),
-        isDefault: true,
-        isActive: true,
-        createdAt: new Date().toISOString().split('T')[0],
-        updatedAt: new Date().toISOString().split('T')[0],
-        userId: newUid
-      }] : []
+      addresses: formAddress.value
+        ? [
+            {
+              id: crypto.randomUUID ? crypto.randomUUID() : 'addr_' + Date.now(),
+              address: formAddress.value,
+              phoneNumber: formPhone.value || null,
+              recipientName: [formFirstName.value, formLastName.value].filter(Boolean).join(' '),
+              isDefault: true,
+              isActive: true,
+              createdAt: new Date().toISOString().split('T')[0],
+              updatedAt: new Date().toISOString().split('T')[0],
+              userId: newUid,
+            },
+          ]
+        : [],
     }
     users.value.unshift(newUser)
     totalElements.value += 1
@@ -380,17 +463,37 @@ function saveUser() {
   isModalOpen.value = false
 }
 
-function toggleUserStatus(user: UserContent) {
-  user.status = user.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'
-  showToast(`User status updated to ${user.status}`)
+function handleToggleStatusClick(user: UserContent) {
+  if (user.status === 'ACTIVE') {
+    confirmDialog.value = { open: true, type: 'deactivate', user }
+  } else {
+    user.status = 'ACTIVE'
+    showToast(`User status updated to ACTIVE`)
+  }
 }
 
-function deleteUser(uid: string) {
-  if (confirm('Are you sure you want to remove this user?')) {
+function requestDeleteUser(user: UserContent) {
+  confirmDialog.value = { open: true, type: 'delete', user }
+}
+
+function executeConfirmDialog() {
+  const target = confirmDialog.value.user
+  if (!target) return
+  if (confirmDialog.value.type === 'deactivate') {
+    target.status = 'INACTIVE'
+    showToast(`User status updated to INACTIVE`)
+  } else {
+    const uid = getUserId(target)
     users.value = users.value.filter(u => getUserId(u) !== uid)
+    selectedIds.value.delete(uid)
     totalElements.value = Math.max(0, totalElements.value - 1)
+    if (selectedUser.value && getUserId(selectedUser.value) === uid) {
+      isDetailModalOpen.value = false
+      selectedUser.value = null
+    }
     showToast('User removed')
   }
+  confirmDialog.value = { open: false, type: 'deactivate', user: null }
 }
 
 onMounted(() => {
@@ -399,628 +502,440 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="p-3 sm:p-5 md:p-6 space-y-4 sm:space-y-6">
-
+  <div class="w-full mx-auto p-4 sm:p-6 flex flex-col gap-5 sm:gap-6">
     <!-- Toast Notification -->
     <div v-if="toastMessage" class="toast toast-top toast-end z-50">
       <div
-        class="alert alert-info bg-slate-900 text-white shadow-xl text-xs sm:text-sm py-2 px-3 sm:px-4 rounded-xl flex items-center gap-2">
-        <Check class="w-4 h-4 text-[#14A44D]" />
-        <span>{{ toastMessage }}</span>
+        class="gc-surface border gc-border shadow-xl text-xs sm:text-sm py-2.5 px-4 rounded-md flex items-center gap-2 gc-text-primary">
+        <Check class="w-4 h-4 text-[#14A44D] shrink-0" />
+        <span class="font-medium">{{ toastMessage }}</span>
       </div>
     </div>
 
-    <!-- Header Section -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <!-- Page Title & Primary CTA -->
+    <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
-        <div class="flex items-center gap-2.5">
-          <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
-            User Management
-          </h1>
-          <!-- <span
-            class="badge badge-sm bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 font-mono text-[10px] sm:text-[11px]">
-            /auth/viewAll
-          </span> -->
-        </div>
-        <p class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm mt-0.5">
-          Manage system users, customer profiles, shipping locations, security sessions and roles.
+        <h1 class="text-2xl sm:text-3xl font-bold gc-text-primary tracking-tight">User Management</h1>
+        <p class="text-xs sm:text-sm gc-text-secondary mt-1">
+          Manage administrator accounts, store staff roles, customer profiles, and support chat permissions.
         </p>
       </div>
 
-      <div class="flex items-center gap-2 w-full sm:w-auto">
-        <button @click="fetchUsers(currentPage - 1, pageSize)" :disabled="isLoading"
-          class="btn btn-outline btn-sm sm:btn-md gap-1.5 border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 text-xs sm:text-sm flex-1 sm:flex-none"
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button @click="fetchUsers(currentPage - 1, pageSize)" :disabled="isLoading" type="button"
+          class="gc-btn-secondary inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-md text-xs sm:text-sm font-medium cursor-pointer"
           title="Refresh Data from API">
-          <RefreshCw class="w-3.5 h-3.5 sm:w-4 sm:h-4" :class="{ 'animate-spin': isLoading }" />
+          <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': isLoading }" />
           <span>Refresh</span>
         </button>
 
-        <button @click="openAddModal"
-          class="btn bg-[#14A44D] hover:bg-[#118c41] text-white btn-sm sm:btn-md gap-1.5 shadow-xs transition-all border-0 text-xs sm:text-sm flex-1 sm:flex-none">
-          <Plus class="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+        <button @click="exportUsersCsv" type="button"
+          class="gc-btn-secondary inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-md text-xs sm:text-sm font-medium cursor-pointer">
+          <Download class="w-4 h-4" />
+          <span>Export List</span>
+        </button>
+
+        <button @click="openAddModal" type="button"
+          class="gc-btn-primary inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md text-xs sm:text-sm font-medium cursor-pointer">
+          <UserPlus class="w-4 h-4" />
           <span>Add User</span>
         </button>
       </div>
-    </div>
+    </section>
 
     <!-- API Error Banner -->
     <div v-if="apiError"
-      class="alert bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-red-800 dark:text-red-300 text-xs py-2.5 px-3.5 rounded-2xl flex items-center justify-between shadow-2xs">
+      class="gc-badge-error border border-current/20 text-xs py-3 px-4 rounded-xl flex items-center justify-between gap-3">
       <div class="flex items-center gap-2">
-        <AlertCircle class="w-4 h-4 text-red-600 shrink-0" />
+        <AlertCircle class="w-4 h-4 shrink-0" />
         <div>
           <span class="font-bold">Failed to load /auth/viewAll: </span>
           <span>{{ apiError }}</span>
         </div>
       </div>
-      <button @click="fetchUsers(currentPage - 1, pageSize)"
-        class="btn btn-xs bg-red-600 hover:bg-red-700 text-white border-none rounded-lg px-2.5">
+      <button @click="fetchUsers(currentPage - 1, pageSize)" type="button"
+        class="gc-btn-danger px-3 py-1 rounded-lg text-xs font-semibold shrink-0 cursor-pointer">
         Retry
       </button>
     </div>
 
-    <!-- Stats Grid: STRICTLY 1 ROW on both Mobile & Desktop with responsive card layout -->
-    <div class="grid grid-cols-3 gap-2 sm:gap-4">
-      <!-- Total Users -->
-      <div
-        class="card bg-white dark:bg-[#111318] border border-slate-100 dark:border-white/5 shadow-xs sm:shadow-sm p-2.5 sm:p-5 flex flex-col sm:flex-row items-center sm:items-center text-center sm:text-left gap-1 sm:gap-4 rounded-xl sm:rounded-2xl min-w-0 transition-all hover:border-slate-200 dark:hover:border-white/10">
-        <div
-          class="p-2 sm:p-3.5 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 rounded-xl sm:rounded-2xl shrink-0">
-          <Users class="w-4 h-4 sm:w-6 sm:h-6" />
+    <!-- Summary Metric Strip -->
+    <section aria-label="User metrics" class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 items-stretch">
+      <div class="gc-surface border gc-border rounded-xl p-4 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-xs font-medium gc-text-secondary truncate">Total Users</p>
+          <p class="text-xl sm:text-2xl font-bold gc-text-primary tabular-nums mt-1">{{ totalUsersCount }}</p>
+          <p class="text-[11px] gc-text-muted mt-0.5 truncate">Across all roles</p>
         </div>
-        <div class="min-w-0 w-full sm:w-auto">
-          <p
-            class="text-[10px] sm:text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider truncate">
-            Total Users</p>
-          <h3 class="text-sm sm:text-2xl font-bold text-slate-800 dark:text-slate-100 mt-0.5 truncate">{{
-            totalUsersCount }}</h3>
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 gc-metric-brand">
+          <Users class="w-5 h-5" />
         </div>
       </div>
 
-      <!-- Active Users -->
-      <div
-        class="card bg-white dark:bg-[#111318] border border-slate-100 dark:border-white/5 shadow-xs sm:shadow-sm p-2.5 sm:p-5 flex flex-col sm:flex-row items-center sm:items-center text-center sm:text-left gap-1 sm:gap-4 rounded-xl sm:rounded-2xl min-w-0 transition-all hover:border-slate-200 dark:hover:border-white/10">
-        <div
-          class="p-2 sm:p-3.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 rounded-xl sm:rounded-2xl shrink-0">
-          <UserCheck class="w-4 h-4 sm:w-6 sm:h-6" />
+      <div class="gc-surface border gc-border rounded-xl p-4 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-xs font-medium gc-text-secondary truncate">Active Accounts</p>
+          <p class="text-xl sm:text-2xl font-bold gc-text-primary tabular-nums mt-1">{{ activeUsersCount }}</p>
+          <p class="text-[11px] gc-text-muted mt-0.5 truncate">Verified &amp; enabled</p>
         </div>
-        <div class="min-w-0 w-full sm:w-auto">
-          <p
-            class="text-[10px] sm:text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider truncate">
-            Active Users</p>
-          <h3 class="text-sm sm:text-2xl font-bold text-slate-800 dark:text-slate-100 mt-0.5 truncate">{{
-            activeUsersCount }}</h3>
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 gc-badge-success">
+          <UserCheck class="w-5 h-5" />
         </div>
       </div>
 
-      <!-- Admins -->
-      <div
-        class="card bg-white dark:bg-[#111318] border border-slate-100 dark:border-white/5 shadow-xs sm:shadow-sm p-2.5 sm:p-5 flex flex-col sm:flex-row items-center sm:items-center text-center sm:text-left gap-1 sm:gap-4 rounded-xl sm:rounded-2xl min-w-0 transition-all hover:border-slate-200 dark:hover:border-white/10">
-        <div
-          class="p-2 sm:p-3.5 bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 rounded-xl sm:rounded-2xl shrink-0">
-          <ShieldCheck class="w-4 h-4 sm:w-6 sm:h-6" />
+      <div class="gc-surface border gc-border rounded-xl p-4 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-xs font-medium gc-text-secondary truncate">Pending / Inactive</p>
+          <p class="text-xl sm:text-2xl font-bold gc-text-primary tabular-nums mt-1">{{ pendingOrInactiveCount }}</p>
+          <p class="text-[11px] gc-text-muted mt-0.5 truncate">Awaiting or disabled</p>
         </div>
-        <div class="min-w-0 w-full sm:w-auto">
-          <p
-            class="text-[10px] sm:text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider truncate">
-            Admins</p>
-          <h3 class="text-sm sm:text-2xl font-bold text-slate-800 dark:text-slate-100 mt-0.5 truncate">{{
-            adminUsersCount }}</h3>
-        </div>
-      </div>
-    </div>
-
-    <!-- Filters & Search Bar -->
-    <!-- <div
-      class="card bg-white dark:bg-[#111318] border border-slate-100 dark:border-white/5 shadow-xs sm:shadow-sm p-2.5 sm:p-4 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-4 transition-colors"> -->
-    <!-- Search Input -->
-    <div class="relative flex-1 min-w-0">
-      <span
-        class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 dark:text-slate-500 pointer-events-none">
-        <Search class="w-4 h-4" />
-      </span>
-
-      <input v-model="searchQuery" type="text"
-        placeholder="Search by name, email, phone, location address, device, or ID..."
-        class="input input-sm sm:input-md w-full pl-9 pr-8 rounded-xl text-xs sm:text-sm bg-slate-50/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 dark:text-slate-100 focus:outline-none focus:border-[#14A44D] focus:ring-1 focus:ring-[#14A44D]" />
-
-      <button v-if="searchQuery" type="button" @click="searchQuery = ''"
-        class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
-        aria-label="Clear search">
-        <X class="w-3.5 h-3.5" />
-      </button>
-    </div>
-
-    <!-- Role & Status Selects -->
-    <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-3">
-      <div
-        class="flex items-center gap-1.5 bg-slate-50 dark:bg-white/5 rounded-xl px-2.5 py-1 sm:py-0 border border-slate-200 dark:border-white/10">
-        <Filter class="w-3.5 h-3.5 text-slate-400 shrink-0 hidden sm:block" />
-        <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">Role:</span>
-        <select v-model="selectedRole"
-          class="select select-ghost select-xs sm:select-sm font-medium w-full text-xs focus:outline-none bg-transparent dark:text-slate-200">
-          <option value="All">All Roles</option>
-          <option v-for="r in VALID_ROLES" :key="r" :value="r">{{ r }}</option>
-        </select>
-      </div>
-
-      <div
-        class="flex items-center gap-1.5 bg-slate-50 dark:bg-white/5 rounded-xl px-2.5 py-1 sm:py-0 border border-slate-200 dark:border-white/10">
-        <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">Status:</span>
-        <select v-model="selectedStatus"
-          class="select select-ghost select-xs sm:select-sm font-medium w-full text-xs focus:outline-none bg-transparent dark:text-slate-200">
-          <option value="All">All Status</option>
-          <option value="ACTIVE">Active</option>
-          <option value="INACTIVE">Inactive</option>
-        </select>
-      </div>
-    </div>
-    <!-- </div> -->
-
-    <!-- MOBILE VIEW: Clean Card List (visible on mobile < sm) -->
-    <div class="sm:hidden space-y-3">
-      <!-- Loading Skeleton for Mobile -->
-      <div v-if="isLoading" class="space-y-3">
-        <div v-for="n in 3" :key="'mob-skel-' + n"
-          class="bg-white dark:bg-[#111318] rounded-2xl p-4 border border-slate-100 dark:border-white/5 animate-pulse space-y-3 shadow-xs">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 bg-slate-200 dark:bg-white/10 rounded-full shrink-0"></div>
-            <div class="flex-1 space-y-2">
-              <div class="w-28 h-3.5 bg-slate-200 dark:bg-white/10 rounded"></div>
-              <div class="w-40 h-2.5 bg-slate-100 dark:bg-white/5 rounded"></div>
-            </div>
-            <div class="w-14 h-5 bg-slate-200 dark:bg-white/10 rounded-full"></div>
-          </div>
-          <div class="h-8 bg-slate-100 dark:bg-white/5 rounded-xl"></div>
-          <div class="flex justify-between pt-2 border-t border-slate-100 dark:border-white/5">
-            <div class="w-20 h-4 bg-slate-200 dark:bg-white/10 rounded"></div>
-            <div class="w-24 h-6 bg-slate-100 dark:bg-white/5 rounded-lg"></div>
-          </div>
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 gc-badge-warning">
+          <Clock class="w-5 h-5" />
         </div>
       </div>
 
-      <!-- Empty State for Mobile -->
-      <div v-else-if="filteredUsers.length === 0"
-        class="text-center py-12 px-4 bg-white dark:bg-[#111318] rounded-2xl border border-slate-100 dark:border-white/5 shadow-xs">
-        <div class="w-12 h-12 rounded-2xl bg-[#14A44D]/10 text-[#14A44D] flex items-center justify-center mx-auto mb-3">
-          <Users class="w-6 h-6" />
+      <div class="gc-surface border gc-border rounded-xl p-4 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-xs font-medium gc-text-secondary truncate">Admins</p>
+          <p class="text-xl sm:text-2xl font-bold gc-text-primary tabular-nums mt-1">{{ adminUsersCount }}</p>
+          <p class="text-[11px] gc-text-muted mt-0.5 truncate">Admin &amp; Super Admin</p>
         </div>
-        <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100 mb-1">No Users Found</h3>
-        <p class="text-xs text-slate-400 dark:text-slate-500 max-w-xs mx-auto mb-4">
-          {{ apiError ? 'Could not retrieve users from /auth/viewAll.' : 'No users match your search criteria.' }}
-        </p>
-        <button v-if="apiError" @click="fetchUsers(currentPage - 1, pageSize)"
-          class="btn btn-xs bg-[#14A44D] text-white border-0">
-          Try Again
-        </button>
-        <button v-else-if="searchQuery || selectedRole !== 'All' || selectedStatus !== 'All'"
-          @click="searchQuery = ''; selectedRole = 'All'; selectedStatus = 'All'" class="btn btn-xs btn-ghost text-xs">
-          Reset Filters
-        </button>
-        <button v-else @click="openAddModal" class="btn btn-xs bg-[#14A44D] text-white border-0">
-          <Plus class="w-3.5 h-3.5" /> Add User
-        </button>
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 gc-badge-info">
+          <ShieldCheck class="w-5 h-5" />
+        </div>
       </div>
+    </section>
 
-      <!-- User Mobile Cards -->
-      <div v-else v-for="user in filteredUsers" :key="'mob-' + getUserId(user)"
-        class="bg-white dark:bg-[#111318] rounded-2xl p-3.5 shadow-xs border border-slate-100 dark:border-white/5 flex flex-col gap-3 transition-all hover:border-slate-200 dark:hover:border-white/10">
-
-        <!-- Top Row: Avatar + Name & Role Badge + Status Badge -->
-        <div class="flex items-start justify-between gap-2.5">
-          <div class="flex items-center gap-2.5 min-w-0 flex-1">
-            <!-- Avatar -->
-            <div
-              class="relative w-11 h-11 rounded-full overflow-hidden shrink-0 shadow-xs border border-slate-100 dark:border-white/10">
-              <img v-if="user.avatar" :src="user.avatar" :alt="getFullName(user)" class="w-full h-full object-cover"
-                referrerpolicy="no-referrer" loading="lazy" />
-              <div v-else
-                class="w-full h-full flex items-center justify-center text-white text-xs font-bold bg-gradient-to-tr"
-                :class="getAvatarBg(user.email)">
-                {{ getInitials(user) }}
-              </div>
-              <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white dark:border-[#111318]"
-                :class="user.status === 'ACTIVE' ? 'bg-[#14A44D]' : 'bg-slate-400'">
-              </span>
-            </div>
-
-            <!-- Name, Provider & Role -->
-            <div class="min-w-0 flex-1">
-              <div class="font-bold text-sm text-slate-800 dark:text-slate-100 flex items-center gap-1.5 truncate">
-                <span class="truncate">{{ getFullName(user) }}</span>
-                <span v-if="user.provider"
-                  class="badge badge-xs bg-slate-100 dark:bg-white/10 text-[9px] text-slate-500 dark:text-slate-400 shrink-0 border-0">
-                  {{ user.provider }}
-                </span>
-              </div>
-              <div class="mt-1">
-                <span class="badge border gap-1 text-[10px] font-semibold px-2 py-0.5"
-                  :class="getRoleBadgeMeta(user.role).class">
-                  <ShieldCheck v-if="toAppRole(user.role) === 'ADMIN' || toAppRole(user.role) === 'SUPER_ADMIN'"
-                    class="w-3 h-3 text-purple-600 dark:text-purple-400" />
-                  <UserIcon v-else class="w-3 h-3 opacity-70" />
-                  {{ getRoleBadgeMeta(user.role).label }}
-                </span>
-              </div>
-            </div>
+    <!-- Directory Card: Filters + Table + Mobile Cards + Pagination -->
+    <section aria-label="User directory" class="gc-surface border gc-border rounded-md overflow-hidden flex flex-col">
+      <!-- Search & Filter Toolbar -->
+      <div class="p-4 border-b gc-border flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1">
+          <!-- Search Input -->
+          <div class="relative flex-1 max-w-md">
+            <Search class="w-4 h-4 gc-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input v-model="searchQuery" type="search"
+              placeholder="Search by name, email, phone, address, or ID..."
+              aria-label="Search users"
+              class="gc-input w-full rounded-lg pl-9 pr-8 py-2 text-xs sm:text-sm" />
+            <button v-if="searchQuery" type="button" @click="searchQuery = ''"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 gc-text-muted hover:gc-text-primary cursor-pointer"
+              aria-label="Clear search">
+              <X class="w-3.5 h-3.5" />
+            </button>
           </div>
 
-          <!-- Status Badge -->
-          <span class="badge badge-sm font-bold text-[10px] px-2 py-0.5 shrink-0 border-0 text-white"
-            :class="user.status === 'ACTIVE' ? 'badge-success' : 'badge-ghost text-slate-400 dark:text-slate-500'">
-            {{ user.status }}
-          </span>
+          <!-- Role Filter -->
+          <div class="relative flex items-center">
+            <Filter class="w-3.5 h-3.5 gc-text-muted absolute left-3 pointer-events-none hidden sm:block" />
+            <select v-model="selectedRole" aria-label="Filter by role"
+              class="gc-input rounded-lg pl-3 sm:pl-8 pr-8 py-2 text-xs sm:text-sm font-medium w-full sm:w-auto">
+              <option value="All">All Roles</option>
+              <option v-for="r in VALID_ROLES" :key="r" :value="r">{{ getRoleBadgeMeta(r).label }} ({{ r }})</option>
+            </select>
+          </div>
         </div>
 
-        <!-- Location / Address Row (NEW) -->
-        <div v-if="user.address || (user.addresses && user.addresses.length > 0)"
-          class="flex items-start justify-between bg-emerald-50/50 dark:bg-emerald-950/20 rounded-xl px-3 py-2 border border-emerald-100 dark:border-emerald-900/40 text-xs">
-          <div class="flex items-start gap-1.5 min-w-0 flex-1 mr-2">
-            <MapPin class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-            <div class="min-w-0 flex-1">
-              <p class="text-slate-700 dark:text-slate-200 text-[11px] font-medium leading-relaxed line-clamp-2">
-                {{ user.address || user.addresses?.[0]?.address }}
-              </p>
-              <div v-if="user.addresses && user.addresses.length > 1" class="mt-1 flex items-center gap-1.5">
-                <span
-                  class="badge badge-xs bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 border-0 font-semibold">
-                  +{{ user.addresses.length - 1 }} more address
-                </span>
-              </div>
-            </div>
-          </div>
+        <!-- Status Filter Pills -->
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by status">
           <button
-            @click="copyToClipboard(user.address || user.addresses?.[0]?.address || '', 'addr-' + getUserId(user))"
-            class="p-1 text-slate-400 hover:text-emerald-600 active:scale-95 transition-all shrink-0 cursor-pointer"
-            title="Copy address">
-            <Check v-if="copiedId === 'addr-' + getUserId(user)" class="w-3.5 h-3.5 text-emerald-500" />
-            <Copy v-else class="w-3.5 h-3.5" />
+            v-for="status in [
+              { value: 'All', label: 'All' },
+              { value: 'ACTIVE', label: 'Active' },
+              { value: 'PENDING', label: 'Pending' },
+              { value: 'INACTIVE', label: 'Inactive' }
+            ]"
+            :key="status.value" type="button"
+            :aria-pressed="selectedStatus === status.value"
+            @click="selectedStatus = status.value"
+            :class="[
+              'px-3 py-1.5 rounded-full border text-xs font-medium transition-colors cursor-pointer',
+              selectedStatus === status.value ? 'gc-filter-active' : 'gc-border gc-text-secondary hover:gc-surface-container'
+            ]">
+            {{ status.label }}
           </button>
         </div>
-
-        <!-- Email Row -->
-        <div
-          class="flex items-center justify-between bg-slate-50 dark:bg-white/5 rounded-xl px-3 py-2 border border-slate-100 dark:border-white/5 text-xs">
-          <div class="flex items-center gap-1.5 min-w-0 flex-1 mr-2">
-            <Mail class="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <a :href="getMailtoUrl(user.email)"
-              class="text-slate-600 dark:text-slate-300 hover:text-primary hover:underline truncate font-medium text-[11px]"
-              :title="'Send email to ' + user.email">
-              {{ user.email }}
-            </a>
-          </div>
-          <button @click="copyToClipboard(user.email, 'email-' + getUserId(user))"
-            class="p-1 text-slate-400 hover:text-primary active:scale-95 transition-all shrink-0 cursor-pointer"
-            title="Copy email address">
-            <Check v-if="copiedId === 'email-' + getUserId(user)" class="w-3.5 h-3.5 text-emerald-500" />
-            <Copy v-else class="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        <!-- Phone & Messaging Row: TELEGRAM & SMS (NO CALL OPTION) -->
-        <div
-          class="flex items-center justify-between bg-slate-50 dark:bg-white/5 rounded-xl px-3 py-2 border border-slate-100 dark:border-white/5 text-xs">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <Phone class="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span v-if="user.phoneNumber || user.addresses?.[0]?.phoneNumber"
-              class="font-mono text-[11px] text-slate-700 dark:text-slate-300 font-medium truncate">
-              {{ user.phoneNumber || user.addresses?.[0]?.phoneNumber }}
-            </span>
-            <span v-else class="text-slate-400 italic text-[11px]">No phone</span>
-          </div>
-
-          <!-- Message Actions -->
-          <div v-if="user.phoneNumber" class="flex items-center gap-1.5 shrink-0">
-            <a :href="getTelegramUrl(user.phoneNumber)" target="_blank" rel="noopener noreferrer"
-              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#229ED9] hover:bg-[#1e8ec3] text-white text-[11px] font-bold shadow-2xs transition-all active:scale-95 cursor-pointer"
-              title="Send Telegram Message">
-              <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24">
-                <path
-                  d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z" />
-              </svg>
-              <span>Telegram</span>
-            </a>
-
-            <a :href="getSmsUrl(user.phoneNumber)"
-              class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 border border-emerald-200 dark:border-emerald-800 text-[11px] font-bold transition-all active:scale-95 cursor-pointer"
-              title="Send SMS Message">
-              <MessageSquare class="w-3 h-3" />
-              <span>SMS</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- Device & Session Info (NEW) -->
-        <div v-if="user.deviceName || user.ipAddress"
-          class="flex items-center justify-between bg-slate-50/70 dark:bg-white/[0.03] rounded-xl px-3 py-1.5 border border-slate-100 dark:border-white/5 text-[11px]">
-          <div class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 truncate">
-            <Laptop class="w-3 h-3 text-slate-400 shrink-0" />
-            <span class="truncate">{{ user.deviceName || 'Web Session' }}</span>
-          </div>
-          <div v-if="user.ipAddress"
-            class="flex items-center gap-1 font-mono text-[10px] text-slate-400 dark:text-slate-500 shrink-0">
-            <Globe class="w-3 h-3" />
-            <span>{{ user.ipAddress }}</span>
-          </div>
-        </div>
-
-        <!-- User ID with Copy Pill -->
-        <div
-          class="flex items-center justify-between bg-slate-50/60 dark:bg-white/[0.02] rounded-xl px-3 py-1.5 border border-slate-100 dark:border-white/5 text-[11px]">
-          <span class="text-slate-400 dark:text-slate-500 font-medium">User ID:</span>
-          <button @click="copyToClipboard(getUserId(user), getUserId(user))"
-            class="flex items-center gap-1 font-mono text-slate-500 dark:text-slate-400 hover:text-primary active:scale-95 transition-all cursor-pointer"
-            title="Click to copy full User ID">
-            <span>{{ getUserId(user).slice(0, 10) }}...</span>
-            <Check v-if="copiedId === getUserId(user)" class="w-3 h-3 text-emerald-500" />
-            <Copy v-else class="w-3 h-3 text-slate-400" />
-          </button>
-        </div>
-
-        <!-- Action Row -->
-        <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-white/5">
-          <!-- Toggle Status switch -->
-          <label class="flex items-center gap-2 cursor-pointer select-none">
-            <input type="checkbox" :checked="user.status === 'ACTIVE'" @change="toggleUserStatus(user)"
-              class="toggle toggle-success toggle-xs cursor-pointer" aria-label="Toggle user status" />
-            <span class="text-[11px] font-bold"
-              :class="user.status === 'ACTIVE' ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'">
-              {{ user.status === 'ACTIVE' ? 'Active' : 'Disabled' }}
-            </span>
-          </label>
-
-          <!-- Action buttons (View, Edit, Delete) -->
-          <div class="flex items-center gap-1">
-            <button @click="openDetailModal(user)"
-              class="btn btn-ghost btn-xs rounded-lg text-slate-500 dark:text-slate-300 hover:text-primary hover:bg-slate-100 dark:hover:bg-white/5 px-2"
-              title="View User Details">
-              <Eye class="w-3.5 h-3.5" />
-              <span class="text-[11px]">View</span>
-            </button>
-
-            <button @click="openEditModal(user)"
-              class="btn btn-ghost btn-xs rounded-lg text-slate-500 dark:text-slate-300 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/30 px-2"
-              title="Edit User">
-              <Edit class="w-3.5 h-3.5" />
-              <span class="text-[11px]">Edit</span>
-            </button>
-
-            <button @click="deleteUser(getUserId(user))"
-              class="btn btn-ghost btn-xs rounded-lg text-slate-400 hover:text-error hover:bg-error/10 px-2"
-              title="Delete User">
-              <Trash2 class="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
-
       </div>
-    </div>
 
-    <!-- DESKTOP VIEW: Table Card (visible on sm+) -->
-    <div
-      class="card bg-white dark:bg-[#111318] border border-slate-100 dark:border-white/5 shadow-sm overflow-hidden rounded-2xl transition-colors">
-      <div class="hidden sm:block overflow-x-auto">
-        <table class="table table-zebra w-full text-left">
-          <thead>
-            <tr
-              class="bg-slate-50/80 dark:bg-white/5 border-b border-slate-100 dark:border-white/5 text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">
-              <th class="py-3 px-4">User</th>
-              <th class="py-3 px-4">Contact</th>
-              <th class="py-3 px-4">Delivery Address</th>
-              <th class="py-3 px-4">Session / Device</th>
-              <th class="py-3 px-4">Role</th>
-              <th class="py-3 px-4">Status</th>
-              <th class="py-3 px-4 text-right">Actions</th>
+      <!-- Bulk Action Bar -->
+      <div v-if="selectedIds.size > 0"
+        class="px-4 py-2.5 border-b gc-border flex flex-wrap items-center justify-between gap-2 gc-bulk-bar">
+        <span class="text-xs font-semibold gc-bulk-text">
+          {{ selectedIds.size }} user{{ selectedIds.size > 1 ? 's' : '' }} selected
+        </span>
+        <div class="flex items-center gap-2">
+          <button type="button" @click="bulkUpdateStatus('ACTIVE')"
+            class="gc-btn-secondary px-3 py-1 rounded-lg text-xs font-medium cursor-pointer">
+            Activate Selected
+          </button>
+          <button type="button" @click="bulkUpdateStatus('INACTIVE')"
+            class="gc-btn-danger px-3 py-1 rounded-lg text-xs font-medium cursor-pointer">
+            Deactivate Selected
+          </button>
+          <button type="button" @click="selectedIds = new Set()"
+            class="px-2 py-1 text-xs font-medium gc-text-secondary hover:gc-text-primary cursor-pointer">
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- MOBILE VIEW: Clean Card List (< sm) -->
+      <div class="sm:hidden p-3 space-y-3">
+        <!-- Loading Skeletons -->
+        <div v-if="isLoading" v-for="n in 3" :key="'mob-skel-' + n"
+          class="gc-surface-low rounded-xl p-4 border gc-border animate-pulse space-y-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 gc-surface-high rounded-full shrink-0"></div>
+            <div class="flex-1 space-y-2">
+              <div class="w-28 h-3.5 gc-surface-high rounded"></div>
+              <div class="w-40 h-2.5 gc-surface-container rounded"></div>
+            </div>
+          </div>
+          <div class="h-8 gc-surface-container rounded-lg"></div>
+        </div>
+
+        <!-- Mobile Cards -->
+        <div v-else-if="filteredUsers.length > 0" v-for="user in filteredUsers" :key="'mob-' + getUserId(user)"
+          class="gc-surface-low rounded-xl p-3.5 border gc-border flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <input type="checkbox"
+                :checked="selectedIds.has(getUserId(user))"
+                @change="toggleSelectRow(getUserId(user), ($event.target as HTMLInputElement).checked)"
+                :aria-label="'Select ' + getFullName(user)"
+                class="rounded-sm border gc-border shrink-0" />
+              <div class="w-10 h-10 rounded-full overflow-hidden shrink-0 border gc-border flex items-center justify-center gc-avatar-initials text-xs font-semibold">
+                <img v-if="user.avatar" :src="user.avatar" :alt="getFullName(user)"
+                  class="w-full h-full object-cover" referrerpolicy="no-referrer" loading="lazy" />
+                <span v-else>{{ getInitials(user) }}</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-semibold text-sm gc-text-primary truncate">{{ getFullName(user) }}</span>
+                  <span v-if="user.provider" class="px-1.5 py-0.5 rounded text-[10px] gc-badge-neutral">
+                    {{ user.provider }}
+                  </span>
+                </div>
+                <p class="text-xs gc-text-secondary truncate">{{ user.email }}</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0" :class="getStatusBadgeClass(user.status)">
+              {{ user.status }}
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium" :class="getRoleBadgeMeta(user.role).class">
+              {{ getRoleBadgeMeta(user.role).label }}
+            </span>
+            <span v-if="user.phoneNumber" class="text-[11px] font-mono gc-text-secondary">
+              {{ user.phoneNumber }}
+            </span>
+          </div>
+
+          <div v-if="user.address || user.addresses?.[0]?.address" class="flex items-start gap-1.5 text-xs gc-text-secondary">
+            <MapPin class="w-3.5 h-3.5 text-[#14A44D] shrink-0 mt-0.5" />
+            <span class="line-clamp-2">{{ user.address || user.addresses?.[0]?.address }}</span>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t gc-border">
+            <button @click="copyToClipboard(getUserId(user), getUserId(user))" type="button"
+              class="inline-flex items-center gap-1 font-mono text-[11px] gc-text-muted hover:gc-text-primary cursor-pointer">
+              <span>{{ getUserId(user).slice(0, 10) }}...</span>
+              <Check v-if="copiedId === getUserId(user)" class="w-3 h-3 text-emerald-500" />
+              <Copy v-else class="w-3 h-3" />
+            </button>
+
+            <div class="flex items-center gap-1">
+              <button @click="openDetailModal(user)" type="button" title="View User Details"
+                class="p-1.5 rounded-lg gc-text-secondary hover:gc-surface-container cursor-pointer">
+                <Eye class="w-4 h-4" />
+              </button>
+              <button @click="handleToggleStatusClick(user)" type="button"
+                :title="user.status === 'ACTIVE' ? 'Deactivate' : 'Activate'"
+                class="p-1.5 rounded-lg gc-text-secondary hover:gc-surface-container cursor-pointer">
+                <UserCheck v-if="user.status === 'ACTIVE'" class="w-4 h-4 text-emerald-600" />
+                <UserMinus v-else class="w-4 h-4" />
+              </button>
+              <button @click="openEditModal(user)" type="button" title="Edit User"
+                class="p-1.5 rounded-lg gc-text-secondary hover:gc-surface-container cursor-pointer">
+                <Edit class="w-4 h-4" />
+              </button>
+              <button @click="requestDeleteUser(user)" type="button" title="Delete User"
+                class="p-1.5 rounded-lg gc-text-muted hover:text-rose-500 hover:gc-surface-container cursor-pointer">
+                <Trash2 class="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DESKTOP VIEW: Selectable Table (sm+) -->
+      <div class="hidden sm:block w-full overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead class="gc-surface-low border-b gc-border">
+            <tr>
+              <th scope="col" class="w-11 px-4 py-3">
+                <input type="checkbox"
+                  :checked="allFilteredSelected"
+                  @change="toggleSelectAll(($event.target as HTMLInputElement).checked)"
+                  aria-label="Select all users"
+                  class="rounded-sm border gc-border" />
+              </th>
+              <th scope="col" class="px-4 py-3 text-xs font-medium gc-text-secondary">User</th>
+              <th scope="col" class="px-4 py-3 text-xs font-medium gc-text-secondary">Contact &amp; Address</th>
+              <th scope="col" class="px-4 py-3 text-xs font-medium gc-text-secondary">Session / Device</th>
+              <th scope="col" class="px-4 py-3 text-xs font-medium gc-text-secondary">Role</th>
+              <th scope="col" class="px-4 py-3 text-xs font-medium gc-text-secondary">Status</th>
+              <th scope="col" class="px-4 py-3 text-xs font-medium gc-text-secondary text-right">Actions</th>
             </tr>
           </thead>
 
           <tbody>
             <!-- Loading Skeletons -->
-            <tr v-if="isLoading" v-for="n in 5" :key="'skeleton-' + n"
-              class="animate-pulse border-b border-slate-50 dark:border-white/5">
-              <td class="py-4 px-4">
+            <tr v-if="isLoading" v-for="n in 5" :key="'skeleton-' + n" class="gc-table-row animate-pulse">
+              <td class="px-4 py-3.5"><div class="w-4 h-4 gc-surface-high rounded"></div></td>
+              <td class="px-4 py-3.5">
                 <div class="flex items-center gap-3">
-                  <div class="w-10 h-10 bg-slate-200 dark:bg-white/10 rounded-full"></div>
+                  <div class="w-9 h-9 gc-surface-high rounded-full"></div>
                   <div class="space-y-1.5">
-                    <div class="w-28 h-3.5 bg-slate-200 dark:bg-white/10 rounded"></div>
-                    <div class="w-36 h-2.5 bg-slate-100 dark:bg-white/5 rounded"></div>
+                    <div class="w-28 h-3.5 gc-surface-high rounded"></div>
+                    <div class="w-36 h-2.5 gc-surface-container rounded"></div>
                   </div>
                 </div>
               </td>
-              <td class="py-4 px-4">
-                <div class="w-24 h-3 bg-slate-200 dark:bg-white/10 rounded"></div>
-              </td>
-              <td class="py-4 px-4">
-                <div class="w-36 h-3 bg-slate-200 dark:bg-white/10 rounded"></div>
-              </td>
-              <td class="py-4 px-4">
-                <div class="w-20 h-3 bg-slate-200 dark:bg-white/10 rounded"></div>
-              </td>
-              <td class="py-4 px-4">
-                <div class="w-16 h-5 bg-slate-200 dark:bg-white/10 rounded-full"></div>
-              </td>
-              <td class="py-4 px-4">
-                <div class="w-14 h-5 bg-slate-200 dark:bg-white/10 rounded-full"></div>
-              </td>
-              <td class="py-4 px-4 text-right">
-                <div class="w-16 h-6 bg-slate-200 dark:bg-white/10 rounded ml-auto"></div>
-              </td>
+              <td class="px-4 py-3.5"><div class="w-36 h-3 gc-surface-high rounded"></div></td>
+              <td class="px-4 py-3.5"><div class="w-24 h-3 gc-surface-high rounded"></div></td>
+              <td class="px-4 py-3.5"><div class="w-20 h-5 gc-surface-high rounded-full"></div></td>
+              <td class="px-4 py-3.5"><div class="w-16 h-5 gc-surface-high rounded-full"></div></td>
+              <td class="px-4 py-3.5 text-right"><div class="w-20 h-6 gc-surface-high rounded ml-auto"></div></td>
             </tr>
 
             <!-- User Rows -->
             <tr v-else v-for="user in filteredUsers" :key="getUserId(user)"
-              class="hover:bg-slate-50/70 dark:hover:bg-white/[0.02] transition-colors border-b border-slate-50 dark:border-white/5">
-              <!-- Avatar & Names & Email -->
-              <td class="py-3.5 px-4">
+              class="gc-table-row"
+              :aria-selected="selectedIds.has(getUserId(user)) ? 'true' : 'false'">
+              <td class="px-4 py-3">
+                <input type="checkbox"
+                  :checked="selectedIds.has(getUserId(user))"
+                  @change="toggleSelectRow(getUserId(user), ($event.target as HTMLInputElement).checked)"
+                  :aria-label="'Select ' + getFullName(user)"
+                  class="rounded-sm border gc-border" />
+              </td>
+
+              <!-- User -->
+              <td class="px-4 py-3">
                 <div class="flex items-center gap-3">
-                  <div
-                    class="relative w-10 h-10 rounded-full overflow-hidden shrink-0 shadow-xs border border-slate-100 dark:border-white/10">
+                  <div class="w-9 h-9 rounded-full overflow-hidden shrink-0 flex items-center justify-center text-xs font-semibold gc-avatar-initials">
                     <img v-if="user.avatar" :src="user.avatar" :alt="getFullName(user)"
                       class="w-full h-full object-cover" referrerpolicy="no-referrer" loading="lazy" />
-                    <div v-else
-                      class="w-full h-full flex items-center justify-center text-white text-xs font-bold bg-gradient-to-tr"
-                      :class="getAvatarBg(user.email)">
-                      {{ getInitials(user) }}
-                    </div>
+                    <span v-else>{{ getInitials(user) }}</span>
                   </div>
-
                   <div class="min-w-0">
-                    <div
-                      class="font-bold text-slate-800 dark:text-slate-100 text-sm flex items-center gap-1.5 truncate">
-                      <span>{{ getFullName(user) }}</span>
-                      <span v-if="user.provider"
-                        class="badge badge-xs bg-slate-100 dark:bg-white/10 text-[10px] text-slate-400 dark:text-slate-300 border-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-sm font-medium gc-text-primary truncate">{{ getFullName(user) }}</span>
+                      <span v-if="user.provider" class="px-1.5 py-0.5 rounded text-[10px] gc-badge-neutral">
                         {{ user.provider }}
                       </span>
                     </div>
-                    <div class="text-xs text-slate-400 dark:text-slate-400 truncate flex items-center gap-1 mt-0.5">
-                      <Mail class="w-3 h-3 text-slate-400 shrink-0" />
-                      <a :href="getMailtoUrl(user.email)" class="hover:text-primary hover:underline truncate"
-                        :title="'Email ' + user.email">
-                        {{ user.email }}
-                      </a>
-                    </div>
+                    <a :href="getMailtoUrl(user.email)"
+                      class="text-xs gc-text-secondary hover:underline truncate block max-w-[220px]"
+                      :title="'Email ' + user.email">
+                      {{ user.email }}
+                    </a>
                   </div>
                 </div>
               </td>
 
-              <!-- Contact & Message Actions (Telegram / SMS, NO CALL) -->
-              <td class="py-3.5 px-4">
-                <div v-if="user.phoneNumber || user.addresses?.[0]?.phoneNumber" class="flex flex-col gap-1">
-                  <span class="font-mono text-xs text-slate-700 dark:text-slate-200 font-medium">{{ user.phoneNumber ||
-                    user.addresses?.[0]?.phoneNumber }}</span>
-                  <div class="flex items-center gap-1.5">
-                    <!-- Telegram button -->
+              <!-- Contact & Address -->
+              <td class="px-4 py-3 max-w-xs">
+                <div class="space-y-1">
+                  <div v-if="user.phoneNumber || user.addresses?.[0]?.phoneNumber" class="flex items-center gap-2 flex-wrap">
+                    <span class="font-mono text-xs gc-text-primary">
+                      {{ user.phoneNumber || user.addresses?.[0]?.phoneNumber }}
+                    </span>
                     <a :href="getTelegramUrl(user.phoneNumber)" target="_blank" rel="noopener noreferrer"
-                      class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#229ED9]/10 hover:bg-[#229ED9]/20 text-[#229ED9] text-[10px] font-bold transition-all"
-                      title="Send Telegram Message">
-                      <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24">
-                        <path
-                          d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z" />
-                      </svg>
-                      <span>TG</span>
+                      class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#229ED9]/10 hover:bg-[#229ED9]/20 text-[#229ED9] text-[10px] font-bold">
+                      TG
                     </a>
-                    <!-- SMS button -->
                     <a :href="getSmsUrl(user.phoneNumber)"
-                      class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold transition-all"
-                      title="Send SMS Message">
-                      <MessageSquare class="w-3 h-3" />
-                      <span>SMS</span>
+                      class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded gc-badge-success text-[10px] font-bold">
+                      SMS
                     </a>
                   </div>
-                </div>
-                <div v-else class="text-xs text-slate-400 dark:text-slate-500 italic">
-                  Not provided
-                </div>
-              </td>
-
-              <!-- Delivery Address (NEW) -->
-              <td class="py-3.5 px-4 max-w-xs">
-                <div v-if="user.address || (user.addresses && user.addresses.length > 0)" class="space-y-1">
-                  <div class="flex items-start gap-1.5">
-                    <MapPin class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                    <p class="text-xs text-slate-700 dark:text-slate-200 line-clamp-2 leading-tight"
+                  <div v-if="user.address || (user.addresses && user.addresses.length > 0)" class="flex items-start gap-1">
+                    <MapPin class="w-3.5 h-3.5 text-[#14A44D] shrink-0 mt-0.5" />
+                    <span class="text-xs gc-text-secondary line-clamp-1"
                       :title="user.address || user.addresses?.[0]?.address">
                       {{ user.address || user.addresses?.[0]?.address }}
-                    </p>
-                  </div>
-                  <div v-if="user.addresses && user.addresses.length > 1" class="flex items-center gap-1 pl-5">
-                    <span
-                      class="badge badge-xs bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-semibold cursor-pointer"
-                      @click="openDetailModal(user)">
-                      +{{ user.addresses.length - 1 }} more
                     </span>
+                    <button v-if="user.addresses && user.addresses.length > 1" type="button"
+                      @click="openDetailModal(user)"
+                      class="px-1.5 py-0.5 rounded text-[10px] font-semibold gc-badge-success shrink-0 cursor-pointer">
+                      +{{ user.addresses.length - 1 }}
+                    </button>
                   </div>
-                </div>
-                <div v-else class="text-xs text-slate-400 dark:text-slate-500 italic">
-                  No address saved
+                  <span v-else-if="!user.phoneNumber" class="text-xs gc-text-muted italic">Not provided</span>
                 </div>
               </td>
 
-              <!-- Session / Device & IP (NEW) -->
-              <td class="py-3.5 px-4">
-                <div class="space-y-1">
-                  <div class="flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300">
-                    <Laptop class="w-3 h-3 text-slate-400 shrink-0" />
+              <!-- Session / Device -->
+              <td class="px-4 py-3">
+                <div class="space-y-0.5">
+                  <div class="flex items-center gap-1.5 text-xs gc-text-primary">
+                    <Laptop class="w-3.5 h-3.5 gc-text-muted shrink-0" />
                     <span class="truncate max-w-[140px]">{{ user.deviceName || 'Web Session' }}</span>
                   </div>
-                  <div v-if="user.ipAddress"
-                    class="flex items-center gap-1 font-mono text-[11px] text-slate-400 dark:text-slate-500">
-                    <Globe class="w-3 h-3 text-slate-400 shrink-0" />
+                  <div v-if="user.ipAddress" class="flex items-center gap-1 font-mono text-[11px] gc-text-muted">
+                    <Globe class="w-3 h-3 shrink-0" />
                     <span>{{ user.ipAddress }}</span>
                   </div>
                 </div>
               </td>
 
               <!-- Role -->
-              <td class="py-3.5 px-4">
-                <span class="badge border gap-1 text-xs font-semibold px-2.5 py-1"
+              <td class="px-4 py-3">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium"
                   :class="getRoleBadgeMeta(user.role).class">
                   <ShieldCheck v-if="toAppRole(user.role) === 'ADMIN' || toAppRole(user.role) === 'SUPER_ADMIN'"
-                    class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                  <UserIcon v-else class="w-3.5 h-3.5 opacity-70" />
+                    class="w-3.5 h-3.5" />
+                  <UserIcon v-else class="w-3.5 h-3.5 opacity-80" />
                   {{ getRoleBadgeMeta(user.role).label }}
                 </span>
               </td>
 
               <!-- Status -->
-              <td class="py-3.5 px-4">
-                <span class="badge text-xs font-bold px-2.5 py-1"
-                  :class="user.status === 'ACTIVE' ? 'badge-success text-white' : 'badge-ghost text-slate-400 dark:text-slate-500'">
+              <td class="px-4 py-3">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                  :class="getStatusBadgeClass(user.status)">
                   {{ user.status }}
                 </span>
               </td>
 
               <!-- Actions -->
-              <td class="py-3.5 px-4 text-right">
-                <div class="flex items-center justify-end gap-1">
-                  <!-- View Details -->
-                  <button @click="openDetailModal(user)"
-                    class="btn btn-ghost btn-circle btn-sm text-slate-400 dark:text-slate-300 hover:text-primary hover:bg-slate-100 dark:hover:bg-white/5"
-                    title="View User Details & Addresses">
+              <td class="px-4 py-3 text-right">
+                <div class="inline-flex items-center justify-end gap-1">
+                  <button type="button" @click="openDetailModal(user)"
+                    aria-label="View user details" title="View Details &amp; Addresses"
+                    class="p-1.5 rounded-lg gc-text-secondary hover:gc-surface-container cursor-pointer">
                     <Eye class="w-4 h-4" />
                   </button>
-
-                  <!-- Toggle Status -->
-                  <button @click="toggleUserStatus(user)"
-                    class="btn btn-ghost btn-circle btn-sm hover:bg-slate-100 dark:hover:bg-white/5"
-                    :class="user.status === 'ACTIVE' ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'"
-                    :title="user.status === 'ACTIVE' ? 'Deactivate' : 'Activate'">
-                    <UserCheck v-if="user.status === 'ACTIVE'" class="w-4 h-4" />
-                    <UserMinus v-else class="w-4 h-4" />
-                  </button>
-
-                  <!-- Edit User -->
-                  <button @click="openEditModal(user)"
-                    class="btn btn-ghost btn-circle btn-sm text-slate-400 dark:text-slate-300 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/30"
-                    title="Edit User">
+                  <button type="button" @click="openEditModal(user)"
+                    aria-label="Edit user" title="Edit User"
+                    class="p-1.5 rounded-lg gc-text-secondary hover:gc-surface-container cursor-pointer">
                     <Edit class="w-4 h-4" />
                   </button>
-
-                  <!-- Delete User -->
-                  <button @click="deleteUser(getUserId(user))"
-                    class="btn btn-ghost btn-circle btn-sm text-slate-400 hover:text-error hover:bg-error/10"
-                    title="Delete User">
-                    <Trash2 class="w-4 h-4" />
+                  <button type="button" @click="handleToggleStatusClick(user)"
+                    :aria-label="user.status === 'ACTIVE' ? 'Deactivate user' : 'Activate user'"
+                    :title="user.status === 'ACTIVE' ? 'Deactivate Account' : 'Activate Account'"
+                    class="p-1.5 rounded-lg gc-text-secondary hover:gc-surface-container cursor-pointer">
+                    <UserCheck v-if="user.status === 'ACTIVE'" class="w-4 h-4 text-emerald-600" />
+                    <UserMinus v-else class="w-4 h-4" />
                   </button>
-                </div>
-              </td>
-            </tr>
-
-            <!-- Empty State Desktop -->
-            <tr v-if="!isLoading && filteredUsers.length === 0">
-              <td colspan="7" class="text-center py-12">
-                <div class="flex flex-col items-center justify-center space-y-2">
-                  <div class="p-3 bg-slate-50 dark:bg-white/5 rounded-full text-slate-400">
-                    <Users class="w-8 h-8" />
-                  </div>
-                  <p class="font-bold text-slate-700 dark:text-slate-200 text-sm">No users found</p>
-                  <p class="text-slate-400 dark:text-slate-500 text-xs">
-                    {{ apiError ? 'Could not retrieve users from /auth/viewAll.' : 'No users match your criteria.' }}
-                  </p>
-                  <button v-if="apiError" @click="fetchUsers(currentPage - 1, pageSize)"
-                    class="btn btn-xs bg-[#14A44D] text-white border-0 mt-2">
-                    Try Again
+                  <button type="button" @click="requestDeleteUser(user)"
+                    aria-label="Delete user" title="Delete User"
+                    class="p-1.5 rounded-lg gc-text-muted hover:text-rose-500 hover:gc-surface-container cursor-pointer">
+                    <Trash2 class="w-4 h-4" />
                   </button>
                 </div>
               </td>
@@ -1029,17 +944,41 @@ onMounted(() => {
         </table>
       </div>
 
-      <!-- Pagination -->
-      <div
-        class="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-t border-slate-100 dark:border-white/5 bg-white dark:bg-[#111318]">
-        <div class="flex items-center justify-between w-full sm:w-auto gap-2">
-          <p class="text-xs text-slate-500 dark:text-slate-400">
-            Showing <span class="font-semibold text-slate-700 dark:text-slate-200">{{ filteredUsers.length ?
-              (currentPage - 1) * pageSize + 1 : 0 }}–{{ Math.min(currentPage * pageSize, totalElements) }}</span> of
-            <span class="font-semibold text-slate-700 dark:text-slate-200">{{ totalElements }}</span> users
-          </p>
-          <select v-model="pageSize" @change="handlePageSizeChange"
-            class="select select-bordered select-xs rounded-lg text-xs bg-slate-50/80 dark:bg-white/5 border-slate-200 dark:border-white/10 dark:text-slate-200">
+      <!-- Empty State -->
+      <div v-if="!isLoading && filteredUsers.length === 0"
+        class="p-8 text-center flex flex-col items-center gap-2">
+        <div class="w-12 h-12 rounded-full gc-surface-container flex items-center justify-center gc-text-secondary">
+          <Users class="w-6 h-6" />
+        </div>
+        <p class="text-base font-medium gc-text-primary">No matching users found</p>
+        <p class="text-xs gc-text-secondary max-w-sm">
+          {{ apiError ? 'Could not retrieve users from /auth/viewAll.' : 'Try adjusting your search query, role filter, or status selection.' }}
+        </p>
+        <div class="mt-2 flex items-center gap-2">
+          <button v-if="apiError" @click="fetchUsers(currentPage - 1, pageSize)" type="button"
+            class="gc-btn-primary px-4 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
+            Try Again
+          </button>
+          <button v-else-if="searchQuery || selectedRole !== 'All' || selectedStatus !== 'All'"
+            @click="resetFilters" type="button"
+            class="gc-btn-secondary px-4 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
+            Reset Filters
+          </button>
+          <button v-else @click="openAddModal" type="button"
+            class="gc-btn-primary px-4 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
+            Add User
+          </button>
+        </div>
+      </div>
+
+      <!-- Table Footer / Pagination -->
+      <div class="px-4 py-3 border-t gc-border gc-surface-low flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center justify-between sm:justify-start gap-3">
+          <span class="text-xs gc-text-secondary tabular-nums">
+            Showing {{ filteredUsers.length ? (currentPage - 1) * pageSize + 1 : 0 }}–{{ Math.min(currentPage * pageSize, totalElements) }} of {{ totalElements }} users
+          </span>
+          <select v-model="pageSize" @change="handlePageSizeChange" aria-label="Rows per page"
+            class="gc-input rounded-lg px-2 py-1 text-xs">
             <option :value="5">5 / page</option>
             <option :value="10">10 / page</option>
             <option :value="20">20 / page</option>
@@ -1047,158 +986,85 @@ onMounted(() => {
           </select>
         </div>
 
-        <!-- Controls -->
-        <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-2">
-          <span class="sm:hidden text-xs font-medium text-slate-500 dark:text-slate-400">
-            Page {{ currentPage }} of {{ totalPages }}
-          </span>
-
-          <div class="flex items-center gap-1">
-            <button aria-label="previous page"
-              class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-              :disabled="currentPage === 1 || isLoading" @click="goToPage(currentPage - 1)">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-              </svg>
-            </button>
-
-            <div class="hidden sm:flex items-center gap-1">
-              <button aria-label="page" v-for="page in displayedPages" :key="page"
-                @click="typeof page === 'number' && goToPage(page)" :disabled="typeof page !== 'number' || isLoading"
-                :class="[
-                  'w-8 h-8 rounded-lg text-sm font-medium transition-colors',
-                  currentPage === page
-                    ? 'bg-[#14A44D] text-white shadow-xs'
-                    : typeof page === 'number'
-                      ? 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer'
-                      : 'text-slate-400 cursor-default'
-                ]">{{ page }}</button>
-            </div>
-
-            <button aria-label="next page"
-              class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-              :disabled="currentPage === totalPages || isLoading" @click="goToPage(currentPage + 1)">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
-          </div>
+        <div class="flex items-center justify-end gap-1.5">
+          <button type="button"
+            :disabled="currentPage === 1 || isLoading"
+            @click="goToPage(currentPage - 1)"
+            class="gc-btn-secondary px-2.5 py-1 rounded-lg text-xs font-medium disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+            Previous
+          </button>
+          <button v-for="page in displayedPages" :key="page" type="button"
+            @click="typeof page === 'number' && goToPage(page)"
+            :disabled="typeof page !== 'number' || isLoading"
+            :class="[
+              'px-2.5 py-1 rounded-lg text-xs font-medium tabular-nums cursor-pointer',
+              currentPage === page ? 'gc-btn-primary' : 'gc-btn-secondary'
+            ]">
+            {{ page }}
+          </button>
+          <button type="button"
+            :disabled="currentPage === totalPages || isLoading"
+            @click="goToPage(currentPage + 1)"
+            class="gc-btn-secondary px-2.5 py-1 rounded-lg text-xs font-medium disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+            Next
+          </button>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- User Detail Modal (Mobile Bottom-Sheet & Desktop Centered) -->
-    <div v-if="isDetailModalOpen && selectedUser" class="modal modal-open modal-bottom sm:modal-middle z-50">
-      <div
-        class="modal-box w-full max-sm:max-w-full max-sm:rounded-t-[28px] max-sm:rounded-b-none max-sm:p-4 max-sm:pb-8 sm:rounded-3xl sm:max-w-lg bg-white dark:bg-[#111318] text-slate-800 dark:text-slate-100 relative shadow-2xl border border-slate-100 dark:border-white/10 max-h-[90vh] overflow-y-auto">
-        <!-- Mobile drag handle indicator -->
-        <div class="sm:hidden w-12 h-1 bg-slate-300 dark:bg-white/20 rounded-full mx-auto mb-3"></div>
+    <!-- Account Details Slide-Over Drawer -->
+    <div v-if="isDetailModalOpen && selectedUser"
+      class="fixed inset-0 z-50 flex justify-end bg-slate-900/55 backdrop-blur-[1px]"
+      @click.self="isDetailModalOpen = false">
+      <aside role="dialog" aria-modal="true" aria-labelledby="detailUserName"
+        class="gc-surface border-l gc-border w-full max-w-md h-full flex flex-col shadow-2xl overflow-hidden">
+        <header class="flex items-center justify-between px-5 py-4 border-b gc-border shrink-0">
+          <h2 class="text-base font-semibold gc-text-primary">Account Details</h2>
+          <button type="button" @click="isDetailModalOpen = false" aria-label="Close drawer"
+            class="p-1.5 rounded-lg gc-text-secondary hover:gc-surface-container cursor-pointer">
+            <X class="w-4 h-4" />
+          </button>
+        </header>
 
-        <button @click="isDetailModalOpen = false"
-          class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-          aria-label="Close modal">
-          <X class="w-4 h-4" />
-        </button>
-
-        <!-- Profile Header -->
-        <div class="flex items-center gap-3.5 mb-5 pb-4 border-b border-slate-100 dark:border-white/10">
-          <div
-            class="w-14 h-14 rounded-full overflow-hidden shadow-xs border-2 border-slate-100 dark:border-white/10 shrink-0">
-            <img v-if="selectedUser.avatar" :src="selectedUser.avatar" :alt="getFullName(selectedUser)"
-              class="w-full h-full object-cover" referrerpolicy="no-referrer" />
-            <div v-else
-              class="w-full h-full flex items-center justify-center text-white text-base font-bold bg-gradient-to-tr"
-              :class="getAvatarBg(selectedUser.email)">
-              {{ getInitials(selectedUser) }}
+        <div class="flex-1 overflow-y-auto p-5 space-y-5">
+          <!-- Profile Header -->
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-full overflow-hidden shrink-0 flex items-center justify-center text-base font-semibold gc-avatar-initials">
+              <img v-if="selectedUser.avatar" :src="selectedUser.avatar" :alt="getFullName(selectedUser)"
+                class="w-full h-full object-cover" referrerpolicy="no-referrer" />
+              <span v-else>{{ getInitials(selectedUser) }}</span>
             </div>
-          </div>
-
-          <div class="min-w-0 flex-1">
-            <h3 class="font-extrabold text-lg text-slate-800 dark:text-slate-100 truncate">{{ getFullName(selectedUser)
-            }}</h3>
-            <div class="flex items-center gap-1.5 text-xs text-slate-400 dark:text-slate-400 truncate mt-0.5">
-              <Mail class="w-3 h-3 shrink-0" />
-              <a :href="getMailtoUrl(selectedUser.email)" class="hover:text-primary hover:underline truncate">
+            <div class="min-w-0 flex-1">
+              <h3 id="detailUserName" class="text-base font-semibold gc-text-primary truncate">{{ getFullName(selectedUser) }}</h3>
+              <a :href="getMailtoUrl(selectedUser.email)" class="text-xs gc-text-secondary hover:underline truncate block">
                 {{ selectedUser.email }}
               </a>
-            </div>
-            <div class="flex items-center gap-2 mt-2">
-              <span class="badge text-[11px] font-bold px-2 py-0.5 border"
-                :class="getRoleBadgeMeta(selectedUser.role).class">
-                {{ getRoleBadgeMeta(selectedUser.role).label }}
-              </span>
-              <span class="badge text-[11px] font-bold px-2 py-0.5"
-                :class="selectedUser.status === 'ACTIVE' ? 'badge-success text-white' : 'badge-ghost text-slate-400'">
-                {{ selectedUser.status }}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Detail Information Sections -->
-        <div class="space-y-4 text-xs text-slate-600 dark:text-slate-300">
-
-          <!-- Basic Account Info -->
-          <div
-            class="bg-slate-50 dark:bg-white/5 rounded-2xl p-3.5 border border-slate-100 dark:border-white/5 space-y-2.5">
-            <h4
-              class="font-bold text-slate-800 dark:text-slate-100 text-xs uppercase tracking-wider text-[10px] text-slate-400">
-              Account Credentials</h4>
-
-            <div class="flex justify-between items-center py-1 border-b border-slate-100 dark:border-white/5">
-              <span class="text-slate-400">User ID</span>
-              <div class="flex items-center gap-1.5">
-                <span class="font-mono text-slate-800 dark:text-slate-200 text-[11px]">{{ getUserId(selectedUser)
-                }}</span>
-                <button @click="copyToClipboard(getUserId(selectedUser), 'detail-uid')"
-                  class="btn btn-ghost btn-xs text-slate-400 hover:text-primary p-1" title="Copy User ID">
-                  <Check v-if="copiedId === 'detail-uid'" class="w-3.5 h-3.5 text-emerald-500" />
-                  <Copy v-else class="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            <div class="flex justify-between items-center py-1 border-b border-slate-100 dark:border-white/5">
-              <span class="text-slate-400">Full Name</span>
-              <span class="font-semibold text-slate-800 dark:text-slate-200">{{ getFullName(selectedUser) }}</span>
-            </div>
-
-            <div class="flex justify-between items-center py-1 border-b border-slate-100 dark:border-white/5">
-              <span class="text-slate-400">Phone Number</span>
-              <div v-if="selectedUser.phoneNumber" class="flex items-center gap-2">
-                <span class="font-mono font-semibold text-slate-800 dark:text-slate-200">{{ selectedUser.phoneNumber
-                }}</span>
-                <a :href="getTelegramUrl(selectedUser.phoneNumber)" target="_blank" rel="noopener noreferrer"
-                  class="px-1.5 py-0.5 rounded bg-[#229ED9] text-white text-[10px] font-bold">TG</a>
-                <a :href="getSmsUrl(selectedUser.phoneNumber)"
-                  class="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[10px] font-bold">SMS</a>
-              </div>
-              <span v-else class="text-slate-400 italic">Not provided</span>
-            </div>
-
-            <div class="flex justify-between items-center py-1">
-              <span class="text-slate-400">Device Session</span>
-              <div class="flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-300">
-                <Laptop class="w-3.5 h-3.5 text-slate-400" />
-                <span>{{ selectedUser.deviceName || 'Chrome / Web' }}</span>
-                <span v-if="selectedUser.ipAddress" class="font-mono text-[10px] text-slate-400">({{
-                  selectedUser.ipAddress }})</span>
+              <div class="flex items-center gap-1.5 mt-1.5">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium" :class="getRoleBadgeMeta(selectedUser.role).class">
+                  {{ getRoleBadgeMeta(selectedUser.role).label }}
+                </span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium" :class="getStatusBadgeClass(selectedUser.status)">
+                  {{ selectedUser.status }}
+                </span>
               </div>
             </div>
           </div>
 
+          <!-- Support Chat Access Toggle (ROLE_SUPER_ADMIN -> ROLE_ADMIN) -->
           <div v-if="authStore.isSuperAdmin && selectedUser.role === 'ROLE_ADMIN'"
-            class="bg-slate-50 dark:bg-white/5 rounded-2xl p-3.5 border border-slate-100 dark:border-white/5">
+            class="gc-surface-low rounded-xl p-3.5 border gc-border">
             <div class="flex items-center justify-between gap-3">
               <div>
-                <h4 class="font-bold text-slate-800 dark:text-slate-100 text-xs">Support chat access</h4>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Controls whether this admin sees and uses the support queue.</p>
+                <h4 class="font-semibold gc-text-primary text-xs">Support chat access</h4>
+                <p class="text-[11px] gc-text-secondary mt-0.5">
+                  Controls whether this admin sees and uses the support queue.
+                </p>
               </div>
               <button type="button" role="switch" :aria-checked="selectedUser.supportChatEnabled === true"
                 :disabled="updatingSupportAccess"
                 @click="setSupportChatAccess(selectedUser.supportChatEnabled !== true)"
                 :class="[
-                  'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50',
+                  'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 cursor-pointer',
                   selectedUser.supportChatEnabled === true ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-600'
                 ]">
                 <span :class="[
@@ -1208,232 +1074,285 @@ onMounted(() => {
               </button>
             </div>
             <span class="mt-2 block text-[10px] font-semibold"
-              :class="selectedUser.supportChatEnabled === true ? 'text-emerald-600' : 'text-slate-400'">
+              :class="selectedUser.supportChatEnabled === true ? 'text-emerald-600' : 'gc-text-muted'">
               {{ updatingSupportAccess ? 'Updating…' : selectedUser.supportChatEnabled === true ? 'Enabled' : 'Disabled' }}
             </span>
           </div>
 
-          <!-- Primary Address Section -->
-          <div
-            class="bg-slate-50 dark:bg-white/5 rounded-2xl p-3.5 border border-slate-100 dark:border-white/5 space-y-2">
-            <div class="flex items-center justify-between">
-              <h4 class="font-bold text-slate-800 dark:text-slate-100 text-xs flex items-center gap-1.5">
-                <Home class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span>Primary Delivery Address</span>
-              </h4>
-              <button v-if="selectedUser.address" @click="copyToClipboard(selectedUser.address, 'detail-primary-addr')"
-                class="btn btn-ghost btn-xs text-slate-400 hover:text-emerald-600 p-1" title="Copy primary address">
-                <Check v-if="copiedId === 'detail-primary-addr'" class="w-3.5 h-3.5 text-emerald-500" />
+          <!-- Credentials & Device Info -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl border gc-border gc-surface-low text-xs">
+            <div class="sm:col-span-2 flex items-center justify-between gap-2 pb-2 border-b gc-border">
+              <div class="min-w-0">
+                <p class="text-[11px] font-medium gc-text-muted">User ID</p>
+                <p class="font-mono gc-text-primary truncate mt-0.5">{{ getUserId(selectedUser) }}</p>
+              </div>
+              <button @click="copyToClipboard(getUserId(selectedUser), 'detail-uid')" type="button"
+                class="p-1.5 rounded-lg gc-text-muted hover:gc-text-primary cursor-pointer" title="Copy User ID">
+                <Check v-if="copiedId === 'detail-uid'" class="w-3.5 h-3.5 text-emerald-500" />
                 <Copy v-else class="w-3.5 h-3.5" />
               </button>
             </div>
 
-            <p v-if="selectedUser.address"
-              class="text-slate-700 dark:text-slate-200 text-xs leading-relaxed font-medium bg-white dark:bg-[#161a23] p-2.5 rounded-xl border border-slate-200/60 dark:border-white/5">
-              {{ selectedUser.address }}
-            </p>
-            <p v-else class="text-slate-400 dark:text-slate-500 italic text-xs">
-              No primary address recorded.
-            </p>
-          </div>
-
-          <!-- Multi-Address List (User Addresses Array) -->
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <h4 class="font-bold text-slate-800 dark:text-slate-100 text-xs flex items-center gap-1.5">
-                <MapPin class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-                <span>All Saved Addresses ({{ selectedUser.addresses?.length || 0 }})</span>
-              </h4>
+            <div>
+              <p class="text-[11px] font-medium gc-text-muted">Phone Number</p>
+              <p class="font-mono gc-text-primary mt-0.5">{{ selectedUser.phoneNumber || 'Not provided' }}</p>
             </div>
 
-            <!-- List of Addresses -->
-            <div v-if="selectedUser.addresses && selectedUser.addresses.length > 0"
-              class="space-y-2 max-h-52 overflow-y-auto pr-1">
-              <div v-for="(addr, idx) in selectedUser.addresses" :key="addr.id || 'addr-' + idx"
-                class="bg-white dark:bg-[#161a23] p-3 rounded-xl border border-slate-200/80 dark:border-white/5 space-y-1.5 shadow-2xs">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-1.5">
-                    <span class="font-bold text-slate-800 dark:text-slate-200 text-xs">
-                      {{ addr.recipientName || getFullName(selectedUser) }}
-                    </span>
-                    <span v-if="addr.phoneNumber" class="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                      &bull; {{ addr.phoneNumber }}
-                    </span>
-                  </div>
+            <div>
+              <p class="text-[11px] font-medium gc-text-muted">Device Session</p>
+              <p class="gc-text-primary mt-0.5 truncate">{{ selectedUser.deviceName || 'Chrome / Web' }}</p>
+              <p v-if="selectedUser.ipAddress" class="font-mono text-[10px] gc-text-muted">{{ selectedUser.ipAddress }}</p>
+            </div>
+          </div>
 
+          <!-- Primary Address -->
+          <div class="gc-surface-low rounded-xl p-3.5 border gc-border space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="font-semibold gc-text-primary text-xs flex items-center gap-1.5">
+                <Home class="w-3.5 h-3.5 text-[#14A44D]" />
+                <span>Primary Delivery Address</span>
+              </h4>
+              <button v-if="selectedUser.address"
+                @click="copyToClipboard(selectedUser.address, 'detail-primary-addr')" type="button"
+                class="p-1 rounded gc-text-muted hover:gc-text-primary cursor-pointer" title="Copy primary address">
+                <Check v-if="copiedId === 'detail-primary-addr'" class="w-3.5 h-3.5 text-emerald-500" />
+                <Copy v-else class="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <p v-if="selectedUser.address" class="text-xs gc-text-secondary leading-relaxed">
+              {{ selectedUser.address }}
+            </p>
+            <p v-else class="text-xs gc-text-muted italic">No primary address recorded.</p>
+          </div>
+
+          <!-- All Saved Addresses -->
+          <div class="space-y-2">
+            <h4 class="font-semibold gc-text-primary text-xs flex items-center gap-1.5">
+              <MapPin class="w-3.5 h-3.5 text-[#14A44D]" />
+              <span>All Saved Addresses ({{ selectedUser.addresses?.length || 0 }})</span>
+            </h4>
+            <div v-if="selectedUser.addresses && selectedUser.addresses.length > 0" class="space-y-2">
+              <div v-for="(addr, idx) in selectedUser.addresses" :key="addr.id || 'addr-' + idx"
+                class="gc-surface-low p-3 rounded-xl border gc-border space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 text-xs">
+                    <span class="font-semibold gc-text-primary">{{ addr.recipientName || getFullName(selectedUser) }}</span>
+                    <span v-if="addr.phoneNumber" class="font-mono gc-text-muted">&bull; {{ addr.phoneNumber }}</span>
+                  </div>
                   <div class="flex items-center gap-1">
                     <span v-if="addr.isDefault"
-                      class="badge badge-xs bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-0 font-bold flex items-center gap-0.5">
+                      class="px-1.5 py-0.5 rounded text-[10px] font-semibold gc-badge-success inline-flex items-center gap-0.5">
                       <CheckCircle2 class="w-2.5 h-2.5" /> Default
                     </span>
-                    <button @click="copyToClipboard(addr.address, 'sub-addr-' + addr.id)"
-                      class="p-1 text-slate-400 hover:text-primary active:scale-95 transition cursor-pointer"
-                      title="Copy this address">
+                    <button @click="copyToClipboard(addr.address, 'sub-addr-' + addr.id)" type="button"
+                      class="p-1 gc-text-muted hover:gc-text-primary cursor-pointer" title="Copy address">
                       <Check v-if="copiedId === 'sub-addr-' + addr.id" class="w-3 h-3 text-emerald-500" />
                       <Copy v-else class="w-3 h-3" />
                     </button>
                   </div>
                 </div>
-
-                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {{ addr.address }}
-                </p>
-
-                <div v-if="addr.createdAt"
-                  class="text-[10px] text-slate-400 dark:text-slate-500 flex items-center justify-between pt-1 border-t border-slate-100 dark:border-white/5">
-                  <span>Created: {{ addr.createdAt }}</span>
-                  <span v-if="addr.updatedAt">Updated: {{ addr.updatedAt }}</span>
-                </div>
+                <p class="text-xs gc-text-secondary leading-relaxed">{{ addr.address }}</p>
               </div>
             </div>
-
-            <div v-else
-              class="text-center py-4 bg-slate-50/70 dark:bg-white/[0.02] rounded-xl border border-dashed border-slate-200 dark:border-white/10 text-slate-400 text-xs">
+            <div v-else class="text-center py-4 rounded-xl border border-dashed gc-border gc-text-muted text-xs">
               No additional addresses registered.
             </div>
           </div>
-
         </div>
 
-        <!-- Modal Footer Actions: Telegram, SMS, Email, Close (NO CALL) -->
-        <div
-          class="mt-5 pt-3.5 border-t border-slate-100 dark:border-white/10 flex flex-wrap items-center justify-end gap-2">
-          <!-- Send Telegram -->
+        <footer class="px-5 py-3.5 border-t gc-border gc-surface-low flex flex-wrap items-center justify-end gap-2 shrink-0">
           <a v-if="selectedUser.phoneNumber" :href="getTelegramUrl(selectedUser.phoneNumber)" target="_blank"
             rel="noopener noreferrer"
-            class="btn btn-sm bg-[#229ED9] hover:bg-[#1e8ec3] text-white border-0 gap-1.5 rounded-xl text-xs shadow-2xs">
-            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-              <path
-                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z" />
-            </svg>
-            <span>Send Telegram</span>
+            class="px-3 py-1.5 rounded-lg bg-[#229ED9] hover:bg-[#1e8ec3] text-white text-xs font-medium">
+            Telegram
           </a>
-
-          <!-- Send SMS -->
           <a v-if="selectedUser.phoneNumber" :href="getSmsUrl(selectedUser.phoneNumber)"
-            class="btn btn-sm bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 border border-emerald-200 dark:border-emerald-800 gap-1.5 rounded-xl text-xs">
-            <MessageSquare class="w-3.5 h-3.5" />
-            <span>Send SMS</span>
+            class="gc-btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1">
+            <MessageSquare class="w-3.5 h-3.5" /> SMS
           </a>
-
-          <!-- Send Email -->
           <a :href="getMailtoUrl(selectedUser.email)"
-            class="btn btn-sm btn-outline border-slate-300 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 gap-1.5 rounded-xl text-xs">
-            <Mail class="w-3.5 h-3.5" />
-            <span>Email</span>
+            class="gc-btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1">
+            <Mail class="w-3.5 h-3.5" /> Email
           </a>
-
-          <!-- Close -->
-          <button @click="isDetailModalOpen = false"
-            class="btn bg-[#14A44D] hover:bg-[#118c41] text-white btn-sm rounded-xl px-4 border-0 text-xs">
+          <button type="button" @click="isDetailModalOpen = false"
+            class="gc-btn-primary px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">
             Close
           </button>
-        </div>
-      </div>
+        </footer>
+      </aside>
     </div>
 
-    <!-- Add / Edit Modal (Mobile Bottom-Sheet & Desktop Centered) -->
-    <div v-if="isModalOpen" class="modal modal-open modal-bottom sm:modal-middle z-50">
-      <div
-        class="modal-box w-full max-sm:max-w-full max-sm:rounded-t-[28px] max-sm:rounded-b-none max-sm:p-4 max-sm:pb-8 sm:rounded-3xl sm:max-w-md bg-white dark:bg-[#111318] text-slate-800 dark:text-slate-100 relative shadow-2xl border border-slate-100 dark:border-white/10">
-        <!-- Mobile drag handle indicator -->
-        <div class="sm:hidden w-12 h-1 bg-slate-300 dark:bg-white/20 rounded-full mx-auto mb-3"></div>
+    <!-- Add / Edit User Modal -->
+    <div v-if="isModalOpen"
+      class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/55 backdrop-blur-[1px] p-0 sm:p-4"
+      @click.self="isModalOpen = false">
+      <div role="dialog" aria-modal="true"
+        class="gc-surface border gc-border w-full sm:max-w-2xl rounded-md sm:rounded-md overflow-hidden">
+        <header class="flex items-start justify-between gap-4 px-5 py-4 border-b gc-border">
+          <div>
+            <h2 class="text-base font-semibold gc-text-primary">
+              {{ isEditMode ? 'Edit User Account' : 'Add New User' }}
+            </h2>
+            <p class="text-xs gc-text-secondary mt-0.5">
+              Assign a role and configure account access.
+            </p>
+          </div>
+          <button type="button" @click="isModalOpen = false" aria-label="Close dialog"
+            class="p-1.5 rounded-lg gc-text-secondary hover:gc-surface-container cursor-pointer">
+            <X class="w-4 h-4" />
+          </button>
+        </header>
 
-        <button @click="isModalOpen = false"
-          class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-          aria-label="Close modal">
-          <X class="w-4 h-4" />
-        </button>
-
-        <h3 class="font-extrabold text-lg sm:text-xl text-slate-900 dark:text-slate-100 mb-4">
-          {{ isEditMode ? 'Edit User Profile' : 'Add New User' }}
-        </h3>
-
-        <form @submit.prevent="saveUser" class="space-y-3.5">
-          <!-- First Name & Last Name -->
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="form-control">
-              <label class="label pb-1 pt-0"><span
-                  class="label-text text-xs font-bold text-slate-700 dark:text-slate-300">First Name *</span></label>
-              <input v-model="formFirstName" type="text" placeholder="First name"
-                class="input input-bordered input-sm w-full rounded-xl focus:border-[#14A44D] focus:outline-none text-xs sm:text-sm bg-slate-50/80 dark:bg-white/5 border-slate-200 dark:border-white/10 dark:text-slate-100"
-                required />
-            </div>
-
-            <div class="form-control">
-              <label class="label pb-1 pt-0"><span
-                  class="label-text text-xs font-bold text-slate-700 dark:text-slate-300">Last Name</span></label>
+        <form @submit.prevent="saveUser" class="p-5 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="flex flex-col gap-1.5">
+              <span class="text-xs font-medium gc-text-primary">First Name *</span>
+              <input v-model="formFirstName" type="text" required placeholder="First name"
+                class="gc-input w-full rounded-lg px-3 py-2 text-sm" />
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="text-xs font-medium gc-text-primary">Last Name</span>
               <input v-model="formLastName" type="text" placeholder="Last name"
-                class="input input-bordered input-sm w-full rounded-xl focus:border-[#14A44D] focus:outline-none text-xs sm:text-sm bg-slate-50/80 dark:bg-white/5 border-slate-200 dark:border-white/10 dark:text-slate-100" />
-            </div>
+                class="gc-input w-full rounded-lg px-3 py-2 text-sm" />
+            </label>
           </div>
 
-          <!-- Email -->
-          <div class="form-control">
-            <label class="label pb-1 pt-0"><span
-                class="label-text text-xs font-bold text-slate-700 dark:text-slate-300">Email Address *</span></label>
-            <input v-model="formEmail" type="email" placeholder="user@example.com"
-              class="input input-bordered input-sm w-full rounded-xl focus:border-[#14A44D] focus:outline-none text-xs sm:text-sm bg-slate-50/80 dark:bg-white/5 border-slate-200 dark:border-white/10 dark:text-slate-100"
-              required />
-          </div>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-xs font-medium gc-text-primary">Email Address *</span>
+            <input v-model="formEmail" type="email" required placeholder="user@example.com"
+              class="gc-input w-full rounded-lg px-3 py-2 text-sm" />
+          </label>
 
-          <!-- Phone Number -->
-          <div class="form-control">
-            <label class="label pb-1 pt-0"><span
-                class="label-text text-xs font-bold text-slate-700 dark:text-slate-300">Phone Number</span></label>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-xs font-medium gc-text-primary">Phone Number</span>
             <input v-model="formPhone" type="tel" placeholder="012 345 678"
-              class="input input-bordered input-sm w-full rounded-xl focus:border-[#14A44D] focus:outline-none text-xs sm:text-sm bg-slate-50/80 dark:bg-white/5 border-slate-200 dark:border-white/10 dark:text-slate-100" />
+              class="gc-input w-full rounded-lg px-3 py-2 text-sm" />
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="text-xs font-medium gc-text-primary">Primary Delivery Address</span>
+            <textarea v-model="formAddress" rows="2" placeholder="Street, sangkat, khan, province/city"
+              class="gc-input w-full rounded-lg px-3 py-2 text-sm"></textarea>
+          </label>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="flex flex-col gap-1.5">
+              <span class="text-xs font-medium gc-text-primary">Role</span>
+              <select v-model="formRole" class="gc-input w-full rounded-lg px-3 py-2 text-sm">
+                <option v-for="r in VALID_ROLES" :key="r" :value="r">{{ getRoleBadgeMeta(r).label }} ({{ r }})</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="text-xs font-medium gc-text-primary">Account Status</span>
+              <select v-model="formStatus" class="gc-input w-full rounded-lg px-3 py-2 text-sm">
+                <option value="ACTIVE">ACTIVE</option>
+                <option value="PENDING">PENDING</option>
+                <option value="INACTIVE">INACTIVE</option>
+              </select>
+            </label>
           </div>
 
-          <!-- Primary Address (NEW) -->
-          <div class="form-control">
-            <label class="label pb-1 pt-0"><span
-                class="label-text text-xs font-bold text-slate-700 dark:text-slate-300">Primary Delivery
-                Address</span></label>
-            <textarea v-model="formAddress" placeholder="Street, house number, sangkat, khan, province/city" rows="2"
-              class="textarea textarea-bordered textarea-sm w-full rounded-xl focus:border-[#14A44D] focus:outline-none text-xs sm:text-sm bg-slate-50/80 dark:bg-white/5 border-slate-200 dark:border-white/10 dark:text-slate-100"></textarea>
-          </div>
-
-          <!-- Role -->
-          <div class="form-control">
-            <label class="label pb-1 pt-0"><span
-                class="label-text text-xs font-bold text-slate-700 dark:text-slate-300">Role</span></label>
-            <select v-model="formRole"
-              class="select select-bordered select-sm w-full rounded-xl text-xs sm:text-sm bg-slate-50/80 dark:bg-white/5 border-slate-200 dark:border-white/10 dark:text-slate-100 focus:border-[#14A44D]">
-              <option v-for="r in VALID_ROLES" :key="r" :value="r">{{ r }}</option>
-            </select>
-          </div>
-
-          <!-- Status -->
-          <div class="form-control">
-            <label class="label pb-1 pt-0"><span
-                class="label-text text-xs font-bold text-slate-700 dark:text-slate-300">Status</span></label>
-            <select v-model="formStatus"
-              class="select select-bordered select-sm w-full rounded-xl text-xs sm:text-sm bg-slate-50/80 dark:bg-white/5 border-slate-200 dark:border-white/10 dark:text-slate-100 focus:border-[#14A44D]">
-              <option value="ACTIVE">ACTIVE</option>
-              <option value="INACTIVE">INACTIVE</option>
-            </select>
-          </div>
-
-          <!-- Action Buttons -->
-          <div class="flex items-center justify-end gap-2.5 mt-5 pt-3.5 border-t border-slate-100 dark:border-white/10">
+          <footer class="flex items-center justify-end gap-2 pt-3 border-t gc-border">
             <button type="button" @click="isModalOpen = false"
-              class="btn btn-ghost btn-sm rounded-xl text-xs text-slate-600 dark:text-slate-300">
+              class="gc-btn-secondary px-4 py-2 rounded-lg text-xs sm:text-sm font-medium cursor-pointer">
               Cancel
             </button>
             <button type="submit"
-              class="btn bg-[#14A44D] hover:bg-[#118c41] text-white btn-sm rounded-xl px-4 text-xs border-0 shadow-xs">
-              {{ isEditMode ? 'Update User' : 'Create User' }}
+              class="gc-btn-primary px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer">
+              {{ isEditMode ? 'Update User' : 'Save User' }}
             </button>
-          </div>
+          </footer>
         </form>
       </div>
     </div>
 
+    <!-- Confirm Deactivate / Delete Alert Dialog -->
+    <div v-if="confirmDialog.open && confirmDialog.user"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-[1px] p-4"
+      @click.self="confirmDialog.open = false">
+      <div role="alertdialog" aria-modal="true"
+        class="gc-surface border gc-border w-full max-w-md rounded-xl shadow-2xl overflow-hidden">
+        <header class="px-5 pt-5 pb-2 flex items-center gap-2.5">
+          <AlertTriangle class="w-5 h-5 shrink-0 gc-danger-icon" />
+          <h2 class="text-base font-semibold gc-text-primary">
+            {{ confirmDialog.type === 'deactivate' ? 'Deactivate user account?' : 'Delete user account?' }}
+          </h2>
+        </header>
+        <div class="px-5 pb-5">
+          <p class="text-xs sm:text-sm gc-text-secondary leading-relaxed">
+            <span class="font-medium gc-text-primary">{{ getFullName(confirmDialog.user) }}</span>
+            ({{ confirmDialog.user.email }})
+            {{
+              confirmDialog.type === 'deactivate'
+                ? 'will immediately lose active access until reactivated.'
+                : 'will be removed from the directory.'
+            }}
+          </p>
+        </div>
+        <footer class="flex items-center justify-end gap-2 px-5 py-3.5 border-t gc-border gc-surface-low">
+          <button type="button" @click="confirmDialog.open = false"
+            class="gc-btn-secondary px-4 py-2 rounded-lg text-xs sm:text-sm font-medium cursor-pointer">
+            Cancel
+          </button>
+          <button type="button" @click="executeConfirmDialog"
+            class="gc-btn-danger px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer">
+            {{ confirmDialog.type === 'deactivate' ? 'Deactivate Account' : 'Delete User' }}
+          </button>
+        </footer>
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
+.gc-metric-brand,
+.gc-avatar-initials,
+.gc-bulk-bar {
+  background-color: var(--app-color-light);
+  color: var(--color-success);
+}
+
+.gc-avatar-initials {
+  border: 1px solid var(--app-color-border);
+}
+
+.gc-bulk-text {
+  color: var(--color-success);
+}
+
+.gc-filter-active {
+  background-color: var(--app-color-light);
+  color: var(--color-success);
+  border-color: var(--app-color-border);
+}
+
+.gc-table-row {
+  border-bottom: 1px solid var(--color-app-line);
+  transition: background-color 140ms ease;
+}
+
+.gc-table-row:hover {
+  background-color: var(--color-surface-container-low);
+}
+
+.gc-table-row[aria-selected="true"] {
+  background-color: var(--app-color-light);
+}
+
+.gc-btn-danger {
+  background-color: var(--color-error);
+  color: #ffffff;
+  transition: opacity 160ms ease;
+}
+
+.gc-btn-danger:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.gc-danger-icon {
+  color: var(--color-error);
+}
+
 .toast {
   animation: slideInDown 0.25s ease-out forwards;
 }
@@ -1443,7 +1362,6 @@ onMounted(() => {
     opacity: 0;
     transform: translateY(-12px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);

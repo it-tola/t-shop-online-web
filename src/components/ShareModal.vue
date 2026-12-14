@@ -281,14 +281,8 @@ function handleSearchToggle() {
 </script>
 
 <template>
-  <ion-modal
-    :is-open="open"
-    :initial-breakpoint="0.65"
-    :breakpoints="[0, 0.65, 0.95]"
-    handle-behavior="cycle"
-    class="share-modal"
-    @did-dismiss="emit('close')"
-  >
+  <ion-modal :is-open="open" :initial-breakpoint="0.65" :breakpoints="[0, 0.65, 0.95]" handle-behavior="cycle"
+    class="share-modal" @did-dismiss="emit('close')">
     <div class="sheet">
       <!-- Sheet Header -->
       <div class="head">
@@ -300,12 +294,7 @@ function handleSearchToggle() {
           <strong>Send to</strong>
         </div>
         <div v-else class="search-box">
-          <input
-            v-model="searchQuery"
-            placeholder="Search friends..."
-            autofocus
-            class="search-input"
-          />
+          <input v-model="searchQuery" placeholder="Search friends..." autofocus class="search-input" />
         </div>
 
         <button class="header-btn" type="button" @click="emit('close')">
@@ -315,13 +304,8 @@ function handleSearchToggle() {
 
       <!-- Row 1: Direct Contacts (Send to friends) -->
       <div class="row people">
-        <button
-          v-for="p in filteredPeople"
-          :key="p.name"
-          type="button"
-          class="item contact-item"
-          @click="toggleSendPerson(p)"
-        >
+        <button v-for="p in filteredPeople" :key="p.name" type="button" class="item contact-item"
+          @click="toggleSendPerson(p)">
           <div class="avatar-wrapper">
             <div class="avatar" :style="{ background: p.color }">
               {{ p.name[0] }}
@@ -343,21 +327,12 @@ function handleSearchToggle() {
       <!-- Row 2: Social Media & Messaging Share Platforms -->
       <div class="row-label">Share to</div>
       <div class="row apps">
-        <button
-          v-for="a in apps"
-          :key="a.name"
-          type="button"
-          class="item app-item"
-          @click="a.action()"
-        >
-          <div
-            class="circle"
-            :style="{
-              background: a.bg,
-              color: a.color,
-              border: a.border ? '1px solid #e2e8f0' : 'none'
-            }"
-          >
+        <button v-for="a in apps" :key="a.name" type="button" class="item app-item" @click="a.action()">
+          <div class="circle" :style="{
+            background: a.bg,
+            color: a.color,
+            border: a.border ? '1px solid #e2e8f0' : 'none'
+          }">
             <ion-icon :icon="a.icon" />
           </div>
           <span class="item-name">{{ a.name }}</span>
@@ -367,13 +342,7 @@ function handleSearchToggle() {
       <!-- Row 3: Action Items -->
       <div class="row-label">Actions</div>
       <div class="row actions">
-        <button
-          v-for="a in actions"
-          :key="a.name"
-          type="button"
-          class="item action-item"
-          @click="a.action()"
-        >
+        <button v-for="a in actions" :key="a.name" type="button" class="item action-item" @click="a.action()">
           <div class="circle gray" :style="a.bg ? { background: a.bg, color: a.color } : {}">
             <ion-icon :icon="a.icon" />
           </div>
@@ -392,11 +361,8 @@ function handleSearchToggle() {
       </div>
       <p class="qr-subtitle">Scan this QR code with a camera to view this product</p>
       <div class="qr-image-wrapper">
-        <img
-          :src="`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${enc(props.url)}`"
-          alt="QR Code"
-          class="qr-image"
-        />
+        <img :src="`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${enc(props.url)}`" alt="QR Code"
+          class="qr-image" />
       </div>
       <p class="qr-url-text">{{ props.url }}</p>
       <button type="button" class="qr-copy-btn" @click="copyLink(); showQrModal = false">
@@ -406,13 +372,7 @@ function handleSearchToggle() {
   </ion-modal>
 
   <!-- Dynamic Notification Toast -->
-  <ion-toast
-    :is-open="toast"
-    :message="toastMessage"
-    :duration="1800"
-    position="top"
-    @did-dismiss="toast = false"
-  />
+  <ion-toast :is-open="toast" :message="toastMessage" :duration="1800" position="top" @did-dismiss="toast = false" />
 </template>
 
 <style scoped>
@@ -693,4 +653,3 @@ function handleSearchToggle() {
   opacity: 0.9;
 }
 </style>
-

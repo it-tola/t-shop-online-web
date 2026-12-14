@@ -10,9 +10,7 @@ import { useOrderIteamStore } from '../stores/OrderIteam.store'
 import { useAuthStore } from '../stores/auth.store'
 import { orderNotificationService } from '../services/orderNotificationService'
 
-/* ------------------------------------------------------------------ */
 /*  Router & Stores                                                    */
-/* ------------------------------------------------------------------ */
 
 const router = useRouter()
 const route = useRoute()
@@ -21,9 +19,7 @@ const navigate = (path: string) => router.push(path)
 const orderItemStore = useOrderIteamStore()
 const session = useAuthStore()
 
-/* ------------------------------------------------------------------ */
 /*  Types — matches the real "Order report retrieved successfully" API   */
-/* ------------------------------------------------------------------ */
 
 type OrderStatus = 'PENDING' | 'PROCESSING' | 'SHIPPING' | 'DELIVERED' | 'CANCELLED' | 'REFUNDED'
 
@@ -83,16 +79,13 @@ interface OrderView {
 	details: DetailCard[]
 }
 
-/* ------------------------------------------------------------------ */
 /*  Reactive State                                                     */
-/* ------------------------------------------------------------------ */
 
 const allRows = ref<ReportOrderProduct[]>([])
 const mapFailed = ref(false)
 const isLoading = ref(false)
 const imageFailed = ref<Record<string, boolean>>({})
 
-/* ------------------------------------------------------------------ */
 /*  Image Error Handlers                                               */
 
 function onMapError() {
@@ -108,9 +101,7 @@ function onCourierImageError(e: Event) {
 	target.style.display = 'none'
 }
 
-/* ------------------------------------------------------------------ */
 /*  Helpers                                                            */
-/* ------------------------------------------------------------------ */
 
 function money(val: unknown): string {
 	const n = Number(val)
@@ -150,12 +141,10 @@ function orderNumberSortKey(orderNumber?: string): number {
 	return match ? Number(match[1]) : -Infinity
 }
 
-/* ------------------------------------------------------------------ */
 /*  Order Selection                                                    */
 /*  The API returns every order row for the user. Pick one by route    */
 /*  param, otherwise the most recent order. Orders with status         */
 /*  "DELIVERED" are considered complete and excluded from active view. */
-/* ------------------------------------------------------------------ */
 
 const requestedOrderKey = computed(() => {
 	const p = route.params.orderId ?? route.params.orderNumber ?? route.query.orderId ?? route.query.orderNumber
@@ -168,7 +157,7 @@ const manualSelectedOrderId = ref<string | null>(null)
 const activeRows = computed(() => {
 	return allRows.value.filter((r) => {
 		const s = (r.orderStatus || '').toUpperCase()
-		return s !== 'DELIVERED' && s !== 'CANCELLED'
+		return (r.orderStatus || '').toUpperCase() !== 'DELIVERED'
 	})
 })
 
@@ -244,22 +233,14 @@ const selectedOrderRows = computed<ReportOrderProduct[]>(() => {
 const activeOrderList = computed(() => {
 	const list: { orderId: string; orderNumber: string; status: OrderStatus }[] = []
 	for (const [orderId, rows] of ordersById.value.entries()) {
-		if (rows.length > 0) {
-			list.push({
-				orderId,
-				orderNumber: rows[0].orderNumber || orderId,
-				status: rows[0].orderStatus,
-			})
-		}
+		if ((rows[0]?.orderStatus || '').toUpperCase() === 'DELIVERED') continue
 	}
 	return list
 })
 
 const firstRow = computed(() => selectedOrderRows.value[0])
 
-/* ------------------------------------------------------------------ */
 /*  Derived Customer / Order Info                                      */
-/* ------------------------------------------------------------------ */
 
 const customerName = computed(() => firstRow.value?.username ?? 'Guest')
 const customerInitials = computed(() => getInitials(customerName.value) || 'GU')
@@ -307,9 +288,7 @@ const deliveryAddress = computed(() => {
 	return '221B Baker Street, London NW1 6XE'
 })
 
-/* ------------------------------------------------------------------ */
 /*  Status Config                                                      */
-/* ------------------------------------------------------------------ */
 
 const statusMeta = computed(() => {
 	switch (orderStatus.value) {
@@ -330,9 +309,7 @@ const statusMeta = computed(() => {
 	}
 })
 
-/* ------------------------------------------------------------------ */
 /*  Timeline Builder                                                   */
-/* ------------------------------------------------------------------ */
 
 function buildTimeline(status: OrderStatus | null): TimelineStep[] {
 	if (!status || status === 'PENDING') {
@@ -392,9 +369,7 @@ function buildTimeline(status: OrderStatus | null): TimelineStep[] {
 	return []
 }
 
-/* ------------------------------------------------------------------ */
 /*  Status Title & Description                                         */
-/* ------------------------------------------------------------------ */
 
 function getStatusTitle(status: OrderStatus | null): string {
 	switch (status) {
@@ -420,9 +395,7 @@ function getStatusDescription(status: OrderStatus | null): string {
 	}
 }
 
-/* ------------------------------------------------------------------ */
 /*  Product Status & Information Modal Handler                         */
-/* ------------------------------------------------------------------ */
 
 interface ProductStatusInfo {
 	productId: string
@@ -522,9 +495,7 @@ function getProductStatusMeta(status?: OrderStatus | null) {
 	}
 }
 
-/* ------------------------------------------------------------------ */
 /*  Main Order Computed Object                                         */
-/* ------------------------------------------------------------------ */
 
 const order = computed<OrderView>(() => {
 	const status = orderStatus.value
@@ -578,9 +549,7 @@ const order = computed<OrderView>(() => {
 	}
 })
 
-/* ------------------------------------------------------------------ */
 /*  Step Dot Class Helper                                              */
-/* ------------------------------------------------------------------ */
 
 function stepDotClass(step: TimelineStep): string {
 	if (step.done) return 'bg-green-600'
@@ -588,9 +557,7 @@ function stepDotClass(step: TimelineStep): string {
 	return 'bg-slate-200'
 }
 
-/* ------------------------------------------------------------------ */
 /*  Bottom Tabs                                                        */
-/* ------------------------------------------------------------------ */
 
 const tabs = [
 	{ name: 'Home', icon: Home, active: false },
@@ -683,16 +650,16 @@ onUnmounted(() => {
 			<div v-if="mapFailed" class="absolute inset-0 bg-gradient-to-br from-[#eef1f6] to-[#e3e8f0]" />
 
 			<!-- Action controls row layout -->
-			<div class="absolute top-0 inset-x-0 flex items-center justify-between px-4 pt-4 pb-2 z-20">
+			<div class="absolute top-0 inset-x-0 flex items-center justify-between px-4 pt-2 pb-2 z-20">
 				<button @click="navigate('/inventory')"
-					class="h-9 w-9 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm hover:shadow-md active:scale-95 transition"
+					class="h-9 w-9 rounded-full bg-white/90 backdrop-blur flex items-center justify-center hover:shadow-md active:scale-95 transition"
 					aria-label="Go back">
 					<ChevronLeft class="h-5 w-5 text-slate-700" />
 				</button>
-				<h1
-					class="text-xs font-bold tracking-wider text-green-700 bg-white/80 px-2.5 py-1 rounded-full shadow-xs">
+				<!-- <h1
+					class="text-xs font-bold tracking-wider text-green-700 bg-white/80 px-2.5 py-1 rounded-md ">
 					{{ orderLabel }}
-				</h1>
+				</h1> -->
 				<button
 					class="h-9 w-9 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm hover:shadow-md transition">
 					<HelpCircle class="h-5 w-5 text-slate-700" />
@@ -701,7 +668,7 @@ onUnmounted(() => {
 
 			<!-- Floating Profile Bar Container Block -->
 			<div class="absolute bottom-3 inset-x-4 z-20">
-				<div class="bg-white/95 backdrop-blur rounded-xl shadow-md px-3 py-2 flex items-center gap-3">
+				<div class="bg-white/95 backdrop-blur rounded-md px-4 py-2 flex items-center gap-4">
 					<!-- Courier Avatar (delivery statuses) -->
 					<template v-if="showCourier">
 						<img fetchpriority="high" :src="courier.avatar" :alt="courier.name"
@@ -771,7 +738,8 @@ onUnmounted(() => {
 					{{ allRows.length === 0 ? 'No Orders Found' : 'Order Not Selected' }}
 				</p>
 				<p class="text-xs text-slate-400 leading-relaxed">
-					{{ allRows.length === 0 ? "You haven’t placed any orders yet. Discover our latest skincare products!" : "Select an order from the list above to view full details." }}
+					{{ allRows.length === 0 ? "You haven’t placed any orders yet. Discover our latest skincareproducts!"
+						: "Select an order from the list above to view full details." }}
 				</p>
 			</div>
 			<button v-if="allRows.length === 0" @click="navigate('/inventory')"
@@ -786,7 +754,7 @@ onUnmounted(() => {
 
 		<!-- Interactive Scroll Workspace Content Blocks Grid Layout -->
 		<div v-else
-			class="flex-1 overflow-y-auto px-4 pt-5 pb-28 space-y-5 md:grid md:grid-cols-[1.1fr_1fr] md:gap-8 md:space-y-0 md:px-8 no-scrollbar">
+			class="flex-1 overflow-y-auto px-4 pt-6 pb-28 space-y-5 md:grid md:grid-cols-[1.1fr_1fr] md:gap-8 md:space-y-0 md:px-8 no-scrollbar">
 			<div>
 				<span
 					class="inline-flex items-center gap-1 rounded-full text-[10px] font-bold px-2.5 py-1 uppercase tracking-wider"
@@ -833,7 +801,7 @@ onUnmounted(() => {
 				<!-- Product Cards (Click to view product status & information modal) -->
 				<button v-for="item in order.items" :key="item.productId" type="button"
 					@click="openProductInfoModal(item)"
-					class="w-full bg-white rounded-xl border border-slate-100 shadow-xs px-3 py-2.5 flex items-center gap-3 text-left hover:shadow-sm hover:border-emerald-200 transition group cursor-pointer active:scale-[0.99]"
+					class="w-full bg-white rounded-md border border-slate-100 px-3 py-6 flex items-center gap-3 text-left hover:shadow-sm hover:border-emerald-200 transition group cursor-pointer active:scale-[0.99]"
 					title="Click to view product status & information">
 					<!-- Thumbnail with fallback placeholder -->
 					<div class="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg">
@@ -924,10 +892,10 @@ onUnmounted(() => {
 					class="fixed inset-0 z-[120] bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
 					@click.self="closeProductInfoModal">
 					<div
-						class="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[90vh] animate-slide-up">
+						class="w-full sm:max-w-2xl bg-white rounded-t-3xl sm:rounded-md border border-slate-100 overflow-hidden flex flex-col max-h-[90vh] animate-slide-up">
 						<!-- Modal Header -->
 						<div
-							class="px-5 pt-3.5 pb-3 border-b border-slate-100 flex items-center justify-between shrink-0 bg-slate-50/60">
+							class="px-6 pt-3.5 pb-3 border-b border-slate-100 flex items-center justify-between shrink-0 bg-slate-50/60">
 							<div class="flex items-center gap-2">
 								<span class="w-2 h-2 rounded-full bg-[#14A44D]"></span>
 								<h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">
@@ -944,7 +912,7 @@ onUnmounted(() => {
 						<div class="p-5 overflow-y-auto space-y-4 no-scrollbar">
 							<!-- Product Card Hero -->
 							<div
-								class="flex items-center gap-3.5 bg-slate-50/80 p-3.5 rounded-2xl border border-slate-100">
+								class="flex items-center gap-3.5 bg-slate-50/80 p-3.5 rounded-md border border-slate-100">
 								<img v-if="selectedProductInfo.imageUrl" :src="selectedProductInfo.imageUrl"
 									:alt="selectedProductInfo.productName"
 									class="w-16 h-16 rounded-xl object-cover bg-white border border-slate-200 shadow-2xs shrink-0" />
@@ -979,7 +947,7 @@ onUnmounted(() => {
 							</div>
 
 							<!-- Status Alert Box -->
-							<div class="p-3.5 rounded-2xl border flex flex-col gap-1.5"
+							<div class="p-3.5 rounded-md border flex flex-col gap-1.5"
 								:class="getProductStatusMeta(selectedProductInfo.orderStatus).badgeClasses">
 								<div class="flex items-center justify-between">
 									<span class="text-xs font-extrabold uppercase tracking-wide">
@@ -1001,7 +969,7 @@ onUnmounted(() => {
 								<div class="grid grid-cols-4 gap-1.5 text-center">
 									<div v-for="(st, idx) in ['Confirmed', 'Processing', 'Shipping', 'Delivered']"
 										:key="st" class="flex flex-col items-center gap-1">
-										<div class="w-full h-1.5 rounded-full transition-colors"
+										<div class="w-full h-1.5 rounded-md transition-colors"
 											:class="idx + 1 <= getProductStatusMeta(selectedProductInfo.orderStatus).step ? 'bg-[#14A44D]' : 'bg-slate-200'">
 										</div>
 										<span class="text-[9px] font-semibold truncate"
@@ -1017,30 +985,30 @@ onUnmounted(() => {
 								<p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Order
 									Information</p>
 								<div
-									class="bg-slate-50/80 rounded-2xl p-3 border border-slate-100 divide-y divide-slate-100 text-xs">
+									class="bg-slate-50/80 rounded-md p-3 border border-slate-100 divide-y divide-slate-100 text-xs">
 									<div class="flex items-center justify-between py-1.5">
 										<span class="text-slate-500 font-medium">Order Number</span>
 										<span class="font-mono font-bold text-slate-800">#{{
 											selectedProductInfo.orderNumber
-											}}</span>
+										}}</span>
 									</div>
 									<div v-if="selectedProductInfo.brandName"
 										class="flex items-center justify-between py-1.5">
 										<span class="text-slate-500 font-medium">Brand</span>
 										<span class="text-slate-800 font-semibold">{{ selectedProductInfo.brandName
-											}}</span>
+										}}</span>
 									</div>
 									<div v-if="selectedProductInfo.categoryName"
 										class="flex items-center justify-between py-1.5">
 										<span class="text-slate-500 font-medium">Category</span>
 										<span class="text-slate-800 font-semibold">{{ selectedProductInfo.categoryName
-											}}</span>
+										}}</span>
 									</div>
 									<div class="flex items-center justify-between py-1.5">
 										<span class="text-slate-500 font-medium">Order Date</span>
 										<span class="text-slate-700 font-semibold">{{
 											formatDate(selectedProductInfo.orderDate)
-											}}</span>
+										}}</span>
 									</div>
 									<div class="flex items-center justify-between py-1.5">
 										<span class="text-slate-500 font-medium">Payment Method</span>
@@ -1074,7 +1042,7 @@ onUnmounted(() => {
 						<!-- Modal Footer -->
 						<div class="p-4 bg-white border-t border-slate-100 shrink-0">
 							<button type="button" @click="closeProductInfoModal"
-								class="w-full btn btn-sm bg-[#14A44D] hover:bg-[#0f8a3f] text-white rounded-xl font-bold text-xs shadow-xs cursor-pointer active:scale-[0.99] transition">
+								class="w-full btn btn-sm bg-color text-white rounded-md text-xs cursor-pointer active:scale-[0.99] transition">
 								Close
 							</button>
 						</div>

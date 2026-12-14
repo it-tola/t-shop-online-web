@@ -3,24 +3,25 @@
     <!-- Summary -->
     <div v-if="hasReviews" class="reviews__summary">
       <div class="reviews__score">
-        <span class="reviews__score-num">{{ averageRating.toFixed(1) }}</span>
-        <div class="reviews__stars" :aria-label="`${averageRating.toFixed(1)} out of 5`">
+        <span class="reviews__score-num">{{ displayAverage.toFixed(1) }}</span>
+        <div class="reviews__stars" :aria-label="`${displayAverage.toFixed(1)} out of 5`">
           <span
             v-for="n in 5"
             :key="n"
             class="star"
-            :class="{ 'star--full': n <= Math.round(averageRating) }"
+            :class="{ 'star--full': n <= Math.round(displayAverage) }"
           >★</span>
         </div>
-        <span class="reviews__count">{{ formatCount(total) }} reviews</span>
+        <span class="reviews__count">{{ formatCount(summary?.totalReviews ?? total) }} reviews</span>
       </div>
 
       <div class="reviews__bars">
         <div v-for="row in distribution" :key="row.stars" class="bar-row">
-          <span class="bar-row__label">{{ row.stars }}</span>
+          <span class="bar-row__label">{{ row.stars }}★</span>
           <div class="bar-row__track">
             <div class="bar-row__fill" :style="{ width: row.pct + '%' }" />
           </div>
+          <span class="bar-row__count">{{ row.count }}</span>
         </div>
       </div>
     </div>
@@ -28,7 +29,7 @@
     <div class="reviews__divider" v-if="hasReviews" />
 
     <!-- List -->
-    <TransitionGroup v-if="hasReviews" name="review" tag="ul" class="reviews__list">
+    <TransitionGroup v-if="reviews.length" name="review" tag="ul" class="reviews__list">
       <li v-for="review in reviews" :key="review.id" class="review-card">
         <div class="review-card__head">
           <span class="avatar" :style="{ background: avatarColor(review.id) }">
@@ -62,6 +63,26 @@
 
         <p class="review-card__comment">{{ review.comment }}</p>
 
+        <section v-if="review.replies?.length" class="review-replies" :aria-label="`Replies to ${maskIdentity(review.userDisplayName)}'s review`">
+          <article v-for="reply in sortedReplies(review.replies)" :key="reply.id" class="review-reply">
+            <div class="review-reply__head"><strong>{{ maskIdentity(reply.userDisplayName) }}</strong><time :datetime="reply.createdAt">{{ formatDate(reply.createdAt) }}</time></div>
+            <p>{{ reply.comment }}</p>
+          </article>
+        </section>
+
+        <div v-if="isAuthenticated" class="reply-composer">
+          <textarea :value="replyDrafts[review.id] || ''" maxlength="2000" rows="2"
+            :aria-label="`Reply to ${maskIdentity(review.userDisplayName)}'s review`" placeholder="Write a reply…"
+            :disabled="submittingReplyId === review.id" @input="$emit('reply-draft', review.id, ($event.target as HTMLTextAreaElement).value)" />
+          <div class="reply-composer__actions">
+            <span>{{ (replyDrafts[review.id] || '').length }}/2000</span>
+            <button type="button" :disabled="!(replyDrafts[review.id] || '').trim() || submittingReplyId === review.id"
+              @click="$emit('submit-reply', review.id)">{{ submittingReplyId === review.id ? 'Sending…' : 'Reply' }}</button>
+          </div>
+          <p v-if="replyErrors[review.id]" class="reply-error" role="alert">{{ replyErrors[review.id] }}</p>
+        </div>
+        <button v-else type="button" class="reply-signin" @click="$emit('sign-in')">Sign in to reply</button>
+
         <div class="review-card__footer">
           <span v-if="review.helpfulCount > 0" class="review-card__helpful-count">
             {{ formatCount(review.helpfulCount) }} found this helpful
@@ -71,22 +92,16 @@
           </span>
 
           <div class="review-card__vote">
-            <button aria-label="Yes"
+            <button :aria-label="`Mark ${maskIdentity(review.userDisplayName)}'s review helpful`"
               type="button"
               class="vote-btn"
-              :class="{ 'vote-btn--active': feedback[review.id] === 'yes' }"
-              :disabled="!!feedback[review.id]"
-              @click="setFeedback(review.id, 'yes')"
-            >Yes</button>
-            <button aria-label="No"
-              type="button"
-              class="vote-btn"
-              :class="{ 'vote-btn--active': feedback[review.id] === 'no' }"
-              :disabled="!!feedback[review.id]"
-              @click="setFeedback(review.id, 'no')"
-            >No</button>
+              :class="{ 'vote-btn--active': votedReviewIds.includes(review.id) }"
+              :disabled="votedReviewIds.includes(review.id) || votingReviewIds.includes(review.id)"
+              @click="$emit('helpful', review.id)"
+            >{{ votingReviewIds.includes(review.id) ? 'Saving…' : votedReviewIds.includes(review.id) ? 'Helpful ✓' : 'Helpful' }}</button>
           </div>
         </div>
+        <p v-if="voteErrors[review.id]" class="reply-error" role="alert">{{ voteErrors[review.id] }}</p>
       </li>
     </TransitionGroup>
 
@@ -101,7 +116,7 @@
     </button>
 
     <!-- Empty state -->
-    <div v-if="!hasReviews" class="empty">
+    <div v-if="!hasReviews && !loadingInitial" class="empty">
       <svg class="empty__drop" viewBox="0 0 48 48" aria-hidden="true">
         <path
           d="M24 4C24 4 8 24 8 33.5C8 42.06 15.16 49 24 49C32.84 49 40 42.06 40 33.5C40 24 24 4 24 4Z"
@@ -115,7 +130,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive } from 'vue'
+import { computed } from 'vue'
 import type { Review } from '../types/ProductReview'
 
 const props = withDefaults(
@@ -124,18 +139,42 @@ const props = withDefaults(
     total?: number
     hasNext?: boolean
     loadingMore?: boolean
+    loadingInitial?: boolean
+    summary?: { averageRating: number; totalReviews: number; ratingDistribution: Record<string, number> | number[] } | null
+    isAuthenticated?: boolean
+    replyDrafts?: Record<string, string>
+    submittingReplyId?: string | null
+    replyErrors?: Record<string, string>
+    votingReviewIds?: string[]
+    votedReviewIds?: string[]
+    voteErrors?: Record<string, string>
   }>(),
   {
     reviews: () => [],
     total: 0,
     hasNext: false,
     loadingMore: false,
+    loadingInitial: false,
+    summary: null,
+    isAuthenticated: false,
+    replyDrafts: () => ({}),
+    submittingReplyId: null,
+    replyErrors: () => ({}),
+    votingReviewIds: () => [],
+    votedReviewIds: () => [],
+    voteErrors: () => ({}),
   }
 )
 
-defineEmits<{ (e: 'load-more'): void }>()
+defineEmits<{
+  (e: 'load-more'): void
+  (e: 'reply-draft', id: string, value: string): void
+  (e: 'submit-reply', id: string): void
+  (e: 'helpful', id: string): void
+  (e: 'sign-in'): void
+}>()
 
-const hasReviews = computed(() => props.reviews.length > 0)
+const hasReviews = computed(() => props.reviews.length > 0 || (props.summary?.totalReviews ?? 0) > 0)
 const total = computed(() => props.total || props.reviews.length)
 
 const averageRating = computed(() => {
@@ -143,23 +182,22 @@ const averageRating = computed(() => {
   const sum = props.reviews.reduce((acc, r) => acc + r.rating, 0)
   return sum / props.reviews.length
 })
+const displayAverage = computed(() => props.summary?.averageRating ?? averageRating.value)
 
 const distribution = computed(() => {
-  const counts = [0, 0, 0, 0, 0] // index 0 -> 5 stars ... index 4 -> 1 star
-  props.reviews.forEach((r) => {
-    const idx = 5 - Math.min(5, Math.max(1, Math.round(r.rating)))
-    counts[idx]++
-  })
+  const counts = [5, 4, 3, 2, 1].map((star) => Array.isArray(props.summary?.ratingDistribution)
+    ? props.summary.ratingDistribution[5 - star] || 0
+    : Number(props.summary?.ratingDistribution?.[String(star)] ?? props.reviews.filter((review) => Math.round(review.rating) === star).length))
   const max = Math.max(1, ...counts)
   return counts.map((count, idx) => ({
     stars: 5 - idx,
+    count,
     pct: Math.round((count / max) * 100),
   }))
 })
 
-const feedback = reactive<Record<string, 'yes' | 'no'>>({})
-function setFeedback(id: string, value: 'yes' | 'no') {
-  feedback[id] = value
+function sortedReplies(replies: NonNullable<Review['replies']>) {
+  return [...replies].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt))
 }
 
 const AVATAR_PALETTE = ['#B85C42', '#6B7A8F', '#9C8562', '#7A6B8F', '#5C8F7A']
@@ -205,15 +243,15 @@ function formatCount(n: number) {
 
 <style scoped>
 .reviews {
-  --ink: #2a211d;
-  --ink-muted: #8a7c74;
-  --paper: #fffdfb;
-  --line: #efe7e1;
-  --accent: #b85c42;
-  --accent-soft: #f3e2dc;
-  --verified: #4f7a5c;
-  --verified-soft: #e7efe8;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif;
+  --ink: var(--app-text-primary, #1f2937);
+  --ink-muted: var(--app-text-muted, #6b7280);
+  --paper: var(--color-surface, #fff);
+  --line: var(--color-app-line, #e5e7eb);
+  --accent: var(--app-color, #15803d);
+  --accent-soft: var(--app-color-light, #dcfce7);
+  --verified: var(--color-success, #15803d);
+  --verified-soft: var(--color-success-container, #dcfce7);
+  font-family: inherit;
   color: var(--ink);
   background: var(--paper);
   padding: 20px 16px 28px;
@@ -283,6 +321,7 @@ function formatCount(n: number) {
   background: var(--line);
   overflow: hidden;
 }
+.bar-row__count { width: 24px; font-size: 11px; color: var(--ink-muted); text-align: right; }
 .bar-row__fill {
   height: 100%;
   border-radius: 999px;
@@ -390,6 +429,19 @@ function formatCount(n: number) {
 .review-card__helpful-count--muted {
   opacity: 0.75;
 }
+.review-replies { margin: 14px 0 0 48px; padding-left: 14px; border-left: 2px solid var(--line); }
+.review-reply { padding: 9px 0; }
+.review-reply__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--ink); }
+.review-reply__head time { color: var(--ink-muted); font-size: 11px; }
+.review-reply p { margin: 4px 0 0; font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.reply-composer { margin: 12px 0 0 48px; }
+.reply-composer textarea { width: 100%; resize: vertical; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; background: var(--paper); color: var(--ink); font: inherit; font-size: 13px; }
+.reply-composer textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.reply-composer__actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 6px; color: var(--ink-muted); font-size: 11px; }
+.reply-composer__actions button { border: 0; border-radius: 7px; padding: 7px 14px; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
+.reply-composer__actions button:disabled { opacity: .55; cursor: not-allowed; }
+.reply-error { margin: 6px 0 0; color: #b91c1c; font-size: 12px; }
+.reply-signin { margin: 12px 0 0 48px; border: 0; padding: 0; background: none; color: var(--accent); font-size: 12px; font-weight: 600; cursor: pointer; }
 .review-card__vote {
   display: flex;
   gap: 8px;
@@ -478,5 +530,17 @@ function formatCount(n: number) {
 .review-enter-from,
 .review-leave-to {
   opacity: 0;
+}
+
+@media (max-width: 640px) {
+  .reviews { padding: 16px 0 24px; }
+  .reviews__summary { align-items: flex-start; gap: 18px; }
+  .reviews__score { min-width: 74px; }
+  .reviews__score-num { font-size: 38px; }
+  .reviews__bars { gap: 7px; }
+  .review-card { padding: 16px 0; }
+  .review-card__comment, .review-card__footer { padding-left: 0; }
+  .review-replies, .reply-composer, .reply-signin { margin-left: 0; }
+  .review-card__footer { align-items: flex-start; }
 }
 </style>

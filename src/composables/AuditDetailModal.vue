@@ -304,7 +304,7 @@ function actionTextColor(action: string | undefined): string {
     >
       <!-- Bottom Sheet on Mobile / Centered Card on Desktop -->
       <div
-        class="relative w-full sm:max-w-2xl bg-base-100 rounded-t-[28px] sm:rounded-3xl shadow-2xl border-t sm:border border-base-200 overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[88vh] animate-slide-up sm:animate-scale-up"
+        class="relative w-full sm:max-w-2xl bg-base-100 rounded-t-[28px] sm:rounded-md border-t sm:border border-base-200 overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[88vh] animate-slide-up sm:animate-scale-up"
       >
         <!-- Mobile Drag Handle Bar -->
         <div class="pt-2.5 pb-1 sm:hidden flex justify-center bg-base-100">
@@ -554,7 +554,7 @@ function actionTextColor(action: string | undefined): string {
               <div
                 v-for="attr in singleAttributes"
                 :key="attr.key"
-                class="p-2.5 rounded-xl border border-base-200/70 bg-base-100 flex items-center justify-between gap-2"
+                class="p-2.5 rounded-md border border-base-200/70 bg-base-100 flex items-center justify-between gap-2"
               >
                 <div class="min-w-0 pr-2">
                   <p class="text-[10px] font-bold text-base-content/50 uppercase tracking-tight">{{ attr.label }}</p>
@@ -630,7 +630,7 @@ function actionTextColor(action: string | undefined): string {
           <button
             type="button"
             @click="emit('close')"
-            class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white btn-sm rounded-xl px-5 text-xs font-semibold border-0 shadow-xs cursor-pointer active:scale-95 touch-manipulation"
+            class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white btn-sm rounded-md px-5 text-xs font-semibold border-0 shadow-xs cursor-pointer active:scale-95 touch-manipulation"
           >
             Done
           </button>
