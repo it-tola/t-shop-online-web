@@ -5,7 +5,6 @@ import { useOrderIteamStore } from '../stores/OrderIteam.store'
 import { User, ChevronRight, X, Package, Check, CreditCard, Calendar, Hash, Tag, ArrowRight } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import type { SkeletonColumn } from '../types/types'
-import SkealatonMore from '../utils/SkealatonMore.vue'
 
 const router = useRouter()
 
@@ -162,7 +161,7 @@ const orderColumns = ref<SkeletonColumn[]>([
 
 <template>
   <div
-    class="card animate-slide-up shadow-xs sm:shadow bg-white dark:bg-[#111318] rounded-xl sm:rounded-2xl border border-slate-100 dark:border-white/5 py-2 px-4 sm:px-6 mt-6 no-scrollbar ml-2"
+    class="card animate-slide-up sm:shadow bg-white dark:bg-[#111318] rounded-md sm:rounded-md border-none dark:border-white/5 py-2 px-4 sm:px-6 mt-2 no-scrollbar ml-2"
     style="animation-delay: 500ms">
     <!-- Header -->
     <div class="flex items-center justify-between mb-4">
@@ -177,9 +176,7 @@ const orderColumns = ref<SkeletonColumn[]>([
       </button>
     </div>
 
-    <!-- ========================================================================= -->
     <!-- Desktop Table View (>= sm)                                                -->
-    <!-- ========================================================================= -->
     <div class="overflow-x-auto hidden sm:block no-scrollbar">
       <table class="w-full text-sm">
         <thead>
@@ -221,9 +218,10 @@ const orderColumns = ref<SkeletonColumn[]>([
           <SkeletonMore v-if="isLoading" :rows="5" :columns="orderColumns" />
 
           <!-- Data Rows -->
-          <template v-else-if="displayPurchases.length > 0">
-            <tr v-for="row in displayPurchases.slice(0, 5)" :key="row.orderId + (row.productId || '')"
-              @click="openModal(row)"
+          <template v-else-if="displayPurchases
+            .length > 0">
+            <tr v-for="row in displayPurchases.filter(row => row.orderStatus?.toUpperCase() !== 'DELIVERED')
+              .slice(0, 5)" :key="row.orderId + (row.productId || '')" @click="openModal(row)"
               class="border-b border-slate-50 dark:border-white/5 hover:bg-slate-50/80 dark:hover:bg-white/[0.03] transition-colors group cursor-pointer"
               title="Click to view full purchase details">
               <td class="px-4 py-3.5 text-slate-500 dark:text-slate-400 text-xs whitespace-nowrap font-mono">{{
@@ -233,7 +231,7 @@ const orderColumns = ref<SkeletonColumn[]>([
                   :alt="row.productName" />
               </td>
               <td class="px-4 py-3.5 text-slate-600 dark:text-slate-300 font-mono text-xs font-bold">#{{ row.orderNumber
-                }}</td>
+              }}</td>
               <td class="px-4 py-3.5 max-w-[200px]">
                 <div class="text-slate-800 dark:text-slate-100 font-semibold truncate">{{ row.productName }}</div>
                 <div class="flex items-center gap-1 mt-0.5 flex-wrap">
@@ -281,9 +279,8 @@ const orderColumns = ref<SkeletonColumn[]>([
       </table>
     </div>
 
-    <!-- ========================================================================= -->
     <!-- Mobile Card View (< sm) — Styled like Customer Order                      -->
-    <!-- ========================================================================= -->
+
     <div class="sm:hidden space-y-3 pt-1">
       <!-- Mobile Skeleton Loader -->
       <template v-if="isLoading">
@@ -304,8 +301,9 @@ const orderColumns = ref<SkeletonColumn[]>([
 
       <!-- Mobile Data Cards -->
       <template v-else-if="displayPurchases.length > 0">
-        <div v-for="row in displayPurchases.slice(0, 5)" :key="row.orderId + (row.productId || '')"
-          @click="openModal(row)"
+        <div v-for="row in displayPurchases
+          .filter(row => row.orderStatus?.toUpperCase() !== 'DELIVERED').slice(0, 5)"
+          :key="row.orderId + (row.productId || '')" @click="openModal(row)"
           class="bg-white rounded-2xl border border-slate-100 shadow-xs hover:shadow-md p-3.5 transition-all duration-200 cursor-pointer active:scale-[0.99] space-y-2.5 group">
           <!-- Card Header: Order No, Date, Status Badge -->
           <div class="flex items-center justify-between pb-2 border-b border-slate-100/80">
@@ -369,7 +367,7 @@ const orderColumns = ref<SkeletonColumn[]>([
                 <span class="truncate font-medium">{{ row.username || 'Customer' }}</span>
                 <span class="text-slate-300">•</span>
                 <span class="text-slate-600 font-mono text-[10px]">{{ row.paymentMethodName || row.paymentMethod || '—'
-                  }}</span>
+                }}</span>
               </div>
             </div>
 
@@ -402,9 +400,7 @@ const orderColumns = ref<SkeletonColumn[]>([
       </div>
     </div>
 
-    <!-- ========================================================================= -->
     <!-- Product Status & Information Modal (Matching Customer Order UX)          -->
-    <!-- ========================================================================= -->
     <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0"
       enter-to-class="opacity-100" leave-active-class="transition duration-150 ease-in" leave-from-class="opacity-100"
       leave-to-class="opacity-0">
@@ -539,7 +535,7 @@ const orderColumns = ref<SkeletonColumn[]>([
                 <div class="flex items-center justify-between py-1.5">
                   <span class="text-slate-500 font-medium">Total Amount</span>
                   <span class="text-sm font-extrabold text-slate-900">${{ formatMoney(selectedPurchase.totalPrice)
-                    }}</span>
+                  }}</span>
                 </div>
               </div>
             </div>

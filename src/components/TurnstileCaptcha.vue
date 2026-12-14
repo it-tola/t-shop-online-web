@@ -29,14 +29,7 @@ defineExpose({
 </script>
 
 <template>
-  <TurnstileWidget
-    ref="widgetRef"
-    :site-key="siteKey"
-    :action="action"
-    :theme="theme"
-    :size="size"
-    @verify="(t) => { emit('verified', t); emit('verify', t); }"
-    @expire="() => { emit('expired'); emit('expire'); }"
-    @error="(e) => emit('error', e)"
-  />
+  <TurnstileWidget ref="widgetRef" :site-key="siteKey" :action="action" :theme="theme" :size="size"
+    @verify="(t) => { emit('verified', t); emit('verify', t); }" @expire="() => { emit('expired'); emit('expire'); }"
+    @error="(e) => emit('error', e)" />
 </template>

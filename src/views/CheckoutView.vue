@@ -13,10 +13,8 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <button
-          @click="showFigmaModal = true"
-          class="px-3.5 py-2 rounded-xl bg-[#005477] hover:bg-[#003d57] text-white text-xs font-bold transition shadow-sm"
-        >
+        <button @click="showFigmaModal = true"
+          class="px-3.5 py-2 rounded-xl bg-[#005477] hover:bg-[#003d57] text-white text-xs font-bold transition shadow-sm">
           Open Figma Guideline Modal
         </button>
       </div>
@@ -24,23 +22,16 @@
 
     <!-- Main Container -->
     <main class="flex-1 flex items-center justify-center p-4 sm:p-6">
-      
+
       <!-- Option A: Figma v2.11 Component Modal -->
-      <AbaPaywayModal
-        v-if="showFigmaModal"
-        v-model="showFigmaModal"
-        :order-id="orderId"
-        :amount="amount"
-        store-name="Shopping Store"
-        currency="USD"
-        @close="handleModalClose"
-        @success="handlePaymentSuccess"
-      />
+      <AbaPaywayModal v-if="showFigmaModal" v-model="showFigmaModal" :order-id="orderId" :amount="amount"
+        store-name="Shopping Store" currency="USD" @close="handleModalClose" @success="handlePaymentSuccess" />
 
       <!-- Option B: Direct Plugin & Checkout View -->
       <div class="max-w-lg w-full bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200">
         <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-100">
-          <div class="w-12 h-12 rounded-2xl bg-sky-50 text-[#005477] flex items-center justify-center font-black text-lg">
+          <div
+            class="w-12 h-12 rounded-2xl bg-sky-50 text-[#005477] flex items-center justify-center font-black text-lg">
             ABA
           </div>
           <div>
@@ -71,12 +62,7 @@
         <!-- Hidden form for official ABA PayWay checkout2-0.js plugin -->
         <div id="aba_main_modal" class="aba-modal">
           <div class="aba-modal-content">
-            <form
-              id="aba_merchant_request"
-              method="POST"
-              target="aba_webservice"
-              :action="pluginActionUrl"
-            >
+            <form id="aba_merchant_request" method="POST" target="aba_webservice" :action="pluginActionUrl">
               <input type="hidden" name="hash" :value="pluginFields.hash" id="hash" />
               <input type="hidden" name="tran_id" :value="pluginFields.tran_id" id="tran_id" />
               <input type="hidden" name="amount" :value="pluginFields.amount" id="amount" />
@@ -95,19 +81,16 @@
         <!-- Action Buttons -->
         <div class="space-y-3">
           <!-- Button 1: Launch Official ABA PayWay Plugin as specified in ABA docs -->
-          <button
-            type="button"
-            id="checkout_button"
-            @click="handleAbaPluginCheckout"
-            class="w-full py-4 px-4 rounded-xl bg-[#005477] hover:bg-[#003d57] text-white font-bold text-base shadow-lg transition active:scale-98 flex items-center justify-center gap-2 cursor-pointer"
-          >
+          <button type="button" id="checkout_button" @click="handleAbaPluginCheckout"
+            class="w-full py-4 px-4 rounded-xl bg-[#005477] hover:bg-[#003d57] text-white font-bold text-base shadow-lg transition active:scale-98 flex items-center justify-center gap-2 cursor-pointer">
             <CreditCard class="w-5 h-5 text-sky-300" />
             <span>Checkout Now (ABA PayWay)</span>
           </button>
         </div>
 
         <!-- Polling Status -->
-        <div v-if="pollingActive" class="mt-4 p-3 bg-sky-50 border border-sky-200 rounded-xl flex items-center justify-between text-xs text-sky-800">
+        <div v-if="pollingActive"
+          class="mt-4 p-3 bg-sky-50 border border-sky-200 rounded-xl flex items-center justify-between text-xs text-sky-800">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
             <span>Polling payment status from ABA...</span>

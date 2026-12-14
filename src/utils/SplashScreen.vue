@@ -38,119 +38,130 @@
 .circle {
   position: absolute;
   border-radius: 9999px;
-  background: rgba(255,255,255,.08);
+  background: rgba(255, 255, 255, .08);
   animation: float 8s infinite ease-in-out;
 }
 
-.circle1{
-  width:280px;
-  height:280px;
-  top:-80px;
-  left:-80px;
+.circle1 {
+  width: 280px;
+  height: 280px;
+  top: -80px;
+  left: -80px;
 }
 
-.circle2{
-  width:180px;
-  height:180px;
-  bottom:-50px;
-  right:-40px;
-  animation-delay:2s;
+.circle2 {
+  width: 180px;
+  height: 180px;
+  bottom: -50px;
+  right: -40px;
+  animation-delay: 2s;
 }
 
-.circle3{
-  width:120px;
-  height:120px;
-  top:40%;
-  right:15%;
-  animation-delay:4s;
+.circle3 {
+  width: 120px;
+  height: 120px;
+  top: 40%;
+  right: 15%;
+  animation-delay: 4s;
 }
 
 /* Content */
 
-.content{
-  position:relative;
-  z-index:2;
-  text-align:center;
+.content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
 }
 
-.title{
-  margin-top:24px;
-  color:white;
-  font-size:30px;
-  font-weight:700;
-  letter-spacing:.5px;
+.title {
+  margin-top: 24px;
+  color: white;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: .5px;
 }
 
-.subtitle{
-  margin-top:6px;
-  color:rgba(255,255,255,.85);
-  font-size:15px;
+.subtitle {
+  margin-top: 6px;
+  color: rgba(255, 255, 255, .85);
+  font-size: 15px;
 }
 
 /* Loader */
 
-.loader{
-  margin-top:35px;
-  display:flex;
-  justify-content:center;
-  gap:8px;
+.loader {
+  margin-top: 35px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
 }
 
-.loader span{
-  width:10px;
-  height:10px;
-  border-radius:999px;
-  background:white;
-  animation:bounce 1s infinite;
+.loader span {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: white;
+  animation: bounce 1s infinite;
 }
 
-.loader span:nth-child(2){
-  animation-delay:.15s;
+.loader span:nth-child(2) {
+  animation-delay: .15s;
 }
 
-.loader span:nth-child(3){
-  animation-delay:.3s;
+.loader span:nth-child(3) {
+  animation-delay: .3s;
 }
 
 /* Animations */
 
-@keyframes logoScale{
-  from{
-    opacity:0;
-    transform:scale(.75);
+@keyframes logoScale {
+  from {
+    opacity: 0;
+    transform: scale(.75);
   }
-  to{
-    opacity:1;
-    transform:scale(1);
+
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
-@keyframes pulse{
-  0%,100%{
-    transform:scale(1);
+@keyframes pulse {
+
+  0%,
+  100% {
+    transform: scale(1);
   }
-  50%{
-    transform:scale(1.05);
+
+  50% {
+    transform: scale(1.05);
   }
 }
 
-@keyframes bounce{
-  0%,80%,100%{
-    transform:translateY(0);
-    opacity:.5;
+@keyframes bounce {
+
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: .5;
   }
-  40%{
-    transform:translateY(-10px);
-    opacity:1;
+
+  40% {
+    transform: translateY(-10px);
+    opacity: 1;
   }
 }
 
-@keyframes float{
-  0%,100%{
-    transform:translateY(0) translateX(0);
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0) translateX(0);
   }
-  50%{
-    transform:translateY(-25px) translateX(15px);
+
+  50% {
+    transform: translateY(-25px) translateX(15px);
   }
 }
 </style>

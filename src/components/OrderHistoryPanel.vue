@@ -22,19 +22,11 @@ const statusBadgeClass: Record<Order['status'], string> = {
   <div>
     <!-- Tabs -->
     <div role="tablist" class="flex gap-8 border-b border-base-300">
-      <button 
-        v-for="tab in tabs"
-        :key="tab"
-        role="tab"
-        :aria-selected="activeTab === tab"
-        class="-mb-px border-b-2 px-1 pb-3 text-sm font-medium transition-colors"
-        :class="
-          activeTab === tab
+      <button v-for="tab in tabs" :key="tab" role="tab" :aria-selected="activeTab === tab"
+        class="-mb-px border-b-2 px-1 pb-3 text-sm font-medium transition-colors" :class="activeTab === tab
             ? 'border-primary text-primary'
             : 'border-transparent text-base-content/50 hover:text-base-content'
-        "
-        @click="activeTab = tab"
-      >
+          " @click="activeTab = tab">
         {{ tab }}
       </button>
     </div>
@@ -62,7 +54,8 @@ const statusBadgeClass: Record<Order['status'], string> = {
               <td class="font-mono text-sm font-medium text-base-content">{{ order.id }}</td>
               <td class="text-sm text-base-content/70">{{ order.date }}</td>
               <td>
-                <span class="badge rounded-md border-none px-3 py-3 text-xs font-semibold" :class="statusBadgeClass[order.status]">
+                <span class="badge rounded-md border-none px-3 py-3 text-xs font-semibold"
+                  :class="statusBadgeClass[order.status]">
                   {{ order.status }}
                 </span>
               </td>
@@ -70,7 +63,8 @@ const statusBadgeClass: Record<Order['status'], string> = {
               <td class="text-right">
                 <button class="btn btn-ghost btn-xs btn-circle" aria-label="Order actions">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M12 6a2 2 0 110-4 2 2 0 010 4zm0 8a2 2 0 110-4 2 2 0 010 4zm0 8a2 2 0 110-4 2 2 0 010 4z" />
+                    <path
+                      d="M12 6a2 2 0 110-4 2 2 0 010 4zm0 8a2 2 0 110-4 2 2 0 010 4zm0 8a2 2 0 110-4 2 2 0 010 4z" />
                   </svg>
                 </button>
               </td>

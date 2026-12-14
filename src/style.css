@@ -1,5 +1,6 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap');
 
 @import "tailwindcss";
 @import "tw-animate-css";
@@ -28,6 +29,108 @@ body {
   font-family: 'Roboto', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+/* User control shares the global admin font and theme tokens. */
+.user-management-page {
+  font-family: 'Roboto', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.user-management-page :is(button, input, textarea, select) {
+  font-family: inherit;
+}
+
+/* Shared GreenCart components used by the user control and admin pages. */
+.gc-surface { background-color: var(--color-surface); }
+.gc-surface-low { background-color: var(--color-surface-container-low); }
+.gc-surface-container { background-color: var(--color-surface-container); }
+.gc-surface-high { background-color: var(--color-surface-container-high); }
+.gc-border { border-color: var(--color-app-line); }
+.gc-text-primary { color: var(--app-text-primary); }
+.gc-text-secondary { color: var(--app-text-secondary); }
+.gc-text-muted { color: var(--app-text-muted); }
+.gc-btn-primary {
+  background-color: var(--app-color);
+  color: #00210a;
+  transition: background-color 160ms ease, color 160ms ease, opacity 160ms ease;
+}
+.gc-btn-primary:hover:not(:disabled) { background-color: var(--app-color-hover); color: #fff; }
+.gc-btn-secondary {
+  background-color: var(--color-surface);
+  color: var(--app-text-primary);
+  border: 1px solid var(--color-app-line);
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.gc-btn-secondary:hover:not(:disabled) { background-color: var(--color-surface-container); }
+.gc-badge-success { background-color: var(--color-success-container); color: var(--color-success); }
+.gc-badge-warning { background-color: var(--color-warning-container); color: var(--color-warning); }
+.gc-badge-error { background-color: var(--color-error-container); color: var(--color-error); }
+.gc-badge-info { background-color: var(--color-info-container); color: var(--color-info); }
+.gc-input {
+  background-color: var(--color-surface);
+  color: var(--app-text-primary);
+  border: 1px solid var(--color-app-line);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.gc-input::placeholder { color: var(--app-text-muted); }
+.gc-input:focus { outline: none; border-color: var(--app-color); box-shadow: 0 0 0 2px var(--app-color-light); }
+
+.user-management-page { background-color: var(--color-app-canvas); }
+.user-management-page .user-page-title {
+  color: var(--app-text-primary);
+  font-size: 30px;
+  line-height: 38px;
+  letter-spacing: -0.25px;
+  font-weight: 700;
+}
+.user-management-page .user-metric-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-app-line);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.04);
+}
+.user-management-page .user-metrics > .user-metric-card:first-child > div:first-child {
+  background-color: var(--app-color-light);
+  color: var(--color-success);
+}
+.user-management-page .user-toolbar,
+.user-management-page .user-directory-card {
+  background-color: var(--color-surface);
+  border-color: var(--color-app-line);
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+.user-management-page .user-directory-card thead { background-color: var(--color-surface-container-low); }
+.user-management-page .user-directory-card thead tr { border-color: var(--color-app-line); }
+.user-management-page .user-directory-card tbody tr { border-color: var(--color-app-line); }
+.user-management-page .user-directory-card tbody tr:hover { background-color: var(--color-surface-container-low); }
+.user-management-page .user-filter-input { font-family: inherit; }
+.user-management-page .user-status-filter-active {
+  background-color: var(--app-color-light);
+  color: var(--color-success);
+  border-color: var(--app-color-border);
+}
+.user-management-page .user-status-filter-idle {
+  background-color: var(--color-surface);
+  color: var(--app-text-secondary);
+  border-color: var(--color-app-line);
+}
+.user-management-page .user-status-filter-idle:hover { background-color: var(--color-surface-container); }
+.user-management-page .user-role-filter { border-color: var(--color-app-line); }
+.user-management-page .user-role-filter select { border: 0; box-shadow: none; }
+.admin-layout.dark .user-management-page .user-status-filter-idle { background-color: var(--color-surface); }
+.admin-layout.dark .gc-surface,
+.admin-layout.dark .gc-btn-secondary { background-color: var(--color-surface); }
+.admin-layout.dark .gc-surface-low { background-color: var(--color-surface-container-low); }
+.admin-layout.dark .gc-surface-container { background-color: var(--color-surface-container); }
+.admin-layout.dark .user-management-page .user-metric-card,
+.admin-layout.dark .user-management-page .user-toolbar,
+.admin-layout.dark .user-management-page .user-directory-card { background-color: var(--color-surface); border-color: var(--color-app-line); }
+.admin-layout.dark .user-management-page .user-directory-card thead { background-color: var(--color-surface-container-low); }
+
+@media (max-width: 640px) {
+  .user-management-page .user-page-title { font-size: 24px; line-height: 32px; }
+}
+
 /* Form controls inherit the active font stack */
 input,
 button,
@@ -48,7 +151,40 @@ optgroup {
   --font-roboto: 'Roboto', sans-serif;
   --font-kantumruy: 'Kantumruy Pro', sans-serif;
   --font-inter: 'Inter', sans-serif;
+  --font-display: 'Red Hat Display', sans-serif;
+  --font-headline: 'Red Hat Display', sans-serif;
+  --font-title: 'Instrument Sans', sans-serif;
+  --font-body: 'Instrument Sans', sans-serif;
+  --font-label: 'Instrument Sans', sans-serif;
+  --font-mono-ui: 'Spline Sans Mono', monospace;
   --font-mono: 'JetBrains Mono', monospace;
+
+  --text-display-lg: 36px;
+  --text-display-lg--line-height: 44px;
+  --text-display-lg--letter-spacing: -0.5px;
+  --text-headline-lg: 28px;
+  --text-headline-lg--line-height: 36px;
+  --text-headline-md: 22px;
+  --text-headline-md--line-height: 28px;
+  --text-headline-md--letter-spacing: -0.2px;
+  --text-headline-sm: 18px;
+  --text-headline-sm--line-height: 24px;
+  --text-title-lg: 16px;
+  --text-title-lg--line-height: 22px;
+  --text-title-md: 15px;
+  --text-title-md--line-height: 22px;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 18px;
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 16px;
+  --text-mono-md: 13px;
+  --text-mono-md--line-height: 18px;
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 16px;
 
   --color-stamp-teal: #0f766e;
   --color-stamp-amber: #b45309;
@@ -62,6 +198,39 @@ optgroup {
   --color-brand-600: #4f46e5;
   --color-brand-700: #4338ca;
   --color-app: var(--app-color);
+  --color-app-hover: var(--app-color-hover);
+  --color-app-soft: var(--app-color-light);
+  --color-app-border: var(--app-color-border);
+  --color-app-ink: var(--app-text-primary);
+  --color-app-muted: var(--app-text-secondary);
+  --color-app-subtle: var(--app-text-muted);
+  --color-app-canvas: #f5f8f6;
+  --color-app-line: #e3ebe6;
+
+  /* GreenCart profile and admin UI semantic palette */
+  --color-brand-green: #14a44d;
+  --color-on-brand-green: #00210a;
+  --color-primary: #006d30;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #e7f5e4;
+  --color-on-primary-container: #00210a;
+  --color-surface: #ffffff;
+  --color-surface-container-low: #f8fafc;
+  --color-surface-container: #f1f5f9;
+  --color-surface-container-high: #e2e8f0;
+  --color-on-surface: #151c27;
+  --color-on-surface-variant: #404754;
+  --color-outline: #707785;
+  --color-outline-variant: #e2e8f0;
+  --color-success: #006d30;
+  --color-success-container: #e7f5e4;
+  --color-on-success-container: #00210a;
+  --color-warning: #904d00;
+  --color-warning-container: #ffede3;
+  --color-error: #bf0715;
+  --color-error-container: #ffedea;
+  --color-info: #006398;
+  --color-info-container: #e7f2ff;
 
   --animate-fade-in: fadeIn 0.5s ease-out forwards;
 

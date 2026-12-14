@@ -1,52 +1,46 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
-interface Props
-{
+interface Props {
 	addedAmount: number
 	newBalance: number
 	transactionId: string
 	dateTime: string
 }
 
-withDefaults( defineProps<Props>(), {
+withDefaults(defineProps<Props>(), {
 	addedAmount: 105,
 	newBalance: 355.75,
 	transactionId: 'TXN-99284-WALLET',
 	dateTime: 'Oct 24, 2023 • 14:20 PM',
-} )
+})
 
 const emit = defineEmits<{
 	continueShopping: []
 	viewTransaction: []
 }>()
 
-const dialogRef = ref<HTMLDialogElement | null>( null )
+const dialogRef = ref<HTMLDialogElement | null>(null)
 
-function open ()
-{
+function open() {
 	dialogRef.value?.showModal()
 }
-function close ()
-{
+function close() {
 	dialogRef.value?.close()
 }
 
-function onContinueShopping ()
-{
-	emit( 'continueShopping' )
+function onContinueShopping() {
+	emit('continueShopping')
 	close()
 }
-function onViewTransaction ()
-{
-	emit( 'viewTransaction' )
+function onViewTransaction() {
+	emit('viewTransaction')
 }
 
-defineExpose( { open, close } )
+defineExpose({ open, close })
 
-function money ( n: number )
-{
-	return n.toLocaleString( 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 } )
+function money(n: number) {
+	return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 </script>
 
@@ -84,12 +78,12 @@ function money ( n: number )
 				<div class="mt-8 rounded-2xl bg-white shadow-sm ring-1 ring-emerald-100 p-5 text-left">
 					<div class="flex justify-between items-center pb-4 border-b border-emerald-50">
 						<span class="text-emerald-900 font-medium">Added Amount</span>
-						<span class="text-2xl font-bold text-emerald-700">${{ money( addedAmount ) }}</span>
+						<span class="text-2xl font-bold text-emerald-700">${{ money(addedAmount) }}</span>
 					</div>
 					<dl class="pt-4 space-y-2 text-sm">
 						<div class="flex justify-between">
 							<dt class="tracking-wide text-emerald-600/70 text-xs font-medium uppercase">New Balance</dt>
-							<dd class="font-semibold text-emerald-950">${{ money( newBalance ) }}</dd>
+							<dd class="font-semibold text-emerald-950">${{ money(newBalance) }}</dd>
 						</div>
 						<div class="flex justify-between">
 							<dt class="tracking-wide text-emerald-600/70 text-xs font-medium uppercase">Transaction ID
@@ -105,11 +99,11 @@ function money ( n: number )
 				</div>
 
 				<div class="mt-8 space-y-3">
-					<button @click=" onContinueShopping "
+					<button @click="onContinueShopping"
 						class="btn w-full border-none rounded-2xl text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-md shadow-emerald-600/20 active:scale-[0.99] transition-all">
 						Continue Shopping
 					</button>
-					<button @click=" onViewTransaction "
+					<button @click="onViewTransaction"
 						class="btn btn-outline w-full rounded-2xl border-emerald-200 text-emerald-800 hover:bg-emerald-50 hover:border-emerald-300 active:scale-[0.99] transition-all">
 						View Transaction
 					</button>

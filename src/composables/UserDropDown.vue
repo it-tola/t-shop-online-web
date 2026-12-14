@@ -42,7 +42,7 @@ function toggleDropdown() {
   open.value = !open.value
 }
 
-function handleNavigation(destination: "profile" | "switch") {
+function handleNavigation(destination: "profile" | "switch"|"profile-setting") {
   open.value = false
   emit("closeSidebar")
 
@@ -50,6 +50,8 @@ function handleNavigation(destination: "profile" | "switch") {
     router.push({ name: "profile" })
   } else if (destination === "switch") {
     router.push({ name: "register" })
+  } else if (destination === "profile-setting") {
+    router.push({ name: "profile-setting" })
   }
 }
 
@@ -236,7 +238,7 @@ const dropdownPositionClasses = computed(() => {
           <!-- 1. View Profile Account -->
           <button
             type="button"
-            @click="handleNavigation('profile')"
+            @click="handleNavigation('profile-setting')"
             class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/30 transition-all cursor-pointer group active:scale-[0.98] touch-manipulation"
           >
             <div class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 group-hover:bg-emerald-100 dark:group-hover:bg-emerald-900/50 transition-colors">
