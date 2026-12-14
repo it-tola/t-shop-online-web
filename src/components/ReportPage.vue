@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import {
-Download, FileText, Search, ChevronDown, ChevronLeft, ChevronRight,
-TrendingUp, TrendingDown, ShoppingCart, DollarSign, CheckCircle,
-ArrowRight, MoreHorizontal,
-Ellipsis
+	Download, FileText, Search, ChevronDown, ChevronLeft, ChevronRight,
+	TrendingUp, TrendingDown, ShoppingCart, DollarSign, CheckCircle,
+	ArrowRight, MoreHorizontal,
+	Ellipsis
 } from 'lucide-vue-next'
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -123,9 +123,8 @@ const pages = computed(() => {
 					<button aria-label="Select Status"
 						class="w-full flex items-center justify-between gap-2 px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100/60 transition-all text-left cursor-pointer"
 						@click="statusOpen = !statusOpen">
-						<span
-							:class="status !== 'All Statuses' ? 'text-slate-800 font-semibold' : 'text-slate-400'">{{
-								status }}</span>
+						<span :class="status !== 'All Statuses' ? 'text-slate-800 font-semibold' : 'text-slate-400'">{{
+							status }}</span>
 						<ChevronDown class="w-4 h-4 text-slate-400 transition-transform duration-200"
 							:class="statusOpen ? 'rotate-180' : ''" />
 					</button>
@@ -151,7 +150,8 @@ const pages = computed(() => {
 				<div class="flex items-center gap-2.5">
 					<span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Date Bound</span>
 					<div class="flex items-center bg-slate-100/80 rounded-lg p-0.5">
-						<button v-for="r in ['This Month', 'This Year'] as const" :key="r" aria-label="Select date range"
+						<button v-for="r in ['This Month', 'This Year'] as const" :key="r"
+							aria-label="Select date range"
 							class="px-2.5 py-1 text-[11px] font-semibold rounded-md transition-all cursor-pointer"
 							:class="dateRange === r ? 'bg-white text-slate-800 shadow-xs' : 'text-slate-400 hover:text-slate-700'"
 							@click="dateRange = r">{{ r }}</button>

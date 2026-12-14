@@ -325,11 +325,8 @@ function goToProductDetail(id: string) {
 
 <template>
     <!-- Main wrapper -->
-    <div
-        ref="inventoryWrapperRef"
-        @scroll.passive="onScrollInventory"
-        class="mx-auto max-w-7xl lg:flex lg:gap-12 w-full h-full overflow-y-auto px-1 py-2 no-scrollbar"
-    >
+    <div ref="inventoryWrapperRef" @scroll.passive="onScrollInventory"
+        class="mx-auto max-w-7xl lg:flex lg:gap-12 w-full h-full overflow-y-auto px-1 py-2 no-scrollbar">
         <!-- Sidebar Filter Deck Wrapper -->
         <aside class="w-full lg:w-64 shrink-0 space-y-8" :class="filtersOpen
             ? 'fixed inset-0 z-100 overflow-y-auto p-6 flex flex-col justify-between bg-white'
@@ -389,16 +386,11 @@ function goToProductDetail(id: string) {
 
         <!-- Products Main Feed Container -->
         <main class="flex-1 min-w-0">
-            <div
-                class="sticky top-0 z-20 bg-white/95 dark:bg-[#111318]/95 backdrop-blur-md pb-1 border-b border-stone-100 dark:border-white/5 transition-all duration-300 ease-in-out"
-                :class="isCategoryHidden ? '-translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100 pointer-events-auto'"
-            >
-                <CategoryList
-                    ref="categoryListRef"
-                    :categories="categoryResponse"
+            <div class="sticky top-0 z-20 bg-white/95 dark:bg-[#111318]/95 backdrop-blur-md pb-1 border-b border-stone-100 dark:border-white/5 transition-all duration-300 ease-in-out"
+                :class="isCategoryHidden ? '-translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100 pointer-events-auto'">
+                <CategoryList ref="categoryListRef" :categories="categoryResponse"
                     :selectedId="selectedCategories.length === 1 ? selectedCategories[0] : ''"
-                    @select="handleCategorySelect"
-                />
+                    @select="handleCategorySelect" />
             </div>
 
             <transition name="toast">
@@ -519,19 +511,13 @@ function goToProductDetail(id: string) {
 
         <!-- Floating Categories Pill (Shows when category bar is hidden on scroll down) -->
         <Transition name="floating-cat-btn">
-            <button
-                v-if="isCategoryHidden"
-                type="button"
-                @click="openCategoryModal"
+            <button v-if="isCategoryHidden" type="button" @click="openCategoryModal"
                 class="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-4 py-2.5 rounded-full bg-color hover:bg-[#14A44D]/90 text-white font-bold text-xs shadow-xl shadow-black/20 backdrop-blur-md transition-all active:scale-95 cursor-pointer border border-white/20"
-                title="Open categories"
-            >
+                title="Open categories">
                 <LayoutGrid :size="15" />
                 <span>Categories</span>
-                <span
-                    v-if="selectedCategories.length > 0"
-                    class="badge badge-xs bg-white text-[#14A44D] font-extrabold px-1.5"
-                >
+                <span v-if="selectedCategories.length > 0"
+                    class="badge badge-xs bg-white text-[#14A44D] font-extrabold px-1.5">
                     {{ selectedCategories.length }}
                 </span>
             </button>
@@ -544,11 +530,13 @@ function goToProductDetail(id: string) {
 .floating-cat-btn-leave-active {
     transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
 .floating-cat-btn-enter-from,
 .floating-cat-btn-leave-to {
     opacity: 0;
     transform: translate(-50%, 20px) scale(0.9);
 }
+
 .floating-cat-btn-enter-to,
 .floating-cat-btn-leave-from {
     opacity: 1;

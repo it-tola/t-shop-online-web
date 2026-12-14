@@ -333,12 +333,6 @@ const showCheckoutForm = ref(false)
 
 const handlePaymentSuccess = async (data: any) => {
 	// console.log('Payment verified and saved as PAID in database:', data)
-	Swal.fire({
-		icon: 'success',
-		title: 'Payment Successful!',
-		text: 'Your order has been paid and confirmed in our system.',
-		confirmButtonColor: '#005477',
-	})
 	// Reset cart view & clear cart data
 	addToCartData.value = []
 	cartStore.clearCart()
@@ -539,7 +533,7 @@ const handlePlaceOrder = async () => {
 
 				<!-- Loading Skeleton -->
 				<div v-if="cartStore.isLoading && addToCartData.length === 0"
-					class="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm space-y-4 animate-pulse">
+					class="rounded-2xl border border-slate-100 bg-white p-6 space-y-4 animate-pulse">
 					<div class="h-5 bg-slate-200 rounded w-1/3"></div>
 					<div class="flex gap-4 items-center">
 						<div class="w-20 h-20 bg-slate-200 rounded-xl"></div>
@@ -559,7 +553,7 @@ const handlePlaceOrder = async () => {
 
 				<!-- Empty Bag -->
 				<div v-else-if="addToCartData.length === 0"
-					class="rounded-2xl border border-slate-100 bg-white p-10 text-center text-sm text-slate-500 shadow-sm flex flex-col items-center justify-center gap-3">
+					class="rounded-md border border-slate-100 bg-white p-10 text-center text-sm text-slate-500 flex flex-col items-center justify-center gap-3">
 					<div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
 						<CircleOff class="w-8 h-8" />
 					</div>
@@ -567,13 +561,13 @@ const handlePlaceOrder = async () => {
 					<p class="text-xs text-slate-400 max-w-xs">No items currently in your shopping cart. Browse products
 						to add items.</p>
 					<button type="button" @click="router.push('/inventory')"
-						class="mt-2 px-5 py-2.5 rounded-xl bg-[#005477] text-white text-xs font-bold shadow-md hover:bg-[#003d57] transition">
+						class="mt-2 px-5 py-2.5 rounded-xl bg-[#005477] text-white text-xs font-bold hover:bg-[#003d57] transition">
 						Explore Products
 					</button>
 				</div>
 
 				<!-- Items List (Always at top of cart) -->
-				<section v-else class="w-full bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 shadow-sm">
+				<section v-else class="w-full bg-white rounded-md border border-slate-100 p-4 sm:p-5">
 					<div class="w-full">
 						<!-- Header -->
 						<div class="flex items-center justify-between mb-4">
@@ -593,10 +587,10 @@ const handlePlaceOrder = async () => {
 						<!-- Cart items list -->
 						<div class="space-y-3">
 							<div v-for="item in addToCartData" :key="item.id || item.cartItemId || item.productId"
-								class="w-full flex gap-3 sm:gap-4 items-center rounded-xl border border-slate-100 bg-slate-50/50 p-3 sm:p-4 shadow-sm hover:bg-slate-50 transition">
+								class="w-full flex gap-3 sm:gap-4 items-center rounded-md border border-slate-100 bg-slate-50/50 p-3 sm:p-4 hover:bg-slate-50 transition">
 								<!-- Product image -->
 								<div
-									class="h-20 w-20 sm:h-24 sm:w-24 rounded-xl overflow-hidden bg-white border border-slate-200 shrink-0 shadow-xs">
+									class="h-20 w-20 sm:h-24 sm:w-24 rounded-md overflow-hidden bg-white border border-slate-200 shrink-0">
 									<img loading="lazy" :src="item.thumbnail" :alt="item.productName"
 										class="w-full h-full object-cover" />
 								</div>
@@ -622,7 +616,7 @@ const handlePlaceOrder = async () => {
 									<div class="flex flex-wrap items-center justify-between gap-3 mt-3">
 										<!-- Quantity counter -->
 										<div
-											class="inline-flex rounded-lg border border-slate-200 bg-white overflow-hidden shrink-0 shadow-xs">
+											class="inline-flex rounded-md border border-slate-200 bg-white overflow-hidden shrink-0">
 											<button type="button"
 												class="px-2.5 py-1 text-sm text-slate-600 hover:bg-slate-100 active:bg-slate-200 transition"
 												@click="decrement(item)" aria-label="Decrease quantity">
@@ -653,7 +647,7 @@ const handlePlaceOrder = async () => {
 						<!-- Desktop Checkout Button when not showing checkout form -->
 						<div v-if="!showCheckoutForm" class="mt-5 flex justify-end pb-1 hidden sm:flex">
 							<button type="button" :disabled="addToCartData.length === 0" @click="goToCheckout"
-								class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white shadow-md transition active:scale-[0.98] hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70">
+								class="w-full bg-color sm:w-auto inline-flex items-center justify-center gap-2 rounded-md bg-emerald-600 px-6 py-3 text-sm font-bold text-white transition active:scale-[0.98] hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70">
 								<Lock class="h-4 w-4" />
 								Proceed to Checkout
 							</button>
@@ -663,7 +657,7 @@ const handlePlaceOrder = async () => {
 
 				<!-- Shipping address (Shown beneath items during checkout) -->
 				<section v-if="showCheckoutForm"
-					class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
+					class="rounded-md border border-slate-200 bg-white p-5 sm:p-6">
 					<h2 class="mb-4 flex items-center gap-2 text-base font-bold text-slate-900">
 						<Truck class="h-5 w-5 text-indigo-600" />
 						Shipping address
@@ -703,7 +697,7 @@ const handlePlaceOrder = async () => {
 
 				<!-- Delivery method -->
 				<section v-if="showCheckoutForm"
-					class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
+					class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
 					<h2 class="mb-4 flex items-center gap-2 text-base font-bold text-slate-900">
 						<Bike class="h-5 w-5 text-indigo-600" />
 						Delivery method
@@ -714,7 +708,7 @@ const handlePlaceOrder = async () => {
 							@click="selectedDelivery = method.id"
 							class="flex items-start justify-between rounded-xl border p-3.5 text-left transition"
 							:class="selectedDelivery === method.id
-								? 'border-indigo-500 bg-indigo-50/50 ring-1 ring-indigo-200 shadow-xs'
+								? 'border-indigo-500 bg-indigo-50/50 ring-1 ring-indigo-200'
 								: 'border-slate-200 hover:border-slate-300 bg-white'">
 							<div>
 								<p class="text-sm font-bold text-slate-900">{{ method.settingKey }}</p>
@@ -737,7 +731,7 @@ const handlePlaceOrder = async () => {
 			<!-- Right column: summary + payment, only when checking out -->
 			<div v-if="showCheckoutForm" class="space-y-1">
 				<!-- Order summary -->
-				<section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+				<section class="rounded-md border border-slate-200 bg-white p-6">
 					<div class="flex items-center justify-between mb-3">
 						<h2 class="text-base font-semibold text-slate-900">Order summary</h2>
 						<span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
@@ -748,7 +742,7 @@ const handlePlaceOrder = async () => {
 					<!-- Items list in Checkout View -->
 					<div class="mb-4 space-y-2.5 max-h-56 overflow-y-auto pr-1">
 						<div v-for="item in addToCartData" :key="item.id || item.cartItemId || item.productId"
-							class="flex items-center gap-3 rounded-xl bg-slate-50 p-2.5 border border-slate-100">
+							class="flex items-center gap-3 rounded-md bg-slate-50 p-2.5 border border-slate-100">
 							<img loading="lazy" :src="item.thumbnail" :alt="item.productName"
 								class="h-12 w-12 rounded-lg object-cover bg-white border border-slate-200 shrink-0" />
 							<div class="flex-1 min-w-0 text-xs">
@@ -797,11 +791,11 @@ const handlePlaceOrder = async () => {
 				</section>
 
 				<!-- Payment details -->
-				<section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+				<section class="rounded-xl border border-slate-200 bg-white p-6">
 					<h2 class="mb-4 text-sm font-semibold text-slate-900">Payment details</h2>
 
 					<div
-						class="rounded-lg border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">
+						class="rounded-md border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">
 						<div class="space-y-3">
 							<button v-for="option in walletOptions" :key="option.id" type="button"
 								@click="selectedWallet = option.id"
@@ -838,7 +832,7 @@ const handlePlaceOrder = async () => {
 
 					<button type="button" :disabled="isPlacingOrder || addToCartData.length === 0"
 						@click="handlePlaceOrder"
-						class="mt-5 hidden w-full items-center justify-center gap-2 rounded-lg bg-green-600 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-green-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70 sm:flex">
+						class="mt-5 hidden w-full items-center justify-center gap-2 rounded-lg bg-green-600 py-3 text-sm font-semibold text-white transition hover:bg-green-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70 sm:flex">
 						<Lock class="h-4 w-4" />
 						{{ isPlacingOrder ? 'Processing...' : 'Place order' }}
 					</button>
@@ -868,20 +862,21 @@ const handlePlaceOrder = async () => {
 
 	<!-- Sticky Mobile Bottom Checkout Bar -->
 	<div v-if="addToCartData.length > 0"
-		class="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3 z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] flex items-center justify-between pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+		class="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3 z-30 flex items-center justify-between pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
 		<div>
 			<span class="text-[11px] text-slate-500 block font-medium">Total ({{ addToCartData.length }} items)</span>
 			<span class="text-lg font-black text-slate-900 leading-tight">{{ currency(total) }}</span>
 		</div>
 
 		<button v-if="!showCheckoutForm" type="button" @click="goToCheckout"
-			class="px-5 py-2.5 rounded-xl bg-color text-white font-bold text-sm shadow-md hover:bg-green-500 active:scale-95 flex items-center gap-1.5 transition">
+			class="px-5 py-2.5 rounded-xl bg-color text-white font-bold text-sm hover:bg-green-500 active:scale-95 flex items-center gap-1.5 transition">
 			<Lock class="w-4 h-4" />
 			<span>Check out</span>
 		</button>
 
 		<button v-else type="button" :disabled="isPlacingOrder" @click="handlePlaceOrder"
-			class="px-5 py-2.5 rounded-xl bg-green-600 text-white font-bold text-sm shadow-md hover:bg-green-700 active:scale-95 flex items-center gap-1.5 transition disabled:opacity-60">
+			class="px-5 py-2.5 rounded-xl bg-green-600 text-white font-bold text-sm
+			 hover:bg-green-700 active:scale-95 flex items-center gap-1.5 transition disabled:opacity-60">
 			<Lock class="w-4 h-4" />
 			<span>{{ isPlacingOrder ? 'Processing...' : 'Pay with ABA' }}</span>
 		</button>

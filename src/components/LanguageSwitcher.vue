@@ -13,11 +13,10 @@ const languages: { code: SupportedLocale; label: string; flag: string; native: s
   { code: 'km', label: 'Khmer', flag: '🇰🇭', native: 'ខ្មែរ' },
 ]
 
-function selectLanguage ( code: SupportedLocale )
-{
-  languageStore.setLocale( code )
+function selectLanguage(code: SupportedLocale) {
+  languageStore.setLocale(code)
   locale.value = code
-  emit( 'close' )
+  emit('close')
 }
 
 const emit = defineEmits<{ close: [] }>()
@@ -25,7 +24,7 @@ const emit = defineEmits<{ close: [] }>()
 
 <template>
   <Teleport to="body">
-    <div class="lang-overlay" @click.self="emit( 'close' )">
+    <div class="lang-overlay" @click.self="emit('close')">
       <div class="lang-modal">
         <!-- Header -->
         <div class="lang-header">
@@ -33,26 +32,26 @@ const emit = defineEmits<{ close: [] }>()
             <Globe class="w-6 h-6" />
           </div>
           <div>
-            <h3 class="lang-title">{{ t( 'language.title' ) }}</h3>
-            <p class="lang-subtitle">{{ t( 'language.current' ) }}: <strong>{{ languages.find( l => l.code ===
-              languageStore.currentLocale )?.native }}</strong></p>
+            <h3 class="lang-title">{{ t('language.title') }}</h3>
+            <p class="lang-subtitle">{{ t('language.current') }}: <strong>{{languages.find(l => l.code ===
+              languageStore.currentLocale)?.native }}</strong></p>
           </div>
-          <button aria-label="close" class="lang-close-btn" @click="emit( 'close' )">
+          <button aria-label="close" class="lang-close-btn" @click="emit('close')">
             <X class="w-6 h-6" />
           </button>
         </div>
 
         <!-- Language Options -->
         <div class="lang-options">
-          <button v-for=" lang in languages " :key=" lang.code " aria-label="select language" class="lang-option"
-            :class=" { 'lang-option--active': languageStore.currentLocale === lang.code } "
-            @click="selectLanguage( lang.code )">
+          <button v-for="lang in languages" :key="lang.code" aria-label="select language" class="lang-option"
+            :class="{ 'lang-option--active': languageStore.currentLocale === lang.code }"
+            @click="selectLanguage(lang.code)">
             <span class="lang-flag">{{ lang.flag }}</span>
             <div class="lang-info">
               <span class="lang-name">{{ lang.native }}</span>
               <span class="lang-sub">{{ lang.label }}</span>
             </div>
-            <span v-if=" languageStore.currentLocale === lang.code " class="lang-check">
+            <span v-if="languageStore.currentLocale === lang.code" class="lang-check">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                 <path d="M20 6L9 17l-5-5" />
               </svg>

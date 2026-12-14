@@ -10,24 +10,17 @@
 
       <div class="flex items-center gap-2">
         <!-- Locate Me Button -->
-        <button
-          type="button"
-          @click="locateUser"
-          :disabled="isLocating"
+        <button type="button" @click="locateUser" :disabled="isLocating"
           class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 hover:bg-slate-100 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 transition cursor-pointer disabled:opacity-50"
-          title="Use my current GPS location"
-        >
+          title="Use my current GPS location">
           <Loader2 v-if="isLocating" class="w-3 h-3 animate-spin text-indigo-600 dark:text-indigo-400" />
           <LocateFixed v-else class="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
           <span>{{ isLocating ? 'Locating...' : 'My Location' }}</span>
         </button>
 
         <!-- Toggle Map Button -->
-        <button
-          type="button"
-          @click="isMapVisible = !isMapVisible"
-          class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-lg border border-indigo-200 dark:border-indigo-500/20 bg-indigo-50/80 hover:bg-indigo-100 dark:bg-indigo-500/10 dark:hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 transition cursor-pointer"
-        >
+        <button type="button" @click="isMapVisible = !isMapVisible"
+          class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-lg border border-indigo-200 dark:border-indigo-500/20 bg-indigo-50/80 hover:bg-indigo-100 dark:bg-indigo-500/10 dark:hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 transition cursor-pointer">
           <Map class="w-3 h-3" />
           <span>{{ isMapVisible ? 'Hide Map' : 'Show Map' }}</span>
         </button>
@@ -35,42 +28,26 @@
     </div>
 
     <!-- Mini Map Box -->
-    <div
-      v-show="isMapVisible"
-      class="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111318] p-2.5 shadow-xs space-y-2 transition-all duration-200"
-    >
+    <div v-show="isMapVisible"
+      class="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111318] p-2.5 shadow-xs space-y-2 transition-all duration-200">
       <!-- Search Location Input -->
       <div class="relative">
         <div class="relative flex items-center">
           <Search class="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none" />
-          <input
-            v-model="searchQuery"
-            @keydown.enter.prevent="handleSearch"
-            type="text"
+          <input v-model="searchQuery" @keydown.enter.prevent="handleSearch" type="text"
             placeholder="Search area in Cambodia (e.g. BKK1, Toul Kork, Street 2004)..."
-            class="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50/80 dark:bg-white/5 pl-8.5 pr-16 py-1.5 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 outline-none transition focus:border-indigo-400 focus:bg-white dark:focus:bg-white/10 focus:ring-1 focus:ring-indigo-100"
-          />
-          <button
-            type="button"
-            @click="handleSearch"
-            :disabled="isSearching || !searchQuery.trim()"
-            class="absolute right-1 px-2.5 py-1 text-[11px] font-semibold rounded-md bg-indigo-600 text-white hover:bg-indigo-700 transition disabled:opacity-40 cursor-pointer"
-          >
+            class="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50/80 dark:bg-white/5 pl-8.5 pr-16 py-1.5 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 outline-none transition focus:border-indigo-400 focus:bg-white dark:focus:bg-white/10 focus:ring-1 focus:ring-indigo-100" />
+          <button type="button" @click="handleSearch" :disabled="isSearching || !searchQuery.trim()"
+            class="absolute right-1 px-2.5 py-1 text-[11px] font-semibold rounded-md bg-indigo-600 text-white hover:bg-indigo-700 transition disabled:opacity-40 cursor-pointer">
             {{ isSearching ? '...' : 'Find' }}
           </button>
         </div>
 
         <!-- Search Suggestions Dropdown -->
-        <div
-          v-if="searchResults.length > 0"
-          class="absolute z-30 left-0 right-0 mt-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#1a1d24] shadow-lg max-h-48 overflow-y-auto no-scrollbar py-1"
-        >
-          <div
-            v-for="(result, idx) in searchResults"
-            :key="idx"
-            @click="selectSearchResult(result)"
-            class="px-3 py-2 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer border-b border-slate-100 dark:border-white/5 last:border-b-0 flex items-start gap-2"
-          >
+        <div v-if="searchResults.length > 0"
+          class="absolute z-30 left-0 right-0 mt-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#1a1d24] shadow-lg max-h-48 overflow-y-auto no-scrollbar py-1">
+          <div v-for="(result, idx) in searchResults" :key="idx" @click="selectSearchResult(result)"
+            class="px-3 py-2 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer border-b border-slate-100 dark:border-white/5 last:border-b-0 flex items-start gap-2">
             <MapPin class="w-3.5 h-3.5 text-indigo-500 shrink-0 mt-0.5" />
             <span class="truncate">{{ result.display_name }}</span>
           </div>
@@ -78,36 +55,32 @@
       </div>
 
       <!-- Map Canvas Container -->
-      <div class="relative w-full h-52 sm:h-60 rounded-lg overflow-hidden border border-slate-200/80 dark:border-white/10 bg-slate-100 dark:bg-white/5">
+      <div
+        class="relative w-full h-52 sm:h-60 rounded-lg overflow-hidden border border-slate-200/80 dark:border-white/10 bg-slate-100 dark:bg-white/5">
         <!-- Map Canvas Mount Element -->
         <div ref="mapContainerRef" class="w-full h-full z-0"></div>
 
         <!-- Loading / Resolving Overlay -->
-        <div
-          v-if="isLoadingMap"
-          class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-100/80 dark:bg-slate-900/80 backdrop-blur-xs text-slate-600 dark:text-slate-300 text-xs gap-2"
-        >
+        <div v-if="isLoadingMap"
+          class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-100/80 dark:bg-slate-900/80 backdrop-blur-xs text-slate-600 dark:text-slate-300 text-xs gap-2">
           <Loader2 class="w-5 h-5 animate-spin text-indigo-600 dark:text-indigo-400" />
           <span>Loading interactive mini map...</span>
         </div>
 
         <!-- Reverse Geocode Loading Pill -->
-        <div
-          v-if="isResolvingAddress"
-          class="absolute top-2 left-2 z-20 px-2.5 py-1 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-white/10 shadow-xs flex items-center gap-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-200"
-        >
+        <div v-if="isResolvingAddress"
+          class="absolute top-2 left-2 z-20 px-2.5 py-1 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-white/10 shadow-xs flex items-center gap-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-200">
           <Loader2 class="w-3 h-3 animate-spin text-indigo-500" />
           <span>Finding street address...</span>
         </div>
 
         <!-- Floating Tip -->
-        <div
-          class="absolute bottom-2 left-2 right-2 z-20 pointer-events-none flex items-center justify-between"
-        >
+        <div class="absolute bottom-2 left-2 right-2 z-20 pointer-events-none flex items-center justify-between">
           <div class="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-sm text-white text-[10px] font-medium shadow-xs">
             👉 Click map or drag the pin to set your exact location
           </div>
-          <div v-if="selectedCoords" class="px-2 py-0.5 rounded-md bg-white/85 dark:bg-slate-900/85 backdrop-blur-xs text-[10px] text-slate-600 dark:text-slate-300 font-mono">
+          <div v-if="selectedCoords"
+            class="px-2 py-0.5 rounded-md bg-white/85 dark:bg-slate-900/85 backdrop-blur-xs text-[10px] text-slate-600 dark:text-slate-300 font-mono">
             {{ selectedCoords.lat.toFixed(4) }}, {{ selectedCoords.lng.toFixed(4) }}
           </div>
         </div>
@@ -117,32 +90,19 @@
     <!-- Final Address Text Input -->
     <div class="relative">
       <div class="relative">
-        <input
-          aria-label="Address"
-          id="address"
-          type="text"
-          v-model="localAddress"
-          @input="onAddressInput"
-          placeholder="Street name, house/building number, district, city"
-          autocomplete="street-address"
-          class="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/5 pl-3.5 pr-24 py-2.5 text-sm text-slate-800 dark:text-slate-100 outline-none transition focus:border-indigo-400 focus:bg-white dark:focus:bg-[#111318] focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-500/20"
-        />
-        
+        <input aria-label="Address" id="address" type="text" v-model="localAddress" @input="onAddressInput"
+          placeholder="Street name, house/building number, district, city" autocomplete="street-address"
+          class="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/5 pl-3.5 pr-24 py-2.5 text-sm text-slate-800 dark:text-slate-100 outline-none transition focus:border-indigo-400 focus:bg-white dark:focus:bg-[#111318] focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-500/20" />
+
         <!-- Pinned status badge inside input -->
         <div class="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
-          <span
-            v-if="selectedCoords"
-            class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 text-indigo-600 border border-indigo-200/60 dark:bg-indigo-500/10 dark:text-indigo-400 dark:border-indigo-500/20"
-          >
+          <span v-if="selectedCoords"
+            class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 text-indigo-600 border border-indigo-200/60 dark:bg-indigo-500/10 dark:text-indigo-400 dark:border-indigo-500/20">
             <Check class="w-3 h-3" />
             Pinned
           </span>
-          <button
-            v-if="!isMapVisible"
-            type="button"
-            @click="isMapVisible = true"
-            class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 px-1.5 py-0.5 cursor-pointer"
-          >
+          <button v-if="!isMapVisible" type="button" @click="isMapVisible = true"
+            class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 px-1.5 py-0.5 cursor-pointer">
             Pin on Map
           </button>
         </div>
@@ -538,7 +498,7 @@ onBeforeUnmount(() => {
   if (mapInstance) {
     try {
       mapInstance.remove();
-    } catch (_) {}
+    } catch (_) { }
     mapInstance = null;
   }
 });
@@ -551,6 +511,7 @@ onBeforeUnmount(() => {
     transform: translate(-50%, -50%) scale(0.6);
     opacity: 0.9;
   }
+
   100% {
     transform: translate(-50%, -50%) scale(1.6);
     opacity: 0;

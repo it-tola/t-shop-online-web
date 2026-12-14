@@ -2,10 +2,10 @@
 import { ref, computed, provide, onMounted, watch } from 'vue'
 import { ArrowLeft, Share2, ShoppingCart, Bell, Search, MessageSquare } from 'lucide-vue-next'
 import {
-  IonContent,
-  IonRefresher,
-  IonRefresherContent,
-  type RefresherCustomEvent,
+	IonContent,
+	IonRefresher,
+	IonRefresherContent,
+	type RefresherCustomEvent,
 } from '@ionic/vue'
 import { storeToRefs } from 'pinia'
 import { useCartStore } from '../stores/cartStore.ts'
@@ -170,13 +170,14 @@ const navigateToSearch = (search: string) => {
 				<div
 					class="hidden lg:flex flex-1 items-center gap-2.5 max-w-[420px] bg-white/10 backdrop-blur-md rounded-xl px-4 py-2 transition-all">
 					<Search class="w-4 h-4 text-emerald-100 group-focus-within:text-slate-400 transition-colors" />
-					<input aria-label="Search" v-model="searchQuery" type="text" :placeholder="t('header.searchPlaceholder')"
-						@input="onSearchInput"
+					<input aria-label="Search" v-model="searchQuery" type="text"
+						:placeholder="t('header.searchPlaceholder')" @input="onSearchInput"
 						class="flex-1 border-none outline-none text-sm text-white bg-transparent" />
 				</div>
 				<div class="flex items-center gap-4 ml-auto">
 					<!-- Mobile search button — type=button prevents accidental form submit on Android -->
-					<button type="button" class="lg:hidden text-white hover:opacity-85 transition p-1.5 hover:bg-white/10 rounded-lg touch-manipulation"
+					<button type="button"
+						class="lg:hidden text-white hover:opacity-85 transition p-1.5 hover:bg-white/10 rounded-lg touch-manipulation"
 						@click="openModal">
 						<Search class="w-6 h-6" />
 					</button>
@@ -189,7 +190,8 @@ const navigateToSearch = (search: string) => {
 							{{ count }}
 						</span>
 					</button>
-					<button v-if="!authStore.isAdmin || authStore.canUseSupportChat" type="button" aria-label="Support Chat"
+					<button v-if="!authStore.isAdmin || authStore.canUseSupportChat" type="button"
+						aria-label="Support Chat"
 						class="relative text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95 touch-manipulation"
 						@click="navigateTo('/chart')">
 						<MessageSquare class="w-6 h-6" />
@@ -203,7 +205,8 @@ const navigateToSearch = (search: string) => {
 			</div>
 			<!-- Product detail header: back + share + cart -->
 			<div v-else class="max-w-7xl mx-auto flex items-center gap-4">
-				<button type="button" class="text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95 touch-manipulation"
+				<button type="button"
+					class="text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95 touch-manipulation"
 					@click="router.back()">
 					<ArrowLeft class="w-6 h-6" />
 				</button>
@@ -227,11 +230,7 @@ const navigateToSearch = (search: string) => {
 			</div>
 		</div>
 
-		<ion-content
-			class="flex-1 w-full"
-			:scroll-y="!isViewportLocked"
-			style="--background: transparent;"
-		>
+		<ion-content class="flex-1 w-full" :scroll-y="!isViewportLocked" style="--background: transparent;">
 			<ion-refresher slot="fixed" :disabled="isViewportLocked" @ionRefresh="handleRefresh($event)">
 				<ion-refresher-content></ion-refresher-content>
 			</ion-refresher>
@@ -272,11 +271,35 @@ const navigateToSearch = (search: string) => {
 						: nav.isCenter ? 'text-white' : 'text-slate-400'
 				]">
 					<!-- Safe native SVG rendering instead of vulnerable v-html -->
-					<svg v-if="nav.id === 'home'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-					<svg v-else-if="nav.id === 'orders'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
-					<svg v-else-if="nav.id === 'scan'" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M20 8V5a1 1 0 0 0-1-1h-3"/><path d="M4 16v3a1 1 0 0 0 1 1h3"/><path d="M20 16v3a1 1 0 0 1-1 1h-3"/><path d="M6 12h12"/></svg>
-					<svg v-else-if="nav.id === 'ai'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.287 1.288L3 12l5.8 1.9a2 2 0 0 1 1.288 1.287L12 21l1.9-5.8a2 2 0 0 1 1.287-1.288L21 12l-5.8-1.9a2 2 0 0 1-1.288-1.287Z"/></svg>
-					<svg v-else-if="nav.id === 'me'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+					<svg v-if="nav.id === 'home'" width="20" height="20" viewBox="0 0 24 24" fill="none"
+						stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+						<polyline points="9 22 9 12 15 12 15 22" />
+					</svg>
+					<svg v-else-if="nav.id === 'orders'" width="20" height="20" viewBox="0 0 24 24" fill="none"
+						stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
+						<line x1="3" y1="6" x2="21" y2="6" />
+						<path d="M16 10a4 4 0 01-8 0" />
+					</svg>
+					<svg v-else-if="nav.id === 'scan'" width="28" height="28" viewBox="0 0 24 24" fill="none"
+						stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M4 8V5a1 1 0 0 1 1-1h3" />
+						<path d="M20 8V5a1 1 0 0 0-1-1h-3" />
+						<path d="M4 16v3a1 1 0 0 0 1 1h3" />
+						<path d="M20 16v3a1 1 0 0 1-1 1h-3" />
+						<path d="M6 12h12" />
+					</svg>
+					<svg v-else-if="nav.id === 'ai'" width="20" height="20" viewBox="0 0 24 24" fill="none"
+						stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+						<path
+							d="m12 3-1.9 5.8a2 2 0 0 1-1.287 1.288L3 12l5.8 1.9a2 2 0 0 1 1.288 1.287L12 21l1.9-5.8a2 2 0 0 1 1.287-1.288L21 12l-5.8-1.9a2 2 0 0 1-1.288-1.287Z" />
+					</svg>
+					<svg v-else-if="nav.id === 'me'" width="20" height="20" viewBox="0 0 24 24" fill="none"
+						stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+						<circle cx="12" cy="7" r="4" />
+					</svg>
 				</span>
 
 				<span :class="[
@@ -298,24 +321,21 @@ const navigateToSearch = (search: string) => {
 		<div class="modal-box w-full md:w-2xl relative bg-white text-slate-800">
 			<form @submit.prevent="handleSearchSubmit">
 				<div class="relative w-full">
-					<Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-					<input aria-label="Search" type="search" enterkeyhint="search" :placeholder="t('header.searchPlaceholder')" @input="onSearchInput"
-						v-model="searchQuery"
+					<Search
+						class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+					<input aria-label="Search" type="search" enterkeyhint="search"
+						:placeholder="t('header.searchPlaceholder')" @input="onSearchInput" v-model="searchQuery"
 						class="w-full pl-10 pr-10 py-2 text-sm rounded-lg focus:outline-none border-b border-gray-300 bg-transparent text-slate-800" />
-					<button type="button" aria-label="Close" @click="searchModal?.close()" class="btn btn-sm btn-circle btn-ghost absolute right-0 top-1/2 -translate-y-1/2 touch-manipulation">✕</button>
+					<button type="button" aria-label="Close" @click="searchModal?.close()"
+						class="btn btn-sm btn-circle btn-ghost absolute right-0 top-1/2 -translate-y-1/2 touch-manipulation">✕</button>
 				</div>
 			</form>
 		</div>
 	</dialog>
 
 	<!-- Product Share Modal -->
-	<ShareModal
-		:open="isShareOpen"
-		:title="userProductShareTitle"
-		:url="userProductShareUrl"
-		:description="userProductShareDesc"
-		@close="closeShareDialog"
-	/>
+	<ShareModal :open="isShareOpen" :title="userProductShareTitle" :url="userProductShareUrl"
+		:description="userProductShareDesc" @close="closeShareDialog" />
 </template>
 
 <style>

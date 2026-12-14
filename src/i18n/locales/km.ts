@@ -142,6 +142,7 @@ export default {
       quickSales: 'ការលក់រហ័ស',
       customerOrders: 'ការបញ្ជាទិញពីអតិថិជន',
       liveChat: 'ការជជែកផ្ទាល់',
+      historyTransaction: 'ប្រវត្តិប្រតិបត្តិការ',
       pricing: 'ការទូទាត់ប្រាក់',
       reports: 'ការរាយការណ៍',
       audit: 'រដ្ឋបាលប្រព័ន្ធ',

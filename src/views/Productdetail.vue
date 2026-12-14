@@ -12,13 +12,11 @@ import { useProductStore } from '../stores/product.store'
 import { useCartStore } from '../stores/cartStore'
 import { useProductReviewStore } from '../stores/ProductReview.store'
 
-import type { AuthSession } from '../types/auth'
-import type { AddToCartRequest } from '../types/addToCart'
 import type { ProductReviewPage, ReviewCreateRequest } from '../types/ProductReview'
 import type { ProductResponse } from '../types/Product'
 
-import * as AddToCartService from '../services/addToCartService'
 import { retrievedProduct } from '../services/productService'
+import { createReviewReply, getProductReviewSummary, voteReviewHelpful } from '../services/ProductReviewsService'
 import ProductCommentAndReview from '../utils/ProductCommentAndReview.vue'
 import ShareModal from '../components/ShareModal.vue'
 
@@ -35,6 +33,19 @@ const loadError = ref<string | null>(null)
 const rating = 4.8
 const reviewCount = 132
 const productReviewPage = ref<ProductReviewPage | null>(null)
+const reviewSummary = ref<{ averageRating: number; totalReviews: number; ratingDistribution: Record<string, number> | number[] } | null>(null)
+const isLoadingReviewSummary = ref(false)
+const reviewSummaryError = ref('')
+const isLoadingReviewPage = ref(false)
+const reviewLoadError = ref('')
+const reviewSubmitError = ref('')
+const isSubmittingReview = ref(false)
+const replyDrafts = ref<Record<string, string>>({})
+const submittingReplyId = ref<string | null>(null)
+const replyError = ref<Record<string, string>>({})
+const votingReviewIds = ref<string[]>([])
+const votedReviewIds = ref<string[]>([])
+const voteErrors = ref<Record<string, string>>({})
 const currentProduct = computed(() => productDetail.value)
 const isExpanded = ref(false)
 const isLoading = loading
@@ -64,11 +75,35 @@ onMounted(loadProduct)
 onMounted(async () => {
 	if (route.params.id) {
 		reviewCreateRequest.value.productId = route.params.id as string
-		await productReviewStore.getMessageProductReviews(route.params.id as string)
-		productReviewPage.value = productReviewStore.productReviewPage
-		console.log('productReviewPage.value', productReviewPage.value)
+		await Promise.allSettled([loadReviewSummary(), loadReviewPage(0, false)])
 	}
 })
+
+async function loadReviewSummary() {
+	try {
+		isLoadingReviewSummary.value = true
+		reviewSummaryError.value = ''
+		reviewSummary.value = await getProductReviewSummary(route.params.id as string)
+	} catch (error: any) {
+		reviewSummaryError.value = error?.message ?? 'Could not load the rating summary.'
+	} finally { isLoadingReviewSummary.value = false }
+}
+
+async function loadReviewPage(page = 0, append = false) {
+	if (isLoadingReviewPage.value) return
+	try {
+		isLoadingReviewPage.value = true
+		reviewLoadError.value = ''
+		const response = await productReviewStore.getMessageProductReviews(route.params.id as string, page, 10)
+		productReviewPage.value = append && productReviewPage.value
+			? { ...response, content: [...productReviewPage.value.content, ...response.content] }
+			: response
+	} catch (error: any) {
+		reviewLoadError.value = error?.message ?? 'Could not load reviews. Please try again.'
+	} finally {
+		isLoadingReviewPage.value = false
+	}
+}
 
 watch(
 	() => route.params.id,
@@ -76,6 +111,10 @@ watch(
 		activeImage.value = 0
 		quantity.value = 1
 		selectedColorId.value = null
+		reviewSummary.value = null
+		productReviewPage.value = null
+		loadReviewSummary()
+		loadReviewPage(0, false)
 		moreProducts.value = []
 		moreCurrentPage.value = 0
 		hasMoreProducts.value = true
@@ -422,23 +461,74 @@ function submitReview() {
 }
 
 const handleCreateMessageReview = async () => {
+	if (!authStore.isLoggedIn) {
+		router.push({ name: 'register', query: { redirect: route.fullPath } })
+		return
+	}
+	if (selectedRating.value < 1 || selectedRating.value > 5) {
+		reviewSubmitError.value = 'Choose a star rating from 1 to 5.'
+		return
+	}
+	if (reviewCreateRequest.value.comment.length > 2000) {
+		reviewSubmitError.value = 'Your review must be 2,000 characters or fewer.'
+		return
+	}
+	reviewSubmitError.value = ''
+	isSubmittingReview.value = true
 	try {
 		const productId = route.params.id as string
-
-		if (!reviewCreateRequest.value.rating || !productId) {
-			return
-		}
-
-		const response = await productReviewStore.createReview(
+		await productReviewStore.createReview(
 			productId,
-			reviewCreateRequest.value,
+			{ rating: selectedRating.value, comment: reviewCreateRequest.value.comment.trim(), productId },
 		)
-
+		await Promise.all([loadReviewSummary(), loadReviewPage(0, false)])
+		selectedRating.value = 0
 		reviewCreateRequest.value.rating = 0
 		reviewCreateRequest.value.comment = ''
-	} catch (error) {
-		console.error('Failed to submit review:', error)
+	} catch (error: any) {
+		reviewSubmitError.value = error?.message ?? 'Could not submit your review. Please try again.'
+	} finally {
+		isSubmittingReview.value = false
 	}
+}
+
+async function submitReply(reviewId: string) {
+	if (!authStore.isLoggedIn) {
+		router.push({ name: 'register', query: { redirect: route.fullPath } })
+		return
+	}
+	const commentText = (replyDrafts.value[reviewId] || '').trim()
+	if (!commentText) { replyError.value[reviewId] = 'Write a reply before submitting.'; return }
+	if (commentText.length > 2000) { replyError.value[reviewId] = 'Replies must be 2,000 characters or fewer.'; return }
+	replyError.value[reviewId] = ''
+	submittingReplyId.value = reviewId
+	try {
+		const reply = await createReviewReply(route.params.id as string, reviewId, commentText)
+		const parent = productReviewPage.value?.content.find((review) => review.id === reviewId)
+		if (parent) parent.replies = [...(parent.replies || []), reply].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt))
+		replyDrafts.value[reviewId] = ''
+	} catch (error: any) {
+		replyError.value[reviewId] = error?.message ?? 'Could not send your reply. Please try again.'
+	} finally { submittingReplyId.value = null }
+}
+
+async function voteHelpful(reviewId: string) {
+	if (!authStore.isLoggedIn) {
+		router.push({ name: 'register', query: { redirect: route.fullPath } })
+		return
+	}
+	if (votedReviewIds.value.includes(reviewId) || votingReviewIds.value.includes(reviewId)) return
+	voteErrors.value[reviewId] = ''
+	votingReviewIds.value.push(reviewId)
+	try {
+		await voteReviewHelpful(route.params.id as string, reviewId, true)
+		votedReviewIds.value.push(reviewId)
+		const review = productReviewPage.value?.content.find((item) => item.id === reviewId)
+		if (review) review.helpfulCount += 1
+	} catch (error: any) {
+		if (error?.status === 401) router.push({ name: 'register', query: { redirect: route.fullPath } })
+		else voteErrors.value[reviewId] = error?.message ?? 'Could not save your vote. Please try again.'
+	} finally { votingReviewIds.value = votingReviewIds.value.filter((id) => id !== reviewId) }
 }
 
 // --- True Zero-Action Infinite Scroll for Reviews ---
@@ -451,10 +541,9 @@ async function loadMoreReviews() {
 
 	try {
 		isLoadingReviews.value = true
-		await productReviewStore.getMessageProductReviews(route.params.id as string)
-		productReviewPage.value = productReviewStore.productReviewPage
-	} catch (error) {
-		console.error('Failed to load more reviews:', error)
+		await loadReviewPage(productReviewPage.value.number + 1, true)
+	} catch (error: any) {
+		reviewLoadError.value = error?.message ?? 'Could not load more reviews.'
 	} finally {
 		isLoadingReviews.value = false
 	}
@@ -523,15 +612,15 @@ const displayRecommendations = computed(() => {
 	if (!currentCatId) return []
 
 	// Only show products from the SAME category, excluding the product currently being viewed
-	const base = (productResponse.value || []).filter(p => 
+	const base = (productResponse.value || []).filter(p =>
 		p.id !== currentId && p.categoryId === currentCatId
 	)
 	const baseIds = new Set(base.map(p => p.id))
 
 	// Any extra paginated products must ALSO match the same category
-	const extra = moreProducts.value.filter(p => 
-		!baseIds.has(p.id) && 
-		p.id !== currentId && 
+	const extra = moreProducts.value.filter(p =>
+		!baseIds.has(p.id) &&
+		p.id !== currentId &&
 		p.categoryId === currentCatId
 	)
 
@@ -550,7 +639,7 @@ async function loadMoreProducts() {
 
 		const existingIds = new Set([...displayRecommendations.value.map(p => p.id), currentProduct.value?.id || ''])
 		// Filter new items to strictly match the current product's category
-		const newItems = (pageData.content || []).filter(p => 
+		const newItems = (pageData.content || []).filter(p =>
 			!existingIds.has(p.id) && p.categoryId === currentCatId
 		)
 		moreProducts.value.push(...newItems)
@@ -652,16 +741,17 @@ const emit = defineEmits(['submit'])
 </script>
 
 <template>
-	<div class="w-full px-0 pt-0 pb-28 lg:pb-8 space-y-8 no-scrollbar">
-		<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+	<section class="product-detail-page mx-auto w-full max-w-7xl px-4 pb-24 pt-4 sm:px-6 lg:px-8 lg:pb-10 lg:pt-8">
+		<div class="product-overview grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-10">
 			<div>
 				<div class="relative group">
 					<div ref="galleryContainerRef"
-						class="no-scrollbar flex overflow-x-auto snap-x snap-mandatory scroll-smooth rounded-lg aspect-square sm:aspect-4/5 w-full max-h-[70vh] sm:max-h-none bg-neutral-100"
+						class="product-gallery no-scrollbar flex overflow-x-auto snap-x snap-mandatory scroll-smooth rounded-lg aspect-square w-full max-h-[72vh] bg-neutral-100"
 						@scroll="handleGalleryScroll">
 						<div v-for="(image, index) in allImages" :key="image.id ?? index"
 							class="relative w-full h-full shrink-0 snap-center cursor-zoom-in" @click="openFullscreen">
-							<img loading="lazy" :src="image.url" class="absolute inset-0 h-full w-full object-cover" :alt="image.url" />
+							<img loading="lazy" :src="image.url" class="absolute inset-0 h-full w-full object-cover"
+								:alt="image.url" />
 						</div>
 					</div>
 
@@ -707,15 +797,15 @@ const emit = defineEmits(['submit'])
 					</button>
 				</div>
 
-				<div class="flex gap-2 mt-4 overflow-x-auto pr-1 no-scrollbar">
+				<div class="product-thumbnails grid grid-cols-5 gap-3 mt-4 overflow-x-auto pr-1 no-scrollbar">
 					<button v-for="(image, index) in allImages" :key="'thumb-' + (image.id ?? index)"
-						@click=" scrollToImage(index)" class="w-10 h-10 rounded-md overflow-hidden border-2 shrink-0"
+						@click=" scrollToImage(index)" class="aspect-square w-full rounded-md overflow-hidden border-2 shrink-0"
 						:class="activeImage === index ? 'border-blue-700' : 'border-transparent'">
 						<img loading="lazy" :src="image.url" class="w-full h-full object-cover" :alt="image.url" />
 					</button>
 				</div>
 			</div>
-			<div class="flex flex-col">
+			<div class="product-purchase-panel flex flex-col lg:col-span-5">
 				<div class="order-1 lg:hidden mt-0 rounded-xl overflow-hidden border border-green-600 shadow-sm">
 					<div class="bg-linear-to-r from-green-600 to-green-500 px-3 py-1 flex items-center justify-between">
 						<span class="text-white font-bold text-sm">New User Exclusive</span>
@@ -787,7 +877,6 @@ const emit = defineEmits(['submit'])
 							:style="swatchStyle(color)" />
 					</div>
 				</div>
-z
 				<!-- Quantity + inline Add to cart — desktop shows the button, mobile relies on the sticky bar -->
 				<div class="order-8 lg:order-5 flex items-center gap-3 mt-6">
 					<div class="join">
@@ -809,7 +898,7 @@ z
 				<!-- Wishlist / share — same on both breakpoints -->
 				<div class="order-9 lg:order-6 flex gap-3 mt-3">
 					<button
-						class="btn btn-outline btn-sm border-stone-300 text-stone-700 hover:bg-stone-50 flex-1 text-xs"
+						class="btn btn-outline btn-sm border-stone-300 hover:bg-stone-50 flex-1 text-xs"
 						@click="toggleWishlist">
 						<svg class="h-4 w-4" :fill="isWishlisted ? 'currentColor' : 'none'" viewBox="0 0 24 24"
 							stroke="currentColor" stroke-width="1.8">
@@ -819,7 +908,7 @@ z
 						{{ isWishlisted ? 'Wishlisted' : 'Wishlist' }}
 					</button>
 					<button
-						class="btn btn-outline btn-sm border-stone-300 text-stone-700 hover:bg-stone-50 flex-1 text-xs"
+						class="btn btn-outline btn-sm border-stone-300 hover:bg-stone-50 flex-1 text-xs"
 						@click=" openShareDialog(currentProduct)">Share</button>
 				</div>
 			</div>
@@ -849,7 +938,8 @@ z
 				</div>
 
 				<div class="aspect-square bg-stone-100 rounded-lg overflow-hidden max-h-[350px]">
-					<img loading="lazy" :src="currentProduct?.thumbnail" class="w-full h-full object-cover" :alt="currentProduct?.thumbnail" />
+					<img loading="lazy" :src="currentProduct?.thumbnail" class="w-full h-full object-cover"
+						:alt="currentProduct?.thumbnail" />
 				</div>
 			</div>
 			<!-- <div v-if="activeTab === 'Description'" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4 items-center">
@@ -859,38 +949,51 @@ z
 				</div>
 			</div> -->
 
-			<div v-else class="py-4 text-sm text-zinc-500">
-				<h2 class="text-base font-bold text-zinc-800 mb-2">Mastering the elements</h2>
-				<div class="order-4 lg:order-2 flex items-center gap-2 mt-2">
-					<div class="rating rating-sm">
-						<input aria-label="Rating" v-for="n in 5" :key="n" type="radio" name="rating"
-							class="mask mask-star-2 bg-emerald-500" :checked="n === selectedRating"
-							@click="selectRating(n)" />
+			<div v-else class="review-panel py-5 text-sm">
+				<div class="review-composer">
+					<div class="flex flex-col gap-1">
+						<h2 class="text-lg font-semibold gc-text-primary">Write a review</h2>
+						<p class="text-sm gc-text-muted">Share your experience with this product.</p>
 					</div>
-					<span v-if="selectedRating" class="text-xs text-zinc-500">
-						{{ selectedRating }} / 5
-					</span>
-				</div>
-				<div v-if="selectedRating" class="mt-3">
-					<label class="block text-xs font-medium text-zinc-700 mb-1">
-						Tell us more (optional)
-					</label>
-					<div class="relative flex items-center">
-						<input aria-label="Review" type="text" v-model="reviewCreateRequest.comment" maxlength="2000"
-							placeholder="What did you like or dislike?"
-							class="w-full rounded-md border border-zinc-300 py-2 pl-3 pr-10 text-sm text-zinc-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-
-						<button type="button"
-							class="absolute right-1.5 flex items-center justify-center rounded-md p-1.5 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700 transition-colors"
-							@click="handleCreateMessageReview()" title="Submit review">
-							<Send class="h-4 w-4" />
+					<div class="mt-4">
+						<p id="review-rating-label" class="mb-2 text-sm font-medium gc-text-primary">Your rating</p>
+						<div class="flex items-center gap-1" role="group" aria-labelledby="review-rating-label">
+							<button v-for="n in 5" :key="n" type="button" :aria-label="`Rate ${n} out of 5 stars`"
+								:aria-pressed="selectedRating === n" @click="selectRating(n)"
+								class="review-rating-star" :class="{ 'review-rating-star-active': n <= selectedRating }">★</button>
+							<span class="ml-2 text-sm gc-text-secondary">{{ selectedRating ? `${selectedRating} of 5` : 'Select a rating' }}</span>
+						</div>
+					</div>
+					<label for="product-review-comment" class="mt-4 mb-2 block text-sm font-medium gc-text-primary">Your review <span class="font-normal gc-text-muted">(optional)</span></label>
+					<textarea id="product-review-comment" v-model="reviewCreateRequest.comment" maxlength="2000" rows="4"
+						placeholder="What did you like or dislike? How did it work for you?"
+						class="gc-input w-full resize-y rounded-lg px-3 py-3 text-sm leading-6"></textarea>
+					<div class="mt-3 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+						<span class="text-xs gc-text-muted">{{ reviewCreateRequest.comment.length }}/2000 characters</span>
+						<button type="button" class="gc-btn-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+							:disabled="!selectedRating || isSubmittingReview" @click="handleCreateMessageReview()">
+							<span v-if="isSubmittingReview" class="loading loading-spinner loading-xs"></span>
+							<Send v-else class="h-4 w-4" /> {{ isSubmittingReview ? 'Submitting…' : authStore.isLoggedIn ? 'Submit review' : 'Sign in to review' }}
 						</button>
 					</div>
+					<p v-if="reviewSubmitError" role="alert" class="mt-3 text-sm text-red-600">{{ reviewSubmitError }}</p>
 				</div>
-				<!-- <div v-else class="mt-2 p-2"> -->
+				<div v-if="isLoadingReviewPage && !productReviewPage" role="status" class="py-6 text-center text-sm gc-text-muted">Loading reviews…</div>
+				<div v-if="reviewLoadError" role="alert" class="my-3 flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+					<span>{{ reviewLoadError }}</span><button type="button" class="font-semibold underline" @click="productReviewPage?.hasNext ? loadReviewPage(productReviewPage.number + 1, true) : loadReviewPage(0, false)">Try again</button>
+				</div>
+				<div v-if="reviewSummaryError" role="alert" class="my-3 flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+					<span>{{ isLoadingReviewSummary ? 'Loading rating summary…' : reviewSummaryError }}</span>
+					<button v-if="!isLoadingReviewSummary" type="button" class="font-semibold underline" @click="loadReviewSummary">Retry summary</button>
+				</div>
 				<ProductCommentAndReview :reviews="productReviewPage?.content ?? []"
 					:total="productReviewPage?.totalElements ?? 0" :has-next="productReviewPage?.hasNext ?? false"
-					@load-more="loadMoreReviews" />
+					:summary="reviewSummary" :loading-initial="(isLoadingReviewPage && !productReviewPage) || (!!reviewLoadError && !productReviewPage)" :is-authenticated="authStore.isLoggedIn"
+					:reply-drafts="replyDrafts" :submitting-reply-id="submittingReplyId"
+					:reply-errors="replyError" :voting-review-ids="votingReviewIds" :voted-review-ids="votedReviewIds"
+					:vote-errors="voteErrors" :loading-more="isLoadingReviews || isLoadingReviewPage"
+					@reply-draft="(id, value) => replyDrafts[id] = value" @submit-reply="submitReply"
+					@helpful="voteHelpful" @sign-in="router.push({ name: 'register', query: { redirect: route.fullPath } })" @load-more="loadMoreReviews" />
 
 				<!-- True Zero-Action Infinite Scroll Sentinel for Reviews -->
 				<div ref="reviewSentinelRef" class="w-full py-4 flex items-center justify-center">
@@ -919,7 +1022,8 @@ z
 				</div>
 			</div>
 
-			<div v-else-if="displayRecommendations.length === 0" class="py-8 text-center text-stone-400 text-xs font-medium">
+			<div v-else-if="displayRecommendations.length === 0"
+				class="py-8 text-center text-stone-400 text-xs font-medium">
 				No other products found in this category.
 			</div>
 
@@ -968,12 +1072,12 @@ z
 					<span class="loading loading-spinner loading-sm text-[#14A44D]"></span>
 					<span>Loading more products...</span>
 				</div>
-				<div v-else-if="!hasMoreProducts && displayRecommendations.length > 0" class="text-xs text-stone-400 py-2 font-medium">
+				<div v-else-if="!hasMoreProducts && displayRecommendations.length > 0"
+					class="text-xs text-stone-400 py-2 font-medium">
 					You've viewed all recommended items
 				</div>
 			</div>
 		</div>
-	</div>
 
 	<div
 		class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-stone-200 flex items-stretch h-16 shadow-[0_-2px_10px_rgba(0,0,0,0.06)]">
@@ -1006,15 +1110,11 @@ z
 			<span class="text-[10px] font-medium opacity-90">New Users Exclusive</span>
 		</button>
 	</div>
+	</section>
 
 	<!-- Modern TikTok-Style Product Share Sheet -->
-	<ShareModal
-		:open="isShareOpen"
-		:title="productShareTitle"
-		:url="productShareUrl"
-		:description="productShareDescription"
-		@close="closeShareDialog"
-	/>
+	<ShareModal :open="isShareOpen" :title="productShareTitle" :url="productShareUrl"
+		:description="productShareDescription" @close="closeShareDialog" />
 
 	<!-- Fullscreen Lightbox Frame Container Overlay -->
 	<Teleport to="body">
@@ -1039,7 +1139,8 @@ z
 
 			<div class="max-w-full max-h-full overflow-hidden flex items-center justify-center select-none"
 				@wheel="handleWheelZoom">
-				<img fetchpriority="high" :src="fullscreenImages[fullscreenIndex]" alt="Fullscreen Product View" :style="fullscreenImgStyle"
+				<img fetchpriority="high" :src="fullscreenImages[fullscreenIndex]" alt="Fullscreen Product View"
+					:style="fullscreenImgStyle"
 					class="max-w-full max-h-[90vh] object-contain origin-center transform-gpu"
 					@touchstart="handleTouchStart" @touchmove="handleTouchMove" @touchend="handleTouchEnd"
 					@dblclick="toggleDoubleTapZoom" />
@@ -1056,6 +1157,39 @@ z
 </template>
 
 <style scoped>
+.product-detail-page {
+	color: var(--app-text-primary, #1f2937);
+	font-family: 'Roboto', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.product-overview > div:first-child { grid-column: span 7 / span 7; }
+.product-purchase-panel { grid-column: span 5 / span 5; gap: 1rem; }
+.product-gallery { background: var(--color-surface-container-low, #f5f5f4); }
+.product-thumbnails button { border-color: var(--color-app-line, #e5e7eb); }
+.product-thumbnails button.border-blue-700 { border-color: var(--app-color, #15803d); }
+.product-detail-page :deep(.text-blue-800),
+.product-detail-page :deep(.border-blue-800),
+.product-detail-page :deep(.border-blue-700) { color: var(--app-color, #15803d); border-color: var(--app-color, #15803d); }
+.product-detail-page :deep(.bg-blue-800) { background-color: var(--app-color, #15803d); }
+.product-detail-page :deep(.bg-green-600) { background-color: var(--app-color, #15803d); }
+.product-detail-page :deep(.hover\\:bg-green-700:hover) { background-color: var(--app-color-hover, #166534); }
+.review-composer {
+	padding: 1.25rem;
+	border: 1px solid var(--color-app-line, #e5e7eb);
+	border-radius: var(--radius, 12px);
+	background: var(--color-surface, #fff);
+}
+.review-rating-star {
+	padding: 0 .05rem;
+	background: transparent;
+	color: var(--color-app-line, #d1d5db);
+	font-size: 1.75rem;
+	line-height: 1;
+	transition: color 120ms ease, transform 120ms ease;
+}
+.review-rating-star:hover { color: var(--app-color, #15803d); transform: scale(1.08); }
+.review-rating-star-active { color: var(--app-color, #15803d); }
+
 .no-scrollbar::-webkit-scrollbar {
 	display: none;
 }
@@ -1072,5 +1206,20 @@ z
 .hide-scrollbar {
 	-ms-overflow-style: none;
 	scrollbar-width: none;
+}
+
+@media (max-width: 1023px) {
+	.product-overview > div:first-child,
+	.product-purchase-panel { grid-column: auto; }
+	.product-purchase-panel { gap: .5rem; }
+}
+
+@media (max-width: 640px) {
+	.product-detail-page { padding-left: 0; padding-right: 0; }
+	.product-gallery { border-radius: 0; max-height: none; }
+	.product-thumbnails { padding-left: 1rem; padding-right: 1rem; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+	.product-purchase-panel { padding: 0 1rem; }
+	.review-panel { padding-left: 1rem; padding-right: 1rem; }
+	.review-composer { padding: 1rem; }
 }
 </style>

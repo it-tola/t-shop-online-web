@@ -623,7 +623,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
               class="w-full text-left p-4 rounded-xl bg-white border border-slate-200 hover:border-purple-300 hover:bg-purple-50/40 transition-colors"
               @click="selectHistorySession(session)">
               <span class="block font-medium text-sm text-slate-800 truncate">{{ session.title || 'New conversation'
-              }}</span>
+                }}</span>
               <span class="block text-xs text-slate-400 mt-1">{{ new Date(session.lastMessageAt ||
                 session.lastActivityAt || session.updatedAt || session.createdAt).toLocaleString() }}</span>
             </button>

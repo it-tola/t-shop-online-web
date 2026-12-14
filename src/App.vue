@@ -220,7 +220,7 @@ const navItems = computed<NavItem[]>(() => [
   { icon: BadgePercent, label: t('admin.nav.quickSales'), route: '/sales', roles: ['ROLE_ADMIN', 'ROLE_SALE', 'ROLE_SUPERVISOR', 'ROLE_MANAGER'] },
   { icon: LayoutGrid, label: t('admin.nav.customerOrders'), route: '/report-order-product', roles: ['ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_MANAGER', 'ROLE_AUDIT'] },
   { icon: MessageSquare, label: t('admin.nav.liveChat'), route: '/chart', roles: ['ROLE_ADMIN'] },
-  { icon: DollarSign, label: t('admin.nav.pricing'), route: '/pricing', roles: ['ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_MANAGER'] },
+  { icon: DollarSign, label: t('admin.nav.historyTransaction'), route: '/history-transaction', roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_MANAGER'] },
   { icon: TrendingUp, label: t('admin.nav.reports'), route: '/reports', roles: ['ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_MANAGER', 'ROLE_AUDIT'] },
   { icon: Logs, label: t('admin.nav.audit'), route: '/audit', roles: ['ROLE_ADMIN', 'ROLE_AUDIT', 'ROLE_DBA'] },
 ])
@@ -310,7 +310,7 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
 
       <!-- Top Navbar -->
       <header
-        class="bg-white/95 dark:bg-[#111318]/95 backdrop-blur-md px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 shrink-0 border-b border-slate-100 dark:border-white/5 shadow-xs z-30 transition-colors duration-300">
+        class="bg-white/95 dark:bg-[#111318]/95 backdrop-blur-md px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 shrink-0 border-b border-slate-100 dark:border-white/5 z-30 transition-colors duration-300">
         <!-- Mobile hamburger drawer toggle -->
         <button @click="isSidebarOpen = true" aria-label="Toggle Sidebar"
           class="md:hidden p-2 -ml-1 text-slate-600 dark:text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition-all active:scale-95 touch-manipulation cursor-pointer">
@@ -346,7 +346,8 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
           </button>
 
           <!-- Chat -->
-          <button v-if="authSession.canUseSupportChat" @click="router.push('/chart')" aria-label="Live Chat" :title="t('admin.header.chat')"
+          <button v-if="authSession.canUseSupportChat" @click="router.push('/chart')" aria-label="Live Chat"
+            :title="t('admin.header.chat')"
             class="p-2 text-slate-500 dark:text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition active:scale-95 cursor-pointer touch-manipulation">
             <MessageSquare class="w-5 h-5" />
           </button>

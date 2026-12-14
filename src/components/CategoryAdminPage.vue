@@ -208,12 +208,12 @@
           <!-- Actions -->
           <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-white/5">
             <button type="button" aria-label="Cancel"
-              class="btn btn-ghost btn-sm rounded-xl text-slate-600 dark:text-slate-300 text-xs"
+              class="btn btn-ghost btn-sm rounded-md text-slate-600 dark:text-slate-300 text-xs"
               @click="resetForm">
               Cancel
             </button>
             <button type="submit" aria-label="Save" :disabled="isSubmitting"
-              class="btn bg-[#14A44D] hover:bg-[#118c41] text-white btn-sm rounded-xl px-4 text-xs border-0 shadow-xs gap-1.5 cursor-pointer disabled:opacity-60">
+              class="btn bg-[#14A44D] hover:bg-[#118c41] text-white btn-sm rounded-md px-4 text-xs border-0 gap-1.5 cursor-pointer disabled:opacity-60">
               <template v-if="!isSubmitting">
                 <CloudUpload :size="14" />
                 <span>{{ isEditing ? 'Update Category' : 'Save Category' }}</span>
@@ -236,7 +236,7 @@
 
     <!-- Filters & Search Bar -->
     <div
-      class="card bg-white dark:bg-[#111318] border border-slate-100 dark:border-white/5 shadow-xs sm:shadow-sm p-2.5 sm:p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 transition-colors">
+      class="card bg-white dark:bg-[#111318] border border-slate-100 dark:border-white/5 p-6 sm:p-4 rounded-md flex flex-col sm:flex-row sm:items-center justify-between gap-6 sm:gap-4 transition-colors">
       <!-- Search Input -->
       <div class="relative flex-1 min-w-0">
         <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 dark:text-slate-500 pointer-events-none">
@@ -255,7 +255,7 @@
       </div>
 
       <!-- Status Filter Select -->
-      <div class="flex items-center gap-1.5 bg-slate-50 dark:bg-white/5 rounded-xl px-2.5 py-1 sm:py-0 border border-slate-200 dark:border-white/10 shrink-0">
+      <div class="flex items-center gap-1.5 bg-slate-50 dark:bg-white/5 rounded-md px-2.5 py-1 sm:py-0 border border-slate-200 dark:border-white/10 shrink-0">
         <Filter class="w-3.5 h-3.5 text-slate-400 shrink-0 hidden sm:block" />
         <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">Status:</span>
         <select v-model="selectedStatus"
@@ -268,7 +268,7 @@
     </div>
 
     <!-- Desktop Table View (Hidden on mobile < sm) -->
-    <div class="hidden sm:block card bg-white dark:bg-[#111318] border border-slate-100 dark:border-white/5 shadow-sm overflow-hidden rounded-2xl transition-colors">
+    <div class="hidden sm:block card bg-white dark:bg-[#111318] border border-slate-100 dark:border-white/5 overflow-hidden rounded-md transition-colors">
       <div class="overflow-x-auto">
         <table class="table table-zebra w-full text-left">
           <thead>
