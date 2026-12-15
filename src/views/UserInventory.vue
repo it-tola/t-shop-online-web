@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { reactive, ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
-import { ShoppingCart, Check, Heart, X, Sparkles, LayoutGrid } from 'lucide-vue-next'
+import { reactive, ref, computed, onMounted, onActivated, onBeforeUnmount, nextTick, watch } from 'vue'
+import { ShoppingCart, Check, Heart, X, LayoutGrid, LogIn } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import type { ProductResponse } from '../types/Product'
 import CategoryList from '../utils/CategoryList.vue'
@@ -34,6 +34,7 @@ const userId = ref<string>('')
 const isLoading = ref(true)
 const isLoadingMore = ref(false)
 const loadError = ref<string | null>(null)
+const requiresSignIn = ref(false)
 const filtersOpen = ref(false)
 
 // Pagination & Infinite Scroll State
@@ -116,6 +117,10 @@ async function getCategory() {
         const response = await CategoryService.getCategory()
         categoryResponse.value = response.data
     } catch (err: any) {
+        if (err?.status === 401) {
+            requiresSignIn.value = true
+            return
+        }
         loadError.value = err.message ?? 'Could not load categories.'
     }
 }
@@ -167,6 +172,11 @@ async function loadProducts(reset = false) {
 
         currentPage.value++
     } catch (err: any) {
+        if (err?.status === 401) {
+            requiresSignIn.value = true
+            hasNextPage.value = false
+            return
+        }
         loadError.value = err.message ?? 'Could not load products.'
         hasNextPage.value = false
     } finally {
@@ -219,6 +229,17 @@ watch(hasNextPage, (hasNext) => {
 async function loadAll() {
     isLoading.value = true
     loadError.value = null
+    requiresSignIn.value = false
+
+    await authStore.initAuth()
+
+    if (!authStore.isLoggedIn) {
+        requiresSignIn.value = true
+        hasNextPage.value = false
+        isLoading.value = false
+        return
+    }
+
     await Promise.all([getCategory(), loadProducts(true)])
 
     const resolvedUserId = authStore.userId || authStore.user?.id || (authStore.user as any)?.userId || ''
@@ -232,9 +253,24 @@ async function loadAll() {
     setupObserver()
 }
 
+watch(
+    () => authStore.isLoggedIn,
+    (loggedIn) => {
+        if (loggedIn && productResponse.length === 0) {
+            loadAll()
+        }
+    }
+)
+
 onMounted(() => {
     loadAll()
     window.addEventListener('scroll', onGlobalScroll, { passive: true })
+})
+
+onActivated(() => {
+    if (authStore.isLoggedIn && productResponse.length === 0) {
+        loadAll()
+    }
 })
 
 onBeforeUnmount(() => {
@@ -426,6 +462,28 @@ function goToProductDetail(id: string) {
                     <div class="aspect-4/3 w-full rounded bg-stone-200" />
                     <div class="mt-2 h-3 w-1/2 rounded bg-stone-200" />
                     <div class="mt-2 h-4 w-3/4 rounded bg-stone-200" />
+                </div>
+            </div>
+
+            <div v-else-if="requiresSignIn && filteredProducts.length === 0"
+                class="my-8 mx-auto max-w-md rounded-2xl border border-stone-200 bg-white p-8 text-center shadow-sm">
+                <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-50 text-green-600">
+                    <LogIn :size="24" />
+                </div>
+                <h3 class="text-lg font-semibold text-stone-900">Sign in to browse the catalog</h3>
+                <p class="mt-2 text-base text-stone-600">
+                    Sign in to view live skincare products, categories, prices, and your shopping cart.
+                </p>
+                <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                    <button type="button" @click="router.push({ name: 'register', query: { redirect: '/inventory' } })"
+                        class="inline-flex items-center gap-2 rounded-xl bg-green-600 px-5 py-2.5 text-base font-semibold text-white hover:bg-green-700 transition cursor-pointer">
+                        <LogIn :size="18" />
+                        Sign In
+                    </button>
+                    <button type="button" @click="loadAll"
+                        class="rounded-xl border border-stone-300 px-4 py-2.5 text-base font-medium text-stone-700 hover:bg-stone-50 transition cursor-pointer">
+                        Refresh
+                    </button>
                 </div>
             </div>
 

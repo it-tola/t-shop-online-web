@@ -47,7 +47,8 @@ async function fetchCategories() {
   try {
     const res = await categoryService.getCategory()
     if (Array.isArray(res?.data)) apiCategories.value = res.data
-  } catch (err) {
+  } catch (err: any) {
+    if (err?.status === 401) return
     console.warn('CategoryList failed to fetch categories:', err)
     try {
       const fallback = await categoryService.getAllCategory()
@@ -93,7 +94,7 @@ watch(isModalOpen, (open) => {
 })
 
 onMounted(() => {
-  if (!props.categories?.length) fetchCategories()
+  if (props.categories === undefined) fetchCategories()
 })
 
 onBeforeUnmount(() => {

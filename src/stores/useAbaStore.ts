@@ -24,7 +24,7 @@ export const useAbaStore = defineStore('aba', () => {
 
   const paymentStatus = ref<'PENDING' | 'APPROVED' | 'CANCELLED' | 'DECLINED' | null>(null);
 
-  const DEFAULT_TIMER = 180; // 3 minutes
+  const DEFAULT_TIMER = 900; // 15 minutes
   const countdown = ref<number>(DEFAULT_TIMER);
   let timerInterval: ReturnType<typeof setInterval> | null = null;
   let pollingInterval: ReturnType<typeof setInterval> | null = null;
@@ -165,7 +165,7 @@ export const useAbaStore = defineStore('aba', () => {
           if (res?.qrString || res?.qr_string || res?.qrImage || res?.qr_image) {
             qrData.value = res;
             step.value = 'payment';
-            startTimer(180);
+            startTimer(900);
             const tranId = res?.tranId || res?.tran_id;
             startPolling(tranId, form.orderId);
             return res;
@@ -174,7 +174,7 @@ export const useAbaStore = defineStore('aba', () => {
           // Graceful KHQR preview fallback when external PayWay server is offline
         }
 
-        const fallbackTranId = `BK-${Date.now().toString().slice(-6)}`;
+        const fallbackTranId = `PAY-${Date.now().toString().slice(-8)}`;
         const amtStr = Number(form.amount || 0).toFixed(2);
         const fallbackQr = `00020101021229300012khqr@tola01090887991349520459995303840540${amtStr.length}${amtStr}5802KH5911Tola Retail6010Phnom Penh62140110${fallbackTranId}6304ABCD`;
         qrData.value = {
@@ -182,7 +182,7 @@ export const useAbaStore = defineStore('aba', () => {
           tranId: fallbackTranId,
         } as PayWayQrPurchaseResponse;
         step.value = 'payment';
-        startTimer(180);
+        startTimer(900);
         return qrData.value;
       }
     } finally {
