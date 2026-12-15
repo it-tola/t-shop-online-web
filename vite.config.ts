@@ -14,7 +14,8 @@ export default defineConfig(({ mode }) => {
   const rawTarget =
     candidates.find((val) => {
       if (!val || val.startsWith('/')) return false
-      return !/^https?:\/\/(localhost|127\.0\.0\.1):(3000|8080)(\/|$)/i.test(val.trim())
+      // Port 8080 is the local Spring Boot API used during development.
+      return !/^https?:\/\/(localhost|127\.0\.0\.1):3000(\/|$)/i.test(val.trim())
     }) || 'https://skincarestoreapi.onrender.com'
   const backendTarget = rawTarget
     .replace(/\/api(\/v\d+)?\/?$/, '')
@@ -38,7 +39,7 @@ export default defineConfig(({ mode }) => {
 
     server: {
       host: '0.0.0.0',
-      port: 3000,
+      port: 5173,
       allowedHosts: true,
 
       proxy: {
