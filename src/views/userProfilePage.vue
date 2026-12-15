@@ -93,7 +93,7 @@ const menuItems = computed<ProfileMenuItem[]>(() => [
 		subtitle: t('profile.menu.walletSubtitle'),
 		icon: Wallet,
 		iconBg: 'rgba(107, 114, 128, 0.1)',
-		route: 'TopUpWallet'
+		route: '/TopUpWallet'
 	},
 ])
 

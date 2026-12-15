@@ -266,21 +266,21 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-3 sm:p-4 backdrop-blur-sm transition-all overflow-y-auto">
-    <!-- Card Frame (Strictly matching Figma 2.11 Guidelines) -->
-    <div class="relative w-full max-w-[420px] bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100 flex flex-col min-h-[580px] my-auto">
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-3 sm:p-4 backdrop-blur-sm transition-all overflow-y-auto font-['Inter','Kantumruy_Pro',sans-serif]">
+    <!-- Card Frame -->
+    <div class="relative w-full max-w-[440px] bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100 flex flex-col min-h-[600px] my-auto">
       
-      <!-- TOP ABA' PAYWAY OFFICIAL APP BAR -->
-      <div class="pt-3 pb-2 bg-[#00253A] flex flex-col items-center justify-center border-b border-[#003855]">
-        <div class="w-10 h-1 rounded-full bg-slate-500/70 mb-2"></div>
+      <!-- TOP SECURE PAYWAY BAR -->
+      <div class="pt-3 pb-2.5 bg-green-600 flex flex-col items-center justify-center border-b border-green-700">
+        <div class="w-10 h-1 rounded-full bg-white/40 mb-2"></div>
         <div class="w-full px-5 flex items-center justify-between">
-          <div class="flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span class="text-[11px] font-bold text-slate-300 uppercase tracking-widest">SECURE CHECKOUT</span>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>
+            <span class="text-base font-bold text-white tracking-wide">SECURE CHECKOUT</span>
           </div>
-          <div class="flex items-center gap-1 text-white font-black text-sm tracking-tight">
-            <span>ABA'</span>
-            <span class="text-sky-400 font-black text-xs tracking-wider">PAYWAY</span>
+          <div class="flex items-center gap-1.5 text-white font-black text-base tracking-tight">
+            <span>BAKONG</span>
+            <span class="text-green-100 font-bold text-base">KHQR</span>
           </div>
         </div>
       </div>
@@ -290,23 +290,23 @@ onUnmounted(() => {
         <button
           type="button"
           @click="handleBack"
-          class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-700 transition active:scale-95"
+          class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-green-50 text-slate-700 transition active:scale-95 cursor-pointer"
           aria-label="Back"
         >
           <ChevronLeft class="w-5 h-5" />
         </button>
 
         <div class="flex items-center gap-2">
-          <div class="w-7 h-7 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-600">
+          <div class="w-8 h-8 rounded-full bg-green-50 flex items-center justify-center text-green-600">
             <ShoppingBag class="w-4 h-4" />
           </div>
-          <span class="font-semibold text-slate-900 text-base tracking-tight">{{ storeName }}</span>
+          <span class="font-bold text-slate-900 text-base tracking-tight">{{ storeName }}</span>
         </div>
 
         <button
           type="button"
           @click="handleClose"
-          class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-500 transition active:scale-95"
+          class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-500 transition active:scale-95 cursor-pointer"
           aria-label="Close"
         >
           <X class="w-5 h-5" />
@@ -314,68 +314,68 @@ onUnmounted(() => {
       </header>
 
       <!-- ERROR MESSAGE BANNER -->
-      <div v-if="abaStore.errorMessage" class="mx-4 mt-3 p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl flex items-center gap-2">
+      <div v-if="abaStore.errorMessage" class="mx-4 mt-3 p-3 bg-red-50 border border-red-200 text-red-700 text-base rounded-xl flex items-center gap-2">
         <span class="font-bold">Error:</span> {{ abaStore.errorMessage }}
       </div>
 
       <!-- ======================================================== -->
-      <!-- SCREEN 1: CHOOSE PAYMENT METHOD (Figma Home Screen)       -->
+      <!-- SCREEN 1: CHOOSE PAYMENT METHOD                           -->
       <!-- ======================================================== -->
       <div v-if="abaStore.step === 'select'" class="p-5 flex-1 flex flex-col justify-between">
         <div>
           <!-- Order Summary Header -->
-          <div class="bg-gradient-to-br from-slate-50 to-slate-100/80 rounded-2xl p-4 border border-slate-200/60 mb-5">
-            <p class="text-xs uppercase font-medium text-slate-500 tracking-wider">Total Amount</p>
-            <div class="flex items-baseline justify-between mt-1">
-              <span class="text-2xl font-black text-slate-900">${{ Number(abaStore.form.amount).toFixed(2) }} <span class="text-sm font-semibold text-slate-500">{{ currency }}</span></span>
-              <span class="text-xs font-mono px-2 py-0.5 bg-slate-200 text-slate-700 rounded-md">Order #{{ (abaStore.form.orderId || '').substring(0, 8) }}</span>
+          <div class="bg-gradient-to-br from-green-50 to-slate-50 rounded-2xl p-4 border border-green-100 mb-5">
+            <p class="text-base uppercase font-semibold text-slate-600 tracking-wider">Total Amount</p>
+            <div class="flex items-baseline justify-between mt-1 gap-2">
+              <span class="text-2xl font-black text-green-600">${{ Number(abaStore.form.amount).toFixed(2) }} <span class="text-base font-semibold text-slate-600">{{ currency }}</span></span>
+              <span class="text-base font-mono px-2.5 py-0.5 bg-white border border-green-200 text-slate-700 rounded-lg">#{{ (abaStore.form.orderId || '').substring(0, 8) }}</span>
             </div>
           </div>
 
-          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3 px-1">Choose payment method</h2>
+          <h2 class="text-base font-bold uppercase tracking-wider text-slate-600 mb-3 px-1">Choose payment method</h2>
 
           <!-- Payment Options List -->
           <div class="space-y-3">
             
-            <!-- OPTION 1: ABA PAY -->
-            <button
-              type="button"
-              @click="handleSelectMethod('abapay')"
-              :disabled="abaStore.loading"
-              class="w-full flex items-center justify-between p-3.5 rounded-2xl border border-slate-200/80 hover:border-[#005477] hover:bg-sky-50/40 bg-white shadow-sm transition-all duration-200 group active:scale-[0.99] text-left"
-            >
-              <div class="flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl bg-[#005477] flex items-center justify-center text-white font-black text-sm tracking-tighter shadow-sm flex-shrink-0">
-                  ABA
-                </div>
-                <div>
-                  <h3 class="font-bold text-slate-900 text-sm group-hover:text-[#005477] transition-colors">ABA PAY</h3>
-                  <p class="text-xs text-slate-500">Instant payment via ABA Mobile</p>
-                </div>
-              </div>
-              <ChevronRight class="w-5 h-5 text-slate-400 group-hover:text-[#005477] transition-transform group-hover:translate-x-0.5" />
-            </button>
-
-            <!-- OPTION 2: ABA KHQR -->
+            <!-- OPTION 1: BAKONG KHQR -->
             <button
               type="button"
               @click="handleSelectMethod('khqr')"
               :disabled="abaStore.loading"
-              class="w-full flex items-center justify-between p-3.5 rounded-2xl border border-slate-200/80 hover:border-[#E1251B] hover:bg-red-50/40 bg-white shadow-sm transition-all duration-200 group active:scale-[0.99] text-left"
+              class="w-full flex items-center justify-between p-4 rounded-2xl border border-slate-200 hover:border-green-600 hover:bg-green-50/40 bg-white shadow-sm transition-all duration-200 group active:scale-[0.99] text-left cursor-pointer"
             >
               <div class="flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl bg-[#E1251B] flex items-center justify-center p-2 shadow-sm flex-shrink-0">
+                <div class="w-12 h-12 rounded-xl bg-[#E1251B] flex items-center justify-center p-2 shadow-sm flex-shrink-0">
                   <img :src="khqrLogo" alt="KHQR" class="w-full h-full object-contain filter brightness-0 invert" />
                 </div>
                 <div>
-                  <div class="flex items-center gap-1.5">
-                    <h3 class="font-bold text-slate-900 text-sm group-hover:text-[#E1251B] transition-colors">ABA KHQR</h3>
-                    <span class="px-1.5 py-0.2 bg-red-100 text-red-700 text-[10px] font-bold rounded">Universal</span>
+                  <div class="flex items-center gap-2">
+                    <h3 class="font-bold text-slate-900 text-base group-hover:text-green-600 transition-colors">Bakong KHQR</h3>
+                    <span class="px-2 py-0.5 bg-green-50 text-green-600 border border-green-200 text-base font-bold rounded-full">Universal</span>
                   </div>
-                  <p class="text-xs text-slate-500">Scan to pay with any banking app</p>
+                  <p class="text-base text-slate-600">Scan with Bakong or any bank app</p>
                 </div>
               </div>
-              <ChevronRight class="w-5 h-5 text-slate-400 group-hover:text-[#E1251B] transition-transform group-hover:translate-x-0.5" />
+              <ChevronRight class="w-5 h-5 text-slate-400 group-hover:text-green-600 transition-transform group-hover:translate-x-0.5" />
+            </button>
+
+            <!-- OPTION 2: ABA PAY -->
+            <button
+              type="button"
+              @click="handleSelectMethod('abapay')"
+              :disabled="abaStore.loading"
+              class="w-full flex items-center justify-between p-4 rounded-2xl border border-slate-200 hover:border-green-600 hover:bg-green-50/40 bg-white shadow-sm transition-all duration-200 group active:scale-[0.99] text-left cursor-pointer"
+            >
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-xl bg-green-600 flex items-center justify-center text-white font-black text-base tracking-tighter shadow-sm flex-shrink-0">
+                  ABA
+                </div>
+                <div>
+                  <h3 class="font-bold text-slate-900 text-base group-hover:text-green-600 transition-colors">ABA PAY</h3>
+                  <p class="text-base text-slate-600">Instant payment via ABA Mobile</p>
+                </div>
+              </div>
+              <ChevronRight class="w-5 h-5 text-slate-400 group-hover:text-green-600 transition-transform group-hover:translate-x-0.5" />
             </button>
 
             <!-- OPTION 3: Credit / Debit Card -->
@@ -383,25 +383,18 @@ onUnmounted(() => {
               type="button"
               @click="handleSelectMethod('cards')"
               :disabled="abaStore.loading"
-              class="w-full flex items-center justify-between p-3.5 rounded-2xl border border-slate-200/80 hover:border-indigo-600 hover:bg-indigo-50/40 bg-white shadow-sm transition-all duration-200 group active:scale-[0.99] text-left"
+              class="w-full flex items-center justify-between p-4 rounded-2xl border border-slate-200 hover:border-green-600 hover:bg-green-50/40 bg-white shadow-sm transition-all duration-200 group active:scale-[0.99] text-left cursor-pointer"
             >
               <div class="flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl bg-slate-900 flex items-center justify-center text-white shadow-sm flex-shrink-0">
-                  <CardIcon class="w-5 h-5 text-amber-400" />
+                <div class="w-12 h-12 rounded-xl bg-slate-900 flex items-center justify-center text-white shadow-sm flex-shrink-0">
+                  <CardIcon class="w-6 h-6 text-green-400" />
                 </div>
                 <div>
-                  <div class="flex items-center gap-2">
-                    <h3 class="font-bold text-slate-900 text-sm group-hover:text-indigo-600 transition-colors">Credit / Debit Card</h3>
-                  </div>
-                  <div class="flex items-center gap-1.5 mt-0.5">
-                    <span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-1 rounded">VISA</span>
-                    <span class="text-[10px] font-bold text-red-500 bg-red-50 px-1 rounded">MC</span>
-                    <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1 rounded">JCB</span>
-                    <span class="text-[10px] text-slate-400">• Instant Pay</span>
-                  </div>
+                  <h3 class="font-bold text-slate-900 text-base group-hover:text-green-600 transition-colors">Credit / Debit Card</h3>
+                  <p class="text-base text-slate-600">VISA · Mastercard · JCB</p>
                 </div>
               </div>
-              <ChevronRight class="w-5 h-5 text-slate-400 group-hover:text-indigo-600 transition-transform group-hover:translate-x-0.5" />
+              <ChevronRight class="w-5 h-5 text-slate-400 group-hover:text-green-600 transition-transform group-hover:translate-x-0.5" />
             </button>
 
             <!-- OPTION 4: Alipay -->
@@ -409,18 +402,18 @@ onUnmounted(() => {
               type="button"
               @click="handleSelectMethod('alipay')"
               :disabled="abaStore.loading"
-              class="w-full flex items-center justify-between p-3.5 rounded-2xl border border-slate-200/80 hover:border-[#1677FF] hover:bg-blue-50/40 bg-white shadow-sm transition-all duration-200 group active:scale-[0.99] text-left"
+              class="w-full flex items-center justify-between p-4 rounded-2xl border border-slate-200 hover:border-green-600 hover:bg-green-50/40 bg-white shadow-sm transition-all duration-200 group active:scale-[0.99] text-left cursor-pointer"
             >
               <div class="flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl bg-[#1677FF] flex items-center justify-center text-white font-bold text-base shadow-sm flex-shrink-0">
+                <div class="w-12 h-12 rounded-xl bg-[#1677FF] flex items-center justify-center text-white font-bold text-lg shadow-sm flex-shrink-0">
                   支
                 </div>
                 <div>
-                  <h3 class="font-bold text-slate-900 text-sm group-hover:text-[#1677FF] transition-colors">Alipay</h3>
-                  <p class="text-xs text-slate-500">Scan to pay with Alipay app</p>
+                  <h3 class="font-bold text-slate-900 text-base group-hover:text-green-600 transition-colors">Alipay</h3>
+                  <p class="text-base text-slate-600">Scan to pay with Alipay app</p>
                 </div>
               </div>
-              <ChevronRight class="w-5 h-5 text-slate-400 group-hover:text-[#1677FF] transition-transform group-hover:translate-x-0.5" />
+              <ChevronRight class="w-5 h-5 text-slate-400 group-hover:text-green-600 transition-transform group-hover:translate-x-0.5" />
             </button>
 
             <!-- OPTION 5: WeChat Pay -->
@@ -428,45 +421,45 @@ onUnmounted(() => {
               type="button"
               @click="handleSelectMethod('wechat')"
               :disabled="abaStore.loading"
-              class="w-full flex items-center justify-between p-3.5 rounded-2xl border border-slate-200/80 hover:border-[#07C160] hover:bg-emerald-50/40 bg-white shadow-sm transition-all duration-200 group active:scale-[0.99] text-left"
+              class="w-full flex items-center justify-between p-4 rounded-2xl border border-slate-200 hover:border-green-600 hover:bg-green-50/40 bg-white shadow-sm transition-all duration-200 group active:scale-[0.99] text-left cursor-pointer"
             >
               <div class="flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl bg-[#07C160] flex items-center justify-center text-white shadow-sm flex-shrink-0">
+                <div class="w-12 h-12 rounded-xl bg-green-600 flex items-center justify-center text-white shadow-sm flex-shrink-0">
                   <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
                     <path d="M8.5 4.5C4.91 4.5 2 7.03 2 10.15c0 1.76.94 3.32 2.42 4.35l-.62 1.86 2.19-1.1c.78.23 1.62.36 2.51.36.21 0 .42 0 .62-.02-.2-.51-.32-1.06-.32-1.64 0-2.84 2.68-5.15 6-5.15.17 0 .34.01.51.02C14.7 6.07 11.83 4.5 8.5 4.5zm-2 3.82c.46 0 .83.37.83.83s-.37.83-.83.83-.83-.37-.83-.83.37-.83.83-.83zm4 0c.46 0 .83.37.83.83s-.37.83-.83.83-.83-.37-.83-.83.37-.83.83-.83zm4.75 3.33c-3.17 0-5.75 2.17-5.75 4.85 0 2.68 2.58 4.85 5.75 4.85.74 0 1.45-.12 2.1-.33l1.83.92-.52-1.55c1.23-.86 2.01-2.16 2.01-3.61 0-2.68-2.58-4.85-5.75-4.85zm-1.83 3.34c.38 0 .69.31.69.69s-.31.69-.69.69-.69-.31-.69-.69.31-.69.69-.69zm3.67 0c.38 0 .69.31.69.69s-.31.69-.69.69-.69-.31-.69-.69.31-.69.69-.69z"/>
                   </svg>
                 </div>
                 <div>
-                  <h3 class="font-bold text-slate-900 text-sm group-hover:text-[#07C160] transition-colors">WeChat Pay</h3>
-                  <p class="text-xs text-slate-500">Scan to pay with WeChat app</p>
+                  <h3 class="font-bold text-slate-900 text-base group-hover:text-green-600 transition-colors">WeChat Pay</h3>
+                  <p class="text-base text-slate-600">Scan to pay with WeChat app</p>
                 </div>
               </div>
-              <ChevronRight class="w-5 h-5 text-slate-400 group-hover:text-[#07C160] transition-transform group-hover:translate-x-0.5" />
+              <ChevronRight class="w-5 h-5 text-slate-400 group-hover:text-green-600 transition-transform group-hover:translate-x-0.5" />
             </button>
 
           </div>
         </div>
 
         <!-- Trust Badges Footer -->
-        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-center gap-2 text-slate-400 text-xs">
-          <ShieldCheck class="w-4 h-4 text-emerald-600" />
-          <span>Secured by ABA PayWay & National Bank of Cambodia</span>
+        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-center gap-2 text-slate-500 text-base">
+          <ShieldCheck class="w-5 h-5 text-green-600 shrink-0" />
+          <span>Secured by Bakong KHQR &amp; ABA PayWay</span>
         </div>
       </div>
 
       <!-- ======================================================== -->
-      <!-- SCREEN 2: PAY VIA ABA KHQR (QR Code Payment)             -->
+      <!-- SCREEN 2: PAY VIA BAKONG KHQR (QR Code Payment)          -->
       <!-- ======================================================== -->
       <div v-else-if="abaStore.step === 'payment' && (abaStore.selectedMethod === 'khqr' || abaStore.selectedMethod === 'abapay')" class="flex-1 flex flex-col justify-between p-0 bg-white">
         <div>
           <!-- RED KHQR TOP BANNER -->
-          <div class="bg-[#E1251B] text-white px-5 py-3 flex items-center justify-between shadow-sm">
+          <div class="bg-[#E1251B] text-white px-5 py-3.5 flex items-center justify-between shadow-sm">
             <div class="flex items-center gap-2">
               <img :src="khqrLogo" alt="KHQR" class="h-6 w-auto object-contain filter brightness-0 invert" />
-              <span class="font-bold text-sm tracking-wide">KHQR</span>
+              <span class="font-bold text-base tracking-wide">Bakong KHQR</span>
             </div>
-            <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/20 text-xs font-semibold">
-              <Clock class="w-3.5 h-3.5" />
+            <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-base font-semibold">
+              <Clock class="w-4 h-4" />
               <span>{{ abaStore.formattedCountdown }}</span>
             </div>
           </div>
@@ -474,63 +467,63 @@ onUnmounted(() => {
           <div class="p-5">
             <!-- Merchant Details -->
             <div class="text-center mb-4">
-              <p class="text-xs uppercase font-bold text-slate-400 tracking-wider">Merchant</p>
-              <h3 class="text-base font-bold text-slate-800">{{ storeName }}</h3>
-              <div class="mt-1 text-2xl font-black text-slate-900">${{ Number(abaStore.form.amount).toFixed(2) }} <span class="text-sm font-semibold text-slate-500">USD</span></div>
+              <p class="text-base uppercase font-bold text-slate-500 tracking-wider">Merchant</p>
+              <h3 class="text-lg font-bold text-slate-800">{{ storeName }}</h3>
+              <div class="mt-1 text-2xl font-black text-green-600">${{ Number(abaStore.form.amount).toFixed(2) }} <span class="text-base font-semibold text-slate-500">USD</span></div>
             </div>
 
-            <!-- QR Code Canvas with Centered KHQR Emblem -->
-            <div class="relative w-[240px] h-[240px] mx-auto p-3 bg-white rounded-2xl border-2 border-slate-100 shadow-lg flex items-center justify-center">
+            <!-- QR Code Canvas -->
+            <div class="relative w-[240px] h-[240px] mx-auto p-3 bg-white rounded-2xl border-2 border-green-600/20 shadow-lg flex items-center justify-center">
               <img v-if="qrImage" :src="qrImage" alt="KHQR Code" class="w-full h-full object-contain" />
               <div v-else class="flex flex-col items-center justify-center gap-2">
-                <RefreshCw class="w-8 h-8 text-red-500 animate-spin" />
-                <span class="text-xs text-slate-400">Generating KHQR...</span>
+                <RefreshCw class="w-8 h-8 text-green-600 animate-spin" />
+                <span class="text-base text-slate-500">Generating KHQR...</span>
               </div>
 
               <!-- Center USD badge -->
               <div v-if="qrImage" class="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <div class="w-10 h-10 rounded-full bg-red-600 border-2 border-white shadow-md flex items-center justify-center text-white font-black text-xs">
+                <div class="w-11 h-11 rounded-full bg-green-600 border-2 border-white shadow-md flex items-center justify-center text-white font-black text-base">
                   $
                 </div>
               </div>
             </div>
 
-            <p class="text-center text-xs text-slate-500 mt-3 font-medium">
-              Scan with any mobile banking app (ABA, Wing, ACLEDA, Bakong)
+            <p class="text-center text-base text-slate-600 mt-3 font-medium">
+              Scan with Bakong, ABA, ACLEDA, or Wing mobile app
             </p>
 
             <!-- Status Indicator -->
-            <div class="mt-3 flex items-center justify-center gap-2 py-1.5 px-3 rounded-full bg-slate-50 border border-slate-200/60 max-w-fit mx-auto text-xs text-slate-600">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span>Waiting for payment...</span>
+            <div class="mt-3 flex items-center justify-center gap-2 py-2 px-4 rounded-full bg-green-50 border border-green-200 max-w-fit mx-auto text-base text-green-700 font-medium">
+              <span class="w-2.5 h-2.5 rounded-full bg-green-600 animate-pulse"></span>
+              <span>Waiting for Bakong payment...</span>
             </div>
           </div>
         </div>
 
         <!-- Footer Actions -->
         <div class="p-5 pt-0 border-t border-slate-100 bg-slate-50/50">
-          <div class="flex items-center justify-between text-xs text-slate-400 py-2.5">
-            <span>Powered by <strong class="text-slate-600">ABA PayWay</strong></span>
+          <div class="flex items-center justify-between text-base text-slate-500 py-2.5">
+            <span>Powered by <strong class="text-green-600">Bakong KHQR</strong></span>
             <span>Order #{{ (abaStore.form.orderId || '').substring(0, 8) }}</span>
           </div>
 
-          <div class="grid grid-cols-2 gap-2 mt-1">
+          <div class="grid grid-cols-2 gap-3 mt-1">
             <button
               type="button"
               @click="downloadQr"
-              class="py-2.5 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5 shadow-sm transition active:scale-98"
+              class="py-3 px-3 rounded-xl border border-green-600/30 bg-white hover:bg-green-50 text-green-700 font-semibold text-base flex items-center justify-center gap-2 shadow-sm transition active:scale-98 cursor-pointer"
             >
-              <Download class="w-3.5 h-3.5 text-slate-500" />
-              <span>Download QR</span>
+              <Download class="w-4 h-4 text-green-600" />
+              <span>Save QR</span>
             </button>
 
             <button
               type="button"
               @click="abaStore.verifyNow"
               :disabled="abaStore.verifying"
-              class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition active:scale-98"
+              class="py-3 px-3 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-base flex items-center justify-center gap-2 shadow-sm transition active:scale-98 cursor-pointer"
             >
-              <RefreshCw :class="['w-3.5 h-3.5', abaStore.verifying ? 'animate-spin' : '']" />
+              <RefreshCw :class="['w-4 h-4', abaStore.verifying ? 'animate-spin' : '']" />
               <span>{{ abaStore.verifying ? 'Checking...' : 'Check Status' }}</span>
             </button>
           </div>
@@ -765,78 +758,74 @@ onUnmounted(() => {
       </div>
 
       <!-- ======================================================== -->
-      <!-- SCREEN 3: PAYMENT SUCCESS (Figma 2.11 Success View)     -->
+      <!-- SCREEN 3: PAYMENT SUCCESS                                -->
       <!-- ======================================================== -->
       <div v-else-if="abaStore.step === 'success'" class="flex-1 flex flex-col justify-between p-6 bg-white">
         <div class="text-center pt-2">
-          <!-- Figma Success Illustration Emblem -->
           <div class="relative w-24 h-24 mx-auto mb-4 flex items-center justify-center">
-            <!-- Animated Green Ripple Ring -->
-            <div class="absolute inset-0 rounded-full bg-emerald-100 animate-ping opacity-30"></div>
-            <!-- Green Circle Badge -->
-            <div class="w-20 h-20 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/30">
+            <div class="absolute inset-0 rounded-full bg-green-100 animate-ping opacity-30"></div>
+            <div class="w-20 h-20 rounded-full bg-green-600 text-white flex items-center justify-center shadow-lg shadow-green-600/30">
               <CheckCircle2 class="w-10 h-10 stroke-[2.5]" />
             </div>
           </div>
 
           <h2 class="text-2xl font-black text-slate-900 tracking-tight">Success</h2>
-          <p class="text-xs text-slate-500 mt-1 max-w-[280px] mx-auto">
-            Your customer receipt which you order will be sent to your email.
+          <p class="text-base text-slate-600 mt-1 max-w-[300px] mx-auto">
+            Your customer receipt will be sent to your email.
           </p>
 
           <!-- Payment Breakdown Card -->
-          <div class="mt-6 bg-slate-50 rounded-2xl p-4 border border-slate-200/60 text-left text-xs space-y-2.5">
+          <div class="mt-6 bg-slate-50 rounded-2xl p-4 border border-slate-200/60 text-left text-base space-y-2.5">
             <div class="flex items-center justify-between">
-              <span class="text-slate-500">Transaction ID</span>
+              <span class="text-slate-600">Transaction ID</span>
               <span class="font-mono font-semibold text-slate-800">
                 {{ abaStore.verifiedData?.data?.tranId || abaStore.verifiedData?.tranId || abaStore.verifiedData?.data?.tran_id || abaStore.qrData?.tranId || 'TLK-' + Date.now().toString().slice(-6) }}
               </span>
             </div>
 
             <div class="flex items-center justify-between">
-              <span class="text-slate-500">Order ID</span>
+              <span class="text-slate-600">Order ID</span>
               <span class="font-mono text-slate-700">
-                {{ (abaStore.form.orderId || props.orderId || '').substring(0, 16) }}...
+                {{ (abaStore.form.orderId || props.orderId || '').substring(0, 14) }}...
               </span>
             </div>
 
             <div class="flex items-center justify-between">
-              <span class="text-slate-500">Payment Method</span>
+              <span class="text-slate-600">Payment Method</span>
               <span class="font-bold text-slate-800 uppercase">
-                {{ abaStore.selectedMethod === 'khqr' ? 'ABA KHQR' : abaStore.selectedMethod === 'abapay' ? 'ABA PAY' : abaStore.selectedMethod }}
+                {{ abaStore.selectedMethod === 'khqr' ? 'Bakong KHQR' : abaStore.selectedMethod === 'abapay' ? 'ABA PAY' : abaStore.selectedMethod }}
               </span>
             </div>
 
             <div class="flex items-center justify-between">
-              <span class="text-slate-500">Payment Status</span>
-              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[10px]">
+              <span class="text-slate-600">Payment Status</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-green-100 text-green-700 font-bold text-base">
                 COMPLETED
               </span>
             </div>
 
-            <div class="pt-2 border-t border-slate-200 flex items-center justify-between font-bold text-sm text-slate-900">
+            <div class="pt-2 border-t border-slate-200 flex items-center justify-between font-bold text-base text-slate-900">
               <span>Amount Paid</span>
-              <span class="text-emerald-600 font-black">${{ Number(abaStore.form.amount).toFixed(2) }} USD</span>
+              <span class="text-green-600 font-black text-lg">${{ Number(abaStore.form.amount).toFixed(2) }} USD</span>
             </div>
           </div>
         </div>
 
-        <!-- Figma Success Buttons -->
         <div class="mt-6 space-y-2.5">
           <button
             type="button"
             @click="downloadReceipt"
             :disabled="isDownloading"
-            class="w-full py-3 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-98"
+            class="w-full py-3 px-4 rounded-xl border border-green-600/30 bg-white hover:bg-green-50 text-green-700 font-bold text-base flex items-center justify-center gap-2 shadow-sm transition active:scale-98 cursor-pointer"
           >
-            <Download class="w-4 h-4 text-slate-500" />
+            <Download class="w-5 h-5 text-green-600" />
             <span>{{ isDownloading ? 'Generating...' : 'Download Receipt' }}</span>
           </button>
 
           <button
             type="button"
             @click="handleContinueShopping"
-            class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition active:scale-98"
+            class="w-full py-3.5 px-4 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-base flex items-center justify-center gap-2 shadow-lg shadow-green-600/20 transition active:scale-98 cursor-pointer"
           >
             <span>Continue Shopping</span>
           </button>

@@ -1,5 +1,4 @@
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap');
 
 @import "tailwindcss";
@@ -18,7 +17,7 @@ body {
   height: 100%;
   margin: 0;
   padding: 0;
-  font-family: 'Roboto', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Inter', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -26,12 +25,12 @@ body {
 #app {
   height: 100%;
   height: 100dvh;
-  font-family: 'Roboto', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Inter', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 /* User control shares the global admin font and theme tokens. */
 .user-management-page {
-  font-family: 'Roboto', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Inter', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -140,17 +139,17 @@ optgroup {
   font-family: inherit;
 }
 
-/* Base font stack: English/Latin in Roboto, Khmer glyphs automatically render in Kantumruy Pro */
+/* Base font stack: English/Latin in Inter, Khmer glyphs automatically render in Kantumruy Pro */
 * {
-  font-family: 'Roboto', 'Kantumruy Pro', sans-serif;
+  font-family: 'Inter', 'Kantumruy Pro', sans-serif;
 }
 
 /* Theme variables */
 @theme {
-  --font-sans: 'Roboto', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Inter', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-roboto: 'Roboto', sans-serif;
   --font-kantumruy: 'Kantumruy Pro', sans-serif;
-  --font-inter: 'Inter', sans-serif;
+  --font-inter: 'Inter', 'Kantumruy Pro', sans-serif;
   --font-display: 'Red Hat Display', sans-serif;
   --font-headline: 'Red Hat Display', sans-serif;
   --font-title: 'Instrument Sans', sans-serif;
@@ -249,12 +248,12 @@ optgroup {
   --bg: white;
   --text: black;
 
-  /* Global Brand & Text Colour Variables */
-  --app-color: #14A44D;
-  --app-color-hover: #118c41;
-  --app-color-light: rgba(20, 164, 77, 0.1);
-  --app-color-border: rgba(20, 164, 77, 0.3);
-  --app-color-text: #14A44D;
+  /* Global Brand & Text Colour Variables (green-600) */
+  --app-color: #16a34a;
+  --app-color-hover: #15803d;
+  --app-color-light: rgba(22, 163, 74, 0.1);
+  --app-color-border: rgba(22, 163, 74, 0.3);
+  --app-color-text: #16a34a;
   --app-text-primary: #1e293b;
   --app-text-secondary: #475569;
   --app-text-muted: #94a3b8;
@@ -269,8 +268,8 @@ optgroup {
   --font-size-2xl: 1.5rem;    /* 24px */
   --font-size-3xl: 1.875rem;  /* 30px */
 
-  --ion-font-family: 'Roboto', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-family: 'Roboto', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  --ion-font-family: 'Inter', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Inter', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -309,13 +308,13 @@ optgroup {
 :lang(km),
 html[lang="km"],
 [lang="km"] {
-  font-family: 'Kantumruy Pro', 'Roboto', sans-serif;
+  font-family: 'Kantumruy Pro', 'Inter', sans-serif;
 }
 
 :lang(en),
 html[lang="en"],
 [lang="en"] {
-  font-family: 'Roboto', 'Kantumruy Pro', sans-serif;
+  font-family: 'Inter', 'Kantumruy Pro', sans-serif;
 }
 
 /* Dedicated Font Utility Classes */

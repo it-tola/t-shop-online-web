@@ -3,7 +3,7 @@ import { ref, computed, watch, onUnmounted } from 'vue'
 import QRCode from 'qrcode'
 import khqr from '../assets/KHQR_Logo.svg.png'
 import shopLogo from '../assets/tola-store.png'
-import { DollarSign, CheckCircle2, RefreshCw } from 'lucide-vue-next'
+import { DollarSign, CheckCircle2, RefreshCw, Download, ShieldCheck, X, Smartphone } from 'lucide-vue-next'
 import { payWayService } from '../services/abaService'
 import { checkBakongPayment } from '../services/generateQrService'
 
@@ -18,19 +18,21 @@ interface Props {
 	paymentMethod?: string
 	orderId?: string
 	md5?: string
+	isPreviewFallback?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
-	label: 'shopKh',
+	label: 'Tola Retail · Bakong KHQR',
 	amount: 10,
-	currencySymbol: '',
+	currencySymbol: '$',
 	transactionId: '',
 	qrString: '',
 	qrImage: '',
 	deeplink: '',
-	paymentMethod: 'KHQR',
+	paymentMethod: 'BAKONG',
 	orderId: '',
-	md5: ''
+	md5: '',
+	isPreviewFallback: false,
 })
 
 const emit = defineEmits<{
@@ -55,13 +57,13 @@ const generateQr = async (value: string) => {
 	if (!value) return
 
 	qrImage.value = await QRCode.toDataURL(value, {
-		width: 300,
+		width: 320,
 		margin: 1,
 		errorCorrectionLevel: 'H',
 		color: {
-			dark: '#0a1a3a',
-			light: '#ffffff'
-		}
+			dark: '#0f172a',
+			light: '#ffffff',
+		},
 	})
 }
 
@@ -86,11 +88,14 @@ const openModal = () => {
 	paymentExpired.value = false
 	try {
 		paymentModal.value?.showModal()
-	} catch (e) { }
+	} catch {
+		// ignore if already open
+	}
 	startTimer()
-	startPolling()
+	if (!props.isPreviewFallback) {
+		startPolling()
+	}
 
-	// If user is on a mobile device and deeplink is available, auto-open ABA app
 	if (props.deeplink && typeof window !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
 		setTimeout(() => {
 			openAbaApp()
@@ -110,7 +115,9 @@ const closeModal = () => {
 	isOpen.value = false
 	try {
 		paymentModal.value?.close()
-	} catch (e) { }
+	} catch {
+		// ignore
+	}
 	emit('close')
 }
 
@@ -119,7 +126,31 @@ const isBakong = computed(() => {
 	return method === 'BAKONG' || method === 'KHQR' || (Boolean(props.md5) && !props.deeplink)
 })
 
+const completePaidState = (payload: any) => {
+	isPaid.value = true
+	clearTimer()
+	stopPolling()
+	emit('payment-success', payload)
+	setTimeout(() => {
+		closeModal()
+	}, 1600)
+}
+
 const checkPaymentStatus = async () => {
+	if (props.isPreviewFallback) {
+		isChecking.value = true
+		setTimeout(() => {
+			isChecking.value = false
+			completePaidState({
+				transactionId: props.transactionId || `BK-${Date.now().toString().slice(-6)}`,
+				amount: props.amount,
+				paymentMethod: 'BAKONG',
+				status: 'PAID',
+			})
+		}, 450)
+		return true
+	}
+
 	// 1. If Bakong / KHQR payment or md5 is provided, check with Bakong checkPayment endpoint
 	if (isBakong.value || props.md5) {
 		const md5 = props.md5
@@ -138,18 +169,12 @@ const checkPaymentStatus = async () => {
 			}
 			const data = res?.data
 			if (String(res?.responseCode) === '0' && data != null) {
-				isPaid.value = true
-				clearTimer()
-				stopPolling()
-				emit('payment-success', data ?? res)
-				setTimeout(() => {
-					closeModal()
-				}, 2000)
+				completePaidState(data ?? res)
 				return true
 			}
 			return false
-		} catch (err) {
-			checkError.value = 'Could not check payment due to a network error. Please retry.'
+		} catch {
+			checkError.value = 'Could not verify payment right now. Please tap retry to check again.'
 			stopPolling()
 			return false
 		} finally {
@@ -177,27 +202,27 @@ const checkPaymentStatus = async () => {
 		const oStatus = (data?.orderStatus || data?.order_status || res?.orderStatus || '').toUpperCase()
 
 		if (pStatus === 'PAID' || pStatus === 'APPROVED' || oStatus === 'PAID') {
-			isPaid.value = true
-			clearTimer()
-			stopPolling()
-			emit('payment-success', data)
-			setTimeout(() => {
-				closeModal()
-			}, 2000)
+			completePaidState(data)
 			return true
 		}
 		return false
-	} catch (err) {
-		// Silently continue polling
+	} catch {
 		return false
 	} finally {
 		isChecking.value = false
 	}
 }
 
+const downloadQr = () => {
+	if (!qrImage.value) return
+	const link = document.createElement('a')
+	link.href = qrImage.value
+	link.download = `Bakong-KHQR-${props.transactionId || Date.now()}.png`
+	link.click()
+}
+
 const startPolling = () => {
 	stopPolling()
-	// Poll every four seconds while the QR is valid.
 	pollingTimer = setInterval(() => {
 		checkPaymentStatus()
 	}, 4000)
@@ -240,7 +265,10 @@ const formattedTime = computed(() => {
 })
 
 const formattedAmount = computed(() =>
-	Number(props.amount || 0).toLocaleString('en-US')
+	Number(props.amount || 0).toLocaleString('en-US', {
+		minimumFractionDigits: 2,
+		maximumFractionDigits: 2,
+	})
 )
 
 onUnmounted(() => {
@@ -250,189 +278,202 @@ onUnmounted(() => {
 
 defineExpose({ openModal, closeModal, checkPaymentStatus })
 </script>
+
 <template>
 	<Teleport to="body">
 		<dialog ref="paymentModal" :class="['modal', { 'modal-open': isOpen }]" class="z-[9999]" :open="isOpen">
 			<div
-				class="modal-box payment-modal-box w-full max-w-[900px] p-0 overflow-hidden font-sans bg-white relative z-50">
+				class="modal-box payment-modal-box w-full max-w-[920px] p-0 overflow-hidden bg-white relative z-50 rounded-3xl border border-green-100 shadow-2xl font-['Inter','Kantumruy_Pro',sans-serif]">
 
-				<!-- SUCCESS OVERLAY IF PAYMENT VERIFIED -->
+				<!-- SUCCESS OVERLAY -->
 				<div v-if="isPaid"
-					class="p-8 text-center flex flex-col items-center justify-center min-h-[380px] bg-white">
+					class="p-10 text-center flex flex-col items-center justify-center min-h-[420px] bg-white">
 					<div
-						class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-3 animate-bounce">
-						<CheckCircle2 class="w-10 h-10" />
+						class="w-20 h-20 rounded-full bg-green-100 text-green-600 flex items-center justify-center mb-4 animate-bounce">
+						<CheckCircle2 class="w-11 h-11" />
 					</div>
-					<h3 class="font-bold text-xl text-slate-900">Payment Successful!</h3>
-					<p class="text-xs text-slate-500 mt-1 mb-4">Your order has been updated to PAID in our database.</p>
-					<div class="px-3 py-1 bg-emerald-50 text-emerald-700 text-xs font-mono font-bold rounded-full">
+					<h3 class="font-bold text-2xl text-slate-900">Payment Successful!</h3>
+					<p class="text-base text-slate-600 mt-2 mb-5">
+						Your Bakong KHQR payment has been verified and confirmed.
+					</p>
+					<div class="px-4 py-2 bg-green-50 text-green-600 border border-green-200 text-base font-semibold rounded-full">
 						Transaction Verified
 					</div>
 				</div>
 
 				<div v-else class="payment-layout">
+					<!-- LEFT SHOP / BAKONG SUMMARY PANEL -->
 					<aside class="shop-panel">
 						<div class="shop-brand">
 							<img :src="shopLogo" alt="Shop logo" class="shop-logo" />
 							<div>
-								<p class="shop-name">SkinCare Store</p>
-								<p class="shop-caption">A simple and secure checkout</p>
+								<p class="shop-name">Tola Retail</p>
+								<p class="shop-caption">Bakong KHQR Checkout</p>
 							</div>
 						</div>
-						<div class="shop-message">
-							<span class="secure-mark">✓</span>
-							<p>Scan the code with your banking app to complete your payment.</p>
+
+						<div class="space-y-4 my-6">
+							<div class="secure-mark">
+								<ShieldCheck class="w-6 h-6 text-white" />
+							</div>
+							<p class="text-xl leading-relaxed font-semibold text-white">
+								Scan with Bakong, ABA, ACLEDA, Wing, or any KHQR banking app.
+							</p>
+							<div class="rounded-2xl bg-white/10 border border-white/20 p-4 space-y-2">
+								<div class="flex items-center justify-between text-base text-green-100">
+									<span>Session Timer</span>
+									<span class="font-mono font-bold text-white">{{ formattedTime }}</span>
+								</div>
+								<div class="flex items-center justify-between text-base text-green-100">
+									<span>Gateway</span>
+									<span class="font-semibold text-white">{{ isBakong ? 'Bakong KHQR' : 'ABA PayWay' }}</span>
+								</div>
+							</div>
 						</div>
-						<p class="shop-secure">Secure payment · Powered by KHQR</p>
+
+						<p class="shop-secure">Secured by National Bank of Cambodia · KHQR</p>
 					</aside>
-					<section class="payment-panel">
-						<!-- <div class="flex items-center justify-between px-4 pt-4">
-						<span class="text-lg font-bold text-red-600 font-mono">
-							{{ formattedTime }}
-						</span>
 
-						<button type="button" @click="closeModal" class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2 text-slate-500">
-							✕
+					<!-- RIGHT QR PANEL -->
+					<section class="payment-panel relative bg-white">
+						<!-- Close button -->
+						<button type="button" @click="closeModal" aria-label="Close payment modal"
+							class="absolute right-4 top-3 z-20 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-700 flex items-center justify-center shadow-sm transition cursor-pointer">
+							<X class="w-5 h-5" />
 						</button>
-					</div> -->
 
-						<!-- TOP BAR -->
+						<!-- KHQR TOP BAR -->
 						<div class="relative">
-							<div class="bg-[#ec2f35] h-14 flex items-center justify-center px-6">
-								<img loading="lazy" :src="khqr" class="h-5 w-auto object-contain logo-white"
-									alt="KHQR Logo" />
+							<div class="bg-[#e1251b] h-16 flex items-center justify-between px-6">
+								<div class="flex items-center gap-3">
+									<img loading="lazy" :src="khqr" class="h-6 w-auto object-contain logo-white"
+										alt="KHQR Logo" />
+									<span class="text-white text-base font-bold tracking-wide">
+										{{ isBakong ? 'Bakong KHQR' : 'ABA KHQR' }}
+									</span>
+								</div>
 							</div>
 							<div class="header-extension"></div>
 						</div>
 
 						<!-- BODY -->
-						<div class="px-6 pt-4 pb-6">
+						<div class="px-6 pt-5 pb-6">
+							<!-- Merchant + Amount -->
+							<div class="flex flex-wrap items-end justify-between gap-4 mb-5 pb-4 border-b border-slate-100">
+								<div>
+									<p class="text-base uppercase tracking-wide text-slate-500 font-medium">Merchant</p>
+									<p class="text-lg font-bold text-slate-900 mt-0.5">
+										{{ label }}
+									</p>
+								</div>
 
-							<!-- Merchant -->
-							<div class="mb-3">
-								<p class="text-xs uppercase text-gray-400">Merchant</p>
-								<p class="text-base font-semibold text-gray-800">
-									{{ label }}
-								</p>
-							</div>
-
-							<!-- Amount -->
-							<div class="mb-5">
-								<p class="text-xs uppercase text-gray-400">Amount</p>
-								<div class="flex items-end gap-1">
-									<span class="text-xl text-gray-700">
-										<DollarSign />
-										{{ currencySymbol }}
-									</span>
-									<span class="text-xl font-bold text-gray-900">
-										{{ formattedAmount }}
-									</span>
+								<div class="text-right">
+									<p class="text-base uppercase tracking-wide text-slate-500 font-medium">Amount</p>
+									<div class="flex items-center justify-end gap-1 mt-0.5">
+										<DollarSign v-if="currencySymbol !== '៛'" class="w-6 h-6 text-green-600" />
+										<span v-else class="text-2xl font-bold text-green-600">{{ currencySymbol }}</span>
+										<span class="text-2xl font-extrabold text-green-600">
+											{{ formattedAmount }}
+										</span>
+									</div>
 								</div>
 							</div>
 
-							<!-- Open in ABA Mobile App Button -->
+							<!-- Open in ABA Mobile App Button (when deeplink exists) -->
 							<div v-if="deeplink" class="mb-4">
 								<button type="button" @click="openAbaApp"
-									class="w-full py-3.5 px-4 rounded-2xl bg-[#005477] hover:bg-[#003d57] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#005477]/25 transition active:scale-[0.98]">
-									<svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
-										<path
-											d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z" />
-									</svg>
-									<span>Pay in ABA Mobile App</span>
+									class="w-full py-3.5 px-4 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-bold text-base flex items-center justify-center gap-2 shadow-lg shadow-green-600/20 transition active:scale-[0.98] cursor-pointer">
+									<Smartphone class="w-5 h-5" />
+									<span>Pay in Banking App</span>
 								</button>
 
 								<div class="relative flex py-3 items-center">
 									<div class="flex-grow border-t border-slate-200"></div>
-									<span
-										class="flex-shrink mx-2 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">or
-										scan KHQR below</span>
+									<span class="flex-shrink mx-3 text-base font-medium text-slate-500">
+										or scan KHQR below
+									</span>
 									<div class="flex-grow border-t border-slate-200"></div>
 								</div>
 							</div>
 
-							<!-- QR -->
+							<!-- QR Code Frame -->
 							<div class="flex justify-center">
-								<div class="relative w-[220px] h-[220px] p-2 border rounded-xl bg-white shadow-inner">
-
+								<div class="relative w-[236px] h-[236px] p-3 border-2 border-green-600/20 rounded-2xl bg-white shadow-md">
 									<img loading="lazy" v-if="qrImage" :src="qrImage"
-										class="w-full h-full object-contain" alt="QR Code" />
+										class="w-full h-full object-contain" alt="Bakong KHQR Code" />
 
 									<div v-else class="flex items-center justify-center h-full">
 										<div
-											class="animate-spin h-8 w-8 border-4 border-red-500 border-t-transparent rounded-full">
+											class="animate-spin h-9 w-9 border-4 border-green-600 border-t-transparent rounded-full">
 										</div>
 									</div>
 
-									<!-- center icon -->
+									<!-- Center KHQR Currency Emblem -->
 									<div v-if="qrImage"
 										class="absolute inset-0 flex items-center justify-center pointer-events-none">
 										<div
-											class="w-12 h-12 rounded-full bg-red-600 border-4 border-white flex items-center justify-center shadow-md">
-											<DollarSign v-if="currencySymbol !== '៛'" class="text-white" />
-											<span v-else class="text-white text-sm font-bold">
+											class="w-12 h-12 rounded-full bg-green-600 border-4 border-white flex items-center justify-center shadow-md">
+											<DollarSign v-if="currencySymbol !== '៛'" class="w-6 h-6 text-white" />
+											<span v-else class="text-white text-base font-bold">
 												{{ currencySymbol }}
 											</span>
 										</div>
 									</div>
-
 								</div>
 							</div>
 
 							<!-- Live verification indicator -->
 							<div
-								class="mt-3 flex items-center justify-center gap-2 py-1 px-3 bg-slate-50 border border-slate-200/60 rounded-full text-[11px] text-slate-500 max-w-fit mx-auto">
-								<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-								<span>{{ isBakong ? 'Auto-verifying payment with Bakong KHQR...' :
-									'Auto-verifyingpayment with ABA...' }}</span>
+								class="mt-4 flex items-center justify-center gap-2.5 py-2 px-4 bg-green-50 border border-green-200 rounded-full text-base text-green-700 font-medium max-w-fit mx-auto">
+								<span class="w-2.5 h-2.5 rounded-full bg-green-600 animate-pulse"></span>
+								<span>{{ isBakong ? 'Waiting for Bakong KHQR scan...' : 'Auto-verifying payment with ABA...' }}</span>
 							</div>
-							<p v-if="checkError" role="alert" class="mt-2 text-center text-xs text-red-600">{{
-								checkError }}</p>
-							<p v-if="paymentExpired" class="mt-2 text-center text-xs text-amber-700">This QR has
-								expired. If you paid, retry the payment check or contact support.</p>
 
-							<!-- Manual Check Button -->
-							<div class="mt-2.5">
+							<p v-if="checkError" role="alert" class="mt-3 text-center text-base text-red-600 font-medium">
+								{{ checkError }}
+							</p>
+							<p v-if="paymentExpired" class="mt-3 text-center text-base text-amber-700 font-medium">
+								This QR has expired. Please retry or generate a new QR code.
+							</p>
+
+							<!-- Action Buttons -->
+							<div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+								<button type="button" @click="downloadQr" :disabled="!qrImage"
+									class="w-full py-3 px-4 rounded-xl border border-green-600/30 bg-white hover:bg-green-50 text-green-700 text-base font-semibold flex items-center justify-center gap-2 shadow-xs transition active:scale-[0.98] cursor-pointer disabled:opacity-50">
+									<Download class="w-5 h-5 text-green-600" />
+									<span>Save QR</span>
+								</button>
+
 								<button type="button" @click="checkPaymentStatus" :disabled="isChecking"
-									class="w-full py-2 px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition active:scale-[0.98]">
-									<RefreshCw
-										:class="['w-3.5 h-3.5', isChecking ? 'animate-spin text-emerald-600' : 'text-slate-500']" />
-									<span>{{ isChecking ? 'Checking status...' : checkError ? 'Retry payment check' :
-										'IHave Paid · Check Status' }}</span>
+									class="w-full py-3 px-4 rounded-xl bg-green-600 hover:bg-green-700 text-white text-base font-bold flex items-center justify-center gap-2 shadow-md shadow-green-600/20 transition active:scale-[0.98] cursor-pointer disabled:opacity-60">
+									<RefreshCw :class="['w-5 h-5', isChecking ? 'animate-spin' : '']" />
+									<span>{{ isChecking ? 'Checking...' : checkError ? 'Retry Check' : 'I Have Paid' }}</span>
 								</button>
 							</div>
 
 							<!-- FOOTER -->
-							<div class="mt-4 pt-3 border-t text-[11px] text-gray-400 flex justify-between">
-								<span>Payment ID: {{ (transactionId || md5 || '').substring(0, 14) }}</span>
-								<span>{{ paymentMethod || (isBakong ? 'BAKONG' : 'ABA') }}</span>
+							<div class="mt-4 pt-3 border-t border-slate-100 text-base text-slate-500 flex flex-wrap justify-between gap-2">
+								<span>ID: {{ (transactionId || md5 || 'KHQR-PREVIEW').substring(0, 16) }}</span>
+								<span class="font-semibold text-green-600">{{ isBakong ? 'BAKONG KHQR' : paymentMethod }}</span>
 							</div>
-
 						</div>
 					</section>
 				</div>
 			</div>
-			<div v-if="isOpen" class="modal-backdrop bg-black/50 fixed inset-0" @click="closeModal"></div>
+			<div v-if="isOpen" class="modal-backdrop bg-black/55 fixed inset-0" @click="closeModal"></div>
 		</dialog>
 	</Teleport>
 </template>
 
 <style scoped>
-.font-sans {
-	font-family:
-		-apple-system,
-		BlinkMacSystemFont,
-		"Segoe UI",
-		Roboto,
-		sans-serif;
-}
-
 .payment-modal-box {
-	max-height: min(92dvh, 760px);
+	max-height: min(94dvh, 800px);
+	font-family: 'Inter', 'Kantumruy Pro', sans-serif;
 }
 
 .payment-layout {
 	display: grid;
-	grid-template-columns: minmax(230px, .8fr) minmax(360px, 1.2fr);
+	grid-template-columns: minmax(250px, 0.85fr) minmax(360px, 1.15fr);
 	min-height: 600px;
 }
 
@@ -442,21 +483,21 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 	justify-content: space-between;
 	padding: 32px;
 	color: #fff;
-	background: linear-gradient(150deg, #163b32, #245b4c 62%, #34745e);
+	background: linear-gradient(155deg, #14532d 0%, #16a34a 60%, #15803d 100%);
 }
 
 .shop-brand {
 	display: flex;
 	align-items: center;
-	gap: 12px;
+	gap: 14px;
 }
 
 .shop-logo {
 	display: block;
-	flex: 0 0 48px;
-	width: 48px;
-	height: 48px;
-	padding: 5px;
+	flex: 0 0 52px;
+	width: 52px;
+	height: 52px;
+	padding: 6px;
 	object-fit: contain;
 	border-radius: 14px;
 	background: #fff;
@@ -464,39 +505,28 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 
 .shop-name {
 	font-weight: 700;
-	font-size: 16px;
+	font-size: 20px;
 }
 
 .shop-caption {
 	margin-top: 2px;
-	color: #d6e8df;
-	font-size: 12px;
-}
-
-.shop-message {
-	max-width: 250px;
+	color: #dcfce7;
+	font-size: 16px;
 }
 
 .secure-mark {
 	display: grid;
 	place-items: center;
-	width: 38px;
-	height: 38px;
-	margin-bottom: 16px;
-	border: 1px solid #ffffff55;
+	width: 44px;
+	height: 44px;
+	border: 1.5px solid #ffffff55;
 	border-radius: 50%;
-	font-weight: 700;
-}
-
-.shop-message p {
-	font-size: 20px;
-	line-height: 1.45;
-	font-weight: 600;
+	background: rgba(255, 255, 255, 0.12);
 }
 
 .shop-secure {
-	color: #d6e8df;
-	font-size: 11px;
+	color: #dcfce7;
+	font-size: 16px;
 }
 
 .payment-panel {
@@ -504,10 +534,10 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 	overflow-y: auto;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 720px) {
 	.payment-modal-box {
-		width: calc(100vw - 24px);
-		max-height: calc(100dvh - 24px);
+		width: calc(100vw - 20px);
+		max-height: calc(100dvh - 20px);
 	}
 
 	.payment-layout {
@@ -524,24 +554,17 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 	}
 }
 
-/* Make the logo white */
 .logo-white {
 	filter: brightness(0) invert(1);
 }
 
-/* Bottom-right extension */
 .header-extension {
 	position: absolute;
 	right: 0;
-	bottom: -30px;
-	width: 60px;
-	height: 32px;
-
-	background: #ec2f35;
-
-	clip-path: polygon(20px 0,
-			100% 0,
-			100% 100%,
-			40px 50%);
+	bottom: -26px;
+	width: 56px;
+	height: 28px;
+	background: #e1251b;
+	clip-path: polygon(20px 0, 100% 0, 100% 100%, 40px 50%);
 }
 </style>
