@@ -107,7 +107,7 @@ function buildLocalKhqrPayload(txId: string, amt: number): string {
 	return `00020101021229300012khqr@tola0109${walletStore.walletId}520459995303840540${cleanAmt.length}${cleanAmt}5802KH5911Tola Retail6010Phnom Penh62140110${txId.slice(0, 10)}6304ABCD`
 }
 
-function finalizeTopUp(method: 'BAKONG' | 'ABA' | 'IN_APP', txId?: string) {
+function finalizeTopUp(method: 'BAKONG' | 'ABA' | 'IN_APP', txId?: string, showSeparateModal: boolean = true) {
 	const methodNameMap: Record<'BAKONG' | 'ABA' | 'IN_APP', string> = {
 		BAKONG: 'Bakong KHQR',
 		ABA: 'ABA Pay',
@@ -121,7 +121,9 @@ function finalizeTopUp(method: 'BAKONG' | 'ABA' | 'IN_APP', txId?: string) {
 		dateTime: txn.dateTime,
 		paymentMethod: methodNameMap[method],
 	}
-	successModal.value?.open()
+	if (showSeparateModal) {
+		successModal.value?.open()
+	}
 }
 
 async function handleTopUp() {
@@ -256,10 +258,20 @@ async function handleTopUp() {
 	}
 }
 
+const pendingApprovedScroll = ref(false)
+
 function handleQrPaymentSuccess(payload: any) {
 	const method = selectedPayment.value === 'aba' ? 'ABA' : 'BAKONG'
 	const txId = payload?.transactionId || qrData.value?.transactionId || `TOPUP-${Date.now().toString().slice(-6)}`
-	finalizeTopUp(method, txId)
+	finalizeTopUp(method, txId, false)
+	pendingApprovedScroll.value = true
+}
+
+function handleQrModalClose() {
+	if (pendingApprovedScroll.value) {
+		pendingApprovedScroll.value = false
+		scrollToActivity()
+	}
 }
 
 function scrollToActivity() {
@@ -528,7 +540,7 @@ function scrollToActivity() {
 
 	<ImagegenerateQrCode
 		ref="qrModalRef"
-		:label="qrData?.label || 'Top Up Wallet · Bakong KHQR'"
+		:label="qrData?.label || 'Tola Retail · App Wallet'"
 		:amount="amount"
 		:qr-string="qrData?.qr || ''"
 		:qr-image="qrData?.qrImage || ''"
@@ -538,6 +550,7 @@ function scrollToActivity() {
 		:payment-method="qrData?.paymentMethod || 'BAKONG'"
 		:is-preview-fallback="Boolean(qrData?.isPreviewFallback)"
 		@payment-success="handleQrPaymentSuccess"
+		@close="handleQrModalClose"
 	/>
 
 	<TopUpSuccessModal

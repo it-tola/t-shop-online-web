@@ -156,8 +156,14 @@ const validateOrder = (): string | null => {
 const isPlacingOrder = ref(false)
 const showQrModal = ref(false)
 const qrModalRef = ref<InstanceType<typeof ImagegenerateQrCode> | null>(null)
+const txId = ref(`BK-${Date.now().toString().slice(-6)}`)
 
 const selectedWallet = ref<string>('khqr')
+
+const khqrString = computed(() => {
+	const amtStr = Number(total.value || 0).toFixed(2)
+	return `00020101021229300012khqr@tola01090887991349520459995303840540${amtStr.length}${amtStr}5802KH5911Tola Retail6010Phnom Penh62140110${txId.value.slice(0, 10)}6304ABCD`
+})
 
 const walletOptions: WalletOption[] = [
 	{
@@ -233,15 +239,20 @@ const openModal = async () => {
 		return
 	}
 
+	txId.value = `BK-${Date.now().toString().slice(-6)}`
 	isPlacingOrder.value = true
 
 	setTimeout(async () => {
 		showQrModal.value = true
 		isPlacingOrder.value = false
-		startTimer()
 		await nextTick()
 		qrModalRef.value?.openModal()
-	}, 1000)
+	}, 350)
+}
+
+const handleQrPaymentSuccess = () => {
+	stopTimer()
+	showQrModal.value = false
 }
 
 onBeforeUnmount(() => {
@@ -530,6 +541,15 @@ onBeforeUnmount(() => {
 				</div>
 			</div>
 		</div>
-		<ImagegenerateQrCode ref="qrModalRef" :amount="total" :payment-method="selectedWallet === 'aba' ? 'ABA' : 'BAKONG'" />
+		<ImagegenerateQrCode
+			ref="qrModalRef"
+			label="Tola Retail"
+			:amount="total"
+			:qr-string="khqrString"
+			:transaction-id="txId"
+			:payment-method="selectedWallet === 'aba' ? 'ABA' : 'BAKONG'"
+			:is-preview-fallback="true"
+			@payment-success="handleQrPaymentSuccess"
+		/>
 	</div>
 </template>

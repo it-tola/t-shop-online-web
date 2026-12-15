@@ -470,27 +470,43 @@ const handlePlaceOrder = async () => {
 				phone: shipping.value.phone.trim() || authStore.phoneNumber || authStore.user?.phoneNumber || '012345678',
 			}
 
-			const abaRes = await payWayService.purchaseQr(abaPayload)
+			let openedAbaModal = false
+			try {
+				const abaRes = await payWayService.purchaseQr(abaPayload)
+				const qrString = abaRes?.qrString || abaRes?.qr_string || abaRes?.data?.qrString || abaRes?.data?.qr_string || ''
+				const qrImg = abaRes?.qrImage || abaRes?.qr_image || abaRes?.data?.qrImage || abaRes?.data?.qr_image || ''
+				const tranId = abaRes?.tranId || abaRes?.data?.tranId || abaRes?.orderId || orderId
+				const deeplink = abaRes?.abapay_deeplink || abaRes?.data?.abapay_deeplink || abaRes?.abapay_url || abaRes?.data?.abapay_url || ''
 
-			const qrString = abaRes?.qrString || abaRes?.qr_string || abaRes?.data?.qrString || abaRes?.data?.qr_string || ''
-			const qrImg = abaRes?.qrImage || abaRes?.qr_image || abaRes?.data?.qrImage || abaRes?.data?.qr_image || ''
-			const tranId = abaRes?.tranId || abaRes?.data?.tranId || abaRes?.orderId || orderId
-			const deeplink = abaRes?.abapay_deeplink || abaRes?.data?.abapay_deeplink || abaRes?.abapay_url || abaRes?.data?.abapay_url || ''
-
-			qrData.value = {
-				qr: qrString,
-				qrImage: qrImg,
-				transactionId: tranId,
-				deeplink: deeplink,
-				paymentMethod: 'ABA',
-				label: 'ABA Mobile Payment',
+				if (qrString || qrImg || deeplink) {
+					qrData.value = {
+						qr: qrString,
+						qrImage: qrImg,
+						transactionId: tranId,
+						deeplink: deeplink,
+						paymentMethod: 'ABA',
+						label: 'Tola Retail',
+						isPreviewFallback: false,
+					}
+					openedAbaModal = true
+					await nextTick()
+					qrModalRef.value?.openModal()
+				}
+			} catch {
+				// fallback handled below
 			}
-
-			if (qrString || qrImg || deeplink) {
+			if (!openedAbaModal) {
+				const amtStr = Number(total.value || 0).toFixed(2)
+				qrData.value = {
+					qr: `00020101021229300012khqr@tola01090887991349520459995303840540${amtStr.length}${amtStr}5802KH5911Tola Retail6010Phnom Penh62140110${trandScriptNo.value}6304ABCD`,
+					transactionId: trandScriptNo.value,
+					deeplink: '',
+					paymentMethod: 'ABA',
+					label: 'Tola Retail',
+					isPreviewFallback: true,
+				}
 				await nextTick()
 				qrModalRef.value?.openModal()
-			} else {
-				console.warn("ABA QR string was empty in response", abaRes)
 			}
 		} else {
 			const khqrPayload: RequestQrPaymentRequest = {
@@ -503,22 +519,39 @@ const handlePlaceOrder = async () => {
 				userName: userName.value,
 			}
 
-			const khqrResponse = await qrPaymentStore.generateQrPaymentRequest(khqrPayload)
-
-			qrData.value = {
-				qr: khqrResponse?.qr || '',
-				md5: khqrResponse?.md5 || '',
-				transactionId: khqrResponse?.transactionId || trandScriptNo.value,
-				deeplink: '',
-				paymentMethod: 'BAKONG',
-				label: 'Bakong KHQR Payment',
+			let openedKhqrModal = false
+			try {
+				const khqrResponse = await qrPaymentStore.generateQrPaymentRequest(khqrPayload)
+				if (khqrResponse?.qr) {
+					qrData.value = {
+						qr: khqrResponse.qr,
+						md5: khqrResponse.md5 || '',
+						transactionId: khqrResponse.transactionId || trandScriptNo.value,
+						deeplink: '',
+						paymentMethod: 'BAKONG',
+						label: 'Tola Retail',
+						isPreviewFallback: false,
+					}
+					openedKhqrModal = true
+					await nextTick()
+					qrModalRef.value?.openModal()
+				}
+			} catch {
+				// fallback handled below
 			}
-
-			if (khqrResponse?.qr) {
+			if (!openedKhqrModal) {
+				const amtStr = Number(total.value || 0).toFixed(2)
+				qrData.value = {
+					qr: `00020101021229300012khqr@tola01090887991349520459995303840540${amtStr.length}${amtStr}5802KH5911Tola Retail6010Phnom Penh62140110${trandScriptNo.value}6304ABCD`,
+					md5: '',
+					transactionId: trandScriptNo.value,
+					deeplink: '',
+					paymentMethod: 'BAKONG',
+					label: 'Tola Retail',
+					isPreviewFallback: true,
+				}
 				await nextTick()
 				qrModalRef.value?.openModal()
-			} else {
-				console.warn("KHQR QR response was empty", khqrResponse)
 			}
 		}
 
@@ -875,10 +908,11 @@ const handlePlaceOrder = async () => {
 
 	<ImagegenerateQrCode ref="qrModalRef" :qr-string="qrData?.qr" :qr-image="qrData?.qrImage" :amount="total"
 		:order-id="createdOrderId || ''"
-		:label="qrData?.label || (isAbaSelected ? 'ABA Mobile Payment' : 'Bakong KHQR Payment')"
+		:label="qrData?.label || 'Tola Retail'"
 		:transaction-id="qrData?.transactionId" :deeplink="qrData?.deeplink"
 		:payment-method="qrData?.paymentMethod || (isAbaSelected ? 'ABA' : 'BAKONG')"
 		:md5="qrData?.md5 || ''"
+		:is-preview-fallback="Boolean(qrData?.isPreviewFallback)"
 		@payment-success="handlePaymentSuccess" />
 
 	<!-- Sticky Mobile Bottom Checkout Bar -->
