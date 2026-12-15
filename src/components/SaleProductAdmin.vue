@@ -1146,59 +1146,59 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <!-- ABA KHQR METHOD -->
-        <div v-else-if="selectedPaymentMethod === 'KHQR'" class="text-center space-y-3">
+        <!-- BAKONG KHQR METHOD -->
+        <div v-else-if="selectedPaymentMethod === 'KHQR'" class="text-center space-y-3 font-['Inter','Kantumruy_Pro',sans-serif]">
           <div
-            class="p-4 bg-slate-50 dark:bg-white/[0.03] rounded-2xl border border-slate-200/80 dark:border-white/10 flex flex-col items-center justify-center relative overflow-hidden">
-            <!-- Red Header Banner -->
+            class="bg-white dark:bg-white/[0.04] rounded-2xl border border-slate-200 dark:border-white/10 flex flex-col items-center justify-center relative overflow-hidden shadow-sm">
+            <!-- Official Red KHQR Header -->
             <div
-              class="w-full -mt-4 -mx-4 mb-3 py-1.5 px-3 bg-[#E1251B] text-white flex items-center justify-between text-xs font-bold">
-              <div class="flex items-center gap-1.5">
-                <img :src="khqrLogo" alt="KHQR Logo" class="h-4 object-contain filter brightness-0 invert" />
-                <span>ABA KHQR</span>
+              class="w-full py-2.5 px-4 bg-[#E1251B] text-white flex items-center justify-between text-base font-bold relative">
+              <div class="flex items-center gap-2">
+                <img :src="khqrLogo" alt="KHQR Logo" class="h-5 object-contain filter brightness-0 invert" />
+                <span>Bakong KHQR</span>
               </div>
-              <div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/20 text-[10px]">
-                <Clock class="w-3 h-3" />
+              <div class="flex items-center gap-1.5 text-base font-mono">
+                <Clock class="w-4 h-4" />
                 <span>{{ formattedQrTime }}</span>
               </div>
             </div>
 
-            <!-- Loading Spinner or QR -->
-            <div v-if="isGeneratingQr" class="w-48 h-48 flex flex-col items-center justify-center gap-2">
-              <RefreshCw class="w-8 h-8 text-red-500 animate-spin" />
-              <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Generating ABA KHQR...</span>
+            <!-- Merchant & Amount above Dashed Divider -->
+            <div class="w-full px-4 py-3 border-b-2 border-dashed border-slate-200 dark:border-white/10 text-left">
+              <p class="text-base font-semibold text-slate-600 dark:text-slate-300">Tola Retail POS</p>
+              <p class="text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">
+                ${{ grandTotal.toFixed(2) }}
+                <span class="text-base font-medium text-slate-500 dark:text-slate-400">({{ grandTotalKHR.toLocaleString() }} ៛)</span>
+              </p>
             </div>
-            <div v-else class="relative w-48 h-48 rounded-xl shadow-md border-2 border-white bg-white p-1">
-              <img v-if="khqrDataUrl" :src="khqrDataUrl" alt="KHQR Code" class="w-full h-full object-contain" />
-              <!-- Center Currency Badge -->
-              <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <div
-                  class="w-7 h-7 rounded-full bg-red-600 border border-white text-white font-black text-[11px] flex items-center justify-center shadow-xs">
-                  $
+
+            <!-- QR Code -->
+            <div class="p-4 flex flex-col items-center">
+              <div v-if="isGeneratingQr" class="w-48 h-48 flex flex-col items-center justify-center gap-2">
+                <RefreshCw class="w-8 h-8 text-green-600 animate-spin" />
+                <span class="text-base text-slate-500 dark:text-slate-400 font-medium">Generating Bakong KHQR...</span>
+              </div>
+              <div v-else class="relative w-48 h-48 rounded-xl border border-slate-100 bg-white p-2">
+                <img v-if="khqrDataUrl" :src="khqrDataUrl" alt="KHQR Code" class="w-full h-full object-contain" />
+                <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                  <div
+                    class="w-9 h-9 rounded-full bg-slate-900 border-2 border-white text-white font-extrabold text-base flex items-center justify-center shadow-xs">
+                    $
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <p class="text-xs font-mono font-bold text-slate-800 dark:text-slate-200 mt-2">
-              ${{ grandTotal.toFixed(2) }} <span class="text-slate-500 dark:text-slate-400 text-[11px]">({{
-                grandTotalKHR.toLocaleString() }} ៛)</span>
-            </p>
-
-            <!-- Live Status Indicator -->
-            <div
-              class="mt-2 flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 text-xs text-slate-600 dark:text-slate-300">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span>{{ isCheckingPayment ? 'Verifying with ABA...' : 'Waiting for customer payment...' }}</span>
+              <p class="mt-2.5 text-base font-medium text-green-600">
+                {{ isCheckingPayment ? 'Verifying with Bakong...' : 'Scan with Bakong or any KHQR app' }}
+              </p>
             </div>
           </div>
 
-          <!-- Actions under QR (Admin shows ONLY QR with live check) -->
           <div class="mt-2">
             <button type="button" @click="manualCheckPayment" :disabled="isCheckingPayment"
-              class="btn btn-sm btn-outline border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 w-full rounded-xl text-xs gap-1.5">
-              <RefreshCw
-                :class="['w-3.5 h-3.5', isCheckingPayment ? 'animate-spin text-emerald-600' : 'text-slate-500 dark:text-slate-400']" />
-              <span>{{ isCheckingPayment ? 'Verifying with PayWay...' : 'Check Payment Status' }}</span>
+              class="w-full py-3 px-4 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-base flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-60">
+              <RefreshCw :class="['w-4 h-4', isCheckingPayment ? 'animate-spin' : '']" />
+              <span>{{ isCheckingPayment ? 'Checking Bakong Status...' : 'Check Bakong Payment' }}</span>
             </button>
           </div>
         </div>
