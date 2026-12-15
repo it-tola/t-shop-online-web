@@ -273,7 +273,7 @@ export async function api<T>(
       // If /auth/me returns 401, session is unauthenticated (guest / expired)
       if (isAuthMe) {
         auth.clearUserState()
-        throw new Error("Unauthenticated session.")
+        throw new ApiError("Unauthenticated session.", 401)
       }
 
       // If login failed, surface invalid credentials message without redirecting
@@ -327,7 +327,12 @@ export async function api<T>(
         })
       }
 
-      throw new Error("Session expired. Please log in again.")
+      throw new ApiError(
+        wasLoggedIn || hadRefreshToken
+          ? "Session expired. Please log in again."
+          : "Sign in required.",
+        401,
+      )
     }
 
     // ─── 403 Forbidden Handling ────────────────────────────────────────────
@@ -363,7 +368,10 @@ export async function api<T>(
     const errorMessage = errorData?.message || errorData?.error || `API error ${res.status} on ${url}`
     throw new ApiError(errorMessage, res.status)
   } catch (err: any) {
-    const isExpectedGuestAuth = url.includes("/auth/me") && err?.message === "Unauthenticated session."
+    const isExpectedGuestAuth =
+      err instanceof ApiError &&
+      err.status === 401 &&
+      (url.includes("/auth/me") || err.message === "Sign in required.")
     if (!isExpectedGuestAuth) {
       if (import.meta.env.PROD) {
         console.error(`[API Error] ${method} ${url}: ${err?.message || "Request failed"}`)

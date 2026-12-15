@@ -6,8 +6,16 @@ import path from 'node:path'
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
 
+  const candidates = [
+    env.VITE_API_PROXY_TARGET,
+    env.VITE_API_BASE_URL,
+    'https://skincarestoreapi.onrender.com',
+  ]
   const rawTarget =
-    env.VITE_API_PROXY_TARGET || env.VITE_API_BASE_URL || 'http://localhost:8080'
+    candidates.find((val) => {
+      if (!val || val.startsWith('/')) return false
+      return !/^https?:\/\/(localhost|127\.0\.0\.1):(3000|8080)(\/|$)/i.test(val.trim())
+    }) || 'https://skincarestoreapi.onrender.com'
   const backendTarget = rawTarget
     .replace(/\/api(\/v\d+)?\/?$/, '')
     .replace(/\/+$/, '')
@@ -30,7 +38,7 @@ export default defineConfig(({ mode }) => {
 
     server: {
       host: '0.0.0.0',
-      port: 5173,
+      port: 3000,
       allowedHosts: true,
 
       proxy: {
@@ -64,8 +72,12 @@ export default defineConfig(({ mode }) => {
               }
             })
 
-            proxy.on('error', (error, _req, _res) => {
+            proxy.on('error', (error, _req, res) => {
               console.error('[API Proxy Error]', error.message)
+              if (res && 'headersSent' in res && !res.headersSent) {
+                res.writeHead(502, { 'Content-Type': 'application/json' })
+                res.end(JSON.stringify({ success: false, status: 502, message: 'Upstream API unavailable' }))
+              }
             })
           },
         },

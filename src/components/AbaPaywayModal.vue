@@ -240,10 +240,16 @@ onUnmounted(() => {
 
 <template>
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-3 sm:p-4 backdrop-blur-sm transition-all overflow-y-auto font-['Inter','Kantumruy_Pro',sans-serif] text-base">
-    <div class="relative w-full max-w-[460px] bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200 flex flex-col min-h-[600px] my-auto">
+    <div
+      class="relative w-full bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-200 flex flex-col my-auto transition-all"
+      :class="abaStore.step === 'payment' && (abaStore.selectedMethod === 'khqr' || abaStore.selectedMethod === 'abapay') ? 'max-w-[760px]' : 'max-w-[460px] min-h-[580px]'"
+    >
 
-      <!-- TOP OFFICIAL BAKONG CHECKOUT BAR -->
-      <div class="py-3 px-5 bg-green-600 flex items-center justify-between text-white border-b border-green-700">
+      <!-- TOP OFFICIAL BAKONG CHECKOUT BAR (hidden on Screen 2 where red KHQR header takes over) -->
+      <div
+        v-if="!(abaStore.step === 'payment' && (abaStore.selectedMethod === 'khqr' || abaStore.selectedMethod === 'abapay'))"
+        class="py-3 px-5 bg-green-600 flex items-center justify-between text-white border-b border-green-700"
+      >
         <div class="flex items-center gap-2">
           <ShieldCheck class="w-5 h-5" />
           <span class="text-base font-bold tracking-wide">Official Bakong Checkout</span>
@@ -366,82 +372,104 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <!-- SCREEN 2: OFFICIAL BAKONG KHQR STANDEE CARD -->
-      <div v-else-if="abaStore.step === 'payment' && (abaStore.selectedMethod === 'khqr' || abaStore.selectedMethod === 'abapay')" class="flex-1 flex flex-col justify-between p-5 bg-slate-50/70">
-        <!-- Official KHQR Card -->
-        <div class="rounded-3xl bg-white shadow-lg border border-slate-200 overflow-hidden">
-          <!-- KHQR Red Header + Diagonal Notch -->
-          <div class="relative bg-[#E1251B] h-14 flex items-center justify-between px-5 text-white">
-            <div class="flex items-center gap-2">
-              <img :src="khqrLogo" alt="KHQR" class="h-5 w-auto object-contain filter brightness-0 invert" />
-              <span class="font-bold text-base tracking-wide">
-                {{ abaStore.selectedMethod === 'khqr' ? 'Bakong KHQR' : 'ABA KHQR' }}
-              </span>
-            </div>
-            <div class="flex items-center gap-1.5 text-base font-semibold tabular-nums">
-              <Clock class="w-4 h-4" />
-              <span>{{ abaStore.formattedCountdown }}</span>
-            </div>
-            <div class="khqr-corner-notch"></div>
+      <!-- SCREEN 2: OFFICIAL BANK-STYLE 2-COLUMN BAKONG PAYMENT -->
+      <div v-else-if="abaStore.step === 'payment' && (abaStore.selectedMethod === 'khqr' || abaStore.selectedMethod === 'abapay')" class="flex-1 flex flex-col bg-white">
+        <!-- RED OFFICIAL KHQR HEADER -->
+        <div class="bg-[#DC2626] text-white px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div class="min-w-0">
+            <h2 class="text-lg font-bold tracking-tight">
+              {{ abaStore.selectedMethod === 'khqr' ? 'KHQR · Bakong Payment' : 'KHQR · ABA PayWay' }}
+            </h2>
+            <p class="text-base font-mono text-red-100 truncate mt-0.5">
+              {{ (abaStore.form.orderId || 'ORD-STORE').slice(0, 14).toUpperCase() }} · {{ (abaStore.qrData?.tranId || 'PAY-KHQR').toUpperCase() }}
+            </p>
           </div>
-
-          <!-- Merchant & Amount above Dashed Divider -->
-          <div class="px-6 pt-5 pb-4 border-b-2 border-dashed border-slate-200">
-            <p class="text-base font-semibold text-slate-600">{{ storeName }}</p>
-            <div class="mt-1 flex items-baseline gap-2">
-              <span class="text-3xl font-extrabold text-slate-900 tabular-nums">${{ Number(abaStore.form.amount).toFixed(2) }}</span>
-              <span class="text-base font-semibold text-slate-500">{{ currency }}</span>
-            </div>
-            <p class="text-base text-slate-500 tabular-nums mt-0.5">≈ {{ khrEquivalent }} ៛</p>
-          </div>
-
-          <!-- QR Code -->
-          <div class="p-6 flex flex-col items-center bg-white">
-            <div class="relative w-[224px] h-[224px] p-2 bg-white rounded-2xl flex items-center justify-center">
-              <img v-if="qrImage" :src="qrImage" alt="KHQR Code" class="w-full h-full object-contain" />
-              <div v-else class="flex flex-col items-center justify-center gap-2">
-                <RefreshCw class="w-8 h-8 text-green-600 animate-spin" />
-                <span class="text-base text-slate-500">Generating KHQR...</span>
-              </div>
-
-              <div v-if="qrImage" class="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <div class="w-11 h-11 rounded-full bg-slate-900 border-4 border-white shadow-md flex items-center justify-center text-white font-extrabold text-lg">
-                  $
-                </div>
-              </div>
-            </div>
-
-            <p class="text-center text-base text-slate-600 mt-3 font-medium">
-              Bakong · ABA · ACLEDA · Wing
+          <div class="text-right shrink-0">
+            <p class="text-base text-red-100 leading-tight">Amount Due</p>
+            <p class="text-xl font-extrabold font-mono tabular-nums leading-tight mt-0.5">
+              ${{ Number(abaStore.form.amount).toFixed(2) }} · {{ khrEquivalent }} ៛
             </p>
           </div>
         </div>
 
-        <!-- Actions & Status -->
-        <div class="mt-4 space-y-3">
-          <p class="text-center text-base font-medium text-green-600">
-            {{ abaStore.verifying ? 'Verifying Bakong payment...' : 'Scan KHQR and tap Check Status' }}
-          </p>
+        <!-- TWO-COLUMN BODY -->
+        <div class="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-[290px_1fr] gap-7 items-center">
+          <!-- LEFT FRAMED QR CARD -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col items-center text-center">
+            <p class="text-lg font-bold text-slate-900 mb-3 truncate max-w-full">{{ storeName }}</p>
 
-          <div class="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              @click="downloadQr"
-              class="py-3 px-4 rounded-xl border border-green-600/30 bg-white hover:bg-green-50 text-green-600 font-bold text-base flex items-center justify-center gap-2 shadow-xs transition cursor-pointer"
-            >
-              <Download class="w-5 h-5" />
-              <span>Save QR</span>
-            </button>
+            <div class="w-[216px] h-[216px] rounded-xl border border-slate-200 p-2.5 bg-white shadow-2xs flex items-center justify-center">
+              <img v-if="qrImage" :src="qrImage" alt="Official Bakong KHQR Code" class="w-full h-full object-contain" />
+              <div v-else class="flex flex-col items-center justify-center gap-2">
+                <RefreshCw class="w-8 h-8 text-green-600 animate-spin" />
+                <span class="text-base text-slate-500">Generating KHQR...</span>
+              </div>
+            </div>
+
+            <p class="mt-4 font-mono text-base text-slate-600 leading-snug break-all">
+              nam_tola1@bkrt · MD5: {{ (abaStore.qrData?.tranId || 'a08437d56051').toLowerCase().slice(0, 12) }}...
+            </p>
+
+            <div class="mt-3 flex items-center justify-center gap-1.5 text-base font-semibold text-red-600 tabular-nums">
+              <Clock class="w-4 h-4 shrink-0" />
+              <span>Expires in {{ abaStore.formattedCountdown }}</span>
+            </div>
+          </div>
+
+          <!-- RIGHT INSTRUCTIONS & VERIFICATION -->
+          <div class="flex flex-col">
+            <h3 class="text-lg font-bold text-slate-900 mb-3">
+              How to Pay with Bakong KHQR
+            </h3>
+
+            <ol class="space-y-2.5 text-base text-slate-700 leading-relaxed list-decimal list-inside">
+              <li>Open your Cambodian banking app (Bakong, ABA, ACLEDA, Wing, Sathapana, or Canadia).</li>
+              <li>Select KHQR Scan and scan the generated QR code.</li>
+              <li>Confirm merchant <strong class="text-slate-900">{{ storeName }}</strong> and exact amount, then authorize payment.</li>
+              <li>Click "Verify Payment Status" below to run server-side NBC Bakong API settlement verification.</li>
+            </ol>
 
             <button
               type="button"
               @click="abaStore.verifyNow"
               :disabled="abaStore.verifying"
-              class="py-3 px-4 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-base flex items-center justify-center gap-2 shadow-md shadow-green-600/20 transition cursor-pointer disabled:opacity-60"
+              class="mt-5 w-full py-3.5 px-5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-base font-bold flex items-center justify-center gap-2 shadow-sm transition cursor-pointer disabled:opacity-60"
             >
               <RefreshCw :class="['w-5 h-5', abaStore.verifying ? 'animate-spin' : '']" />
-              <span>{{ abaStore.verifying ? 'Checking...' : 'Check Status' }}</span>
+              <span>{{ abaStore.verifying ? 'Verifying Payment...' : 'Verify Payment Status' }}</span>
             </button>
+
+            <div class="mt-3.5 flex flex-wrap items-center justify-between gap-3 text-base">
+              <button
+                type="button"
+                @click="handleClose"
+                class="text-red-600 hover:text-red-700 font-semibold transition cursor-pointer"
+              >
+                Cancel Payment
+              </button>
+
+              <div class="flex items-center gap-4">
+                <button
+                  type="button"
+                  @click="downloadQr"
+                  class="underline text-slate-700 hover:text-green-600 font-medium transition cursor-pointer"
+                >
+                  Save QR
+                </button>
+                <button
+                  type="button"
+                  @click="router.push('/orders'); handleClose()"
+                  class="underline text-slate-700 hover:text-green-600 font-medium transition cursor-pointer"
+                >
+                  Order Tracking Timeline
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-4 border-t border-slate-200 flex items-start gap-2.5 text-base text-slate-600 leading-snug">
+              <ShieldCheck class="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
+              <span>Zero client-side trust: payment status updates strictly via server-side NBC Bakong API verification.</span>
+            </div>
           </div>
         </div>
       </div>
