@@ -108,7 +108,7 @@ import { createPinia } from "pinia"
 import { createHead } from "@vueuse/head"
 import vue3GoogleLogin from "vue3-google-login"
 import { Capacitor } from "@capacitor/core"
-import { GoogleAuth } from "@codetrix-studio/capacitor-google-auth"
+import { SocialLogin } from "@capgo/capacitor-social-login"
 
 import App from "./App.vue"
 import router from "./router/app.route"
@@ -131,13 +131,14 @@ if (Capacitor.isNativePlatform()) {
     const webClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID_WEB
     if (webClientId) {
         try {
-            await GoogleAuth.initialize({
-                clientId: webClientId,
-                scopes: ['profile', 'email'],
-                grantOfflineAccess: true,
+            await SocialLogin.initialize({
+                google: {
+                    webClientId,
+                    mode: 'online',
+                },
             })
         } catch (err) {
-            console.error('[GoogleAuth] Failed to initialize on Android:', err)
+            console.error('[SocialLogin] Failed to initialize Google sign-in:', err)
         }
     }
 } else {

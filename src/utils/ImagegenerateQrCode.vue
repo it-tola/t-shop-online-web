@@ -19,6 +19,7 @@ interface Props {
 	md5?: string
 	bakongAccount?: string
 	isPreviewFallback?: boolean
+	canRegenerate?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -34,11 +35,13 @@ const props = withDefaults(defineProps<Props>(), {
 	md5: '',
 	bakongAccount: 'nam_tola1@bkrt',
 	isPreviewFallback: false,
+	canRegenerate: false,
 })
 
 const emit = defineEmits<{
 	(e: 'payment-success', data: any): void
 	(e: 'close'): void
+	(e: 'regenerate'): void
 }>()
 
 const router = useRouter()
@@ -363,7 +366,7 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 	<Teleport to="body">
 		<dialog ref="paymentModal" :class="['modal', { 'modal-open': isOpen }]" class="z-[9999]" :open="isOpen">
 			<div
-				class="modal-box payment-modal-box w-full max-w-[760px] p-0 overflow-hidden bg-white relative z-50 rounded-2xl border border-slate-200 shadow-2xl font-['Inter','Kantumruy_Pro',sans-serif] text-base">
+				class="modal-box payment-modal-box w-full max-w-[760px] p-0 overflow-hidden bg-white relative z-50 rounded-md border border-slate-200 shadow-2xl font-['Inter','Kantumruy_Pro',sans-serif] text-base">
 
 				<!-- TOP OFFICIAL RED KHQR HEADER -->
 				<header class="bg-[#DC2626] text-white px-6 py-4 flex flex-wrap items-center justify-between gap-4">
@@ -489,9 +492,9 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 								{{ bakongAccount }} · MD5: {{ displayMd5 }}
 							</p>
 
-							<div class="mt-3 flex items-center justify-center gap-1.5 text-base font-semibold text-red-600 tabular-nums">
+							<div :class="['mt-3 flex items-center justify-center gap-1.5 text-base font-semibold tabular-nums', paymentExpired ? 'text-amber-700' : 'text-red-600']">
 								<Clock class="w-4 h-4 shrink-0" />
-								<span>Expires in {{ formattedTime }}</span>
+								<span>{{ paymentExpired ? 'QR code expired' : `Expires in ${formattedTime}` }}</span>
 							</div>
 						</div>
 
@@ -530,16 +533,20 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 							<p v-if="checkError" role="alert" class="mt-3 text-base text-red-600 font-medium">
 								{{ checkError }}
 							</p>
-							<p v-if="paymentExpired" class="mt-3 text-base text-amber-700 font-medium">
-								QR session expired. Please cancel and generate a fresh Bakong QR.
-							</p>
+							<div v-if="paymentExpired" class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" role="status">
+								<p class="font-semibold">This payment QR has expired.</p>
+								<p class="mt-1">Generate a new code to continue with this order.</p>
+								<button v-if="canRegenerate" type="button" @click="emit('regenerate')" class="mt-3 w-full rounded-lg bg-green-600 px-4 py-2.5 font-bold text-white transition hover:bg-green-700">
+									Generate a fresh KHQR
+								</button>
+							</div>
 
 							<!-- Primary Verify Payment Status CTA -->
 							<button
 								type="button"
 								@click="checkPaymentStatus"
-								:disabled="isChecking"
-								class="mt-5 w-full py-3.5 px-5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-base font-bold flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.99] cursor-pointer disabled:opacity-60"
+								:disabled="isChecking || paymentExpired"
+								class="mt-5 w-full py-3.5 px-5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-base font-bold flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.99] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
 							>
 								<RefreshCw :class="['w-5 h-5', isChecking ? 'animate-spin' : '']" />
 								<span>{{ isChecking ? 'Verifying Payment...' : 'Verify Payment Status' }}</span>

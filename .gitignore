@@ -28,4 +28,4 @@ package-lock.json
 yarn.lock
 .env
 .env.development
-.env.productions
+.env.production
