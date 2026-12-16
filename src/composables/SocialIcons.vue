@@ -5,7 +5,7 @@ import type { GoogleCredentialResponse } from '../types/google.ts'
 import { useRouter } from 'vue-router'
 import Swal from 'sweetalert2'
 import { Capacitor } from '@capacitor/core'
-import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth'
+import { SocialLogin } from '@capgo/capacitor-social-login'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -90,10 +90,13 @@ const nativeGoogleSignIn = async () => {
     isLoading.value = true
 
     try {
-        const googleUser = await GoogleAuth.signIn()
+        const { result: googleUser } = await SocialLogin.login({
+            provider: 'google',
+            options: {},
+        })
         // console.log('Login Success:', googleUser)
 
-        const idToken = googleUser?.authentication?.idToken
+        const idToken = 'idToken' in googleUser ? googleUser.idToken : null
         if (!idToken) throw new Error('No ID Token returned by Google')
 
         await finishLogin(idToken)

@@ -1,10 +1,14 @@
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
+import fs from 'node:fs'
 import path from 'node:path'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
+  const androidFcmConfigured = fs.existsSync(
+    path.resolve(import.meta.dirname, 'android/app/google-services.json'),
+  )
 
   const candidates = [
     env.VITE_API_PROXY_TARGET,
@@ -35,6 +39,7 @@ export default defineConfig(({ mode }) => {
 
     define: {
       global: 'globalThis',
+      'import.meta.env.VITE_ANDROID_FCM_CONFIGURED': JSON.stringify(androidFcmConfigured),
     },
 
     server: {

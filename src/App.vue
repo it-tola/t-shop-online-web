@@ -219,7 +219,7 @@ const navItems = computed<NavItem[]>(() => [
   { icon: ScanBarcode, label: t('admin.nav.scanBarcode'), route: '/scan-barcode', roles: ['ROLE_ADMIN', 'ROLE_SALE', 'ROLE_MANAGER'] },
   { icon: BadgePercent, label: t('admin.nav.quickSales'), route: '/sales', roles: ['ROLE_ADMIN', 'ROLE_SALE', 'ROLE_SUPERVISOR', 'ROLE_MANAGER'] },
   { icon: LayoutGrid, label: t('admin.nav.customerOrders'), route: '/report-order-product', roles: ['ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_MANAGER', 'ROLE_AUDIT'] },
-  { icon: MessageSquare, label: t('admin.nav.liveChat'), route: '/chart', roles: ['ROLE_ADMIN'] },
+  { icon: MessageSquare, label: t('admin.nav.liveChat'), route: '/chart', roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN'] },
   { icon: DollarSign, label: t('admin.nav.historyTransaction'), route: '/history-transaction', roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_MANAGER'] },
   { icon: TrendingUp, label: t('admin.nav.reports'), route: '/reports', roles: ['ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_MANAGER', 'ROLE_AUDIT'] },
   { icon: Logs, label: t('admin.nav.audit'), route: '/audit', roles: ['ROLE_ADMIN', 'ROLE_AUDIT', 'ROLE_DBA'] },

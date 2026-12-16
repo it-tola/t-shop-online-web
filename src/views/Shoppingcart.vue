@@ -342,6 +342,19 @@ const requestQrPayment = async () => {
 	}
 }
 
+const regeneratePaymentQr = async () => {
+	try {
+		await requestQrPayment()
+	} catch (error: any) {
+		Swal.fire({
+			icon: 'error',
+			title: 'Could not create a new QR code',
+			text: error?.message || 'Please try again in a moment.',
+			confirmButtonColor: '#16a34a',
+		})
+	}
+}
+
 onBeforeUnmount(() => {
 	stopTimer()
 })
@@ -913,6 +926,8 @@ const handlePlaceOrder = async () => {
 		:payment-method="qrData?.paymentMethod || (isAbaSelected ? 'ABA' : 'BAKONG')"
 		:md5="qrData?.md5 || ''"
 		:is-preview-fallback="Boolean(qrData?.isPreviewFallback)"
+		:can-regenerate="!isInAppWalletSelected"
+		@regenerate="regeneratePaymentQr"
 		@payment-success="handlePaymentSuccess" />
 
 	<!-- Sticky Mobile Bottom Checkout Bar -->

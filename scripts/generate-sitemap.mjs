@@ -7,13 +7,9 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const rootDir = path.resolve(__dirname, '..')
 
-// Load environment variables (.env.production first, then .env)
-const envProdPath = path.resolve(rootDir, '.env.production')
+// Load shared environment variables; Vite loads .env.development in development mode.
 const envPath = path.resolve(rootDir, '.env')
 
-if (fs.existsSync(envProdPath)) {
-  dotenv.config({ path: envProdPath })
-}
 if (fs.existsSync(envPath)) {
   dotenv.config({ path: envPath })
 }
