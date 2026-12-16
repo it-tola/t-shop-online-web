@@ -766,15 +766,15 @@ onUnmounted(() => {
         </div>
         <div>
           <div class="flex items-center gap-2.5">
-            <h1 class="text-base sm:text-lg font-extrabold text-slate-800 dark:text-slate-100 tracking-tight">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-800 dark:text-slate-100 tracking-tight">
               Barcode POS & Sales Checkout
-            </h1>
-            <span
+            </h2>
+            <!-- <span
               class="badge badge-sm bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/40 font-mono text-[11px] font-semibold">
               /barCodeScan/find
-            </span>
+            </span> -->
           </div>
-          <p class="text-xs text-slate-400 dark:text-slate-400">Scan barcodes to create itemized sale report, charge
+          <p class="text-[14px] text-slate-400 dark:text-slate-400">Scan barcodes to create itemized sale report, charge
             payment, and print customer receipt.</p>
         </div>
       </div>
@@ -782,17 +782,17 @@ onUnmounted(() => {
       <!-- Quick Action Controls -->
       <div class="flex items-center gap-2.5">
         <button v-if="!isCameraRunning" @click="startCamera"
-          class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white btn-sm gap-2 rounded-xl shadow-xs">
+          class="btn bg-color hover:bg-[#14A44D]/90 text-white btn-sm gap-2 rounded-md p-4">
           <Camera class="w-4 h-4" />
           <span>Start Camera</span>
         </button>
-        <button v-else @click="stopCamera" class="btn btn-error btn-outline btn-sm gap-2 rounded-xl">
+        <button v-else @click="stopCamera" class="btn btn-error btn-outline btn-sm gap-2 rounded-md">
           <CameraOff class="w-4 h-4" />
           <span>Pause Camera</span>
         </button>
 
         <button @click="openPaymentModal" :disabled="scannedItems.length === 0"
-          class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white btn-sm gap-2 rounded-xl shadow-sm disabled:opacity-40">
+          class="btn bg-color hover:bg-[#14A44D]/90 text-white btn-sm gap-2 rounded-md disabled:opacity-40">
           <CreditCard class="w-4 h-4" />
           <span>Payment (${{ grandTotal.toFixed(2) }})</span>
         </button>
@@ -842,7 +842,7 @@ onUnmounted(() => {
                 <Camera class="w-10 h-10 mx-auto text-slate-500" />
                 <p class="text-xs text-white font-bold">Camera is paused</p>
                 <p class="text-[11px] text-slate-400">{{ cameraError || 'Tap "Start Camera" above to resume real-time scanning' }}</p>
-                <button @click="startCamera" class="btn btn-xs bg-[#14A44D] text-white rounded-lg mt-2 px-4">
+                <button @click="startCamera" class="btn btn-md bg-color text-white rounded-md mt-2 px-4">
                   Activate
                 </button>
               </div>
@@ -875,7 +875,7 @@ onUnmounted(() => {
 
           <!-- 2. MANUAL BARCODE SEARCH (GUN OR KEYBOARD) -->
           <div
-            class="card bg-white dark:bg-[#111318] border border-slate-200/80 dark:border-white/5 shadow-sm p-4 rounded-3xl space-y-3 flex-shrink-0 transition-colors duration-300">
+            class="card bg-white dark:bg-[#111318] border border-slate-200/80 dark:border-white/5 p-4 rounded-md space-y-3 flex-shrink-0 transition-colors duration-300">
             <div class="flex items-center justify-between">
               <div
                 class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">
@@ -893,12 +893,12 @@ onUnmounted(() => {
                 </span>
                 <input v-model="barcodeInput" @keyup.enter="submitManualBarcode" type="text"
                   placeholder="e.g. 8935430162627"
-                  class="input input-sm input-bordered w-full pl-9 rounded-xl font-mono text-xs bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:border-success focus:ring-1 focus:ring-success"
+                  class="input input-sm input-bordered w-full pl-9 rounded-md font-mono text-xs bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:border-success focus:ring-1 focus:ring-success"
                   :disabled="isSearching" />
               </div>
 
               <button @click="submitManualBarcode" :disabled="isSearching || !barcodeInput.trim()"
-                class="btn btn-sm bg-[#14A44D] hover:bg-[#14A44D]/90 text-white rounded-xl px-4 gap-1 disabled:opacity-40">
+                class="btn btn-sm bg-[#14A44D] hover:bg-[#14A44D]/90 text-white rounded-md px-4 gap-1 disabled:opacity-40">
                 <RefreshCw v-if="isSearching" class="w-3.5 h-3.5 animate-spin" />
                 <Plus v-else class="w-3.5 h-3.5" />
                 <span>Find</span>
@@ -928,7 +928,7 @@ onUnmounted(() => {
 
         <!-- RIGHT COLUMN: Clean Scanned Report List & Checkout Summary (7 cols) -->
         <div
-          class="lg:w-7/12 flex flex-col h-full bg-white dark:bg-[#111318] border border-slate-200/80 dark:border-white/5 rounded-3xl shadow-sm overflow-hidden transition-colors duration-300">
+          class="lg:w-7/12 flex flex-col h-full bg-white dark:bg-[#111318] border border-slate-200/80 dark:border-white/5 rounded-md overflow-hidden transition-colors duration-300">
 
           <!-- List Header -->
           <div
@@ -959,8 +959,8 @@ onUnmounted(() => {
                 class="w-12 h-12 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 flex items-center justify-center text-slate-400 dark:text-slate-500">
                 <Scan class="w-6 h-6" />
               </div>
-              <p class="text-sm font-bold text-slate-700 dark:text-slate-200">No products scanned yet</p>
-              <p class="text-xs text-slate-400 dark:text-slate-500 max-w-xs">
+              <p class="text-[16px] font-bold text-slate-700 dark:text-slate-200">No products scanned yet</p>
+              <p class="text-[14px] text-slate-400 dark:text-slate-500 max-w-xs">
                 Hold product barcode in front of the camera or enter barcode number to look up and add items.
               </p>
             </div>
@@ -1047,7 +1047,7 @@ onUnmounted(() => {
             <!-- Action Buttons -->
             <div class="flex items-center gap-3 pt-1">
               <button @click="openPaymentModal" :disabled="scannedItems.length === 0"
-                class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white w-full rounded-2xl shadow-lg hover:shadow-[#14A44D]/25 transition-all text-sm gap-2">
+                class="btn bg-color hover:bg-[#14A44D]/90 text-white w-full rounded-md hover:shadow-[#14A44D]/25 transition-all text-sm gap-2">
                 <CreditCard class="w-4 h-4" />
                 <span>Continue for Payment (${{ grandTotal.toFixed(2) }})</span>
                 <ArrowRight class="w-4 h-4" />

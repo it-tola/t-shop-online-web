@@ -170,7 +170,7 @@ const orderColumns = ref<SkeletonColumn[]>([
         <p class="text-[11px] text-slate-400 dark:text-slate-500">Latest customer orders and transactions</p>
       </div>
       <button @click="navigate('/report-order-product')"
-        class="text-xs text-[#14A44D] dark:text-emerald-400 font-bold hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors hover:cursor-pointer flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/30 px-3 py-1.5 rounded-xl border border-emerald-100 dark:border-emerald-800/30">
+        class="text-xs text-green-600 dark:text-emerald-400 font-bold hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors hover:cursor-pointer flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/30 px-3 py-1.5 rounded-md border border-emerald-100 dark:border-emerald-800/30">
         View All
         <ArrowRight class="w-3.5 h-3.5" />
       </button>

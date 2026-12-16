@@ -1,24 +1,23 @@
 <template>
 	<!-- Full-screen split-panel layout -->
-	<div class="min-h-screen w-full flex items-center justify-center bg-gray-100">
-		<div class="w-full max-w-5xl flex shadow-2xl rounded-2xl overflow-hidden min-h-[600px]">
+	<div class="min-h-screen w-full flex items-center justify-center bg-slate-100 px-4 py-8">
+		<div class="w-full max-w-5xl flex shadow-md rounded-lg">
 
-			<!-- ===================== LEFT PANEL (desktop only) ===================== -->
 			<div class="hidden md:flex md:w-5/12 bg-black text-white flex-col justify-between p-10 relative overflow-hidden shrink-0">
 
 				<!-- Decorative: blurred vertical strips -->
 				<div class="absolute inset-0 flex gap-3 px-4 opacity-20 pointer-events-none">
-					<div class="flex-1 rounded-full bg-white/40 blur-2xl"></div>
-					<div class="flex-1 rounded-full bg-white/20 blur-2xl mt-8"></div>
-					<div class="flex-1 rounded-full bg-white/40 blur-2xl mt-16"></div>
-					<div class="flex-1 rounded-full bg-white/20 blur-2xl mt-4"></div>
-					<div class="flex-1 rounded-full bg-white/40 blur-2xl mt-12"></div>
-					<div class="flex-1 rounded-full bg-white/20 blur-2xl"></div>
+					<div class="flex-1 rounded-md bg-white/40 blur-2xl"></div>
+					<div class="flex-1 rounded-md bg-white/20 blur-2xl mt-8"></div>
+					<div class="flex-1 rounded-md bg-white/40 blur-2xl mt-16"></div>
+					<div class="flex-1 rounded-md bg-white/20 blur-2xl mt-4"></div>
+					<div class="flex-1 rounded-md bg-white/40 blur-2xl mt-12"></div>
+					<div class="flex-1 rounded-md bg-white/20 blur-2xl"></div>
 				</div>
 
 				<!-- Decorative: coloured circles -->
-				<div class="absolute -bottom-16 -left-16 w-56 h-56 rounded-full bg-orange-400/50 blur-2xl pointer-events-none"></div>
-				<div class="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-[#14A44D]/40 blur-2xl pointer-events-none"></div>
+				<div class="absolute -bottom-16 -left-16 w-56 h-56 rounded-md bg-orange-400/50 blur-2xl pointer-events-none"></div>
+				<div class="absolute -top-10 -right-10 w-40 h-40 rounded-md bg-[#14A44D]/40 blur-2xl pointer-events-none"></div>
 
 				<!-- Brand content (top) -->
 				<div class="relative z-10">
@@ -45,18 +44,18 @@
 						{{ isSignUp ? 'Already have an account?' : "Don't have an account?" }}
 					</p>
 					<button @click="isSignUp = !isSignUp"
-						class="border border-white/60 text-white bg-transparent px-6 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 hover:bg-white/10 hover:-translate-y-0.5">
+						class="border border-white/60 text-white bg-transparent px-6 py-2.5 rounded-md text-sm font-semibold transition-all duration-300 hover:bg-white/10 hover:-translate-y-0.5">
 						{{ isSignUp ? 'Sign In' : 'Sign Up' }}
 					</button>
 				</div>
 			</div>
 
 			<!-- ===================== RIGHT PANEL ===================== -->
-			<div class="w-full md:w-7/12 bg-white flex flex-col justify-center px-8 py-10 md:px-12 overflow-y-auto">
+			<div class="w-full md:w-7/12 bg-white flex flex-col justify-center px-6 py-8 sm:px-10 md:px-12 overflow-y-auto">
 
 				<!-- Logo + Title -->
-				<div class="mb-6 text-center">
-					<div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[#14A44D]/10 mb-3">
+				<div class="mb-5 text-center">
+					<div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-emerald-50 mb-3">
 						<Leaf :size="24" class="text-[#14A44D]" />
 					</div>
 					<h1 class="text-2xl font-bold text-gray-800">
@@ -73,7 +72,7 @@
 					<!-- Phone / Email -->
 					<div class="flex flex-col gap-1">
 						<div :class="loginErrors.phoneNumber ? 'ring-2 ring-red-400 bg-red-50' : 'bg-gray-100 focus-within:ring-2 focus-within:ring-[#14A44D]'"
-							class="flex items-center gap-2 rounded-full px-4 h-12 transition-all focus-within:bg-gray-50">
+							class="flex items-center gap-2 rounded-md px-4 h-12 transition-all focus-within:bg-gray-50">
 							<Phone :size="18" class="text-gray-400 shrink-0" />
 							<input
 								aria-label="Phone Number or Email"
@@ -91,7 +90,7 @@
 					<!-- Password -->
 					<div class="flex flex-col gap-1">
 						<div :class="loginErrors.password ? 'ring-2 ring-red-400 bg-red-50' : 'bg-gray-100 focus-within:ring-2 focus-within:ring-[#14A44D]'"
-							class="flex items-center gap-2 rounded-full px-4 h-12 transition-all focus-within:bg-gray-50">
+							class="flex items-center gap-2 rounded-md px-4 h-12 transition-all focus-within:bg-gray-50">
 							<Lock :size="18" class="text-gray-400 shrink-0" />
 							<input
 								aria-label="Password"
@@ -123,8 +122,8 @@
 					/>
 
 					<!-- Submit -->
-					<button type="submit" :disabled="isLoggingIn" aria-label="login"
-						class="w-full h-12 bg-[#14A44D] text-white font-semibold text-sm rounded-full transition-all duration-300 hover:bg-[#16a34a] hover:-translate-y-0.5 hover:shadow-[0_5px_15px_rgba(20,164,77,0.35)] disabled:opacity-60 disabled:cursor-not-allowed">
+					<button type="submit" :disabled="!turnstileToken || isLoggingIn" aria-label="login"
+						class="w-full h-12 bg-color text-white font-semibold text-sm rounded-md transition-all duration-300 hover:bg-[#16a34a] hover:-translate-y-0.5 hover:shadow-[0_5px_15px_rgba(20,164,77,0.35)] disabled:opacity-60 disabled:cursor-not-allowed">
 						<span v-if="!isLoggingIn">Sign In</span>
 						<span v-else class="flex items-center justify-center gap-1">
 							Signing in
@@ -138,9 +137,9 @@
 
 					<!-- Social -->
 					<div class="text-center">
-						<p class="text-xs text-gray-400 mb-2">Or sign in with</p>
+						<p class="text-xs text-gray-400 mb-2"></p>
 						<div class="flex justify-center gap-3">
-							<SocialIcons />
+							<SocialIcons :disabled="!turnstileToken || isLoggingIn" />
 						</div>
 					</div>
 
@@ -152,13 +151,12 @@
 					</p>
 				</form>
 
-				<!-- =================== REGISTER FORM =================== -->
-				<form v-else class="flex flex-col gap-3 w-full max-w-sm mx-auto" @submit.prevent="handleRegister()">
+				<form v-else class="flex flex-col gap-2.5 w-full max-w-sm mx-auto" @submit.prevent="handleRegister()">
 
 					<!-- First Name -->
 					<div class="flex flex-col gap-1">
 						<div :class="registerErrors.firstName ? 'ring-2 ring-red-400 bg-red-50' : 'bg-gray-100 focus-within:ring-2 focus-within:ring-[#14A44D]'"
-							class="flex items-center gap-2 rounded-full px-4 h-11 transition-all focus-within:bg-gray-50">
+							class="flex items-center gap-2 rounded-lg px-4 h-11 transition-all focus-within:bg-white">
 							<User :size="17" class="text-gray-400 shrink-0" />
 							<input
 								aria-label="First Name"
@@ -174,7 +172,7 @@
 					</div>
 
 					<!-- Last Name (optional) -->
-					<div class="flex items-center gap-2 bg-gray-100 rounded-full px-4 h-11 transition-colors focus-within:bg-gray-50 focus-within:ring-2 focus-within:ring-[#14A44D]">
+					<div class="flex items-center gap-2 bg-gray-100 rounded-lg px-4 h-11 transition-colors focus-within:bg-white focus-within:ring-2 focus-within:ring-[#14A44D]">
 						<User :size="17" class="text-gray-400 shrink-0" />
 						<input
 							aria-label="Last Name"
@@ -188,7 +186,7 @@
 					<select
 						id="gender"
 						v-model="registerForm.gender"
-						class="w-full h-11 px-4 text-sm rounded-full bg-gray-100 border border-transparent focus:outline-none focus:ring-2 focus:ring-[#14A44D] focus:bg-white transition text-gray-700">
+						class="w-full h-11 px-4 text-sm rounded-lg bg-gray-100 border border-transparent focus:outline-none focus:ring-2 focus:ring-[#14A44D] focus:bg-white transition text-gray-700">
 						<option value="MALE">Male</option>
 						<option value="FEMALE">Female</option>
 					</select>
@@ -196,7 +194,7 @@
 					<!-- Phone Number -->
 					<div class="flex flex-col gap-1">
 						<div :class="registerErrors.phoneNumber ? 'ring-2 ring-red-400 bg-red-50' : 'bg-gray-100 focus-within:ring-2 focus-within:ring-[#14A44D]'"
-							class="flex items-center gap-2 rounded-full px-4 h-11 transition-all focus-within:bg-gray-50">
+							class="flex items-center gap-2 rounded-lg px-4 h-11 transition-all focus-within:bg-white">
 							<Phone :size="17" class="text-gray-400 shrink-0" />
 							<input
 								aria-label="Phone Number"
@@ -214,7 +212,7 @@
 					<!-- Email + Send OTP -->
 					<div class="flex flex-col gap-1">
 						<div :class="registerErrors.email ? 'ring-2 ring-red-400 bg-red-50' : 'bg-gray-100 focus-within:ring-2 focus-within:ring-[#14A44D]'"
-							class="flex items-center gap-2 rounded-full px-4 h-11 transition-all focus-within:bg-gray-50">
+							class="flex items-center gap-2 rounded-lg px-4 h-11 transition-all focus-within:bg-white">
 							<Mail :size="17" class="text-gray-400 shrink-0" />
 							<input
 								aria-label="Email Address"
@@ -229,7 +227,7 @@
 								@click="handleSendOtpOnly"
 								:disabled="isSendingOtp"
 								title="Send OTP to this email"
-								class="shrink-0 text-[11px] font-semibold text-emerald-600 hover:text-emerald-700 bg-white hover:bg-emerald-50 px-2.5 py-1 rounded-full shadow-xs transition disabled:opacity-50">
+								class="shrink-0 text-[11px] font-semibold text-emerald-600 hover:text-emerald-700 bg-white hover:bg-emerald-50 px-2.5 py-1 rounded-md transition disabled:opacity-50">
 								{{ isSendingOtp ? 'Sending...' : 'Send OTP' }}
 							</button>
 						</div>
@@ -241,7 +239,7 @@
 					<!-- Password + strength bar -->
 					<div class="flex flex-col gap-1">
 						<div :class="registerErrors.password ? 'ring-2 ring-red-400 bg-red-50' : 'bg-gray-100 focus-within:ring-2 focus-within:ring-[#14A44D]'"
-							class="flex items-center gap-2 rounded-full px-4 h-11 transition-all focus-within:bg-gray-50">
+							class="flex items-center gap-2 rounded-lg px-4 h-11 transition-all focus-within:bg-white">
 							<Lock :size="17" class="text-gray-400 shrink-0" />
 							<input
 								aria-label="Password"
@@ -263,7 +261,7 @@
 									v-for="i in 5"
 									:key="i"
 									:class="i <= passwordStrength.level ? passwordStrength.color : 'bg-gray-200'"
-									class="h-1 flex-1 rounded-full transition-all duration-300" />
+									class="h-1 flex-1 rounded-md transition-all duration-300" />
 							</div>
 							<span class="text-xs font-medium min-w-[40px] text-right" :class="{
 								'text-red-400':    passwordStrength.label === 'Weak',
@@ -291,7 +289,7 @@
 
 					<!-- Submit -->
 					<button type="submit" :disabled="isRegistering" aria-label="submit registration"
-						class="w-full h-12 bg-[#14A44D] text-white font-semibold text-sm rounded-full transition-all duration-300 hover:bg-[#16a34a] hover:-translate-y-0.5 hover:shadow-[0_5px_15px_rgba(20,164,77,0.35)] disabled:opacity-60 disabled:cursor-not-allowed">
+						class="w-full h-12 bg-[#14A44D] text-white font-semibold text-sm rounded-md transition-all duration-300 hover:bg-[#16a34a] hover:-translate-y-0.5 hover:shadow-[0_5px_15px_rgba(20,164,77,0.35)] disabled:opacity-60 disabled:cursor-not-allowed">
 						{{ isRegistering ? 'Submitting...' : 'Create Account' }}
 					</button>
 
@@ -299,7 +297,7 @@
 					<div class="text-center">
 						<p class="text-xs text-gray-400 mb-2">Or sign up with</p>
 						<div class="flex justify-center gap-3 z-10">
-							<SocialIcons />
+							<SocialIcons :disabled="!turnstileToken || isRegistering" />
 						</div>
 					</div>
 
@@ -315,11 +313,10 @@
 			<!-- end RIGHT PANEL -->
 		</div>
 
-		<!-- =================== Admin MFA Verification Modal =================== -->
 		<div v-if="showMfaModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
 			<div class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 sm:p-8 flex flex-col items-center text-center animate-in fade-in zoom-in-95 duration-200">
 				<!-- Shield Icon -->
-				<div class="w-14 h-14 bg-emerald-50 rounded-full flex items-center justify-center text-emerald-600 mb-4 shadow-inner">
+				<div class="w-14 h-14 bg-emerald-50 rounded-md flex items-center justify-center text-emerald-600 mb-4 shadow-inner">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7">
 						<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
 						<path d="m9 12 2 2 4-4"/>
@@ -382,7 +379,7 @@ import { useAuthStore } from '../stores/auth.store';
 import { login, register, sendEmailOtp, sendOtp } from '../services/authService'
 import type { LoginRequest, RegisterRequest } from '../types/auth';
 
-// ─── Validation helpers ────────────────────────────────────────────────────
+//  Validation helpers 
 const isValidEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())
 const isValidPhone = (v: string) => /^[+]?\d{8,15}$/.test(v.trim().replace(/[\s\-()]/g, ''))
 const isStrongPassword = (v: string) =>
@@ -392,7 +389,7 @@ const isStrongPassword = (v: string) =>
 	/[0-9]/.test(v) &&
 	/[^A-Za-z0-9]/.test(v)
 
-// ─── Login validation errors ───────────────────────────────────────────────
+//  Login validation errors 
 const loginErrors = ref({ phoneNumber: '', password: '' })
 
 function validateLogin(): boolean {
@@ -416,7 +413,7 @@ function validateLogin(): boolean {
 	return ok
 }
 
-// ─── Register validation errors ───────────────────────────────────────────
+//  Register validation errors
 const registerErrors = ref({
 	firstName: '',
 	lastName: '',

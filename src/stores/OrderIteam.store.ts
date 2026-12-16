@@ -1,6 +1,7 @@
 import { createOrder, reportOrderProduct, updateStatusOrder, getReportOrderByUserId } from "../services/orderItemService";
 import { defineStore } from "pinia";
 import type { CreateOrderRequest, OrderResponse, ReportOrderProduct, UpdateOrderStatusRequest } from "../types/orderProduct";
+import type { SingleResponse } from "../types/auth";
 
 function normalizeReportProduct(item: any): ReportOrderProduct {
 	if (!item || typeof item !== 'object') return item;
@@ -49,7 +50,7 @@ function normalizeReportProduct(item: any): ReportOrderProduct {
 		'';
 
 	const paymentMethod = item.paymentMethod || item.paymentMethodName || null;
-	const paymentMethodName = item.paymentMethodName || item.paymentMethod || null;
+	const paymentMethodName = item.paymentMethodName || item.paymentMethod || '';
 
 	// Backend enum OrderStatus only has: PENDING, PROCESSING, SHIPPING, DELIVERED, CANCELLED, REFUNDED.
 	// If an older database record has 'PAID' as orderStatus, normalize to 'PROCESSING'
@@ -63,13 +64,18 @@ function normalizeReportProduct(item: any): ReportOrderProduct {
 		orderStatus,
 		paymentMethod,
 		paymentMethodName,
+		paymentStatus: item.paymentStatus || 'UNPAID',
 		categoryName,
 		brandName,
 		categoryId,
 		brandId,
-		address: item.address ?? null,
-		recipientName: item.recipientName ?? null,
-		recipientPhone: item.recipientPhone ?? null,
+		address: item.address ?? item.order?.address ?? null,
+		recipientName: item.recipientName ?? item.order?.recipientName ?? null,
+		recipientPhone: item.recipientPhone ?? item.order?.recipientPhone ?? null,
+		trackingNumber: item.trackingNumber ?? item.order?.trackingNumber ?? null,
+		estimatedArrival: item.estimatedArrival ?? item.order?.estimatedArrival ?? null,
+		courierName: item.courierName ?? item.order?.courierName ?? null,
+		courierPhone: item.courierPhone ?? item.order?.courierPhone ?? null,
 	};
 }
 
@@ -147,14 +153,15 @@ export const useOrderIteamStore = defineStore("orderIteam", {
 				throw error;
 			}
 		},
-		async handleGetReportOrderByuserId(userId: string) {
+		async handleGetReportOrderByuserId(userId: string): Promise<SingleResponse<ReportOrderProduct[]>> {
 			try {
 				const response = await getReportOrderByUserId(userId);
 				const list = extractList(response);
 				const normalized = list.map(normalizeReportProduct);
 				this.reportOrderProduct = normalized;
 				return {
-					...(typeof response === 'object' && response !== null ? response : {}),
+					success: response.success,
+					message: response.message,
 					data: normalized,
 				};
 			} catch (error) {

@@ -39,7 +39,6 @@ export interface ApiResponse<T>
 	data: T;
 	timeStamp: string;
 }
-
 export interface ReportOrderProduct
 {
 	orderId: string;
@@ -49,17 +48,21 @@ export interface ReportOrderProduct
 	imageUrl: string;
 	quantity: number;
 	totalPrice: number;
-	orderStatus: string;
+	orderStatus: OrderStatus;
 	paymentStatus: string;
 	paymentMethod?: 'BAKONG' | 'ABA' | string;
 	paymentMethodId?: string;
 	paymentMethodName: string;
 	userId: string;
 	username: string;
-	orderDate: Date | string;
+	orderDate: string;
 	address?: string | null;
 	recipientName?: string | null;
 	recipientPhone?: string | null;
+	trackingNumber?: string | null;
+	estimatedArrival?: string | null;
+	courierName?: string | null;
+	courierPhone?: string | null;
 	categoryId?: string;
 	categoryName?: string;
 	category?: any;

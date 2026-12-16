@@ -109,14 +109,12 @@ defineExpose({ openModal, closeModal, isModalOpen })
   <section class="w-full">
     <!-- Header -->
     <header class="flex items-center justify-between px-4 pb-4">
-      <h2 class="text-[15px] font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
-        Shop by category
+      <h2 class="text-[16px] font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
+        <!-- Shop by category -->
       </h2>
-      <button
-        type="button"
+      <button type="button"
         class="text-[13px] font-medium text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition-colors"
-        @click="openModal"
-      >
+        @click="openModal">
         See all
       </button>
     </header>
@@ -124,13 +122,8 @@ defineExpose({ openModal, closeModal, isModalOpen })
     <!-- Clean icon grid — no boxes, no borders, no radius -->
     <div class="grid grid-cols-4 gap-y-6 gap-x-2 px-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
       <!-- All products -->
-      <button
-        type="button"
-        class="cat"
-        :class="{ 'cat-active': isAll }"
-        :aria-pressed="isAll"
-        @click="emit('select', '')"
-      >
+      <button type="button" class="cat" :class="{ 'cat-active': isAll }" :aria-pressed="isAll"
+        @click="emit('select', '')">
         <span class="icon">
           <LayoutGrid :size="28" stroke-width="1.5" class="text-emerald-500" />
         </span>
@@ -146,28 +139,12 @@ defineExpose({ openModal, closeModal, isModalOpen })
       </template>
 
       <!-- Categories -->
-      <button
-        v-for="cat in visibleCategories"
-        :key="cat.id"
-        type="button"
-        class="cat"
-        :class="{ 'cat-active': selectedId === cat.id }"
-        :aria-pressed="selectedId === cat.id"
-        :title="cat.name"
-        @click="emit('select', cat.id)"
-      >
+      <button v-for="cat in visibleCategories" :key="cat.id" type="button" class="cat"
+        :class="{ 'cat-active': selectedId === cat.id }" :aria-pressed="selectedId === cat.id" :title="cat.name"
+        @click="emit('select', cat.id)">
         <span class="icon">
-          <img
-            v-if="cat.imageUrl"
-            :src="cat.imageUrl"
-            alt=""
-            loading="lazy"
-            class="h-11 w-11 object-contain"
-          />
-          <span
-            v-else
-            class="flex h-11 w-11 items-center justify-center text-lg font-semibold text-neutral-400"
-          >
+          <img v-if="cat.imageUrl" :src="cat.imageUrl" alt="" loading="lazy" class="h-11 w-11 object-contain" />
+          <span v-else class="flex h-11 w-11 items-center justify-center text-lg font-semibold text-neutral-400">
             {{ cat.name.charAt(0).toUpperCase() }}
           </span>
         </span>
@@ -178,86 +155,48 @@ defineExpose({ openModal, closeModal, isModalOpen })
     <!-- Modal -->
     <Teleport to="body">
       <Transition name="sheet">
-        <div
-          v-if="isModalOpen"
-          class="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center bg-black/40"
-          @click.self="closeModal"
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="All categories"
-            class="panel flex max-h-[85dvh] w-full flex-col rounded-t-2xl bg-white text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 sm:max-w-md sm:rounded-2xl sm:border sm:border-neutral-200/70 sm:shadow-xl sm:shadow-black/10 dark:sm:border-white/10"
-          >
-            <div
-              class="px-4 pt-3 pb-3 sm:px-5 sm:pt-5"
-              @touchstart.passive="onTouchStart"
-              @touchend="onTouchEnd"
-            >
+        <div v-if="isModalOpen" class="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center bg-black/40"
+          @click.self="closeModal">
+          <div role="dialog" aria-modal="true" aria-label="All categories"
+            class="panel flex max-h-[85dvh] w-full flex-col rounded-t-2xl bg-white text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 sm:max-w-md sm:rounded-2xl sm:border sm:border-neutral-200/70 sm:shadow-xl sm:shadow-black/10 dark:sm:border-white/10">
+            <div class="px-4 pt-3 pb-3 sm:px-5 sm:pt-5" @touchstart.passive="onTouchStart" @touchend="onTouchEnd">
               <div class="mx-auto mb-3 h-1 w-9 rounded-full bg-neutral-300 dark:bg-neutral-700 sm:hidden" />
               <div class="flex items-center justify-between gap-3">
                 <h3 class="text-lg font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
                   All categories
                 </h3>
-                <button
-                  type="button"
+                <button type="button"
                   class="flex h-8 w-8 items-center justify-center rounded-full text-neutral-500 hover:bg-neutral-100 dark:hover:bg-white/10"
-                  aria-label="Close"
-                  @click="closeModal"
-                >
+                  aria-label="Close" @click="closeModal">
                   <X :size="18" stroke-width="2" />
                 </button>
               </div>
             </div>
 
             <label
-              class="mx-4 sm:mx-5 flex items-center gap-2.5 rounded-xl border border-neutral-200/80 bg-neutral-50 px-3.5 focus-within:border-neutral-300 focus-within:ring-2 focus-within:ring-neutral-900/5 dark:border-white/10 dark:bg-white/[0.04]"
-            >
+              class="mx-4 sm:mx-5 flex items-center gap-2.5 rounded-xl border border-neutral-200/80 bg-neutral-50 px-3.5 focus-within:border-neutral-300 focus-within:ring-2 focus-within:ring-neutral-900/5 dark:border-white/10 dark:bg-white/[0.04]">
               <Search :size="16" class="shrink-0 text-neutral-400" stroke-width="2" />
-              <input
-                v-model="query"
-                type="search"
-                placeholder="Search categories"
-                aria-label="Search categories"
-                class="h-11 w-full bg-transparent text-[15px] text-neutral-900 outline-none placeholder:text-neutral-400 dark:text-neutral-100 sm:text-sm"
-              />
+              <input v-model="query" type="search" placeholder="Search categories" aria-label="Search categories"
+                class="h-11 w-full bg-transparent text-[15px] text-neutral-900 outline-none placeholder:text-neutral-400 dark:text-neutral-100 sm:text-sm" />
             </label>
 
             <div class="overflow-y-auto px-3 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
               <div class="grid grid-cols-4 gap-y-6 gap-x-2">
-                <button
-                  v-if="!query"
-                  type="button"
-                  class="cat"
-                  :class="{ 'cat-active': isAll }"
-                  @click="selectFromModal('')"
-                >
+                <button v-if="!query" type="button" class="cat" :class="{ 'cat-active': isAll }"
+                  @click="selectFromModal('')">
                   <span class="icon">
                     <LayoutGrid :size="28" stroke-width="1.5" class="text-emerald-500" />
                   </span>
                   <span class="label">All</span>
                 </button>
 
-                <button
-                  v-for="cat in results"
-                  :key="cat.id"
-                  type="button"
-                  class="cat"
-                  :class="{ 'cat-active': selectedId === cat.id }"
-                  @click="selectFromModal(cat.id)"
-                >
+                <button v-for="cat in results" :key="cat.id" type="button" class="cat"
+                  :class="{ 'cat-active': selectedId === cat.id }" @click="selectFromModal(cat.id)">
                   <span class="icon">
-                    <img
-                      v-if="cat.imageUrl"
-                      :src="cat.imageUrl"
-                      alt=""
-                      loading="lazy"
-                      class="h-11 w-11 object-contain"
-                    />
-                    <span
-                      v-else
-                      class="flex h-11 w-11 items-center justify-center text-lg font-semibold text-neutral-400"
-                    >
+                    <img v-if="cat.imageUrl" :src="cat.imageUrl" alt="" loading="lazy"
+                      class="h-11 w-11 object-contain" />
+                    <span v-else
+                      class="flex h-11 w-11 items-center justify-center text-lg font-semibold text-neutral-400">
                       {{ cat.name.charAt(0).toUpperCase() }}
                     </span>
                   </span>
@@ -265,10 +204,7 @@ defineExpose({ openModal, closeModal, isModalOpen })
                 </button>
               </div>
 
-              <p
-                v-if="query && !results.length"
-                class="px-3 py-10 text-center text-sm text-neutral-500"
-              >
+              <p v-if="query && !results.length" class="px-3 py-10 text-center text-sm text-neutral-500">
                 No category matches “{{ query }}”.
               </p>
             </div>
@@ -357,6 +293,7 @@ defineExpose({ openModal, closeModal, isModalOpen })
 }
 
 @media (min-width: 640px) {
+
   .sheet-enter-from .panel,
   .sheet-leave-to .panel {
     transform: translateY(0.5rem) scale(0.98);
@@ -364,6 +301,7 @@ defineExpose({ openModal, closeModal, isModalOpen })
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .sheet-enter-active .panel,
   .sheet-leave-active .panel {
     transition: none;

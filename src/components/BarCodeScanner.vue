@@ -498,14 +498,14 @@ onUnmounted(() => {
         </button>
         <div>
           <div class="flex items-center gap-2.5">
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">
+            <h1 class="text-[16px] sm:text-3xl font-extrabold text-slate-800 tracking-tight">
               Product Barcode Scanner
             </h1>
-            <span class="badge badge-sm bg-emerald-50 text-emerald-700 border-emerald-200 font-mono text-[11px] font-semibold">
+            <!-- <span class="badge badge-sm bg-emerald-50 text-emerald-700 border-emerald-200 font-mono text-[11px] font-semibold">
               POST /barCodeScan
-            </span>
+            </span> -->
           </div>
-          <p class="text-slate-500 text-sm mt-0.5">
+          <p class="text-slate-500 text-[14px] mt-0.5">
             Scan multiple barcodes via camera or input codes manually to assign them to products.
           </p>
         </div>
@@ -515,7 +515,7 @@ onUnmounted(() => {
         <button
           v-if="!isRunning"
           @click="startCamera"
-          class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white btn-sm sm:btn-md gap-2 rounded-xl shadow-md"
+          class="btn bg-color hover:bg-[#14A44D]/90 text-white btn-sm sm:btn-md gap-2 rounded-md"
         >
           <Camera class="w-4 h-4" />
           <span>Start Camera</span>
@@ -523,7 +523,7 @@ onUnmounted(() => {
         <button
           v-else
           @click="stopCamera"
-          class="btn btn-error btn-outline btn-sm sm:btn-md gap-2 rounded-xl"
+          class="btn btn-error btn-outline btn-sm sm:btn-md gap-2 rounded-md"
         >
           <CameraOff class="w-4 h-4" />
           <span>Stop Camera</span>
@@ -538,7 +538,7 @@ onUnmounted(() => {
       <div class="lg:col-span-7 space-y-4">
 
         <!-- CAMERA VIEWPORT -->
-        <div class="card bg-slate-900 border border-slate-800 shadow-xl overflow-hidden rounded-3xl relative">
+        <div class="card bg-slate-900 border border-slate-800 overflow-hidden rounded-3xl relative">
 
           <!-- Viewport Box -->
           <div
@@ -569,7 +569,7 @@ onUnmounted(() => {
               </div>
               <button
                 @click="startCamera"
-                class="btn btn-sm bg-[#14A44D] hover:bg-[#14A44D]/90 text-white rounded-xl gap-2 mt-2 px-5"
+                class="btn btn-md bg-color hover:bg-[#14A44D]/90 text-white rounded-md gap-2 mt-2 px-4"
               >
                 <Camera class="w-4 h-4" />
                 <span>Activate Camera</span>
@@ -664,13 +664,13 @@ onUnmounted(() => {
         </div>
 
         <!-- MANUAL BARCODE ENTRY BOX -->
-        <div class="card bg-white border border-slate-100 shadow-sm p-4 rounded-2xl space-y-3">
+        <div class="card bg-white border border-slate-100 shadow-sm p-4 rounded-md space-y-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2 text-xs font-bold text-slate-700 uppercase tracking-wider">
               <QrCode class="w-4 h-4 text-slate-500" />
               <span>Manual Barcode Input</span>
             </div>
-            <span class="text-[11px] text-slate-400">Can't scan? Type code directly</span>
+            <span class="text-[14px] text-slate-400">Can't scan? Type code directly</span>
           </div>
 
           <div class="flex items-center gap-2">
@@ -679,11 +679,11 @@ onUnmounted(() => {
               @keyup.enter="handleManualAdd"
               type="text"
               placeholder="e.g. CA-001 or AC-002"
-              class="input input-sm sm:input-md input-bordered w-full rounded-xl text-sm focus:border-success focus:ring-1 focus:ring-success"
+              class="input input-sm sm:input-md input-bordered w-full rounded-md text-sm focus:border-success focus:ring-1 focus:ring-success"
             />
             <button
               @click="handleManualAdd"
-              class="btn btn-sm sm:btn-md bg-[#14A44D] hover:bg-[#14A44D]/90 text-white rounded-xl gap-1.5 px-4"
+              class="btn btn-md sm:btn-md bg-color hover:bg-[#14A44D]/90 text-white rounded-md gap-1.5 px-4"
             >
               <Plus class="w-4 h-4" />
               <span>Add</span>
@@ -697,7 +697,7 @@ onUnmounted(() => {
       <div class="lg:col-span-5 space-y-4">
 
         <!-- 1. PRODUCT SELECTOR CARD -->
-        <div class="card bg-white border border-slate-100 shadow-sm p-5 rounded-3xl space-y-4">
+        <div class="card bg-white border border-slate-100 p-6 rounded-md space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <div class="flex items-center gap-2 text-sm font-bold text-slate-800">
               <Package class="w-4 h-4 text-[#14A44D]" />
@@ -712,7 +712,7 @@ onUnmounted(() => {
 
             <div
               @click="isProductDropdownOpen = !isProductDropdownOpen"
-              class="border border-slate-200 hover:border-slate-300 rounded-2xl p-3 bg-slate-50/60 cursor-pointer flex items-center justify-between gap-3 transition-colors"
+              class="border border-slate-200 hover:border-slate-300 rounded-md p-3 bg-slate-50/60 cursor-pointer flex items-center justify-between gap-3 transition-colors"
             >
               <div v-if="selectedProduct" class="flex items-center gap-3 min-w-0">
                 <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 overflow-hidden flex-shrink-0 flex items-center justify-center">
@@ -755,7 +755,7 @@ onUnmounted(() => {
                   v-for="p in filteredProducts"
                   :key="p.id"
                   @click="selectProduct(p)"
-                  class="flex items-center gap-3 p-2 rounded-xl hover:bg-slate-50 cursor-pointer transition-colors"
+                  class="flex items-center gap-4 p-2 rounded-md hover:bg-slate-50 cursor-pointer transition-colors"
                   :class="{ 'bg-emerald-50/70 border border-emerald-200': p.id === selectedProductId }"
                 >
                   <div class="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden flex-shrink-0 flex items-center justify-center">
@@ -782,7 +782,7 @@ onUnmounted(() => {
 
           <!-- Or Manual Product ID input -->
           <div class="pt-1">
-            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+            <div class="flex items-center justify-between text-[14px] text-slate-400 mb-1">
               <span>Product ID (UUID):</span>
               <button
                 v-if="selectedProductId"
@@ -796,13 +796,13 @@ onUnmounted(() => {
               v-model="selectedProductId"
               type="text"
               placeholder="e.g. b972dfed-96ad-42bb-bf5b-e0c08345ac89"
-              class="input input-sm input-bordered w-full rounded-xl font-mono text-xs focus:border-success focus:ring-1 focus:ring-success"
+              class="input input-sm w-full rounded-md font-mono text-xs focus:border-success focus:ring-1 focus:ring-success"
             />
           </div>
         </div>
 
         <!-- 2. SCANNED BARCODES QUEUE CARD -->
-        <div class="card bg-white border border-slate-100 shadow-sm p-5 rounded-3xl space-y-4">
+        <div class="card bg-white border border-slate-100 p-6 rounded-md space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <div class="flex items-center gap-2">
               <span class="text-sm font-bold text-slate-800">Scanned Barcodes</span>
@@ -827,8 +827,8 @@ onUnmounted(() => {
             class="py-8 px-4 border-2 border-dashed border-slate-100 rounded-2xl flex flex-col items-center justify-center text-center space-y-2 text-slate-400"
           >
             <QrCode class="w-8 h-8 text-slate-300" />
-            <p class="text-xs font-medium text-slate-600">No barcodes scanned yet</p>
-            <p class="text-[11px] text-slate-400">
+            <p class="text-sm font-medium text-slate-600">No barcodes scanned yet</p>
+            <p class="text-[14px] text-slate-400">
               Point camera at product barcodes or enter them above.
             </p>
           </div>
@@ -862,7 +862,7 @@ onUnmounted(() => {
             <button
               @click="handleSubmit"
               :disabled="isSubmitting || !selectedProductId || barcodeList.length === 0"
-              class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white w-full rounded-2xl shadow-lg hover:shadow-[#14A44D]/25 transition-all text-sm gap-2"
+              class="btn bg-color hover:bg-[#14A44D]/90 text-white w-full rounded-md hover:shadow-[#14A44D]/25 transition-all text-sm gap-2"
             >
               <RefreshCw v-if="isSubmitting" class="w-4 h-4 animate-spin" />
               <Send v-else class="w-4 h-4" />
@@ -880,7 +880,7 @@ onUnmounted(() => {
         </div>
 
         <!-- 3. EXPANDABLE JSON REQUEST PREVIEW -->
-        <div class="collapse collapse-arrow bg-white border border-slate-100 shadow-sm rounded-3xl">
+        <!-- <div class="collapse collapse-arrow bg-white border border-slate-100 shadow-sm rounded-3xl">
           <input type="checkbox" />
           <div class="collapse-title text-xs font-bold text-slate-700 flex items-center gap-2">
             <Sparkles class="w-3.5 h-3.5 text-[#14A44D]" />
@@ -897,7 +897,7 @@ onUnmounted(() => {
             </div>
             <pre class="p-3 bg-slate-900 text-emerald-300 rounded-xl text-[11px] font-mono overflow-x-auto select-all">{{ JSON.stringify(payloadPreview, null, 2) }}</pre>
           </div>
-        </div>
+        </div> -->
 
       </div>
 

@@ -78,43 +78,55 @@ onMounted(refresh)
                     <Download class="h-4 w-4" />Export CSV
                 </button></div>
         </header>
-        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <section class="flex items-center justify-between rounded-lg border border-outline-variant bg-white p-5">
-                <div>
-                    <p class="font-label text-label-md text-on-surface-variant">Transactions</p>
+        <div class="grid grid-cols-4 gap-2 md:gap-4">
+            <section
+                class="flex items-center justify-center gap-2 text-center md:justify-between md:text-left rounded-lg border border-outline-variant bg-white p-2 md:p-5">
+                <div class="min-w-0">
+                    <p class="font-label text-[11px] md:text-label-md text-on-surface-variant">Transactions</p>
                     <p class="mt-1 font-headline text-headline-lg font-bold">{{ records.length }}</p>
-                    <p class="text-body-sm text-on-surface-variant">Recorded orders</p>
-                </div><span
-                    class="flex h-11 w-11 items-center justify-center rounded-full bg-primary-container text-primary">
+                    <p class="hidden md:block text-body-sm text-on-surface-variant">Recorded orders</p>
+                </div>
+                <span
+                    class="hidden md:flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-container text-primary">
                     <ReceiptText class="h-5 w-5" />
                 </span>
             </section>
-            <section class="flex items-center justify-between rounded-lg border border-outline-variant bg-white p-5">
-                <div>
-                    <p class="font-label text-label-md text-on-surface-variant">Paid</p>
+
+            <section
+                class="flex items-center justify-center gap-2 text-center md:justify-between md:text-left rounded-lg border border-outline-variant bg-white p-2 md:p-5">
+                <div class="min-w-0">
+                    <p class="font-label text-[11px] md:text-label-md text-on-surface-variant">Paid</p>
                     <p class="mt-1 font-headline text-headline-lg font-bold">{{ paid.length }}</p>
-                    <p class="text-body-sm text-success">{{ money(paidTotal) }} collected</p>
-                </div><span
-                    class="flex h-11 w-11 items-center justify-center rounded-full bg-success-container text-success">
+                    <p class="hidden md:block text-body-sm text-success">{{ money(paidTotal) }} collected</p>
+                </div>
+                <span
+                    class="hidden md:flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-success-container text-success">
                     <CircleCheck class="h-5 w-5" />
                 </span>
             </section>
-            <section class="flex items-center justify-between rounded-lg border border-outline-variant bg-white p-5">
-                <div>
-                    <p class="font-label text-label-md text-on-surface-variant">Pending</p>
+
+            <section
+                class="flex items-center justify-center gap-2 text-center md:justify-between md:text-left rounded-lg border border-outline-variant bg-white p-2 md:p-5">
+                <div class="min-w-0">
+                    <p class="font-label text-[11px] md:text-label-md text-on-surface-variant">Pending</p>
                     <p class="mt-1 font-headline text-headline-lg font-bold">{{ pending.length }}</p>
-                    <p class="text-body-sm text-on-surface-variant">Awaiting payment</p>
-                </div><span class="flex h-11 w-11 items-center justify-center rounded-full bg-info-container text-info">
+                    <p class="hidden md:block text-body-sm text-on-surface-variant">Awaiting payment</p>
+                </div>
+                <span
+                    class="hidden md:flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-info-container text-info">
                     <Clock3 class="h-5 w-5" />
                 </span>
             </section>
-            <section class="flex items-center justify-between rounded-lg border border-outline-variant bg-white p-5">
-                <div>
-                    <p class="font-label text-label-md text-on-surface-variant">Refunded</p>
+
+            <section
+                class="flex items-center justify-center gap-2 text-center md:justify-between md:text-left rounded-lg border border-outline-variant bg-white p-2 md:p-5">
+                <div class="min-w-0">
+                    <p class="font-label text-[11px] md:text-label-md text-on-surface-variant">Refunded</p>
                     <p class="mt-1 font-headline text-headline-lg font-bold">{{ refunded.length }}</p>
-                    <p class="text-body-sm text-on-surface-variant">Payment status</p>
-                </div><span
-                    class="flex h-11 w-11 items-center justify-center rounded-full bg-warning-container text-warning">
+                    <p class="hidden md:block text-body-sm text-on-surface-variant">Payment status</p>
+                </div>
+                <span
+                    class="hidden md:flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-warning-container text-warning">
                     <RotateCcw class="h-5 w-5" />
                 </span>
             </section>
@@ -148,7 +160,7 @@ onMounted(refresh)
                     v-model="dateTo" type="date"
                     class="rounded border border-outline-variant bg-white px-3 py-2.5 text-sm" /></label>
             <p class="text-body-sm text-on-surface-variant sm:ml-auto">Showing <b class="text-primary">{{
-                    filtered.length }}</b> of {{ records.length }}</p>
+                filtered.length }}</b> of {{ records.length }}</p>
         </section>
         <section class="overflow-hidden rounded-lg border border-outline-variant bg-white">
             <div class="flex items-center justify-between border-b border-outline-variant px-5 py-4">
@@ -189,7 +201,7 @@ onMounted(refresh)
                                         {{ records.length ? 'No matching transactions' : 'No transactions yet' }}
                                     </h3>
                                     <p class="text-body-sm text-on-surface-variant">
-                                        {{ records.length ? 'Try adjusting the filters.' : 'Payment records will appear here when orders are placed.' }}
+                                        {{ records.length ? 'Try adjusting the filters.' : 'Payment records will appearhere when orders are placed.' }}
                                     </p>
                                 </div>
                             </td>
@@ -216,7 +228,8 @@ onMounted(refresh)
             <footer
                 class="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant px-5 py-3 text-body-sm text-on-surface-variant">
                 <span>Payment information is read from the order report.</span><span>Transaction IDs appear when
-                    returned by the API.</span></footer>
+                    returned by the API.</span>
+            </footer>
         </section>
     </div>
 </template>
