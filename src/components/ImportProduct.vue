@@ -6,9 +6,11 @@
 		</div>
 
 		<!-- Page Header & Action Bar -->
-		<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-base-100 p-3 sm:p-4 rounded-2xl border border-base-200/80 shadow-xs">
+		<div
+			class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-base-100 p-3 sm:p-4 rounded-md border border-base-200/80">
 			<div class="flex items-center gap-3">
-				<div class="w-10 h-10 rounded-xl bg-[#14A44D]/10 text-[#14A44D] flex items-center justify-center shrink-0">
+				<div
+					class="w-10 h-10 rounded-md bg-[#14A44D]/10 text-green-500 flex items-center justify-center shrink-0">
 					<Package :size="20" />
 				</div>
 				<div>
@@ -18,18 +20,16 @@
 							{{ totalElements }}
 						</span>
 					</div>
-					<p class="text-xs text-base-content/60 hidden sm:block">Manage your inventory stock arrivals & suppliers</p>
+					<p class="text-xs text-base-content/60 hidden sm:block">Manage your inventory stock arrivals &
+						suppliers</p>
 				</div>
 			</div>
 
 			<!-- Mobile & Desktop Add Button -->
 			<div class="flex items-center gap-2 w-full sm:w-auto">
-				<button
-					type="button"
-					class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 transition-all text-white btn-sm sm:btn-md gap-2 rounded-xl text-xs sm:text-sm font-semibold flex-1 sm:flex-none shadow-xs active:scale-95 touch-manipulation cursor-pointer border-0"
-					aria-label="New Import Record"
-					@click="ModelForm"
-				>
+				<button type="button"
+					class="btn bg-color hover:bg-[#14A44D]/90 transition-all text-white btn-sm sm:btn-md gap-2 rounded-md text-[16px] sm:text-sm font-semibold flex-1 sm:flex-none active:scale-95 touch-manipulation cursor-pointer border-0"
+					aria-label="New Import Record" @click="ModelForm">
 					<Plus :size="16" />
 					<span>{{ isActiveForm ? 'Close Form' : 'Import Product' }}</span>
 				</button>
@@ -37,20 +37,16 @@
 		</div>
 
 		<!-- Form Card -->
-		<Transition
-			enter-active-class="transition duration-200 ease-out"
-			enter-from-class="opacity-0 -translate-y-2"
-			enter-to-class="opacity-100 translate-y-0"
-			leave-active-class="transition duration-150 ease-in"
-			leave-from-class="opacity-100 translate-y-0"
-			leave-to-class="opacity-0 -translate-y-2"
-		>
-			<div v-if="isActiveForm" class="card bg-base-100 border border-base-200/90 shadow-md rounded-2xl overflow-hidden">
+		<Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 -translate-y-2"
+			enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-150 ease-in"
+			leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 -translate-y-2">
+			<div v-if="isActiveForm" class="card bg-base-100 border border-base-200/90 rounded-md overflow-hidden">
 				<div class="card-body p-4 sm:p-6">
 					<!-- Form Header with Title & Close button -->
 					<div class="flex items-center justify-between pb-4 border-b border-base-200 gap-2">
 						<div class="flex items-center gap-2.5 min-w-0">
-							<div class="w-9 h-9 rounded-xl bg-[#14A44D]/10 text-[#14A44D] flex items-center justify-center shrink-0">
+							<div
+								class="w-9 h-9 rounded-md bg-[#14A44D]/10 text-green-500 flex items-center justify-center shrink-0">
 								<Info :size="18" />
 							</div>
 							<div class="min-w-0">
@@ -62,12 +58,9 @@
 								</p>
 							</div>
 						</div>
-						<button
-							type="button"
+						<button type="button"
 							class="btn btn-sm btn-circle btn-ghost text-base-content/60 hover:text-base-content touch-manipulation"
-							aria-label="Close form"
-							@click="isActiveForm = false"
-						>
+							aria-label="Close form" @click="isActiveForm = false">
 							<X :size="18" />
 						</button>
 					</div>
@@ -83,11 +76,9 @@
 									</span>
 								</label>
 								<div class="relative">
-									<select
-										v-model="form.productId"
+									<select v-model="form.productId"
 										class="select select-bordered select-md w-full rounded-xl text-xs sm:text-sm focus:border-[#14A44D] focus:outline-none"
-										:class="{ 'select-error': errors.productId }"
-									>
+										:class="{ 'select-error': errors.productId }">
 										<option value="" disabled selected>ជ្រើសរើសទំនិញ (Select Product)</option>
 										<option v-for="item in productResponse" :key="item.id" :value="item.id">
 											{{ item.name }}
@@ -95,7 +86,8 @@
 									</select>
 								</div>
 								<label v-if="errors.productId" class="label pt-1 pb-0">
-									<span class="label-text-alt text-error text-[11px] font-medium">{{ errors.productId }}</span>
+									<span class="label-text-alt text-error text-[11px] font-medium">{{ errors.productId
+										}}</span>
 								</label>
 							</div>
 
@@ -108,19 +100,21 @@
 									</span>
 								</label>
 								<div class="relative">
-									<select
-										v-model="form.supplierId"
+									<select v-model="form.supplierId"
 										class="select select-bordered select-md w-full rounded-xl text-xs sm:text-sm focus:border-[#14A44D] focus:outline-none"
-										:class="{ 'select-error': errors.supplierId }"
-									>
-										<option value="" disabled selected>ជ្រើសរើសអ្នកផ្គត់ផ្គង់ (Select Supplier)</option>
-										<option v-for="supplier in supplierResponse?.data" :key="supplier.id" :value="supplier.id">
-											{{ supplier.supplierName }} {{ supplier.supplierPhoneNumber ? `(${supplier.supplierPhoneNumber})` : '' }}
+										:class="{ 'select-error': errors.supplierId }">
+										<option value="" disabled selected>ជ្រើសរើសអ្នកផ្គត់ផ្គង់ (Select Supplier)
+										</option>
+										<option v-for="supplier in supplierResponse?.data" :key="supplier.id"
+											:value="supplier.id">
+											{{ supplier.supplierName }} {{ supplier.supplierPhoneNumber ?
+												`(${supplier.supplierPhoneNumber})` : '' }}
 										</option>
 									</select>
 								</div>
 								<label v-if="errors.supplierId" class="label pt-1 pb-0">
-									<span class="label-text-alt text-error text-[11px] font-medium">{{ errors.supplierId }}</span>
+									<span class="label-text-alt text-error text-[11px] font-medium">{{ errors.supplierId
+										}}</span>
 								</label>
 							</div>
 
@@ -133,22 +127,18 @@
 									</span>
 								</label>
 								<div class="relative">
-									<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-base-content/40">
+									<div
+										class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-base-content/40">
 										<DollarSign :size="16" class="text-[#14A44D]" />
 									</div>
-									<input
-										aria-label="Import Price"
-										v-model.number="form.importPrice"
-										type="number"
-										min="0"
-										step="0.01"
-										placeholder="0.00"
+									<input aria-label="Import Price" v-model.number="form.importPrice" type="number"
+										min="0" step="0.01" placeholder="0.00"
 										class="input input-bordered input-md w-full pl-9 rounded-xl text-xs sm:text-sm focus:border-[#14A44D] focus:outline-none"
-										:class="{ 'input-error': errors.importPrice }"
-									/>
+										:class="{ 'input-error': errors.importPrice }" />
 								</div>
 								<label v-if="errors.importPrice" class="label pt-1 pb-0">
-									<span class="label-text-alt text-error text-[11px] font-medium">{{ errors.importPrice }}</span>
+									<span class="label-text-alt text-error text-[11px] font-medium">{{
+										errors.importPrice }}</span>
 								</label>
 							</div>
 
@@ -161,22 +151,18 @@
 									</span>
 								</label>
 								<div class="relative">
-									<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-base-content/40">
+									<div
+										class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-base-content/40">
 										<Layers :size="16" />
 									</div>
-									<input
-										aria-label="Stock Quantity"
-										v-model.number="form.stockQuantity"
-										type="number"
-										min="0"
-										step="1"
-										placeholder="0"
+									<input aria-label="Stock Quantity" v-model.number="form.stockQuantity" type="number"
+										min="0" step="1" placeholder="0"
 										class="input input-bordered input-md w-full pl-9 rounded-xl text-xs sm:text-sm focus:border-[#14A44D] focus:outline-none"
-										:class="{ 'input-error': errors.stockQuantity }"
-									/>
+										:class="{ 'input-error': errors.stockQuantity }" />
 								</div>
 								<label v-if="errors.stockQuantity" class="label pt-1 pb-0">
-									<span class="label-text-alt text-error text-[11px] font-medium">{{ errors.stockQuantity }}</span>
+									<span class="label-text-alt text-error text-[11px] font-medium">{{
+										errors.stockQuantity }}</span>
 								</label>
 							</div>
 						</div>
@@ -197,20 +183,16 @@
 
 						<!-- Action Buttons -->
 						<div class="flex items-center justify-end gap-2.5 pt-3 border-t border-base-200">
-							<button
-								type="button"
+							<button type="button"
 								class="btn btn-ghost btn-sm sm:btn-md rounded-xl text-xs font-semibold text-base-content/70 hover:bg-base-200 touch-manipulation cursor-pointer"
-								@click="resetForm(); isActiveForm = false"
-							>
+								@click="resetForm(); isActiveForm = false">
 								Cancel
 							</button>
-							<button
-								type="submit"
-								:disabled="isSubmitting"
-								class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white btn-sm sm:btn-md rounded-xl text-xs sm:text-sm font-semibold gap-2 shadow-xs active:scale-95 touch-manipulation cursor-pointer border-0 disabled:opacity-60"
-							>
+							<button type="submit" :disabled="isSubmitting"
+								class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white btn-sm sm:btn-md rounded-xl text-xs sm:text-sm font-semibold gap-2 shadow-xs active:scale-95 touch-manipulation cursor-pointer border-0 disabled:opacity-60">
 								<CloudUpload :size="16" />
-								<span>{{ isSubmitting ? 'Saving...' : (editingId ? 'Update Record' : 'Save Import') }}</span>
+								<span>{{ isSubmitting ? 'Saving...' : (editingId ? 'Update Record' : 'Save Import')
+									}}</span>
 							</button>
 						</div>
 					</form>
@@ -219,39 +201,29 @@
 		</Transition>
 
 		<!-- Search & Filter Controls -->
-		<div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-base-100 p-2.5 sm:p-3 rounded-2xl border border-base-200/80 shadow-xs">
+		<div
+			class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-base-100 p-2.5 sm:p-3 rounded-2xl border border-base-200/80 shadow-xs">
 			<!-- Search Bar -->
 			<div class="relative flex-1 min-w-0">
-				<Search :size="16" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40 pointer-events-none" />
-				<input
-					v-model="searchQuery"
-					type="text"
-					placeholder="Search by product or supplier..."
-					class="input input-bordered input-sm sm:input-md w-full pl-9 pr-8 text-xs sm:text-sm rounded-xl focus:border-[#14A44D] focus:outline-none"
-				/>
-				<button
-					v-if="searchQuery"
-					type="button"
-					@click="searchQuery = ''"
+				<Search :size="16"
+					class="absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40 pointer-events-none" />
+				<input v-model="searchQuery" type="text" placeholder="Search by product or supplier..."
+					class="input input-bordered input-sm sm:input-md w-full pl-9 pr-8 text-xs sm:text-sm rounded-xl focus:border-[#14A44D] focus:outline-none" />
+				<button v-if="searchQuery" type="button" @click="searchQuery = ''"
 					class="absolute right-2.5 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-base-content p-1"
-					aria-label="Clear search"
-				>
+					aria-label="Clear search">
 					<X :size="14" />
 				</button>
 			</div>
 
 			<!-- Status Filter Chips -->
 			<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-				<button
-					type="button"
-					v-for="filter in filterOptions"
-					:key="filter.value"
+				<button type="button" v-for="filter in filterOptions" :key="filter.value"
 					@click="statusFilter = filter.value"
 					class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer touch-manipulation active:scale-95"
 					:class="statusFilter === filter.value
 						? 'bg-[#14A44D] text-white shadow-2xs'
-						: 'bg-base-200/80 text-base-content/70 hover:bg-base-200'"
-				>
+						: 'bg-base-200/80 text-base-content/70 hover:bg-base-200'">
 					{{ filter.label }}
 				</button>
 			</div>
@@ -263,7 +235,8 @@
 		<div class="sm:hidden space-y-3">
 			<!-- Loading Skeleton -->
 			<div v-if="isLoading" class="space-y-3">
-				<div v-for="n in 3" :key="n" class="bg-base-100 rounded-2xl p-4 border border-base-200/80 shadow-xs animate-pulse space-y-3">
+				<div v-for="n in 3" :key="n"
+					class="bg-base-100 rounded-2xl p-4 border border-base-200/80 shadow-xs animate-pulse space-y-3">
 					<div class="flex items-center justify-between">
 						<div class="h-4 bg-base-300 rounded w-1/2"></div>
 						<div class="h-5 bg-base-300 rounded-full w-16"></div>
@@ -278,18 +251,22 @@
 			</div>
 
 			<!-- Empty State -->
-			<div v-else-if="filteredData.length === 0" class="text-center py-12 px-4 bg-base-100 rounded-2xl border border-base-200/80 shadow-xs">
-				<div class="w-14 h-14 rounded-2xl bg-[#14A44D]/10 text-[#14A44D] flex items-center justify-center mx-auto mb-3">
+			<div v-else-if="filteredData.length === 0"
+				class="text-center py-12 px-4 bg-base-100 rounded-2xl border border-base-200/80 shadow-xs">
+				<div
+					class="w-14 h-14 rounded-2xl bg-[#14A44D]/10 text-[#14A44D] flex items-center justify-center mx-auto mb-3">
 					<Package :size="28" />
 				</div>
 				<h3 class="font-bold text-base text-base-content mb-1">No Import Records Found</h3>
 				<p class="text-xs text-base-content/60 max-w-xs mx-auto mb-4">
 					{{ searchQuery ? 'No records match your search keyword. Try clearing the filter.' : 'Get started by creating your first product import record.' }}
 				</p>
-				<button v-if="searchQuery || statusFilter !== 'all'" @click="searchQuery = ''; statusFilter = 'all'" class="btn btn-sm btn-ghost text-xs">
+				<button v-if="searchQuery || statusFilter !== 'all'" @click="searchQuery = ''; statusFilter = 'all'"
+					class="btn btn-sm btn-ghost text-xs">
 					Reset Filters
 				</button>
-				<button v-else @click="ModelForm" class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white btn-sm gap-2 rounded-xl border-0">
+				<button v-else @click="ModelForm"
+					class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white btn-sm gap-2 rounded-xl border-0">
 					<Plus :size="16" /> Import Product
 				</button>
 			</div>
@@ -301,15 +278,18 @@
 				<!-- Top Row: Product Name, Number & Status Badge -->
 				<div class="flex items-start justify-between gap-2">
 					<div class="flex items-start gap-2.5 min-w-0">
-						<div class="w-9 h-9 rounded-xl bg-[#14A44D]/10 text-[#14A44D] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+						<div
+							class="w-9 h-9 rounded-xl bg-[#14A44D]/10 text-[#14A44D] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
 							<Package :size="18" />
 						</div>
 						<div class="min-w-0 flex-1">
-							<h3 class="text-sm font-bold text-base-content leading-snug line-clamp-1" :title="item.productName">
+							<h3 class="text-sm font-bold text-base-content leading-snug line-clamp-1"
+								:title="item.productName">
 								{{ item.productName }}
 							</h3>
 							<div class="flex items-center gap-1.5 text-[11px] text-base-content/60 mt-0.5">
-								<span class="font-mono text-base-content/40">#{{ (currentPage - 1) * pageSize + index + 1 }}</span>
+								<span class="font-mono text-base-content/40">#{{ (currentPage - 1) * pageSize + index +
+									1 }}</span>
 								<span>•</span>
 								<span class="flex items-center gap-1">
 									<Calendar :size="11" class="text-base-content/40" />
@@ -322,18 +302,19 @@
 					<!-- Status Badge: App brand color #14A44D for active, red-500 for inactive -->
 					<span
 						class="badge badge-sm rounded-full px-2.5 py-1 text-[11px] font-bold text-white border-0 shrink-0"
-						:class="item.isActive ? 'bg-[#14A44D]' : 'bg-red-500'"
-					>
+						:class="item.isActive ? 'bg-[#14A44D]' : 'bg-red-500'">
 						{{ item.isActive ? 'Active' : 'Inactive' }}
 					</span>
 				</div>
 
 				<!-- Supplier Row with Direct Call Link -->
-				<div class="flex items-center justify-between text-xs bg-base-200/40 rounded-xl px-3 py-2 border border-base-200/60">
+				<div
+					class="flex items-center justify-between text-xs bg-base-200/40 rounded-xl px-3 py-2 border border-base-200/60">
 					<div class="flex items-center gap-2 min-w-0">
 						<User :size="14" class="text-base-content/50 shrink-0" />
 						<span class="font-medium text-base-content truncate">{{ item.supplierName }}</span>
-						<span class="text-[10px] font-semibold uppercase px-1.5 py-0.2 rounded-md bg-base-100 border border-base-200 text-base-content/70 shrink-0">
+						<span
+							class="text-[10px] font-semibold uppercase px-1.5 py-0.2 rounded-md bg-base-100 border border-base-200 text-base-content/70 shrink-0">
 							{{ item.supplierGender == 0 ? "Female" : "Male" }}
 						</span>
 					</div>
@@ -367,7 +348,8 @@
 							Quantity
 						</span>
 						<span class="text-xs sm:text-sm font-extrabold text-base-content mt-0.5 truncate">
-							{{ item.stockQuantity?.toLocaleString() ?? 0 }} <span class="text-[10px] font-normal text-base-content/50">pcs</span>
+							{{ item.stockQuantity?.toLocaleString() ?? 0 }} <span
+								class="text-[10px] font-normal text-base-content/50">pcs</span>
 						</span>
 					</div>
 
@@ -387,37 +369,25 @@
 				<div class="flex items-center justify-between pt-1.5 border-t border-base-200/60">
 					<!-- Status Toggle Switch -->
 					<label class="flex items-center gap-2 cursor-pointer select-none">
-						<input
-							aria-label="Toggle active status"
-							type="checkbox"
-							:checked="item.isActive"
-							@change="toggleActive(item.id)"
-							class="toggle toggle-success toggle-sm cursor-pointer"
-						/>
-						<span class="text-xs font-semibold" :class="item.isActive ? 'text-[#14A44D]' : 'text-base-content/50'">
+						<input aria-label="Toggle active status" type="checkbox" :checked="item.isActive"
+							@change="toggleActive(item.id)" class="toggle toggle-success toggle-sm cursor-pointer" />
+						<span class="text-xs font-semibold"
+							:class="item.isActive ? 'text-[#14A44D]' : 'text-base-content/50'">
 							{{ item.isActive ? 'Active' : 'Inactive' }}
 						</span>
 					</label>
 
 					<!-- Action Buttons (App Standard: Warning edit, Red delete) -->
 					<div class="flex items-center gap-1.5">
-						<button
-							type="button"
-							@click="editItem(item)"
-							aria-label="Edit record"
-							class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-warning text-white hover:bg-warning/80 transition-colors cursor-pointer active:scale-95 touch-manipulation shadow-2xs"
-						>
+						<button type="button" @click="editItem(item)" aria-label="Edit record"
+							class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-warning text-white hover:bg-warning/80 transition-colors cursor-pointer active:scale-95 touch-manipulation shadow-2xs">
 							<SquarePen :size="13" />
 							<span>Edit</span>
 						</button>
 
-						<button
-							type="button"
-							@click="removeItem(item.id)"
-							aria-label="Delete record"
+						<button type="button" @click="removeItem(item.id)" aria-label="Delete record"
 							class="p-1.5 rounded-xl text-white bg-red-500 hover:bg-red-600 transition-colors cursor-pointer active:scale-95 touch-manipulation shadow-2xs"
-							title="Delete record"
-						>
+							title="Delete record">
 							<Trash :size="14" />
 						</button>
 					</div>
@@ -425,10 +395,8 @@
 			</div>
 		</div>
 
-		<!-- ======================================================== -->
 		<!-- DESKTOP VIEW: Full Data Table (Hidden on mobile)          -->
-		<!-- ======================================================== -->
-		<div class="hidden sm:block bg-base-100 rounded-2xl border border-base-200/80 shadow-xs overflow-hidden">
+		<div class="hidden sm:block bg-base-100 rounded-md border border-base-200/80 shadow-xs overflow-hidden">
 			<div class="overflow-x-auto">
 				<table class="table w-full">
 					<thead class="bg-base-200/50 text-base-content/70 text-xs">
@@ -455,13 +423,16 @@
 								</div>
 							</td>
 						</tr>
-						<tr v-else v-for="(item, index) in filteredData" :key="item.id ?? index" class="hover:bg-base-200/30 transition-colors">
-							<td class="font-mono text-base-content/60">{{ (currentPage - 1) * pageSize + index + 1 }}</td>
+						<tr v-else v-for="(item, index) in filteredData" :key="item.id ?? index"
+							class="hover:bg-base-200/30 transition-colors">
+							<td class="font-mono text-base-content/60">{{ (currentPage - 1) * pageSize + index + 1 }}
+							</td>
 							<td class="font-bold text-base-content max-w-xs truncate">{{ item.productName }}</td>
 							<td>
 								<div class="flex items-center gap-1.5">
 									<span class="font-medium">{{ item.supplierName }}</span>
-									<span class="text-[10px] px-1 py-0.2 rounded bg-base-200 text-base-content/60 font-semibold uppercase">
+									<span
+										class="text-[10px] px-1 py-0.2 rounded bg-base-200 text-base-content/60 font-semibold uppercase">
 										{{ item.supplierGender == 0 ? "F" : "M" }}
 									</span>
 								</div>
@@ -473,42 +444,28 @@
 								{{ formatCurrency((item.importPrice ?? 0) * (item.stockQuantity ?? 0)) }}
 							</td>
 							<td>
-								<span
-									class="badge badge-sm rounded-full px-2.5 py-1 text-xs font-bold text-white border-0"
-									:class="item.isActive ? 'bg-[#14A44D]' : 'bg-red-500'"
-								>
+								<span class="rounded-md px-2.5 py-1 text-[16px] text-white border-0"
+									:class="item.isActive ? 'bg-color' : 'bg-red-500'">
 									{{ item.isActive ? 'Active' : 'Inactive' }}
 								</span>
 							</td>
 							<td class="text-base-content/60 text-xs">{{ formatDate(item.createdAt) }}</td>
 							<td>
 								<div class="flex items-center justify-end gap-1.5">
-									<button
-										type="button"
-										aria-label="Edit record"
+									<button type="button" aria-label="Edit record"
 										class="p-1.5 rounded-lg text-white bg-warning hover:bg-warning/80 transition-colors cursor-pointer"
-										title="Edit"
-										@click="editItem(item)"
-									>
+										title="Edit" @click="editItem(item)">
 										<SquarePen :size="14" />
 									</button>
-									<button
-										type="button"
-										aria-label="Delete record"
+									<button type="button" aria-label="Delete record"
 										class="p-1.5 rounded-lg text-white bg-red-500 hover:bg-red-600 transition-colors cursor-pointer"
-										title="Delete"
-										@click="removeItem(item.id)"
-									>
+										title="Delete" @click="removeItem(item.id)">
 										<Trash :size="14" />
 									</button>
-									<input
-										aria-label="Toggle Active"
-										type="checkbox"
-										:checked="item.isActive"
+									<input aria-label="Toggle Active" type="checkbox" :checked="item.isActive"
 										@change="toggleActive(item.id)"
 										class="toggle toggle-success toggle-sm cursor-pointer ml-1"
-										:title="item.isActive ? 'Click to deactivate' : 'Click to activate'"
-									/>
+										:title="item.isActive ? 'Click to deactivate' : 'Click to activate'" />
 								</div>
 							</td>
 						</tr>
@@ -520,19 +477,17 @@
 		<!-- ======================================================== -->
 		<!-- RESPONSIVE PAGINATION: Clean on Mobile & Desktop           -->
 		<!-- ======================================================== -->
-		<div class="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 sm:px-4 bg-base-100 rounded-2xl border border-base-200/80 shadow-xs">
+		<div
+			class="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 sm:px-4 bg-base-100 rounded-2xl border border-base-200/80 shadow-xs">
 			<p class="text-xs text-base-content/60 text-center sm:text-left">
-				Showing <span class="font-bold text-base-content">{{ filteredData.length }}</span> of <span class="font-bold text-base-content">{{ totalElements }}</span> total records
+				Showing <span class="font-bold text-base-content">{{ filteredData.length }}</span> of <span
+					class="font-bold text-base-content">{{ totalElements }}</span> total records
 			</p>
 
 			<div class="flex items-center gap-1 sm:gap-1.5">
-				<button
-					type="button"
-					aria-label="Previous Page"
+				<button type="button" aria-label="Previous Page"
 					class="btn btn-sm btn-ghost rounded-xl text-base-content/70 hover:bg-base-200 px-2 sm:px-3 gap-1 touch-manipulation disabled:opacity-40"
-					:disabled="currentPage === 1 || isLoading"
-					@click="goToPage(currentPage - 1)"
-				>
+					:disabled="currentPage === 1 || isLoading" @click="goToPage(currentPage - 1)">
 					<ChevronLeft :size="16" />
 					<span class="hidden sm:inline text-xs font-semibold">Prev</span>
 				</button>
@@ -544,28 +499,20 @@
 
 				<!-- Desktop Page Numbers -->
 				<div class="hidden sm:flex items-center gap-1">
-					<button
-						type="button"
-						v-for="page in displayedPages"
-						:key="page"
+					<button type="button" v-for="page in displayedPages" :key="page"
 						@click="typeof page === 'number' && goToPage(page)"
 						:disabled="isLoading || typeof page !== 'number'"
 						class="w-8 h-8 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center"
 						:class="currentPage === page
 							? 'bg-[#14A44D] text-white shadow-2xs'
-							: 'text-base-content/70 hover:bg-base-200'"
-					>
+							: 'text-base-content/70 hover:bg-base-200'">
 						{{ page }}
 					</button>
 				</div>
 
-				<button
-					type="button"
-					aria-label="Next Page"
+				<button type="button" aria-label="Next Page"
 					class="btn btn-sm btn-ghost rounded-xl text-base-content/70 hover:bg-base-200 px-2 sm:px-3 gap-1 touch-manipulation disabled:opacity-40"
-					:disabled="currentPage === totalPages || isLoading"
-					@click="goToPage(currentPage + 1)"
-				>
+					:disabled="currentPage === totalPages || isLoading" @click="goToPage(currentPage + 1)">
 					<span class="hidden sm:inline text-xs font-semibold">Next</span>
 					<ChevronRight :size="16" />
 				</button>

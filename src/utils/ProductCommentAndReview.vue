@@ -70,14 +70,18 @@
           </article>
         </section>
 
-        <div v-if="isAuthenticated" class="reply-composer">
+        <button v-if="isAuthenticated" type="button" class="reply-trigger"
+          :aria-expanded="replyComposerId === review.id" @click="toggleReplyComposer(review.id)">
+          {{ replyComposerId === review.id ? 'Cancel reply' : 'Reply' }}
+        </button>
+        <div v-if="isAuthenticated && replyComposerId === review.id" class="reply-composer">
           <textarea :value="replyDrafts[review.id] || ''" maxlength="2000" rows="2"
             :aria-label="`Reply to ${maskIdentity(review.userDisplayName)}'s review`" placeholder="Write a reply…"
             :disabled="submittingReplyId === review.id" @input="$emit('reply-draft', review.id, ($event.target as HTMLTextAreaElement).value)" />
           <div class="reply-composer__actions">
             <span>{{ (replyDrafts[review.id] || '').length }}/2000</span>
             <button type="button" :disabled="!(replyDrafts[review.id] || '').trim() || submittingReplyId === review.id"
-              @click="$emit('submit-reply', review.id)">{{ submittingReplyId === review.id ? 'Sending…' : 'Reply' }}</button>
+              @click="$emit('submit-reply', review.id)">{{ submittingReplyId === review.id ? 'Sending…' : 'Send reply' }}</button>
           </div>
           <p v-if="replyErrors[review.id]" class="reply-error" role="alert">{{ replyErrors[review.id] }}</p>
         </div>
@@ -130,7 +134,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import type { Review } from '../types/ProductReview'
 
 const props = withDefaults(
@@ -176,6 +180,11 @@ defineEmits<{
 
 const hasReviews = computed(() => props.reviews.length > 0 || (props.summary?.totalReviews ?? 0) > 0)
 const total = computed(() => props.total || props.reviews.length)
+const replyComposerId = ref<string | null>(null)
+
+function toggleReplyComposer(reviewId: string) {
+  replyComposerId.value = replyComposerId.value === reviewId ? null : reviewId
+}
 
 const averageRating = computed(() => {
   if (!props.reviews.length) return 0
@@ -244,14 +253,13 @@ function formatCount(n: number) {
 <style scoped>
 .reviews {
   --ink: var(--app-text-primary, #1f2937);
-  --ink-muted: var(--app-text-muted, #6b7280);
+  --ink-muted: var(--app-text-secondary, #475569);
   --paper: var(--color-surface, #fff);
   --line: var(--color-app-line, #e5e7eb);
   --accent: var(--app-color, #15803d);
   --accent-soft: var(--app-color-light, #dcfce7);
   --verified: var(--color-success, #15803d);
   --verified-soft: var(--color-success-container, #dcfce7);
-  font-family: inherit;
   color: var(--ink);
   background: var(--paper);
   padding: 20px 16px 28px;
@@ -270,8 +278,6 @@ function formatCount(n: number) {
   min-width: 92px;
 }
 .reviews__score-num {
-  font-family: Georgia, 'Iowan Old Style', serif;
-  font-size: 44px;
   line-height: 1;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -282,18 +288,13 @@ function formatCount(n: number) {
   gap: 2px;
 }
 .star {
-  font-size: 15px;
   color: var(--line);
 }
 .star--full {
   color: var(--accent);
 }
-.star--sm {
-  font-size: 12px;
-}
 .reviews__count {
   margin-top: 6px;
-  font-size: 12px;
   color: var(--ink-muted);
 }
 
@@ -310,7 +311,6 @@ function formatCount(n: number) {
 }
 .bar-row__label {
   width: 8px;
-  font-size: 11px;
   color: var(--ink-muted);
   text-align: right;
 }
@@ -321,7 +321,7 @@ function formatCount(n: number) {
   background: var(--line);
   overflow: hidden;
 }
-.bar-row__count { width: 24px; font-size: 11px; color: var(--ink-muted); text-align: right; }
+.bar-row__count { width: 24px; color: var(--ink-muted); text-align: right; }
 .bar-row__fill {
   height: 100%;
   border-radius: 999px;
@@ -362,7 +362,6 @@ function formatCount(n: number) {
   align-items: center;
   justify-content: center;
   color: #fff;
-  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -377,14 +376,12 @@ function formatCount(n: number) {
   gap: 8px;
 }
 .review-card__name {
-  font-size: 13.5px;
   font-weight: 600;
 }
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 10.5px;
   font-weight: 600;
   color: var(--verified);
   background: var(--verified-soft);
@@ -403,13 +400,11 @@ function formatCount(n: number) {
   gap: 8px;
 }
 .review-card__date {
-  font-size: 11.5px;
   color: var(--ink-muted);
 }
 .review-card__comment {
   margin: 10px 0 0;
   padding-left: 48px;
-  font-size: 13.5px;
   line-height: 1.55;
   color: var(--ink);
 }
@@ -423,7 +418,6 @@ function formatCount(n: number) {
   flex-wrap: wrap;
 }
 .review-card__helpful-count {
-  font-size: 11.5px;
   color: var(--ink-muted);
 }
 .review-card__helpful-count--muted {
@@ -431,23 +425,22 @@ function formatCount(n: number) {
 }
 .review-replies { margin: 14px 0 0 48px; padding-left: 14px; border-left: 2px solid var(--line); }
 .review-reply { padding: 9px 0; }
-.review-reply__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--ink); }
-.review-reply__head time { color: var(--ink-muted); font-size: 11px; }
-.review-reply p { margin: 4px 0 0; font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.review-reply__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink); }
+.review-reply__head time { color: var(--ink-muted); }
+.review-reply p { margin: 4px 0 0; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .reply-composer { margin: 12px 0 0 48px; }
-.reply-composer textarea { width: 100%; resize: vertical; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; background: var(--paper); color: var(--ink); font: inherit; font-size: 13px; }
+.reply-composer textarea { width: 100%; resize: vertical; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; background: var(--paper); color: var(--ink); font: inherit; }
 .reply-composer textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-.reply-composer__actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 6px; color: var(--ink-muted); font-size: 11px; }
+.reply-composer__actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 6px; color: var(--ink-muted); }
 .reply-composer__actions button { border: 0; border-radius: 7px; padding: 7px 14px; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
 .reply-composer__actions button:disabled { opacity: .55; cursor: not-allowed; }
-.reply-error { margin: 6px 0 0; color: #b91c1c; font-size: 12px; }
-.reply-signin { margin: 12px 0 0 48px; border: 0; padding: 0; background: none; color: var(--accent); font-size: 12px; font-weight: 600; cursor: pointer; }
+.reply-error { margin: 6px 0 0; color: var(--color-error, #b91c1c); }
+.reply-signin { margin: 12px 0 0 48px; border: 0; padding: 0; background: none; color: var(--accent); font-weight: 600; cursor: pointer; }
 .review-card__vote {
   display: flex;
   gap: 8px;
 }
 .vote-btn {
-  font-size: 12px;
   font-weight: 600;
   padding: 5px 14px;
   border-radius: 999px;
@@ -480,7 +473,6 @@ function formatCount(n: number) {
   border: 1px solid var(--line);
   background: transparent;
   color: var(--accent);
-  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease;
@@ -512,13 +504,11 @@ function formatCount(n: number) {
 }
 .empty__title {
   margin: 0;
-  font-size: 14.5px;
   font-weight: 600;
   color: var(--ink);
 }
 .empty__body {
   margin: 4px 0 0;
-  font-size: 12.5px;
   color: var(--ink-muted);
 }
 
@@ -536,7 +526,6 @@ function formatCount(n: number) {
   .reviews { padding: 16px 0 24px; }
   .reviews__summary { align-items: flex-start; gap: 18px; }
   .reviews__score { min-width: 74px; }
-  .reviews__score-num { font-size: 38px; }
   .reviews__bars { gap: 7px; }
   .review-card { padding: 16px 0; }
   .review-card__comment, .review-card__footer { padding-left: 0; }

@@ -8,9 +8,8 @@
     </ion-toolbar>
   </ion-header>
 
-  <div class="flex flex-col relative w-full pb-20 bg-slate-50/70 min-h-full font-['Inter','Kantumruy_Pro',sans-serif] text-base">
-    <div class="flex flex-col w-full max-w-xl mx-auto px-3 sm:px-4 pt-4 pb-8 space-y-5">
-
+  <!-- <div class="flex flex-col relative w-full pb-20 bg-slate-50/70 min-h-full font-['Inter','Kantumruy_Pro',sans-serif] text-base"> -->
+    <div class="flex flex-col w-full max-w-xxl mx-auto px-3 sm:px-4 pt-4 pb-8 space-y-5">
       <!-- Toast Notification -->
       <div
         class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-5 py-3 rounded-full shadow-lg pointer-events-none transition-all duration-300 flex items-center gap-2.5"
@@ -20,10 +19,10 @@
       </div>
 
       <!-- Security Overview Card -->
-      <section class="rounded-2xl bg-green-600 text-white p-5 shadow-lg shadow-green-600/15">
+      <section class="rounded-md bg-green-600 text-white p-6">
         <div class="flex items-start justify-between gap-4">
           <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+            <div class="w-12 h-12 rounded-md bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
               <ShieldCheck class="w-7 h-7 text-white" />
             </div>
             <div>
@@ -31,7 +30,7 @@
               <h2 class="text-xl font-bold text-white leading-snug">{{ securityScoreLabel }}</h2>
             </div>
           </div>
-          <span class="px-3.5 py-1.5 rounded-full bg-white text-green-600 text-base font-bold shrink-0">
+          <span class="px-3.5 py-1.5 rounded-md bg-white text-green-600 text-base font-bold shrink-0">
             {{ activeSecurityCount }}/4 Active
           </span>
         </div>
@@ -46,7 +45,7 @@
           <button
             type="button"
             @click="router.push('/TopUpWallet')"
-            class="px-4 py-2 rounded-xl bg-white hover:bg-green-50 text-green-600 text-base font-bold transition cursor-pointer"
+            class="px-4 py-2 rounded-md bg-white hover:bg-green-50 text-green-600 text-base font-bold transition cursor-pointer"
           >
             Top Up &amp; Bakong
           </button>
@@ -60,7 +59,7 @@
         </h3>
 
         <!-- Account credentials card -->
-        <div class="w-full bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden flex flex-col">
+        <div class="w-full bg-white rounded-md border border-slate-200 overflow-hidden flex flex-col">
           <!-- My Profile -->
           <button
             type="button"
@@ -93,7 +92,7 @@
                 <span class="text-base text-slate-500">Unique identifier</span>
               </div>
             </div>
-            <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl shrink-0">
+            <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-md shrink-0">
               <span class="text-base font-semibold text-slate-800">{{ username }}</span>
               <Lock class="w-4 h-4 text-slate-500" />
             </div>
@@ -143,7 +142,7 @@
           Security &amp; Payment Protection
         </h3>
 
-        <div class="w-full bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden flex flex-col">
+        <div class="w-full bg-white rounded-md border border-slate-200 overflow-hidden flex flex-col">
           <div
             v-for="row in toggleRows"
             :key="row.id"
@@ -180,7 +179,7 @@
       v-if="showPasswordModal"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
     >
-      <div class="relative w-full max-w-md bg-white rounded-2xl shadow-xl p-6 flex flex-col border border-slate-100">
+      <div class="relative w-full max-w-md bg-white rounded-md p-6 flex flex-col border border-slate-100">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-xl font-bold text-slate-900">Change Password</h3>
           <button
@@ -353,7 +352,7 @@
         </form>
       </div>
     </div>
-  </div>
+  <!-- </div> -->
 </template>
 
 <script setup lang="ts">

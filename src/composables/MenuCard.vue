@@ -12,7 +12,7 @@ const emit = defineEmits<{
 
 <template>
 
-  <article class="bg-white rounded shadow-sm p-2 border border-stone-200 text-xs cursor-pointer group flex flex-col justify-between">
+  <article class="bg-white rounded-md p-2 border border-stone-200 text-xs cursor-pointer group flex flex-col justify-between">
     <div class="aspect-square w-full overflow-hidden rounded-xl bg-gray-100">
         <img fetchpriority="high" v-if="item.thumbnail" :src="item.thumbnail" :alt="item.name"
           class="h-full w-full object-cover transition-transform duration-300 hover:scale-105" />

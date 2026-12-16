@@ -118,7 +118,9 @@ async function getCategory() {
         categoryResponse.value = response.data
     } catch (err: any) {
         if (err?.status === 401) {
-            requiresSignIn.value = true
+            if (!authStore.isLoggedIn && productResponse.length === 0) {
+                requiresSignIn.value = true
+            }
             return
         }
         loadError.value = err.message ?? 'Could not load categories.'
@@ -231,21 +233,18 @@ async function loadAll() {
     loadError.value = null
     requiresSignIn.value = false
 
-    await authStore.initAuth()
-
-    if (!authStore.isLoggedIn) {
-        requiresSignIn.value = true
-        hasNextPage.value = false
-        isLoading.value = false
-        return
-    }
-
-    await Promise.all([getCategory(), loadProducts(true)])
+    await Promise.allSettled([
+        authStore.initAuth(),
+        getCategory(),
+        loadProducts(true),
+    ])
 
     const resolvedUserId = authStore.userId || authStore.user?.id || (authStore.user as any)?.userId || ''
-    if (resolvedUserId) {
+    if (authStore.isLoggedIn && resolvedUserId) {
         userId.value = resolvedUserId
         await cartStore.fetchCart(resolvedUserId)
+    } else {
+        userId.value = ''
     }
     isLoading.value = false
 
@@ -255,9 +254,18 @@ async function loadAll() {
 
 watch(
     () => authStore.isLoggedIn,
-    (loggedIn) => {
-        if (loggedIn && productResponse.length === 0) {
-            loadAll()
+    async (loggedIn) => {
+        if (loggedIn) {
+            const resolvedUserId = authStore.userId || authStore.user?.id || (authStore.user as any)?.userId || ''
+            if (resolvedUserId) {
+                userId.value = resolvedUserId
+                await cartStore.fetchCart(resolvedUserId)
+            }
+            if (productResponse.length === 0 || requiresSignIn.value) {
+                loadAll()
+            }
+        } else {
+            userId.value = ''
         }
     }
 )
@@ -268,7 +276,7 @@ onMounted(() => {
 })
 
 onActivated(() => {
-    if (authStore.isLoggedIn && productResponse.length === 0) {
+    if (productResponse.length === 0) {
         loadAll()
     }
 })
@@ -494,7 +502,7 @@ function goToProductDetail(id: string) {
 
             <div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 pb-8 mt-4 no-scrollbar">
                 <article v-for="p in filteredProducts" :key="p.id"
-                    class="bg-white rounded shadow-sm p-2 border border-stone-200 text-xs cursor-pointer group flex flex-col justify-between"
+                    class="bg-white rounded-md p-2 border border-stone-200 text-xs cursor-pointer group flex flex-col justify-between"
                     @click="goToProductDetail(p.id)">
                     <div class="flex flex-col h-full justify-between">
                         <div class="space-y-1.5 grow">

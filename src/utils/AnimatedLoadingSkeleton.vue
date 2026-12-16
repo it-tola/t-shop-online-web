@@ -117,7 +117,7 @@ const cards = computed(() => Array.from({ length: config.value.numCards }))
   <div class="w-full max-w-4xl mx-auto p-4 animate-frame-in space-y-4">
     
     <!-- Set Location Bar -->
-    <div class="flex items-center justify-between bg-white border border-gray-100 p-3 rounded-xl shadow-xs">
+    <div class="flex items-center justify-between bg-white border border-gray-100 p-3 rounded-md">
       <div class="flex items-center gap-2">
         <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Location:</span>
         <span class="text-xs font-bold text-gray-800">{{ selectedLocation }}</span>

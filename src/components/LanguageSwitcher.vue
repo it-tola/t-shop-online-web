@@ -90,9 +90,8 @@ const emit = defineEmits<{ close: [] }>()
   width: 100%;
   max-width: 480px;
   background: #fff;
-  border-radius: 24px 24px 0 0;
+  border-radius: 8px 8px 0 0;
   padding: 24px 20px 36px;
-  box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.15);
   animation: slideUp 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -119,8 +118,8 @@ const emit = defineEmits<{ close: [] }>()
 .lang-header-icon {
   width: 44px;
   height: 44px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #32b624, #059669);
+  border-radius: 8px;
+  background: linear-gradient(135deg, #32b624);
   display: flex;
   align-items: center;
   justify-content: center;

@@ -138,17 +138,17 @@ function handleMenuClick(item: ProfileMenuItem) {
 </script>
 
 <template>
-	<div class="w-full h-full overflow-y-auto pb-12 bg-slate-50/30 generic-scrollbar no-scrollbar">
+	<div class="w-full h-full overflow-y-auto bg-slate-50/30 generic-scrollbar no-scrollbar">
 		<div class="relative">
 			<!-- Top Floating Navigation (Back / Admin Dashboard) -->
 			<div class="absolute top-4 left-4 z-20 flex items-center gap-2 pointer-events-auto">
 				<button type="button" @click="router.back()"
-					class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/60 hover:bg-black/80 text-white backdrop-blur-md transition-all text-xs font-semibold shadow-lg active:scale-95 cursor-pointer">
+					class="flex items-center gap-1.5 px-4 py-2 rounded-md bg-black/60 hover:bg-black/80 text-white backdrop-blur-md transition-all text-xs font-semibold shadow-lg active:scale-95 cursor-pointer">
 					<ArrowLeft class="w-4 h-4" />
-					<span>{{ t('common.back') || 'Back' }}</span>
+					<span>{{ t('Back') || t('common.back') }}</span>
 				</button>
 				<button v-if="hasAdminAccess" type="button" @click="router.push('/dashboard')"
-					class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#14A44D] hover:bg-[#14A44D]/90 text-white transition-all text-xs font-semibold shadow-lg active:scale-95 cursor-pointer">
+					class="flex items-center gap-1.5 px-2 py-4 rounded-md bg-[#14A44D] hover:bg-[#14A44D]/90 text-white transition-all text-xs font-semibold shadow-lg active:scale-95 cursor-pointer">
 					<LayoutDashboard class="w-4 h-4" />
 					<span>Admin Dashboard</span>
 				</button>
@@ -157,9 +157,16 @@ function handleMenuClick(item: ProfileMenuItem) {
 			<!-- Clickable Cover Container -->
 			<div @click="isCoverFullscreenOpen = true"
 				class="relative w-full aspect-video md:aspect-[21/9] overflow-hidden cursor-zoom-in group">
-				<img fetchpriority="high" :src="coverImageUrl" alt="Cover"
-					class="w-full h-full object-cover transition duration-300 group-hover:scale-[1.02]" />
 
+				<!-- Blurred copy fills the empty sides -->
+				<img :src="coverImageUrl" alt="" aria-hidden="true"
+					class="absolute inset-0 w-full h-full object-cover blur-2xl scale-110" />
+
+				<!-- Whole photo, not cropped -->
+				<img fetchpriority="high" :src="coverImageUrl" alt="Cover"
+					class="absolute inset-0 w-full h-full object-contain transition duration-300 group-hover:scale-[1.02]" />
+
+				<!-- Dot pattern -->
 				<svg class="absolute inset-0 w-full h-full opacity-[0.15] mix-blend-overlay pointer-events-none"
 					preserveAspectRatio="none">
 					<defs>
@@ -170,16 +177,15 @@ function handleMenuClick(item: ProfileMenuItem) {
 					<rect width="100%" height="100%" fill="url(#cover-dots)" />
 				</svg>
 
-				<!-- Subtle Zoom Indicator Badge on Hover -->
+				<!-- Zoom icon on hover -->
 				<div
-					class="absolute bottom-3 right-3 bg-black/50 text-white rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition duration-200 backdrop-blur-xs pointer-events-none">
+					class="absolute bottom-3 right-3 bg-black/50 text-white rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition duration-200 backdrop-blur-sm pointer-events-none">
 					<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
 						<path stroke-linecap="round" stroke-linejoin="round"
 							d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
 					</svg>
 				</div>
 			</div>
-
 			<!-- Avatar overlay setup positioning -->
 			<div class="flex flex-col items-center -mt-14 px-6">
 				<div class="relative">
@@ -228,7 +234,7 @@ function handleMenuClick(item: ProfileMenuItem) {
 
 		<div class="px-1 mt-6 max-w-md mx-auto">
 			<!-- Action Menu Grid -->
-			<div class="grid grid-cols-2 gap-3">
+			<div class="grid grid-cols-2 gap-1.5">
 				<div v-for="item in menuItems" :key="item.label" @click="handleMenuClick(item)"
 					class="bg-white rounded-md border border-slate-100 p-4 flex flex-col items-center text-center gap-2.5 cursor-pointer hover:shadow-md hover:-translate-y-0.5 transition-all">
 					<div class="w-11 h-11 rounded-md flex items-center justify-center"
@@ -243,12 +249,12 @@ function handleMenuClick(item: ProfileMenuItem) {
 				{{ t('profile.accountSettings') }}
 			</p>
 
-			<div class="bg-white rounded-md border border-slate-100 overflow-hidden">
+			<div class="bg-white rounded-md overflow-hidden">
 				<div v-for="(item, index) in legalItems" :key="item.label" @click="navigate(item.route)"
 					class="flex items-center justify-between px-5 py-4 hover:bg-slate-50 cursor-pointer transition-colors group"
 					:class="{ 'border-b border-slate-100': index < legalItems.length - 1 }">
-					<div class="flex items-center gap-1">
-						<component :is="item.icon" class="w-4.5 h-4.5 text-slate-400 shrink-0" />
+					<div class="flex items-center gap-3">
+						<component :is="item.icon" class="w-[18px] h-[18px] text-slate-400 shrink-0" />
 						<h4 class="text-slate-800 font-semibold text-sm">{{ item.label }}</h4>
 					</div>
 					<ChevronRight class="w-4 h-4 text-slate-300 group-hover:text-emerald-600 transition-colors" />
@@ -257,7 +263,7 @@ function handleMenuClick(item: ProfileMenuItem) {
 
 			<!-- Logout Button Control element -->
 			<button @click="handleLogout" aria-label="logout"
-				class="mt-4 w-full bg-white rounded-md border border-rose-100 px-5 py-4 flex items-center gap-3.5 text-rose-600 font-semibold text-sm hover:bg-rose-50 transition-colors">
+				class="mt-4 w-full bg-white rounded-md px-6 py-4 flex items-center gap-3.5 text-rose-600 font-semibold text-sm hover:bg-rose-50 transition-colors">
 				<LogOut class="w-4.5 h-4.5" />
 				{{ t('profile.logout') }}
 			</button>

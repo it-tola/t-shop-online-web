@@ -145,23 +145,18 @@ async function checkSite() {
 </template>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
-
 :global(body:has(.seo-page)),
 :global(body:has(.seo-page) #app) {
   height: auto;
   min-height: 100%;
-  font-family: 'DM Sans', sans-serif
 }
 
 .seo-page {
-  --ink: #152a25;
-  --muted: #72817b;
+  --ink: var(--app-text-primary);
+  --muted: var(--app-text-secondary);
   --line: #e6ebe7;
   min-height: 100vh;
   background: #f8faf8;
-  color: var(--ink);
-  font-family: 'DM Sans', sans-serif;
   padding: 0 7vw;
   box-sizing: border-box
 }
@@ -187,7 +182,8 @@ async function checkSite() {
 }
 
 .brand {
-  font: 800 19px Manrope, sans-serif;
+  font-weight: 800;
+  font-size: 19px;
   letter-spacing: -.7px
 }
 

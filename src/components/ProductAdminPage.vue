@@ -779,15 +779,15 @@ const productColumns: SkeletonColumn[] = [
 				<div class="flex flex-wrap items-center gap-2.5 flex-1 max-w-2xl">
 					<div class="relative flex-1 min-w-[200px]">
 						<input v-model="searchQuery" type="search" placeholder="Search product name, category, brand..."
-							class="input input-bordered input-sm w-full rounded-xl pl-9" />
+							class="input input-bordered input-sm w-full rounded-md pl-9" />
 						<Search
 							class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
 					</div>
-					<select v-model="filterCategory" class="select select-bordered select-sm rounded-xl text-xs">
+					<select v-model="filterCategory" class="select select-bordered select-sm rounded-md text-[14px]">
 						<option value="">All Categories</option>
 						<option v-for="c in categoryResponse" :key="c.id" :value="c.id">{{ c.name }}</option>
 					</select>
-					<select v-model="filterBrand" class="select select-bordered select-sm rounded-xl text-xs">
+					<select v-model="filterBrand" class="select select-bordered select-sm rounded-md text-[14px]">
 						<option value="">All Brands</option>
 						<option v-for="b in brandResponse" :key="b.id" :value="b.id">{{ b.name }}</option>
 					</select>
@@ -1007,7 +1007,7 @@ const productColumns: SkeletonColumn[] = [
 							<div class="min-w-0 pr-2">
 								<span class="text-xs text-[#14A44D] uppercase font-bold tracking-tight">
 									{{ selectedProduct.brandName || 'Skincare' }} • {{ selectedProduct.categoryName ||
-									'General' }}
+										'General' }}
 								</span>
 								<h2 class="text-base font-bold text-slate-900 leading-tight mt-0.5 truncate">
 									{{ selectedProduct.name }}

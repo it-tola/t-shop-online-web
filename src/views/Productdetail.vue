@@ -108,6 +108,7 @@ async function loadReviewPage(page = 0, append = false) {
 watch(
 	() => route.params.id,
 	() => {
+		reviewCreateRequest.value.productId = String(route.params.id || '')
 		activeImage.value = 0
 		quantity.value = 1
 		selectedColorId.value = null
@@ -476,15 +477,20 @@ const handleCreateMessageReview = async () => {
 	reviewSubmitError.value = ''
 	isSubmittingReview.value = true
 	try {
-		const productId = route.params.id as string
+		const productId = String(route.params.id || '').trim()
+		if (!productId) {
+			reviewSubmitError.value = 'This product could not be identified. Refresh the page and try again.'
+			return
+		}
 		await productReviewStore.createReview(
 			productId,
-			{ rating: selectedRating.value, comment: reviewCreateRequest.value.comment.trim(), productId },
+			{ ...reviewCreateRequest.value, productId, rating: selectedRating.value, comment: reviewCreateRequest.value.comment.trim() },
 		)
 		await Promise.all([loadReviewSummary(), loadReviewPage(0, false)])
 		selectedRating.value = 0
 		reviewCreateRequest.value.rating = 0
 		reviewCreateRequest.value.comment = ''
+		void Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Your review was posted.', showConfirmButton: false, timer: 2600, timerProgressBar: true })
 	} catch (error: any) {
 		reviewSubmitError.value = error?.message ?? 'Could not submit your review. Please try again.'
 	} finally {
@@ -507,6 +513,7 @@ async function submitReply(reviewId: string) {
 		const parent = productReviewPage.value?.content.find((review) => review.id === reviewId)
 		if (parent) parent.replies = [...(parent.replies || []), reply].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt))
 		replyDrafts.value[reviewId] = ''
+		void Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Your reply was posted.', showConfirmButton: false, timer: 2600, timerProgressBar: true })
 	} catch (error: any) {
 		replyError.value[reviewId] = error?.message ?? 'Could not send your reply. Please try again.'
 	} finally { submittingReplyId.value = null }
@@ -799,7 +806,8 @@ const emit = defineEmits(['submit'])
 
 				<div class="product-thumbnails grid grid-cols-5 gap-3 mt-4 overflow-x-auto pr-1 no-scrollbar">
 					<button v-for="(image, index) in allImages" :key="'thumb-' + (image.id ?? index)"
-						@click=" scrollToImage(index)" class="aspect-square w-full rounded-md overflow-hidden border-2 shrink-0"
+						@click=" scrollToImage(index)"
+						class="aspect-square w-full rounded-md overflow-hidden border-2 shrink-0"
 						:class="activeImage === index ? 'border-blue-700' : 'border-transparent'">
 						<img loading="lazy" :src="image.url" class="w-full h-full object-cover" :alt="image.url" />
 					</button>
@@ -897,8 +905,7 @@ const emit = defineEmits(['submit'])
 
 				<!-- Wishlist / share — same on both breakpoints -->
 				<div class="order-9 lg:order-6 flex gap-3 mt-3">
-					<button
-						class="btn btn-outline btn-sm border-stone-300 hover:bg-stone-50 flex-1 text-xs"
+					<button class="btn btn-outline btn-sm border-stone-300 hover:bg-stone-50 flex-1 text-xs"
 						@click="toggleWishlist">
 						<svg class="h-4 w-4" :fill="isWishlisted ? 'currentColor' : 'none'" viewBox="0 0 24 24"
 							stroke="currentColor" stroke-width="1.8">
@@ -907,8 +914,7 @@ const emit = defineEmits(['submit'])
 						</svg>
 						{{ isWishlisted ? 'Wishlisted' : 'Wishlist' }}
 					</button>
-					<button
-						class="btn btn-outline btn-sm border-stone-300 hover:bg-stone-50 flex-1 text-xs"
+					<button class="btn btn-outline btn-sm border-stone-300 hover:bg-stone-50 flex-1 text-xs"
 						@click=" openShareDialog(currentProduct)">Share</button>
 				</div>
 			</div>
@@ -959,41 +965,57 @@ const emit = defineEmits(['submit'])
 						<p id="review-rating-label" class="mb-2 text-sm font-medium gc-text-primary">Your rating</p>
 						<div class="flex items-center gap-1" role="group" aria-labelledby="review-rating-label">
 							<button v-for="n in 5" :key="n" type="button" :aria-label="`Rate ${n} out of 5 stars`"
-								:aria-pressed="selectedRating === n" @click="selectRating(n)"
-								class="review-rating-star" :class="{ 'review-rating-star-active': n <= selectedRating }">★</button>
-							<span class="ml-2 text-sm gc-text-secondary">{{ selectedRating ? `${selectedRating} of 5` : 'Select a rating' }}</span>
+								:aria-pressed="selectedRating === n" @click="selectRating(n)" class="review-rating-star"
+								:class="{ 'review-rating-star-active': n <= selectedRating }">★</button>
+							<span class="ml-2 text-sm gc-text-secondary">{{ selectedRating ? `${selectedRating} of 5` :
+								'Select a rating' }}</span>
 						</div>
 					</div>
-					<label for="product-review-comment" class="mt-4 mb-2 block text-sm font-medium gc-text-primary">Your review <span class="font-normal gc-text-muted">(optional)</span></label>
-					<textarea id="product-review-comment" v-model="reviewCreateRequest.comment" maxlength="2000" rows="4"
-						placeholder="What did you like or dislike? How did it work for you?"
+					<label for="product-review-comment" class="mt-4 mb-2 block text-sm font-medium gc-text-primary">Your
+						review <span class="font-normal gc-text-muted">(optional)</span></label>
+					<textarea id="product-review-comment" v-model="reviewCreateRequest.comment" maxlength="2000"
+						rows="4" placeholder="What did you like or dislike? How did it work for you?"
 						class="gc-input w-full resize-y rounded-lg px-3 py-3 text-sm leading-6"></textarea>
 					<div class="mt-3 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-						<span class="text-xs gc-text-muted">{{ reviewCreateRequest.comment.length }}/2000 characters</span>
-						<button type="button" class="gc-btn-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+						<span class="text-xs gc-text-muted">{{ reviewCreateRequest.comment.length }}/2000
+							characters</span>
+						<button type="button"
+							class="bg-color inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-6 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
 							:disabled="!selectedRating || isSubmittingReview" @click="handleCreateMessageReview()">
 							<span v-if="isSubmittingReview" class="loading loading-spinner loading-xs"></span>
-							<Send v-else class="h-4 w-4" /> {{ isSubmittingReview ? 'Submitting…' : authStore.isLoggedIn ? 'Submit review' : 'Sign in to review' }}
+							<Send v-else class="h-4 w-4" /> {{ isSubmittingReview ? 'Submitting…' : authStore.isLoggedIn
+								? 'Submit review' : 'Sign in to review' }}
 						</button>
 					</div>
-					<p v-if="reviewSubmitError" role="alert" class="mt-3 text-sm text-red-600">{{ reviewSubmitError }}</p>
+					<p v-if="reviewSubmitError" role="alert" class="mt-3 text-sm text-red-600">{{ reviewSubmitError }}
+					</p>
 				</div>
-				<div v-if="isLoadingReviewPage && !productReviewPage" role="status" class="py-6 text-center text-sm gc-text-muted">Loading reviews…</div>
-				<div v-if="reviewLoadError" role="alert" class="my-3 flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-					<span>{{ reviewLoadError }}</span><button type="button" class="font-semibold underline" @click="productReviewPage?.hasNext ? loadReviewPage(productReviewPage.number + 1, true) : loadReviewPage(0, false)">Try again</button>
+				<div v-if="isLoadingReviewPage && !productReviewPage" role="status"
+					class="py-6 text-center text-sm gc-text-muted">Loading reviews…</div>
+				<div v-if="reviewLoadError" role="alert"
+					class="my-3 flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+					<span>{{ reviewLoadError }}</span><button type="button" class="font-semibold underline"
+						@click="productReviewPage?.hasNext ? loadReviewPage(productReviewPage.number + 1, true) : loadReviewPage(0, false)">Try
+						again</button>
 				</div>
-				<div v-if="reviewSummaryError" role="alert" class="my-3 flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+				<div v-if="reviewSummaryError" role="alert"
+					class="my-3 flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
 					<span>{{ isLoadingReviewSummary ? 'Loading rating summary…' : reviewSummaryError }}</span>
-					<button v-if="!isLoadingReviewSummary" type="button" class="font-semibold underline" @click="loadReviewSummary">Retry summary</button>
+					<button v-if="!isLoadingReviewSummary" type="button" class="font-semibold underline"
+						@click="loadReviewSummary">Retry summary</button>
 				</div>
 				<ProductCommentAndReview :reviews="productReviewPage?.content ?? []"
 					:total="productReviewPage?.totalElements ?? 0" :has-next="productReviewPage?.hasNext ?? false"
-					:summary="reviewSummary" :loading-initial="(isLoadingReviewPage && !productReviewPage) || (!!reviewLoadError && !productReviewPage)" :is-authenticated="authStore.isLoggedIn"
-					:reply-drafts="replyDrafts" :submitting-reply-id="submittingReplyId"
-					:reply-errors="replyError" :voting-review-ids="votingReviewIds" :voted-review-ids="votedReviewIds"
-					:vote-errors="voteErrors" :loading-more="isLoadingReviews || isLoadingReviewPage"
+					:summary="reviewSummary"
+					:loading-initial="(isLoadingReviewPage && !productReviewPage) || (!!reviewLoadError && !productReviewPage)"
+					:is-authenticated="authStore.isLoggedIn" :reply-drafts="replyDrafts"
+					:submitting-reply-id="submittingReplyId" :reply-errors="replyError"
+					:voting-review-ids="votingReviewIds" :voted-review-ids="votedReviewIds" :vote-errors="voteErrors"
+					:loading-more="isLoadingReviews || isLoadingReviewPage"
 					@reply-draft="(id, value) => replyDrafts[id] = value" @submit-reply="submitReply"
-					@helpful="voteHelpful" @sign-in="router.push({ name: 'register', query: { redirect: route.fullPath } })" @load-more="loadMoreReviews" />
+					@helpful="voteHelpful"
+					@sign-in="router.push({ name: 'register', query: { redirect: route.fullPath } })"
+					@load-more="loadMoreReviews" />
 
 				<!-- True Zero-Action Infinite Scroll Sentinel for Reviews -->
 				<div ref="reviewSentinelRef" class="w-full py-4 flex items-center justify-center">
@@ -1079,37 +1101,37 @@ const emit = defineEmits(['submit'])
 			</div>
 		</div>
 
-	<div
-		class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-stone-200 flex items-stretch h-16 shadow-[0_-2px_10px_rgba(0,0,0,0.06)]">
-		<button type="button" class="flex flex-col items-center justify-center w-14 gap-0.5 text-stone-600">
-			<Store :size="18" />
-			<span class="text-[10px]">Store</span>
-		</button>
-		<button @click="router.push('/chart')" type="button"
-			class="flex flex-col items-center justify-center w-14 gap-0.5 text-stone-600">
-			<MessageCircle :size="18" />
-			<span class="text-[10px]">Chat</span>
-		</button>
-		<button type="button" class="flex flex-col items-center justify-center w-14 gap-0.5 text-stone-600">
-			<Heart :size="18" :fill="isWishlisted ? 'currentColor' : 'none'"
-				:class="isWishlisted ? 'text-red-600' : ''" />
-			<span class="text-[10px]">Wishlist</span>
-		</button>
-		<button type="button" @click=" addToCart(currentProduct?.id)"
-			class="flex flex-col items-center justify-center w-14 gap-0.5 text-stone-600 relative">
-			<ShoppingCart :size="18" />
-			<span class="text-[10px]"> Cart</span>
-			<span v-if="addedToCart.size"
-				class="absolute top-1.5 right-2.5 bg-red-600 text-[9px] rounded-full h-4 w-4 flex items-center justify-center">{{
-					addedToCart.size }}</span>
-		</button>
-		<button type="button" @click="toggleWishlist"
-			class="flex-1 bg-green-600 hover:bg-green-700 text-white flex flex-col items-center justify-center gap-0"
-			:disabled="isAdding || currentProduct?.availableStock === 0">
-			<span class="text-sm font-bold">{{ isAdding ? 'Adding…' : `From $${currentProduct?.salePrice}` }}</span>
-			<span class="text-[10px] font-medium opacity-90">New Users Exclusive</span>
-		</button>
-	</div>
+		<div
+			class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-stone-200 flex items-stretch h-16 shadow-[0_-2px_10px_rgba(0,0,0,0.06)]">
+			<button type="button" class="flex flex-col items-center justify-center w-14 gap-0.5 text-stone-600">
+				<Store :size="18" />
+				<span class="text-[10px]">Store</span>
+			</button>
+			<button @click="router.push('/chart')" type="button"
+				class="flex flex-col items-center justify-center w-14 gap-0.5 text-stone-600">
+				<MessageCircle :size="18" />
+				<span class="text-[10px]">Chat</span>
+			</button>
+			<button type="button" class="flex flex-col items-center justify-center w-14 gap-0.5 text-stone-600">
+				<Heart :size="18" :fill="isWishlisted ? 'currentColor' : 'none'"
+					:class="isWishlisted ? 'text-red-600' : ''" />
+				<span class="text-[10px]">Wishlist</span>
+			</button>
+			<button type="button" @click=" addToCart(currentProduct?.id)"
+				class="flex flex-col items-center justify-center w-14 gap-0.5 text-stone-600 relative">
+				<ShoppingCart :size="18" />
+				<span class="text-[10px]"> Cart</span>
+				<span v-if="addedToCart.size"
+					class="absolute top-1.5 right-2.5 bg-red-600 text-[9px] rounded-full h-4 w-4 flex items-center justify-center">{{
+						addedToCart.size }}</span>
+			</button>
+			<button type="button" @click="toggleWishlist"
+				class="flex-1 bg-green-600 hover:bg-green-700 text-white flex flex-col items-center justify-center gap-0"
+				:disabled="isAdding || currentProduct?.availableStock === 0">
+				<span class="text-sm font-bold">{{ isAdding ? 'Adding…' : `From $${currentProduct?.salePrice}` }}</span>
+				<span class="text-[10px] font-medium opacity-90">New Users Exclusive</span>
+			</button>
+		</div>
 	</section>
 
 	<!-- Modern TikTok-Style Product Share Sheet -->
@@ -1157,28 +1179,53 @@ const emit = defineEmits(['submit'])
 </template>
 
 <style scoped>
-.product-detail-page {
-	color: var(--app-text-primary, #1f2937);
-	font-family: 'Roboto', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+.product-overview>div:first-child {
+	grid-column: span 7 / span 7;
 }
 
-.product-overview > div:first-child { grid-column: span 7 / span 7; }
-.product-purchase-panel { grid-column: span 5 / span 5; gap: 1rem; }
-.product-gallery { background: var(--color-surface-container-low, #f5f5f4); }
-.product-thumbnails button { border-color: var(--color-app-line, #e5e7eb); }
-.product-thumbnails button.border-blue-700 { border-color: var(--app-color, #15803d); }
+.product-purchase-panel {
+	grid-column: span 5 / span 5;
+	gap: 1rem;
+}
+
+.product-gallery {
+	background: var(--color-surface-container-low, #f5f5f4);
+}
+
+.product-thumbnails button {
+	border-color: var(--color-app-line, #e5e7eb);
+}
+
+.product-thumbnails button.border-blue-700 {
+	border-color: var(--app-color, #15803d);
+}
+
 .product-detail-page :deep(.text-blue-800),
 .product-detail-page :deep(.border-blue-800),
-.product-detail-page :deep(.border-blue-700) { color: var(--app-color, #15803d); border-color: var(--app-color, #15803d); }
-.product-detail-page :deep(.bg-blue-800) { background-color: var(--app-color, #15803d); }
-.product-detail-page :deep(.bg-green-600) { background-color: var(--app-color, #15803d); }
-.product-detail-page :deep(.hover\\:bg-green-700:hover) { background-color: var(--app-color-hover, #166534); }
+.product-detail-page :deep(.border-blue-700) {
+	color: var(--app-color, #15803d);
+	border-color: var(--app-color, #15803d);
+}
+
+.product-detail-page :deep(.bg-blue-800) {
+	background-color: var(--app-color, #15803d);
+}
+
+.product-detail-page :deep(.bg-green-600) {
+	background-color: var(--app-color, #15803d);
+}
+
+.product-detail-page :deep(.hover\\:bg-green-700:hover) {
+	background-color: var(--app-color-hover, #166534);
+}
+
 .review-composer {
 	padding: 1.25rem;
 	border: 1px solid var(--color-app-line, #e5e7eb);
 	border-radius: var(--radius, 12px);
 	background: var(--color-surface, #fff);
 }
+
 .review-rating-star {
 	padding: 0 .05rem;
 	background: transparent;
@@ -1187,8 +1234,15 @@ const emit = defineEmits(['submit'])
 	line-height: 1;
 	transition: color 120ms ease, transform 120ms ease;
 }
-.review-rating-star:hover { color: var(--app-color, #15803d); transform: scale(1.08); }
-.review-rating-star-active { color: var(--app-color, #15803d); }
+
+.review-rating-star:hover {
+	color: var(--app-color, #15803d);
+	transform: scale(1.08);
+}
+
+.review-rating-star-active {
+	color: var(--app-color, #15803d);
+}
 
 .no-scrollbar::-webkit-scrollbar {
 	display: none;
@@ -1209,17 +1263,45 @@ const emit = defineEmits(['submit'])
 }
 
 @media (max-width: 1023px) {
-	.product-overview > div:first-child,
-	.product-purchase-panel { grid-column: auto; }
-	.product-purchase-panel { gap: .5rem; }
+
+	.product-overview>div:first-child,
+	.product-purchase-panel {
+		grid-column: auto;
+	}
+
+	.product-purchase-panel {
+		gap: .5rem;
+	}
 }
 
 @media (max-width: 640px) {
-	.product-detail-page { padding-left: 0; padding-right: 0; }
-	.product-gallery { border-radius: 0; max-height: none; }
-	.product-thumbnails { padding-left: 1rem; padding-right: 1rem; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-	.product-purchase-panel { padding: 0 1rem; }
-	.review-panel { padding-left: 1rem; padding-right: 1rem; }
-	.review-composer { padding: 1rem; }
+	.product-detail-page {
+		padding-left: 0;
+		padding-right: 0;
+	}
+
+	.product-gallery {
+		border-radius: 0;
+		max-height: none;
+	}
+
+	.product-thumbnails {
+		padding-left: 1rem;
+		padding-right: 1rem;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+	}
+
+	.product-purchase-panel {
+		padding: 0 1rem;
+	}
+
+	.review-panel {
+		padding-left: 1rem;
+		padding-right: 1rem;
+	}
+
+	.review-composer {
+		padding: 1rem;
+	}
 }
 </style>
