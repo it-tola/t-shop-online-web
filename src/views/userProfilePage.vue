@@ -148,7 +148,7 @@ function handleMenuClick(item: ProfileMenuItem) {
 					<span>{{ t('Back') || t('common.back') }}</span>
 				</button>
 				<button v-if="hasAdminAccess" type="button" @click="router.push('/dashboard')"
-					class="flex items-center gap-1.5 px-2 py-4 rounded-md bg-[#14A44D] hover:bg-[#14A44D]/90 text-white transition-all text-xs font-semibold shadow-lg active:scale-95 cursor-pointer">
+					class="flex items-center gap-1.5 px-2 py-4 rounded-md bg-green-500 hover:bg-green-600 text-white transition-all text-xs font-semibold shadow-lg active:scale-95 cursor-pointer">
 					<LayoutDashboard class="w-4 h-4" />
 					<span>Admin Dashboard</span>
 				</button>
@@ -156,7 +156,7 @@ function handleMenuClick(item: ProfileMenuItem) {
 
 			<!-- Clickable Cover Container -->
 			<div @click="isCoverFullscreenOpen = true"
-				class="relative w-full aspect-video md:aspect-[21/9] overflow-hidden cursor-zoom-in group">
+				class="relative w-full aspect-video md:aspect-21/9 overflow-hidden cursor-zoom-in group">
 
 				<!-- Blurred copy fills the empty sides -->
 				<img :src="coverImageUrl" alt="" aria-hidden="true"
@@ -194,12 +194,12 @@ function handleMenuClick(item: ProfileMenuItem) {
 						<img fetchpriority="high" v-if="authStore.user?.avatar" :src="authStore.user.avatar"
 							alt="User Avatar" class="w-full h-full object-cover" />
 						<span v-else
-							class="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-500 to-purple-600 text-white">
+							class="w-full h-full flex items-center justify-center bg-linear-to-br from-blue-500 to-purple-600 text-white">
 							{{ userInitials }}
 						</span>
 					</div>
 					<span
-						class="absolute bottom-1 right-1 w-8 h-8 rounded-full bg-emerald-600 border-4 border-white flex items-center justify-center">
+						class="absolute bottom-1 right-1 w-8 h-8 rounded-full bg-green-600 border-4 border-white flex items-center justify-center">
 						<Camera class="w-4 h-4 text-white" />
 					</span>
 				</div>
@@ -208,7 +208,7 @@ function handleMenuClick(item: ProfileMenuItem) {
 				<p v-if="userEmail" class="mt-0.5 text-xs text-slate-500 font-medium">{{ userEmail }}</p>
 				<div class="mt-2.5 flex flex-wrap items-center justify-center gap-2">
 					<p
-						class="text-[11px] font-semibold tracking-wider uppercase text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full inline-flex items-center gap-1.5 border border-emerald-200">
+						class="text-[11px] font-semibold tracking-wider uppercase text-green-700 bg-green-50 px-3 py-1 rounded-full inline-flex items-center gap-1.5 border border-green-200">
 						<BadgeCheck class="w-3.5 h-3.5" />
 						{{ role }}
 					</p>
@@ -254,10 +254,10 @@ function handleMenuClick(item: ProfileMenuItem) {
 					class="flex items-center justify-between px-5 py-4 hover:bg-slate-50 cursor-pointer transition-colors group"
 					:class="{ 'border-b border-slate-100': index < legalItems.length - 1 }">
 					<div class="flex items-center gap-3">
-						<component :is="item.icon" class="w-[18px] h-[18px] text-slate-400 shrink-0" />
+						<component :is="item.icon" class="w-4.5 h-4.5 text-slate-400 shrink-0" />
 						<h4 class="text-slate-800 font-semibold text-sm">{{ item.label }}</h4>
 					</div>
-					<ChevronRight class="w-4 h-4 text-slate-300 group-hover:text-emerald-600 transition-colors" />
+					<ChevronRight class="w-4 h-4 text-slate-300 group-hover:text-green-600 transition-colors" />
 				</div>
 			</div>
 
@@ -276,7 +276,7 @@ function handleMenuClick(item: ProfileMenuItem) {
 
 	<Teleport to="body">
 		<div v-if="isCoverFullscreenOpen"
-			class="fixed inset-0 z-[200] bg-black/95 flex items-center justify-center animate-fade-in"
+			class="fixed inset-0 z-200 bg-black/95 flex items-center justify-center animate-fade-in"
 			@click="isCoverFullscreenOpen = false">
 			<button type="button" @click="isCoverFullscreenOpen = false" aria-label="Close fullscreen cover"
 				class="absolute top-4 right-4 z-10 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors">

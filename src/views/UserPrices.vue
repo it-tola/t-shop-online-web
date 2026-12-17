@@ -298,7 +298,7 @@ watch(selectedMode, (newMode) => {
 		<img fetchpriority="high" v-if="scanResult && !isCameraActive" :src="scanResult.image"
 			class="absolute inset-0 w-full h-full object-cover" alt="Scanned product" />
 
-		<div class="absolute inset-0 bg-gradient-to-b from-slate-950/60 via-transparent to-slate-950/80 pointer-events-none transition-opacity duration-300"
+		<div class="absolute inset-0 bg-linear-to-b from-slate-950/60 via-transparent to-slate-950/80 pointer-events-none transition-opacity duration-300"
 			:class="{ 'opacity-90': showResultSheet }" />
 
 		<header class="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-5 pt-safe-top pb-4 mt-2">
@@ -358,7 +358,7 @@ watch(selectedMode, (newMode) => {
 
 		<div v-if="!showResultSheet"
 			class="absolute inset-0 z-10 flex items-center justify-center pointer-events-none px-6">
-			<div class="relative w-full max-w-[320px] aspect-[3/4]">
+			<div class="relative w-full max-w-[320px] aspect-3/4">
 				<div class="absolute -top-1 -left-1 w-8 h-8 border-t-[3.5px] border-l-[3.5px] border-emerald-400 rounded-tl-xl shadow-[0_0_8px_#34d399]"
 					:class="{ 'animate-pulse': isScanning }" />
 				<div class="absolute -top-1 -right-1 w-8 h-8 border-t-[3.5px] border-r-[3.5px] border-emerald-400 rounded-tr-xl shadow-[0_0_8px_#34d399]"
@@ -369,7 +369,7 @@ watch(selectedMode, (newMode) => {
 					:class="{ 'animate-pulse': isScanning }" />
 
 				<div v-if="isScanning"
-					class="absolute left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_14px_#10b981] animate-scan-line" />
+					class="absolute left-0 right-0 h-0.5 bg-linear-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_14px_#10b981] animate-scan-line" />
 
 				<div v-if="scanSuccess"
 					class="absolute inset-0 border-2 border-emerald-400 rounded-xl animate-success-flash" />
@@ -403,7 +403,7 @@ watch(selectedMode, (newMode) => {
 			</button>
 
 			<button @click="zoomLevel = zoomLevel === 1 ? 2 : zoomLevel === 2 ? 0.5 : 1"
-				class="w-11 h-11 rounded-full bg-emerald-950/40 backdrop-blur-md border border-emerald-500/20 text-emerald-100 flex items-center justify-center hover:bg-emerald-900/40 active:scale-90 transition-all duration-200"
+				class="w-11 h-11 rounded-full bg-emerald-950/40 backdrop-blur-md border border-green-500/20 text-emerald-100 flex items-center justify-center hover:bg-emerald-900/40 active:scale-90 transition-all duration-200"
 				aria-label="Zoom">
 				<span class="text-xs font-bold">{{ zoomLevel }}x</span>
 			</button>
@@ -411,11 +411,11 @@ watch(selectedMode, (newMode) => {
 
 		<!-- BOTTOM CONTROLS (Safe Area Padded for Mobile Home Bars) -->
 		<div v-if="!showResultSheet"
-			class="absolute bottom-0 left-0 right-0 z-30 pb-safe-bottom pt-4 px-6 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent">
+			class="absolute bottom-0 left-0 right-0 z-30 pb-safe-bottom pt-4 px-6 bg-linear-to-t from-slate-950 via-slate-950/60 to-transparent">
 			<!-- Mode Selector -->
 			<div class="flex justify-center mb-5">
 				<div
-					class="flex items-center gap-1 p-1 rounded-full bg-slate-900/80 backdrop-blur-xl border border-emerald-500/20 shadow-lg">
+					class="flex items-center gap-1 p-1 rounded-full bg-slate-900/80 backdrop-blur-xl border border-green-500/20 shadow-lg">
 					<button @click="selectedMode = 'scan'" aria-label="scan"
 						class="px-5 py-2 rounded-full text-xs font-bold transition-all duration-300"
 						:class="selectedMode === 'scan' ? 'bg-emerald-500 text-slate-950 shadow-[0_0_12px_rgba(16,185,129,0.5)]' : 'text-slate-300 hover:text-white'">
@@ -451,12 +451,12 @@ watch(selectedMode, (newMode) => {
 
 				<!-- Shutter Button -->
 				<button @click="triggerScan"
-					class="relative w-[72px] h-[72px] rounded-full flex items-center justify-center active:scale-90 transition-all duration-150"
+					class="relative w-18 h-18 rounded-full flex items-center justify-center active:scale-90 transition-all duration-150"
 					:class="isScanning ? 'scale-90' : ''" aria-label="Scan">
 					<div class="absolute inset-0 rounded-full border-[3px] transition-all duration-300"
 						:class="isScanning ? 'border-emerald-400 scale-110 shadow-[0_0_15px_#34d399]' : 'border-emerald-500/80'" />
-					<div class="w-[58px] h-[58px] rounded-full transition-all duration-300 flex items-center justify-center"
-						:class="isScanning ? 'bg-emerald-400 scale-75 shadow-inner' : 'bg-gradient-to-tr from-emerald-600 to-emerald-400 shadow-lg shadow-emerald-950/50'">
+					<div class="w-14.5 h-14.5 rounded-full transition-all duration-300 flex items-center justify-center"
+						:class="isScanning ? 'bg-emerald-400 scale-75 shadow-inner' : 'bg-linear-to-tr from-emerald-600 to-emerald-400 shadow-lg shadow-emerald-950/50'">
 						<div class="w-10 h-10 rounded-full bg-emerald-500 border border-white/20"></div>
 					</div>
 					<div v-if="isScanning"
@@ -493,7 +493,7 @@ watch(selectedMode, (newMode) => {
 					<!-- Product Header -->
 					<div class="flex items-start gap-4 mb-5">
 						<div
-							class="w-20 h-20 rounded-2xl overflow-hidden bg-slate-800 flex-shrink-0 border border-emerald-500/20 shadow-sm">
+							class="w-20 h-20 rounded-2xl overflow-hidden bg-slate-800 shrink-0 border border-emerald-500/20 shadow-sm">
 							<img fetchpriority="high" :src="scanResult.image" class="w-full h-full object-cover"
 								alt="Product" />
 						</div>
@@ -519,7 +519,7 @@ watch(selectedMode, (newMode) => {
 								<span class="text-xs text-slate-400">{{ scanResult.rating }}</span>
 							</div>
 						</div>
-						<div class="text-right flex-shrink-0">
+						<div class="text-right shrink-0">
 							<p class="text-xl font-bold text-white">{{ scanResult.price }}</p>
 							<p class="text-[10px] text-emerald-400 font-medium">In Stock</p>
 						</div>

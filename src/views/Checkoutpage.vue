@@ -425,7 +425,7 @@ onBeforeUnmount(() => {
 						</div>
 					</section>
 
-					<section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm font-['Inter','Kantumruy_Pro',sans-serif]">
+					<section class="rounded-2xl border border-slate-200 bg-white p-6">
 						<h2 class="mb-4 text-lg font-bold text-slate-900">Payment details</h2>
 
 						<div class="mb-4 grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1.5">

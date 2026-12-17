@@ -441,7 +441,7 @@ function goToProductDetail(id: string) {
                 <div v-if="loadError"
                     class="fixed inset-x-3 z-50 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 mt-15 shadow-lg"
                     style="top: max(env(safe-area-inset-top), 12px);" role="alert">
-                    <svg class="mt-0.5 h-5 w-5 flex-shrink-0 text-red-500" viewBox="0 0 20 20" fill="currentColor">
+                    <svg class="mt-0.5 h-5 w-5 shrink-0 text-red-500" viewBox="0 0 20 20" fill="currentColor">
                         <path fill-rule="evenodd"
                             d="M18 10A8 8 0 11 2 10a8 8 0 0116 0zm-7-4a1 1 0 10-2 0v4a1 1 0 002 0V6zm-1 8a1.25 1.25 0 100-2.5A1.25 1.25 0 0010 14z"
                             clip-rule="evenodd" />
@@ -538,7 +538,7 @@ function goToProductDetail(id: string) {
                         <div class="mt-2">
                             <button v-if="p.isActive && p.availableStock > 0" type="button"
                                 @click.stop="addToCart(p.id)"
-                                class="w-full flex items-center justify-center gap-1 bg-color text-white text-[10px] font-semibold uppercase px-2 py-1.5 rounded hover:bg-emerald-700 transition-colors disabled:opacity-60"
+                                class="w-full flex items-center justify-center gap-1 bg-color text-white text-[10px] font-semibold uppercase px-2 py-1.5 rounded hover:bg-green-600 transition-colors disabled:opacity-60"
                                 :disabled="addedToCart.has(p.id)">
                                 <template v-if="addedToCart.has(p.id)">
                                     <Check :size="12" /> Added
@@ -578,12 +578,12 @@ function goToProductDetail(id: string) {
         <!-- Floating Categories Pill (Shows when category bar is hidden on scroll down) -->
         <Transition name="floating-cat-btn">
             <button v-if="isCategoryHidden" type="button" @click="openCategoryModal"
-                class="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-4 py-2.5 rounded-full bg-color hover:bg-[#14A44D]/90 text-white font-bold text-xs shadow-xl shadow-black/20 backdrop-blur-md transition-all active:scale-95 cursor-pointer border border-white/20"
+                class="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-4 py-2.5 rounded-full bg-color hover:bg-green-600 text-white font-bold text-xs shadow-xl shadow-black/20 backdrop-blur-md transition-all active:scale-95 cursor-pointer border border-white/20"
                 title="Open categories">
                 <LayoutGrid :size="15" />
                 <span>Categories</span>
                 <span v-if="selectedCategories.length > 0"
-                    class="badge badge-xs bg-white text-[#14A44D] font-extrabold px-1.5">
+                    class="badge badge-xs bg-white text-green-500 font-extrabold px-1.5">
                     {{ selectedCategories.length }}
                 </span>
             </button>

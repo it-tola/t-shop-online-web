@@ -596,7 +596,7 @@ const handlePlaceOrder = async () => {
 </script>
 
 <template>
-	<div class="w-full max-w-none mx-0 py-1 pb-24 lg:pb-6 no-scrollbar font-['Inter','Kantumruy_Pro',sans-serif]">
+	<div class="w-full max-w-none mx-0 py-1 pb-24 lg:pb-6 no-scrollbar">
 		<p v-if="formError"
 			class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-base font-medium text-red-700"
 			role="alert">

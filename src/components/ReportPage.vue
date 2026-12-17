@@ -209,7 +209,7 @@ const pages = computed(() => {
 
 			<div class="flex items-end gap-2 sm:gap-3 h-40 px-1 overflow-x-auto scrollbar-none">
 				<div v-for="d in chartData" :key="d.month"
-					class="flex-1 flex flex-col items-center gap-2 group h-full justify-end min-w-[20px]">
+					class="flex-1 flex flex-col items-center gap-2 group h-full justify-end min-w-5">
 					<div class="w-full relative rounded-t-md overflow-hidden transition-all duration-300"
 						:style="{ height: d.h + '%' }">
 						<div class="absolute bottom-0 w-full h-full bg-slate-100 group-hover:bg-emerald-100 transition-colors"
@@ -280,7 +280,7 @@ const pages = computed(() => {
 							</td>
 							<td class="px-4 py-3.5">
 								<span
-									class="text-xs sm:text-sm text-slate-400 font-medium line-clamp-1 max-w-[200px] md:max-w-[300px]">{{
+									class="text-xs sm:text-sm text-slate-400 font-medium line-clamp-1 max-w-50 md:max-w-75">{{
 										tx.items }}</span>
 							</td>
 							<td class="px-4 py-3.5 text-right">

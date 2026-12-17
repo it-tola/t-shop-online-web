@@ -153,7 +153,7 @@
 		<!-- mobile responsive -->
 		<div class="sm:hidden p-1 mt-5">
 			<div class="grid grid-cols-2 gap-2">
-				<div v-for="(item, index) in data" :key="index" class=" bg-white rounded p-2 border border-gray-200 text-[14pxs">
+				<div v-for="(item, index) in data" :key="index" class=" bg-white rounded p-2 border border-gray-200 text-[14px]">
 					<div class="flex flex-col h-full">
 						<div class="space-y-0.5 grow">
 							<div class="truncate font-medium first-letter:uppercase">
@@ -172,12 +172,12 @@
 						</div>
 						<div class="flex items-center gap-2 mt-2">
 							<button
-								class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
+								class="bg-warning text-white px-2 py-1.5 rounded text-[16px] w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
 								title="កែប្រែ">
 								<SquarePen :size="13" />
 							</button>
 							<button
-								class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
+								class="bg-red-500 text-white px-2 py-1.5 rounded text-[16px] w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
 								title="លុប">
 								<Trash :size="13" />
 							</button>

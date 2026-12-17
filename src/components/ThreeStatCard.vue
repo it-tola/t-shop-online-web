@@ -5,7 +5,7 @@
     <!-- Icon Container: in dark mode, no bg-color box — show ONLY the icon -->
     <div
       class="w-7 h-7 sm:w-11 sm:h-11 rounded-md sm:rounded-md bg-green-50 dark:bg-transparent flex items-center justify-center shrink-0">
-      <component :is="stat.icon" class="w-4 h-4 sm:w-6 sm:h-6 text-[#14A44D] dark:text-emerald-400" />
+      <component :is="stat.icon" class="w-4 h-4 sm:w-6 sm:h-6 text-green-500 dark:text-green-400" />
     </div>
 
     <div class="flex-1 min-w-0 w-full">
@@ -22,7 +22,7 @@
         </p>
         <span v-if="stat.change !== undefined"
           class="flex items-center gap-0.5 text-[9px] sm:text-xs font-semibold px-1 sm:px-2 py-0.5 rounded-full shrink-0"
-          :class="stat.trend === 'up' ? 'bg-emerald-50 dark:bg-emerald-950/40 text-[#14A44D] dark:text-emerald-400' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-500 dark:text-rose-400'">
+          :class="stat.trend === 'up' ? 'bg-emerald-50 dark:bg-emerald-950/40 text-green-500 dark:text-green-400' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-500 dark:text-rose-400'">
           <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"
             :class="stat.trend === 'down' ? 'rotate-180' : ''">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18" />

@@ -1,7 +1,6 @@
 import type { Component } from 'vue'
 
-export interface StatCard
-{
+export interface StatCard {
 	label: string
 	value: number
 	decimals?: number
@@ -11,21 +10,18 @@ export interface StatCard
 	trend: 'up' | 'down'
 }
 
-export interface SalesDataPoint
-{
+export interface SalesDataPoint {
 	day: string
 	value: number
 }
 
-export interface CountrySale
-{
+export interface CountrySale {
 	country: string
 	percent: number
 	color: string
 }
 
-export interface Purchase
-{
+export interface Purchase {
 	date: string
 	purchaseNo: string
 	product: string
@@ -34,15 +30,13 @@ export interface Purchase
 }
 
 
-export interface ErrorResponse
-{
+export interface ErrorResponse {
 	message: string;
 	status: number;
 	error: any;
 }
 
-export interface AuthResponses
-{
+export interface AuthResponses {
 
 	userId: string
 
@@ -71,8 +65,8 @@ export type ProfileTab = 'Order History' | 'Wishlist' | 'Reviews' | 'Activity Lo
 export type OrderStatus = 'Shipped' | 'Delivered' | 'Processing' | 'Cancelled'
 
 export interface Order {
-  id: string
-  date: string
-  status: OrderStatus
-  total: number
+	id: string
+	date: string
+	status: OrderStatus
+	total: number
 }
