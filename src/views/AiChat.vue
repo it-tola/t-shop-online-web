@@ -623,7 +623,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
               class="w-full text-left p-4 rounded-xl bg-white border border-slate-200 hover:border-purple-300 hover:bg-purple-50/40 transition-colors"
               @click="selectHistorySession(session)">
               <span class="block font-medium text-sm text-slate-800 truncate">{{ session.title || 'New conversation'
-                }}</span>
+              }}</span>
               <span class="block text-xs text-slate-400 mt-1">{{ new Date(session.lastMessageAt ||
                 session.lastActivityAt || session.updatedAt || session.createdAt).toLocaleString() }}</span>
             </button>
@@ -660,7 +660,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
             <div class="flex items-end gap-2 mb-4" :class="msg.role === 'user' ? 'justify-end' : 'justify-start'">
               <!-- AI Avatar -->
               <div v-if="msg.role !== 'user'"
-                class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-gradient-to-br from-purple-500 to-indigo-600 text-white">
+                class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-linear-to-br from-purple-500 to-indigo-600 text-white">
                 <!-- AI SVG -->
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
                   stroke="currentColor" stroke-width="2">
@@ -679,7 +679,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
               </div> -->
               <div
                 class="min-w-0 max-w-[80%] sm:max-w-[70%] overflow-hidden rounded-xl px-4 py-3 bg-white border border-slate-200 shadow-sm">
-                <p class="whitespace-pre-wrap break-words break-all">{{ msg.content }}</p>
+                <p class="whitespace-pre-wrap wrap-break-word break-all">{{ msg.content }}</p>
 
                 <div class="text-[10px] mt-2 opacity-60" :class="msg.role === 'user' ? 'text-right' : 'text-left'">
                   {{ formatTime(msg.timestamp) }}
@@ -688,7 +688,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
 
               <!-- User Avatar -->
               <div v-if="msg.role === 'user'"
-                class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-gradient-to-br from-slate-700 to-slate-900 text-white">
+                class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-linear-to-br from-slate-700 to-slate-900 text-white">
                 <img v-if="profileAvatar && failedAvatarUrl !== profileAvatar" :src="profileAvatar"
                   :alt="`${fullName} profile`" class="w-full h-full rounded-full object-cover"
                   @error="handleAvatarError" />
@@ -706,7 +706,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
         <!-- Typing Indicator -->
         <div v-if="isProcessing && !typingMessageId" class="flex gap-3" aria-label="AI is typing">
           <div
-            class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shrink-0 shadow-sm">
+            class="w-8 h-8 rounded-full bg-linear-to-br from-purple-500 to-indigo-600 flex items-center justify-center shrink-0 shadow-sm">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none"
               stroke="currentColor" stroke-width="2">
               <path
@@ -769,7 +769,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
 
       <!-- Input Area -->
       <div
-        class="shrink-0 p-3 sm:p-4 md:p-6 lg:p-8 bg-gradient-to-t from-slate-50/60 to-transparent fixed bottom-0 left-0 right-0 md:relative z-20 md:z-auto md:bg-transparent">
+        class="shrink-0 p-3 sm:p-4 md:p-6 lg:p-8 bg-linear-to-t from-slate-50/60 to-transparent fixed bottom-0 left-0 right-0 md:relative z-20 md:z-auto md:bg-transparent">
         <!-- Error Banner -->
         <Transition name="fade">
           <div v-if="errorMessage"
@@ -800,7 +800,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
               ? 'Continue the conversation...'
               : 'Ask AI a question or make a request...'
               "
-              class="w-full bg-transparent resize-none outline-none text-slate-800 placeholder-slate-400 text-sm sm:text-base leading-relaxed max-h-48 min-h-[24px]"
+              class="w-full bg-transparent resize-none outline-none text-slate-800 placeholder-slate-400 text-sm sm:text-base leading-relaxed max-h-48 min-h-6"
               @input="adjustTextareaHeight" @keydown.enter.prevent="handleEnterKey" />
           </div>
 
@@ -813,7 +813,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
                 <path
                   d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
               </svg>
-              <span class="font-medium truncate max-w-[120px]">{{ file.name }}</span>
+              <span class="font-medium truncate max-w-30">{{ file.name }}</span>
               <button class="hover:text-purple-900 transition-colors" aria-label="Remove file" @click="removeFile(idx)">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M18 6 6 18" />
@@ -847,7 +847,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
               <div class="dropdown dropdown-top shrink-0">
                 <label tabindex="0"
                   class="btn btn-sm min-h-0 h-8 bg-slate-50 hover:bg-slate-100 border-slate-200 rounded-full font-medium text-slate-600 text-xs px-3 flex items-center gap-1.5 transition-colors cursor-pointer">
-                  <span class="max-w-[70px] truncate">
+                  <span class="max-w-17.5 truncate">
                     {{ selectedStyle }}
                   </span>
 
@@ -859,7 +859,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
                 </label>
 
                 <ul tabindex="0"
-                  class="dropdown-content z-[10] menu p-1.5 shadow-xl bg-white rounded-xl w-44 border border-slate-100 text-xs mb-1">
+                  class="dropdown-content z-10 menu p-1.5 shadow-xl bg-white rounded-xl w-44 border border-slate-100 text-xs mb-1">
                   <li v-for="style in WRITING_STYLES" :key="style">
                     <a :class="[
                       'rounded-lg py-2',

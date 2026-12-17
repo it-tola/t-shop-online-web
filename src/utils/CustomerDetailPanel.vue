@@ -134,22 +134,19 @@ function getStatusBadgeClass(status: string | undefined) {
 </script>
 
 <template>
-  <aside class="flex h-full w-full flex-col overflow-y-auto border-l border-slate-200 bg-white lg:w-[320px] select-none text-slate-800">
+  <aside
+    class="flex h-full w-full flex-col overflow-y-auto border-l border-slate-200 bg-white lg:w-[320px] select-none text-slate-800">
     <!-- Top Header Bar -->
     <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3 bg-slate-50/70">
       <div class="flex items-center gap-2">
-        <User v-if="isAdmin" class="w-4 h-4 text-[#14A44D]" />
-        <Headphones v-else class="w-4 h-4 text-[#14A44D]" />
+        <User v-if="isAdmin" class="w-4 h-4 text-green-500" />
+        <Headphones v-else class="w-4 h-4 text-green-500" />
         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">
           {{ isAdmin ? 'ព័ត៌មានអតិថិជន (Customer)' : 'ផ្នែកជំនួយ (Support)' }}
         </h2>
       </div>
-      <button
-        type="button"
-        @click="emit('close')"
-        title="Close panel"
-        class="lg:hidden p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors"
-      >
+      <button type="button" @click="emit('close')" title="Close panel"
+        class="lg:hidden p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors">
         <X class="w-4 h-4" />
       </button>
     </div>
@@ -159,7 +156,8 @@ function getStatusBadgeClass(status: string | undefined) {
       <!-- Profile Header Card -->
       <div class="flex flex-col items-center p-4 rounded-xl bg-slate-50 border border-slate-100 text-center">
         <div class="relative">
-          <div class="h-16 w-16 rounded-full flex items-center justify-center text-lg font-bold text-white shadow-sm bg-gradient-to-tr from-[#14A44D] to-teal-600 ring-2 ring-white">
+          <div
+            class="h-16 w-16 rounded-full flex items-center justify-center text-lg font-bold text-white shadow-sm bg-linear-to-tr from-green-500 to-teal-600 ring-2 ring-white">
             {{ initials }}
           </div>
           <span class="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
@@ -170,15 +168,12 @@ function getStatusBadgeClass(status: string | undefined) {
         </h3>
 
         <!-- Customer ID with Copy Button -->
-        <div class="mt-1 flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-xs text-slate-500 font-mono">
-          <span class="truncate max-w-[140px]">ID: {{ conversation.requesterId?.slice(0, 10) }}...</span>
-          <button
-            type="button"
-            @click="copyCustomerId"
-            class="text-slate-400 hover:text-[#14A44D] transition-colors p-0.5"
-            title="Copy ID"
-          >
-            <Check v-if="copied" class="w-3.5 h-3.5 text-emerald-600" />
+        <div
+          class="mt-1 flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-xs text-slate-500 font-mono">
+          <span class="truncate max-w-35">ID: {{ conversation.requesterId?.slice(0, 10) }}...</span>
+          <button type="button" @click="copyCustomerId"
+            class="text-slate-400 hover:text-green-500 transition-colors p-0.5" title="Copy ID">
+            <Check v-if="copied" class="w-3.5 h-3.5 text-green-600" />
             <Copy v-else class="w-3.5 h-3.5" />
           </button>
         </div>
@@ -188,10 +183,8 @@ function getStatusBadgeClass(status: string | undefined) {
       <div class="rounded-xl border border-slate-100 bg-white p-3.5 shadow-xs space-y-2.5">
         <div class="flex items-center justify-between text-xs font-semibold text-slate-400 uppercase tracking-wide">
           <span>ស្ថានភាពសំបុត្រ (Ticket)</span>
-          <span
-            class="px-2 py-0.5 rounded-full text-[11px] font-bold border"
-            :class="getStatusBadgeClass(conversation.status)"
-          >
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border"
+            :class="getStatusBadgeClass(conversation.status)">
             {{ conversation.status || 'OPEN' }}
           </span>
         </div>
@@ -212,15 +205,13 @@ function getStatusBadgeClass(status: string | undefined) {
       <div class="rounded-xl border border-slate-100 bg-white p-3.5 shadow-xs space-y-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
-            <ShoppingBag class="w-3.5 h-3.5 text-[#14A44D]" />
+            <ShoppingBag class="w-3.5 h-3.5 text-green-500" />
             <span>ប្រវត្តិបញ្ជាទិញ (Orders)</span>
           </div>
-          <button
-            type="button"
-            @click="viewAllOrders"
-            class="text-[11px] font-semibold text-[#14A44D] hover:underline flex items-center gap-0.5"
-          >
-            មើលទាំងអស់ <ExternalLink class="w-3 h-3" />
+          <button type="button" @click="viewAllOrders"
+            class="text-[11px] font-semibold text-green-500 hover:underline flex items-center gap-0.5">
+            មើលទាំងអស់
+            <ExternalLink class="w-3 h-3" />
           </button>
         </div>
 
@@ -244,11 +235,8 @@ function getStatusBadgeClass(status: string | undefined) {
 
         <!-- Recent 2-3 Orders List -->
         <div v-if="orders.length > 0" class="space-y-2 pt-1 border-t border-slate-100">
-          <div
-            v-for="order in orders.slice(0, 3)"
-            :key="order.orderId"
-            class="flex items-center justify-between text-xs p-2 rounded-lg hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100"
-          >
+          <div v-for="order in orders.slice(0, 3)" :key="order.orderId"
+            class="flex items-center justify-between text-xs p-2 rounded-lg hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100">
             <div class="min-w-0 pr-2">
               <p class="font-semibold text-slate-800 truncate">
                 #{{ order.orderNumber || order.orderId?.slice(0, 8) }}
@@ -274,7 +262,8 @@ function getStatusBadgeClass(status: string | undefined) {
     </div>
 
     <!-- Empty State for Admin if no conversation is selected -->
-    <div v-else-if="isAdmin" class="flex-1 flex flex-col items-center justify-center p-6 text-center text-slate-400 space-y-2">
+    <div v-else-if="isAdmin"
+      class="flex-1 flex flex-col items-center justify-center p-6 text-center text-slate-400 space-y-2">
       <User class="w-10 h-10 text-slate-300 stroke-1" />
       <p class="text-xs">សូមជ្រើសរើសការជជែកដើម្បីមើលព័ត៌មានអតិថិជន</p>
     </div>
@@ -282,10 +271,12 @@ function getStatusBadgeClass(status: string | undefined) {
     <!-- ==================== CUSTOMER VIEW: STORE SUPPORT INFO ==================== -->
     <div v-else class="flex-1 overflow-y-auto p-4 space-y-4">
       <div class="flex flex-col items-center p-4 rounded-xl bg-slate-50 border border-slate-100 text-center">
-        <img fetchpriority="high" :src="Logo" alt="Store Logo" class="h-16 w-16 rounded-full object-cover shadow-sm ring-2 ring-white" />
+        <img fetchpriority="high" :src="Logo" alt="Store Logo"
+          class="h-16 w-16 rounded-full object-cover shadow-sm ring-2 ring-white" />
         <h3 class="mt-2.5 text-sm font-bold text-slate-800">TLK Beauty Store Support</h3>
         <p class="text-xs text-slate-400">ផ្នែកសេវាកម្មអតិថិជនផ្លូវការ</p>
-        <span class="mt-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+        <span
+          class="mt-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
           <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
           កំពុងដំណើរការ (Online)
         </span>
@@ -300,7 +291,7 @@ function getStatusBadgeClass(status: string | undefined) {
           </div>
           <div class="flex justify-between">
             <span>ការឆ្លើយតប:</span>
-            <span class="font-medium text-emerald-600">ភ្លាមៗ (Instant)</span>
+            <span class="font-medium text-green-600">ភ្លាមៗ (Instant)</span>
           </div>
         </div>
       </div>
@@ -309,15 +300,15 @@ function getStatusBadgeClass(status: string | undefined) {
         <h4 class="font-bold text-slate-700 uppercase tracking-wide text-[11px]">ជំនួយរហ័ស (Help FAQ)</h4>
         <ul class="space-y-2 text-slate-600">
           <li class="flex items-start gap-1.5">
-            <CheckCircle2 class="w-3.5 h-3.5 text-[#14A44D] shrink-0 mt-0.5" />
+            <CheckCircle2 class="w-3.5 h-3.5 text-green-500 shrink-0 mt-0.5" />
             <span>ពិនិត្យស្ថានភាពដឹកជញ្ជូនទំនិញ</span>
           </li>
           <li class="flex items-start gap-1.5">
-            <CheckCircle2 class="w-3.5 h-3.5 text-[#14A44D] shrink-0 mt-0.5" />
+            <CheckCircle2 class="w-3.5 h-3.5 text-green-500 shrink-0 mt-0.5" />
             <span>ព័ត៌មានលម្អិតពីផលិតផលថែរក្សាស្បែក</span>
           </li>
           <li class="flex items-start gap-1.5">
-            <CheckCircle2 class="w-3.5 h-3.5 text-[#14A44D] shrink-0 mt-0.5" />
+            <CheckCircle2 class="w-3.5 h-3.5 text-green-500 shrink-0 mt-0.5" />
             <span>ការទូទាត់ប្រាក់ និងការប្តូរទំនិញ</span>
           </li>
         </ul>
@@ -325,4 +316,3 @@ function getStatusBadgeClass(status: string | undefined) {
     </div>
   </aside>
 </template>
-

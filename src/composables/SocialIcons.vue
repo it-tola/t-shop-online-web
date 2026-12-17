@@ -125,7 +125,7 @@ const nativeGoogleSignIn = async () => {
 </script>
 
 <template>
-    <div class="google-auth-wrapper flex justify-center items-center w-full min-h-[44px]" :class="{ 'opacity-50 pointer-events-none': props.disabled }" :aria-disabled="props.disabled">
+    <div class="google-auth-wrapper flex justify-center items-center w-full min-h-11" :class="{ 'opacity-50 pointer-events-none': props.disabled }" :aria-disabled="props.disabled">
         <!-- Web: Google Identity Services Official Rendered Button -->
         <div v-if="!isNative" class="flex justify-center items-center w-full">
             <GoogleLogin
@@ -141,7 +141,7 @@ const nativeGoogleSignIn = async () => {
                     logo_alignment: 'left'
                 }"
             />
-            <div v-else class="h-11 w-[240px] rounded-md border border-gray-200 bg-gray-50" aria-label="Google sign in disabled until security verification completes"></div>
+            <div v-else class="h-11 w-60 rounded-md border border-gray-200 bg-gray-50" aria-label="Google sign in disabled until security verification completes"></div>
         </div>
 
         <!-- Android/iOS Native Capacitor Button -->

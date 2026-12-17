@@ -60,12 +60,12 @@ function getInitials(name: string): string {
     <!-- Header title -->
     <div class="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between">
       <div class="flex items-center gap-2">
-        <MessageSquare class="w-4 h-4 text-[#14A44D]" />
+        <MessageSquare class="w-4 h-4 text-green-500" />
         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">
           ការសន្ទនា (Conversations)
         </h2>
       </div>
-      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-[#14A44D]">
+      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-green-500">
         {{ conversations.length }}
       </span>
     </div>
@@ -78,7 +78,7 @@ function getInitials(name: string): string {
           v-model="searchQuery"
           type="search"
           placeholder="ស្វែងរកអតិថិជន... (Search)"
-          class="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-[#14A44D] focus:bg-white transition-all"
+          class="w-full pl-9 pr-3 py-1.5 text-[14px] bg-slate-50 border border-slate-200 rounded-lg text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-green-500 focus:bg-white transition-all"
         />
       </div>
     </div>
@@ -118,7 +118,7 @@ function getInitials(name: string): string {
           type="button"
           aria-label="select conversation"
           class="flex w-full items-start gap-3 px-4 py-3.5 text-left transition-all hover:bg-slate-50 cursor-pointer relative"
-          :class="c.id === activeId ? 'bg-emerald-50/60 border-l-4 border-[#14A44D]' : 'border-l-4 border-transparent'"
+          :class="c.id === activeId ? 'bg-emerald-50/60 border-l-4 border-green-500' : 'border-l-4 border-transparent'"
           @click="emit('select', c.id)"
         >
           <!-- Avatar -->
@@ -132,7 +132,7 @@ function getInitials(name: string): string {
             <div
               v-else
               class="flex h-10 w-10 items-center justify-center rounded-full text-xs font-bold text-white shadow-xs"
-              :class="c.id === activeId ? 'bg-[#14A44D]' : 'bg-slate-400'"
+              :class="c.id === activeId ? 'bg-green-500' : 'bg-slate-400'"
             >
               {{ getInitials(c.name) }}
             </div>
@@ -147,7 +147,7 @@ function getInitials(name: string): string {
             <div class="flex items-baseline justify-between gap-1">
               <p
                 class="truncate text-xs font-bold text-slate-800"
-                :class="c.id === activeId ? 'text-[#14A44D]' : ''"
+                :class="c.id === activeId ? 'text-green-500' : ''"
               >
                 {{ c.name }}
               </p>

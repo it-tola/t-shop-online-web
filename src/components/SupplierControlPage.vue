@@ -4,7 +4,7 @@
     <!-- Header -->
     <div class="mb-6 flex flex-col-1 sm:flex-row gap-2 justify-between items-start sm:items-center">
       <h1 class="font-semibold text-xl text-base-content">All Suppliers</h1>
-      <button aira-label="add supplier" class="btn bg-color text-white btn-sm gap-2 hover:bg-[#14A44D]/90"
+      <button aira-label="add supplier" class="btn bg-color text-white btn-sm gap-2 hover:bg-green-500/90"
         @click="ModelForm">
         <Plus :size="16" /> Add Supplier
       </button>
@@ -15,7 +15,7 @@
       <div class="card-body p-6">
 
         <div class="flex items-center gap-2 mb-6 pb-4 border-b border-base-200">
-          <div class="w-8 h-8 rounded-lg bg-[#14A44D]/10 text-[#14A44D] flex items-center justify-center">
+          <div class="w-8 h-8 rounded-lg bg-green-500/10 text-green-500 flex items-center justify-center">
             <Info :size="16" />
           </div>
           <div>
@@ -72,7 +72,7 @@
               @click="resetForm">
               Cancel
             </button>
-            <button aria-label="Save Supplier" type="submit" class="btn bg-[#14A44D] text-white btn-sm gap-2">
+            <button aria-label="Save Supplier" type="submit" class="btn bg-green-500 text-white btn-sm gap-2">
               <CloudUpload :size="14" /> Save supplier
             </button>
           </div>
@@ -108,7 +108,7 @@
             <td>{{ supplier.supplierGender === 1 ? 'Female' : 'Male' }}</td>
             <td>{{ supplier.supplierPhoneNumber }}</td>
             <td><span class="badge badge-sm rounded-full px-3 py-2 text-xs font-semibold border-0 text-white"
-                :class="[supplier.isActive ? 'bg-[#14A44D]' : 'badge-error']">{{ supplier.isActive ? 'Active' :
+                :class="[supplier.isActive ? 'bg-green-500' : 'badge-error']">{{ supplier.isActive ? 'Active' :
                   'Inactive' }}</span>
             </td>
             <td>{{ supplier.createdAt }}</td>
@@ -139,7 +139,7 @@
       </div>
       <div v-else class="grid grid-cols-2 gap-2">
         <div v-for="(supplier, index) in retrievedSupplier?.data" :key="supplier.id"
-          class="bg-white rounded shadow p-2 border border-gray-200 text-xs">
+          class="bg-white rounded p-2 border border-gray-200 text-xs">
           <div class="flex flex-col h-full">
             <div class="space-y-0.5 grow">
               <div class="truncate font-medium first-letter:uppercase">

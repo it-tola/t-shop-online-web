@@ -4,7 +4,7 @@
 		<!-- Header -->
 		<div class="mb-6 flex flex-col sm:flex-row gap-2 justify-between items-start sm:items-center">
 			<h1 class="font-semibold text-xl text-base-content">All Colours</h1>
-			<button class="btn bg-[#14A44D] text-white btn-sm gap-2 hover:bg-[#14A44D]/90 cursor-pointer"
+			<button class="btn bg-brand-green text-white btn-sm gap-2 hover:bg-brand-green/90 cursor-pointer"
 				aria-label="Add colour" @click="toggleForm">
 				<Plus :size="16" /> Add Colour
 			</button>
@@ -15,7 +15,7 @@
 			<!-- Form -->
 			<div class="card-body p-6" :class="{ hidden: !isActiveForm }">
 				<div class="flex items-center gap-2 mb-6 pb-4 border-b border-base-200">
-					<div class="w-8 h-8 rounded-lg bg-[#14A44D]/10 text-[#14A44D] flex items-center justify-center">
+					<div class="w-8 h-8 rounded-md bg-brand-green/10 text-green-500 flex items-center justify-center">
 						<Info :size="16" />
 					</div>
 					<div>
@@ -52,7 +52,7 @@
 							Cancel
 						</button>
 						<button type="submit" aria-label="Save colour" :disabled="isSaving"
-							class="btn bg-[#14A44D] text-white btn-sm gap-2 hover:bg-[#14A44D]/90 cursor-pointer">
+							class="btn bg-brand-green text-white btn-sm gap-2 hover:bg-brand-green/90 cursor-pointer">
 							<span v-if="isSaving" class="loading loading-spinner loading-xs"></span>
 							<CloudUpload v-else :size="14" />
 							{{ isEditing ? 'Update Colour' : 'Save Colour' }}
@@ -125,14 +125,14 @@
 				</div>
 				<div v-else class="grid grid-cols-2 gap-2">
 					<div v-for="item in colourList" :key="item.id"
-						class="bg-white rounded shadow p-2 border border-gray-200 text-xs">
+						class="bg-white rounded p-2 border border-gray-200 text-xs">
 						<div class="flex flex-col h-full">
 							<div class="space-y-0.5 grow">
 								<div class="truncate font-medium first-letter:uppercase">{{ item.name }}</div>
 								<div class="truncate text-gray-500">
 									<span
-										class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
-										:class="item.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">
+										class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[14px]"
+										:class="item.isActive ? 'bg-green-200 text-green-800' : 'bg-red-100 text-red-800'">
 										{{ item.isActive ? 'Active' : 'Inactive' }}
 									</span>
 								</div>

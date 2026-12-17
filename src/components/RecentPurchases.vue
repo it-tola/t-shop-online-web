@@ -354,7 +354,7 @@ const orderColumns = ref<SkeletonColumn[]>([
               </p>
 
               <div class="flex items-center gap-2 mt-1">
-                <span class="text-xs font-extrabold text-[#14A44D]">
+                <span class="text-xs font-extrabold text-green-500">
                   ${{ formatMoney(row.totalPrice) }}
                 </span>
                 <span class="text-[11px] text-slate-400 font-medium">
@@ -386,7 +386,7 @@ const orderColumns = ref<SkeletonColumn[]>([
               </span>
             </span>
             <span
-              class="text-[#14A44D] font-bold text-xs flex items-center gap-0.5 group-hover:translate-x-0.5 transition">
+              class="text-green-500 font-bold text-[16px] flex items-center gap-0.5 group-hover:translate-x-0.5 transition">
               View Details &rarr;
             </span>
           </div>
@@ -401,156 +401,170 @@ const orderColumns = ref<SkeletonColumn[]>([
       </div>
     </div>
 
-    <!-- Product Status & Information Modal (Matching Customer Order UX)          -->
-    <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0"
-      enter-to-class="opacity-100" leave-active-class="transition duration-150 ease-in" leave-from-class="opacity-100"
-      leave-to-class="opacity-0">
-      <div v-if="isModalOpen && selectedPurchase"
-        class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs"
-        @click.self="closeModal">
+  </div>
+
+
+
+  <!-- Product Status & Information Modal (Matching Customer Order UX)          -->
+  <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0"
+    enter-to-class="opacity-100" leave-active-class="transition duration-150 ease-in" leave-from-class="opacity-100"
+    leave-to-class="opacity-0">
+    <div v-if="isModalOpen && selectedPurchase"
+      class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 dark:bg-black/75 backdrop-blur-xs"
+      @click.self="closeModal">
+      <div
+        class="w-full sm:max-w-xl bg-white dark:bg-slate-900 dark:ring-1 dark:ring-white/10 dark:scheme-dark rounded-t-3xl sm:rounded-md overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-200">
+        <!-- Modal Header -->
         <div
-          class="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-200">
-          <!-- Modal Header -->
-          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50 shrink-0">
-            <div>
-              <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Order Product</p>
-              <h3 class="text-sm font-bold text-slate-800">Status & Information</h3>
-            </div>
-            <button type="button" @click="closeModal"
-              class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 transition cursor-pointer">
-              <X class="w-4 h-4" />
-            </button>
+          class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900 shrink-0">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-green-600 dark:text-green-400">Order
+              Product
+            </p>
+            <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">Status & Information</h3>
           </div>
+          <button type="button" @click="closeModal" aria-label="Close"
+            class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-300 transition cursor-pointer">
+            <X class="w-4 h-4" />
+          </button>
+        </div>
 
-          <!-- Modal Body -->
-          <div class="p-5 overflow-y-auto space-y-4 text-left">
-            <!-- Product Header snippet -->
-            <div class="flex items-start gap-3.5 p-3 rounded-2xl bg-slate-50 border border-slate-100">
-              <div class="w-16 h-16 rounded-xl overflow-hidden bg-white border border-slate-100 shrink-0">
-                <img v-if="selectedPurchase.imageUrl" fetchpriority="high" class="w-full h-full object-cover"
-                  :src="selectedPurchase.imageUrl" :alt="selectedPurchase.productName" />
-                <div v-else
-                  class="w-full h-full flex items-center justify-center bg-slate-100 text-slate-500 font-bold text-sm uppercase">
-                  {{ (selectedPurchase.productName || 'SK').slice(0, 2) }}
-                </div>
-              </div>
-
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1.5 flex-wrap mb-1">
-                  <span v-if="selectedPurchase.brandName"
-                    class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded uppercase">
-                    {{ selectedPurchase.brandName }}
-                  </span>
-                  <span v-if="selectedPurchase.categoryName"
-                    class="text-[10px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
-                    {{ selectedPurchase.categoryName }}
-                  </span>
-                </div>
-                <h4 class="text-sm font-bold text-slate-900 line-clamp-2 leading-snug">
-                  {{ selectedPurchase.productName }}
-                </h4>
-                <div class="flex items-center gap-2 mt-1">
-                  <span class="text-xs font-bold text-[#14A44D]">
-                    ${{ formatMoney(selectedPurchase.totalPrice) }}
-                  </span>
-                  <span class="text-[11px] text-slate-400 font-medium">
-                    Qty: {{ selectedPurchase.quantity }}
-                  </span>
-                </div>
+        <!-- Modal Body -->
+        <div class="p-5 overflow-y-auto space-y-4 text-left">
+          <!-- Product Header snippet -->
+          <div
+            class="flex items-start gap-3.5 p-3 rounded-md bg-slate-100 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60">
+            <div
+              class="w-16 h-16 rounded-md overflow-hidden bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 shrink-0">
+              <img v-if="selectedPurchase.imageUrl" fetchpriority="high" class="w-full h-full object-cover"
+                :src="selectedPurchase.imageUrl" :alt="selectedPurchase.productName" />
+              <div v-else
+                class="w-full h-full flex items-center justify-center bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 font-bold text-sm uppercase">
+                {{ (selectedPurchase.productName || 'SK').slice(0, 2) }}
               </div>
             </div>
 
-            <!-- Status Alert Box -->
-            <div class="p-3.5 rounded-2xl border flex flex-col gap-1.5"
-              :class="getProductStatusMeta(selectedPurchase.orderStatus).badgeClasses">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold uppercase tracking-wide">
-                  {{ getProductStatusMeta(selectedPurchase.orderStatus).title }}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                <span v-if="selectedPurchase.brandName"
+                  class="text-[10px] font-bold text-emerald-700 bg-emerald-50 dark:text-green-300 dark:bg-green-500/15 px-2 py-0.5 rounded uppercase">
+                  {{ selectedPurchase.brandName }}
                 </span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/90 shadow-2xs">
-                  {{ selectedPurchase.orderStatus }}
+                <span v-if="selectedPurchase.categoryName"
+                  class="text-[10px] font-medium text-slate-600 bg-slate-100 dark:text-slate-300 dark:bg-slate-700 px-2 py-0.5 rounded">
+                  {{ selectedPurchase.categoryName }}
                 </span>
               </div>
-              <p class="text-xs leading-relaxed opacity-90">
-                {{ getProductStatusMeta(selectedPurchase.orderStatus).description }}
-              </p>
-            </div>
-
-            <!-- 4-Stage Progress Tracker -->
-            <div class="py-1">
-              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Order Progress</p>
-              <div class="grid grid-cols-4 gap-1.5 text-center">
-                <div v-for="(st, idx) in ['Confirmed', 'Processing', 'Shipping', 'Delivered']" :key="st"
-                  class="flex flex-col items-center gap-1">
-                  <div class="w-full h-1.5 rounded-full transition-colors"
-                    :class="idx + 1 <= getProductStatusMeta(selectedPurchase.orderStatus).step ? 'bg-[#14A44D]' : 'bg-slate-200'">
-                  </div>
-                  <span class="text-[9px] font-semibold truncate"
-                    :class="idx + 1 <= getProductStatusMeta(selectedPurchase.orderStatus).step ? 'text-[#14A44D]' : 'text-slate-400'">
-                    {{ st }}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Order Information Breakdown -->
-            <div class="space-y-1.5 pt-1">
-              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Order Details</p>
-              <div class="bg-slate-50/80 rounded-2xl p-3 border border-slate-100 divide-y divide-slate-100 text-xs">
-                <div class="flex items-center justify-between py-1.5">
-                  <span class="text-slate-500 font-medium">Order Number</span>
-                  <span class="font-mono font-bold text-slate-800">#{{ selectedPurchase.orderNumber }}</span>
-                </div>
-                <div v-if="selectedPurchase.brandName" class="flex items-center justify-between py-1.5">
-                  <span class="text-slate-500 font-medium">Brand</span>
-                  <span class="text-slate-800 font-semibold">{{ selectedPurchase.brandName }}</span>
-                </div>
-                <div v-if="selectedPurchase.categoryName" class="flex items-center justify-between py-1.5">
-                  <span class="text-slate-500 font-medium">Category</span>
-                  <span class="text-slate-800 font-semibold">{{ selectedPurchase.categoryName }}</span>
-                </div>
-                <div class="flex items-center justify-between py-1.5">
-                  <span class="text-slate-500 font-medium">Customer</span>
-                  <span class="text-slate-800 font-bold">{{ selectedPurchase.username || 'Customer' }}</span>
-                </div>
-                <div class="flex items-center justify-between py-1.5">
-                  <span class="text-slate-500 font-medium">Order Date</span>
-                  <span class="text-slate-700 font-semibold">{{ selectedPurchase.orderDate }}</span>
-                </div>
-                <div class="flex items-center justify-between py-1.5">
-                  <span class="text-slate-500 font-medium">Payment Method</span>
-                  <span class="text-slate-700 font-semibold">{{ selectedPurchase.paymentMethodName ||
-                    selectedPurchase.paymentMethod || '—' }}</span>
-                </div>
-                <div class="flex items-center justify-between py-1.5">
-                  <span class="text-slate-500 font-medium">Payment Status</span>
-                  <span class="inline-flex items-center gap-1 font-bold text-emerald-700">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#14A44D]"></span>
-                    {{ selectedPurchase.paymentStatus || 'PAID' }}
-                  </span>
-                </div>
-                <div class="flex items-center justify-between py-1.5">
-                  <span class="text-slate-500 font-medium">Quantity</span>
-                  <span class="text-slate-800 font-bold">{{ selectedPurchase.quantity }} item(s)</span>
-                </div>
-                <div class="flex items-center justify-between py-1.5">
-                  <span class="text-slate-500 font-medium">Total Amount</span>
-                  <span class="text-sm font-extrabold text-slate-900">${{ formatMoney(selectedPurchase.totalPrice)
-                    }}</span>
-                </div>
+              <h4 class="text-sm font-bold text-slate-900 dark:text-slate-100 line-clamp-2 leading-snug">
+                {{ selectedPurchase.productName }}
+              </h4>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="text-xs font-bold text-green-600 dark:text-green-400">
+                  ${{ formatMoney(selectedPurchase.totalPrice) }}
+                </span>
+                <span class="text-[11px] text-slate-400 font-medium">
+                  Qty: {{ selectedPurchase.quantity }}
+                </span>
               </div>
             </div>
           </div>
 
-          <!-- Modal Footer -->
-          <div class="p-4 bg-white border-t border-slate-100 shrink-0">
-            <button type="button" @click="closeModal"
-              class="w-full btn btn-sm bg-[#14A44D] hover:bg-[#0f8a3f] text-white rounded-xl font-bold text-xs shadow-xs cursor-pointer active:scale-[0.99] transition">
-              Close
-            </button>
+          <!-- Status Alert Box -->
+          <div class="p-3.5 rounded-md border flex flex-col gap-1.5"
+            :class="getProductStatusMeta(selectedPurchase.orderStatus).badgeClasses">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wide">
+                {{ getProductStatusMeta(selectedPurchase.orderStatus).title }}
+              </span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/90 dark:bg-white/10 shadow-2xs">
+                {{ selectedPurchase.orderStatus }}
+              </span>
+            </div>
+            <p class="text-xs leading-relaxed opacity-90">
+              {{ getProductStatusMeta(selectedPurchase.orderStatus).description }}
+            </p>
+          </div>
+
+          <!-- 4-Stage Progress Tracker -->
+          <div class="py-1">
+            <p class="text-[14px] font-bold uppercase tracking-wider text-slate-400 mb-2">Order Progress</p>
+            <div class="grid grid-cols-4 gap-1.5 text-center">
+              <div v-for="(st, idx) in ['Confirmed', 'Processing', 'Shipping', 'Delivered']" :key="st"
+                class="flex flex-col items-center gap-1">
+                <div class="w-full h-1.5 rounded-full transition-colors"
+                  :class="idx + 1 <= getProductStatusMeta(selectedPurchase.orderStatus).step ? 'bg-green-500' : 'bg-slate-200 dark:bg-slate-700'">
+                </div>
+                <span class="text-[9px] font-semibold truncate"
+                  :class="idx + 1 <= getProductStatusMeta(selectedPurchase.orderStatus).step ? 'text-green-600 dark:text-green-400' : 'text-slate-400 dark:text-slate-500'">
+                  {{ st }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Order Information Breakdown -->
+          <div class="space-y-1.5 pt-1">
+            <p class="text-[14px] font-bold uppercase tracking-wider text-slate-400">Order Details</p>
+            <!-- <div
+              class="bg-slate-50/80 dark:bg-slate-800/60 rounded-md p-6 border border-slate-100 dark:border-slate-700/60 divide-y divide-slate-100 dark:divide-slate-700/60"> -->
+              <div class="flex items-center justify-between gap-3 py-1.5">
+                <span class="text-slate-500 dark:text-slate-400 font-medium">Order Number</span>
+                <span class="font-mono font-bold text-slate-800 dark:text-slate-100">#{{ selectedPurchase.orderNumber
+                }}</span>
+              </div>
+              <div v-if="selectedPurchase.brandName" class="flex items-center justify-between gap-3 py-1.5">
+                <span class="text-slate-500 dark:text-slate-400 font-medium">Brand</span>
+                <span class="text-slate-800 dark:text-slate-100 font-semibold">{{ selectedPurchase.brandName }}</span>
+              </div>
+              <div v-if="selectedPurchase.categoryName" class="flex items-center justify-between gap-3 py-1.5">
+                <span class="text-slate-500 dark:text-slate-400 font-medium">Category</span>
+                <span class="text-slate-800 dark:text-slate-100 font-semibold">{{ selectedPurchase.categoryName
+                }}</span>
+              </div>
+              <div class="flex items-center justify-between gap-3 py-1.5">
+                <span class="text-slate-500 dark:text-slate-400 font-medium">Customer</span>
+                <span class="text-slate-800 dark:text-slate-100 font-bold">{{ selectedPurchase.username || 'Customer'
+                }}</span>
+              </div>
+              <div class="flex items-center justify-between gap-3 py-1.5">
+                <span class="text-slate-500 dark:text-slate-400 font-medium">Order Date</span>
+                <span class="text-slate-700 dark:text-slate-200 font-semibold">{{ selectedPurchase.orderDate }}</span>
+              </div>
+              <div class="flex items-center justify-between gap-3 py-1.5">
+                <span class="text-slate-500 dark:text-slate-400 font-medium">Payment Method</span>
+                <span class="text-slate-700 dark:text-slate-200 font-semibold">{{ selectedPurchase.paymentMethodName
+                  ||
+                  selectedPurchase.paymentMethod || '—' }}</span>
+              </div>
+              <div class="flex items-center justify-between gap-3 py-1.5">
+                <span class="text-slate-500 dark:text-slate-400 font-medium">Payment Status</span>
+                <span class="inline-flex items-center gap-1 font-bold text-emerald-700 dark:text-emerald-400">
+                  <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                  {{ selectedPurchase.paymentStatus || 'PAID' }}
+                </span>
+              </div>
+              <div class="flex items-center justify-between gap-3 py-1.5">
+                <span class="text-slate-500 dark:text-slate-400 font-medium">Quantity</span>
+                <span class="text-slate-800 dark:text-slate-100 font-bold">{{ selectedPurchase.quantity }}
+                  item(s)</span>
+              </div>
+              <div class="flex items-center justify-between gap-3 py-1.5">
+                <span class="text-slate-500 dark:text-slate-400 font-medium">Total Amount</span>
+                <span class="text-lg font-extrabold text-slate-900 dark:text-white">${{
+                  formatMoney(selectedPurchase.totalPrice) }}</span>
+              </div>
+            <!-- </div> -->
           </div>
         </div>
+
+        <!-- Modal Footer -->
+        <div class="p-4 bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800 shrink-0">
+          <button type="button" @click="closeModal"
+            class="w-full py-3 bg-green-600 hover:bg-green-700 text-white rounded-md cursor-pointer active:scale-[0.99] transition">
+            Close
+          </button>
+        </div>
       </div>
-    </Transition>
-  </div>
+    </div>
+  </Transition>
 </template>

@@ -9,16 +9,9 @@ import {
   Clock,
   User,
   Shield,
-  Layers,
   ArrowRight,
   Globe,
   Hash,
-  Tag,
-  DollarSign,
-  Package,
-  Calendar,
-  CheckCircle2,
-  XCircle,
   FileText
 } from 'lucide-vue-next'
 
@@ -149,7 +142,7 @@ function formatFieldValue(key: string, val: any): FormattedValue {
           })
         }
       }
-    } catch {}
+    } catch { }
   }
 
   // Arrays (e.g. colourDto or string arrays)
@@ -287,32 +280,24 @@ function actionTextColor(action: string | undefined): string {
 </script>
 
 <template>
-  <Transition
-    enter-active-class="transition duration-200 ease-out"
-    enter-from-class="opacity-0"
-    enter-to-class="opacity-100"
-    leave-active-class="transition duration-150 ease-in"
-    leave-from-class="opacity-100"
-    leave-to-class="opacity-0"
-  >
+  <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0"
+    enter-to-class="opacity-100" leave-active-class="transition duration-150 ease-in" leave-from-class="opacity-100"
+    leave-to-class="opacity-0">
     <!-- Modal Backdrop -->
-    <div
-      v-if="isOpen && log"
+    <div v-if="isOpen && log"
       class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs p-0 sm:p-4 overflow-y-auto"
-      @click.self="emit('close')"
-      @keydown.esc="emit('close')"
-    >
+      @click.self="emit('close')" @keydown.esc="emit('close')">
       <!-- Bottom Sheet on Mobile / Centered Card on Desktop -->
       <div
-        class="relative w-full sm:max-w-2xl bg-base-100 rounded-t-[28px] sm:rounded-md border-t sm:border border-base-200 overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[88vh] animate-slide-up sm:animate-scale-up"
-      >
+        class="relative w-full sm:max-w-2xl bg-base-100 rounded-t-[28px] sm:rounded-md sm:border border-base-200 overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[88vh] animate-slide-up sm:animate-scale-up">
         <!-- Mobile Drag Handle Bar -->
         <div class="pt-2.5 pb-1 sm:hidden flex justify-center bg-base-100">
           <div class="w-12 h-1 rounded-full bg-slate-300 dark:bg-slate-700"></div>
         </div>
 
         <!-- Modal Top Header -->
-        <div class="px-4 sm:px-6 py-3 sm:py-4 border-b border-base-200 flex items-center justify-between gap-3 bg-base-100 shrink-0">
+        <div
+          class="px-4 sm:px-6 py-3 sm:py-4 border-b border-base-200 flex items-center justify-between gap-3 bg-base-100 shrink-0">
           <div class="flex items-center gap-2.5 min-w-0">
             <div class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0">
               <Shield :size="18" :class="actionTextColor(log.auditActions)" />
@@ -327,7 +312,8 @@ function actionTextColor(action: string | undefined): string {
                 </span>
               </div>
               <p class="text-[11px] text-base-content/60 truncate flex items-center gap-1.5 mt-0.5">
-                <span class="rounded bg-indigo-50 dark:bg-indigo-950/40 px-1.5 py-0.2 font-semibold text-indigo-500 text-[10px]">
+                <span
+                  class="rounded bg-indigo-50 dark:bg-indigo-950/40 px-1.5 py-0.2 font-semibold text-indigo-500 text-[10px]">
                   {{ log.module }}
                 </span>
                 <span>•</span>
@@ -337,12 +323,8 @@ function actionTextColor(action: string | undefined): string {
           </div>
 
           <!-- Close Button -->
-          <button
-            type="button"
-            aria-label="Close modal"
-            @click="emit('close')"
-            class="btn btn-sm btn-circle btn-ghost text-base-content/60 hover:text-base-content touch-manipulation cursor-pointer"
-          >
+          <button type="button" aria-label="Close modal" @click="emit('close')"
+            class="btn btn-sm btn-circle btn-ghost text-base-content/60 hover:text-base-content touch-manipulation cursor-pointer">
             <X :size="18" />
           </button>
         </div>
@@ -368,7 +350,8 @@ function actionTextColor(action: string | undefined): string {
                 <Clock :size="11" class="text-base-content/40" />
                 Time
               </span>
-              <span class="text-xs sm:text-sm font-semibold text-base-content mt-0.5 truncate" :title="formatDate(log.createdAt)">
+              <span class="text-xs sm:text-sm font-semibold text-base-content mt-0.5 truncate"
+                :title="formatDate(log.createdAt)">
                 {{ formatDate(log.createdAt) }}
               </span>
             </div>
@@ -380,18 +363,14 @@ function actionTextColor(action: string | undefined): string {
                   <Hash :size="11" class="text-base-content/40" />
                   Entity ID
                 </span>
-                <button
-                  v-if="log.entityId"
-                  type="button"
-                  @click="copyText(log.entityId, 'entityId')"
-                  class="text-base-content/40 hover:text-emerald-600 p-0.5 transition"
-                  title="Copy ID"
-                >
+                <button v-if="log.entityId" type="button" @click="copyText(log.entityId, 'entityId')"
+                  class="text-base-content/40 hover:text-emerald-600 p-0.5 transition" title="Copy ID">
                   <Check v-if="copiedField === 'entityId'" :size="11" class="text-emerald-600" />
                   <Copy v-else :size="11" />
                 </button>
               </div>
-              <span class="text-xs font-mono font-bold text-base-content mt-0.5 truncate" :title="log.entityId || 'N/A'">
+              <span class="text-xs font-mono font-bold text-base-content mt-0.5 truncate"
+                :title="log.entityId || 'N/A'">
                 {{ log.entityId || 'N/A' }}
               </span>
             </div>
@@ -410,7 +389,8 @@ function actionTextColor(action: string | undefined): string {
 
           <!-- Event Description Banner -->
           <div class="p-3 bg-base-200/40 rounded-xl border border-base-200/60 flex items-start gap-2.5">
-            <div class="w-6 h-6 rounded-lg bg-base-100 flex items-center justify-center shrink-0 mt-0.5 text-base-content/50 shadow-2xs">
+            <div
+              class="w-6 h-6 rounded-lg bg-base-100 flex items-center justify-center shrink-0 mt-0.5 text-base-content/50 shadow-2xs">
               <FileText :size="13" />
             </div>
             <div class="min-w-0 flex-1">
@@ -421,9 +401,7 @@ function actionTextColor(action: string | undefined): string {
             </div>
           </div>
 
-          <!-- ======================================================== -->
           <!-- DESIGNED DATA VIEWER: NO RAW JSON BRACKETS               -->
-          <!-- ======================================================== -->
 
           <!-- SCENARIO A: UPDATE (Old Data vs New Data) -->
           <div v-if="parsedOldData && parsedNewData" class="space-y-3">
@@ -432,35 +410,27 @@ function actionTextColor(action: string | undefined): string {
                 <h4 class="text-xs sm:text-sm font-bold text-base-content">
                   Field Modifications
                 </h4>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400">
+                <span
+                  class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400">
                   {{ changedCount }} updated
                 </span>
               </div>
 
               <!-- Filter only changes toggle -->
-              <button
-                type="button"
-                @click="showOnlyChanges = !showOnlyChanges"
-                class="text-[11px] font-semibold text-[#14A44D] hover:underline cursor-pointer"
-              >
+              <button type="button" @click="showOnlyChanges = !showOnlyChanges"
+                class="text-[11px] font-semibold text-green-500 hover:underline cursor-pointer">
                 {{ showOnlyChanges ? 'Show all fields' : 'Show only changed' }}
               </button>
             </div>
 
             <!-- Mobile Cards for Changes (Clean Touch Tiles on Mobile) -->
             <div class="sm:hidden space-y-2">
-              <div
-                v-for="f in visibleDiffFields"
-                :key="f.key"
-                class="p-3 rounded-xl border transition-all"
-                :class="f.isChanged ? 'bg-amber-50/30 border-amber-200/80 dark:bg-amber-950/20 dark:border-amber-900/40' : 'bg-base-100 border-base-200/60'"
-              >
+              <div v-for="f in visibleDiffFields" :key="f.key" class="p-3 rounded-xl border transition-all"
+                :class="f.isChanged ? 'bg-amber-50/30 border-amber-200/80 dark:bg-amber-950/20 dark:border-amber-900/40' : 'bg-base-100 border-base-200/60'">
                 <div class="flex items-center justify-between mb-1.5">
                   <span class="text-xs font-bold text-base-content">{{ f.label }}</span>
-                  <span
-                    v-if="f.isChanged"
-                    class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300"
-                  >
+                  <span v-if="f.isChanged"
+                    class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">
                     Changed
                   </span>
                 </div>
@@ -474,9 +444,10 @@ function actionTextColor(action: string | undefined): string {
                   </div>
                   <ArrowRight :size="12" class="text-base-content/40 shrink-0" />
                   <!-- New Value -->
-                  <div class="flex items-center gap-1 text-[#14A44D] font-bold">
+                  <div class="flex items-center gap-1 text-green-500 font-bold">
                     <span class="text-[10px] text-base-content/40 uppercase">Now:</span>
-                    <span v-if="f.newFormatted.type === 'boolean'" class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-800">
+                    <span v-if="f.newFormatted.type === 'boolean'"
+                      class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-800">
                       {{ f.newFormatted.display }}
                     </span>
                     <span v-else>{{ f.newFormatted.display }}</span>
@@ -501,11 +472,8 @@ function actionTextColor(action: string | undefined): string {
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-base-200/50">
-                  <tr
-                    v-for="f in visibleDiffFields"
-                    :key="f.key"
-                    :class="f.isChanged ? 'bg-amber-50/40 dark:bg-amber-950/20' : 'hover:bg-base-200/20'"
-                  >
+                  <tr v-for="f in visibleDiffFields" :key="f.key"
+                    :class="f.isChanged ? 'bg-amber-50/40 dark:bg-amber-950/20' : 'hover:bg-base-200/20'">
                     <td class="font-bold text-base-content">
                       <div class="flex items-center gap-1.5">
                         <span v-if="f.isChanged" class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
@@ -519,18 +487,13 @@ function actionTextColor(action: string | undefined): string {
                     </td>
                     <td>
                       <!-- Boolean Tag -->
-                      <span
-                        v-if="f.newFormatted.type === 'boolean'"
+                      <span v-if="f.newFormatted.type === 'boolean'"
                         class="px-2 py-0.5 rounded-full text-[10px] font-bold"
-                        :class="f.newFormatted.display === 'Active' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'"
-                      >
+                        :class="f.newFormatted.display === 'Active' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'">
                         {{ f.newFormatted.display }}
                       </span>
                       <!-- Price / Quantity / Text -->
-                      <span
-                        v-else
-                        :class="f.isChanged ? 'text-[#14A44D] font-bold' : 'text-base-content font-medium'"
-                      >
+                      <span v-else :class="f.isChanged ? 'text-green-500 font-bold' : 'text-base-content font-medium'">
                         {{ f.newFormatted.display }}
                       </span>
                     </td>
@@ -551,48 +514,43 @@ function actionTextColor(action: string | undefined): string {
 
             <!-- Clean Attribute Cards Grid -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div
-                v-for="attr in singleAttributes"
-                :key="attr.key"
-                class="p-2.5 rounded-md border border-base-200/70 bg-base-100 flex items-center justify-between gap-2"
-              >
+              <div v-for="attr in singleAttributes" :key="attr.key"
+                class="p-2.5 rounded-md border border-base-200/70 bg-base-100 flex items-center justify-between gap-2">
                 <div class="min-w-0 pr-2">
                   <p class="text-[10px] font-bold text-base-content/50 uppercase tracking-tight">{{ attr.label }}</p>
-                  
+
                   <!-- Formatted Value Display -->
                   <!-- 1. Boolean -->
-                  <span
-                    v-if="attr.formatted.type === 'boolean'"
+                  <span v-if="attr.formatted.type === 'boolean'"
                     class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold"
-                    :class="attr.formatted.display === 'Active' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'"
-                  >
+                    :class="attr.formatted.display === 'Active' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'">
                     {{ attr.formatted.display }}
                   </span>
 
                   <!-- 2. Price -->
-                  <span v-else-if="attr.formatted.type === 'price'" class="text-xs sm:text-sm font-bold text-[#14A44D] mt-0.5 block">
+                  <span v-else-if="attr.formatted.type === 'price'"
+                    class="text-xs sm:text-sm font-bold text-green-500 mt-0.5 block">
                     {{ attr.formatted.display }}
                   </span>
 
                   <!-- 3. Quantity -->
-                  <span v-else-if="attr.formatted.type === 'quantity'" class="text-xs sm:text-sm font-bold text-base-content mt-0.5 block">
+                  <span v-else-if="attr.formatted.type === 'quantity'"
+                    class="text-xs sm:text-sm font-bold text-base-content mt-0.5 block">
                     {{ attr.formatted.display }}
                   </span>
 
                   <!-- 4. Tags Array (e.g. Colours) -->
                   <div v-else-if="attr.formatted.type === 'tags'" class="flex flex-wrap gap-1 mt-1">
-                    <span
-                      v-for="(t, idx) in attr.formatted.display"
-                      :key="idx"
-                      class="px-2 py-0.2 rounded-md bg-base-200 text-base-content text-[10px] font-semibold"
-                    >
+                    <span v-for="(t, idx) in attr.formatted.display" :key="idx"
+                      class="px-2 py-0.2 rounded-md bg-base-200 text-base-content text-[10px] font-semibold">
                       {{ t }}
                     </span>
                   </div>
 
                   <!-- 5. Image Preview -->
                   <div v-else-if="attr.formatted.type === 'image'" class="flex items-center gap-2 mt-1">
-                    <img :src="attr.formatted.display" class="w-8 h-8 rounded-lg object-cover border border-base-300" alt="Thumbnail" />
+                    <img :src="attr.formatted.display" class="w-8 h-8 rounded-lg object-cover border border-base-300"
+                      alt="Thumbnail" />
                     <span class="text-[11px] text-base-content/60 truncate max-w-xs">{{ attr.formatted.display }}</span>
                   </div>
 
@@ -607,31 +565,29 @@ function actionTextColor(action: string | undefined): string {
 
           <!-- SCENARIO C: NO PAYLOAD RECORDED -->
           <div v-else class="text-center py-10 px-4 bg-base-200/30 rounded-2xl border border-base-200/60">
-            <div class="w-10 h-10 rounded-full bg-base-200 text-base-content/40 flex items-center justify-center mx-auto mb-2">
+            <div
+              class="w-10 h-10 rounded-full bg-base-200 text-base-content/40 flex items-center justify-center mx-auto mb-2">
               <Shield :size="20" />
             </div>
             <p class="text-xs font-bold text-base-content">No data payload recorded</p>
-            <p class="text-[11px] text-base-content/50 mt-0.5">This system event did not require saving entity state changes.</p>
+            <p class="text-[11px] text-base-content/50 mt-0.5">This system event did not require saving entity state
+              changes.</p>
           </div>
         </div>
 
         <!-- Modal Bottom Actions -->
-        <div class="px-4 sm:px-6 py-3 border-t border-base-200 flex items-center justify-between bg-base-100 shrink-0 pb-safe">
-          <button
-            type="button"
+        <div
+          class="px-4 sm:px-6 py-3 border-t border-base-200 flex items-center justify-between bg-base-100 shrink-0 pb-safe">
+          <button type="button"
             @click="copyText(props.log?.newData || props.log?.oldData || props.log?.description, 'summary')"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-base-content/70 hover:bg-base-200 transition-colors cursor-pointer"
-          >
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-base-content/70 hover:bg-base-200 transition-colors cursor-pointer">
             <Check v-if="copiedField === 'summary'" :size="13" class="text-emerald-600" />
             <Copy v-else :size="13" />
             <span>{{ copiedField === 'summary' ? 'Copied Details' : 'Copy Summary' }}</span>
           </button>
 
-          <button
-            type="button"
-            @click="emit('close')"
-            class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white btn-sm rounded-md px-5 text-xs font-semibold border-0 shadow-xs cursor-pointer active:scale-95 touch-manipulation"
-          >
+          <button type="button" @click="emit('close')"
+            class="btn bg-green-500 hover:bg-green-600 text-white btn-sm rounded-md px-5 text-xs font-semibold border-0 shadow-xs cursor-pointer active:scale-95 touch-manipulation">
             Done
           </button>
         </div>

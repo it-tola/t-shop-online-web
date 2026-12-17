@@ -144,9 +144,8 @@ async function handleTopUp() {
 		const confirmRes = await Swal.fire({
 			icon: 'question',
 			title: 'Confirm Wallet Top Up',
-			text: `Add $${money(totalReceived.value)} to your In-App Wallet (${walletStore.walletId}) via ${
-				paymentMethods.find((m) => m.id === selectedPayment.value)?.name
-			}?`,
+			text: `Add $${money(totalReceived.value)} to your In-App Wallet (${walletStore.walletId}) via ${paymentMethods.find((m) => m.id === selectedPayment.value)?.name
+				}?`,
 			showCancelButton: true,
 			confirmButtonColor: '#16a34a',
 			cancelButtonColor: '#64748b',
@@ -280,17 +279,14 @@ function scrollToActivity() {
 </script>
 
 <template>
-	<div class="w-full h-full overflow-y-auto bg-slate-50/70 flex justify-center pb-16 font-['Inter','Kantumruy_Pro',sans-serif] text-base">
+	<div class="w-full h-full overflow-y-auto bg-slate-50/70 flex justify-center pb-16 text-base">
 		<div class="w-full max-w-md lg:max-w-5xl px-3 py-5 lg:px-8 lg:py-8 flex flex-col min-h-full">
 			<!-- Header -->
 			<header class="flex items-center justify-between gap-3 mb-6 shrink-0">
 				<div class="flex items-center gap-3">
-					<button
-						type="button"
-						@click="router.back()"
+					<button type="button" @click="router.back()"
 						class="w-11 h-11 rounded-full bg-white border border-slate-200 flex items-center justify-center text-green-600 hover:bg-green-50 transition cursor-pointer shadow-xs"
-						aria-label="Go back"
-					>
+						aria-label="Go back">
 						<ArrowLeft class="h-5 w-5" />
 					</button>
 					<div>
@@ -299,11 +295,8 @@ function scrollToActivity() {
 					</div>
 				</div>
 
-				<button
-					type="button"
-					@click="router.push('/account-security')"
-					class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-green-600/30 text-green-600 hover:bg-green-50 text-base font-semibold transition cursor-pointer"
-				>
+				<button type="button" @click="router.push('/account-security')"
+					class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-green-600/30 text-green-600 hover:bg-green-50 text-base font-semibold transition cursor-pointer">
 					<ShieldCheck class="w-5 h-5" />
 					<span>Wallet Security</span>
 				</button>
@@ -314,11 +307,13 @@ function scrollToActivity() {
 				<!-- Left Column: Wallet Card, Amount, Bonus -->
 				<div class="lg:col-span-6 space-y-5">
 					<!-- In-App Wallet Balance Card -->
-					<div class="rounded-3xl bg-green-600 p-6 text-white shadow-xl shadow-green-600/20 relative overflow-hidden">
+					<div
+						class="rounded-3xl bg-green-600 p-6 text-white shadow-xl shadow-green-600/20 relative overflow-hidden">
 						<div class="flex flex-wrap justify-between items-start gap-3">
 							<div>
 								<p class="text-green-100 text-base font-medium">In-App Wallet Balance</p>
-								<p class="text-4xl font-extrabold mt-1 tracking-tight">${{ walletStore.formattedBalance }}</p>
+								<p class="text-4xl font-extrabold mt-1 tracking-tight">${{ walletStore.formattedBalance
+									}}</p>
 							</div>
 							<div
 								class="rounded-full bg-white text-green-600 font-bold py-2 px-4 text-base whitespace-nowrap shadow-sm">
@@ -329,9 +324,11 @@ function scrollToActivity() {
 						<div class="flex flex-wrap justify-between items-end gap-4 mt-7 pt-5 border-t border-white/20">
 							<div>
 								<p class="text-green-100 text-base">Wallet ID</p>
-								<p class="tracking-widest text-lg mt-0.5 font-mono font-bold text-white">{{ walletStore.walletId }}</p>
+								<p class="tracking-widest text-lg mt-0.5 font-mono font-bold text-white">{{
+									walletStore.walletId }}</p>
 							</div>
-							<div class="flex items-center gap-2 bg-white/15 backdrop-blur-md rounded-xl px-3.5 py-2 border border-white/20">
+							<div
+								class="flex items-center gap-2 bg-white/15 backdrop-blur-md rounded-xl px-3.5 py-2 border border-white/20">
 								<Lock v-if="walletStore.requirePinForPayment" class="w-4 h-4 text-white" />
 								<Wallet v-else class="w-4 h-4 text-white" />
 								<span class="text-base font-semibold text-white">
@@ -343,50 +340,39 @@ function scrollToActivity() {
 
 					<!-- Amount Input -->
 					<div>
-						<label for="amount" class="block text-base font-bold text-slate-900 mb-2">Enter Top Up Amount (USD)</label>
+						<label for="amount" class="block text-base font-bold text-slate-900 mb-2">Enter Top Up Amount
+							(USD)</label>
 						<div
 							class="flex items-center bg-white border-2 border-slate-200 shadow-xs rounded-2xl px-5 py-4 focus-within:ring-2 focus-within:ring-green-600/20 focus-within:border-green-600 transition-all">
 							<span class="text-3xl font-bold text-green-600 mr-2">$</span>
-							<input
-								id="amount"
-								aria-label="Top up amount"
-								v-model="amountDisplay"
-								type="text"
-								inputmode="decimal"
-								placeholder="0.00"
-								class="bg-transparent outline-none text-3xl font-bold text-slate-900 w-full"
-							/>
+							<input id="amount" aria-label="Top up amount" v-model="amountDisplay" type="text"
+								inputmode="decimal" placeholder="0.00"
+								class="bg-transparent outline-none text-3xl font-bold text-slate-900 w-full" />
 						</div>
 					</div>
 
 					<!-- Preset Amount Chips -->
 					<div class="flex flex-wrap gap-2.5">
-						<button
-							v-for="preset in presetAmounts"
-							:key="preset"
-							type="button"
+						<button v-for="preset in presetAmounts" :key="preset" type="button"
 							@click="selectPreset(preset)"
 							class="px-5 py-2.5 rounded-full text-base font-bold transition-all shadow-xs cursor-pointer"
 							:class="amount === preset
 								? 'bg-green-600 text-white shadow-green-600/20'
-								: 'bg-white border border-slate-200 text-slate-800 hover:border-green-600 hover:text-green-600'"
-						>
+								: 'bg-white border border-slate-200 text-slate-800 hover:border-green-600 hover:text-green-600'">
 							${{ preset }}
 						</button>
 					</div>
 
 					<!-- Rewards Banner -->
-					<button
-						type="button"
-						@click="selectPreset(bonusThreshold)"
-						class="w-full flex items-center gap-3.5 rounded-2xl px-4 py-4 text-left bg-green-50 border border-green-200 hover:bg-green-100/70 transition-colors shadow-xs cursor-pointer"
-					>
+					<button type="button" @click="selectPreset(bonusThreshold)"
+						class="w-full flex items-center gap-3.5 rounded-2xl px-4 py-4 text-left bg-green-50 border border-green-200 hover:bg-green-100/70 transition-colors shadow-xs cursor-pointer">
 						<div class="bg-green-600 text-white rounded-xl p-2.5 shrink-0">
 							<Gift class="h-6 w-6" />
 						</div>
 						<div class="flex-1">
 							<p class="text-base font-bold text-slate-900">Bonus Reward</p>
-							<p class="text-base text-green-700">Top Up ${{ bonusThreshold }} to get +${{ bonusAmount }} bonus</p>
+							<p class="text-base text-green-700">Top Up ${{ bonusThreshold }} to get +${{ bonusAmount }}
+								bonus</p>
 						</div>
 						<ChevronRight class="h-5 w-5 text-green-600 shrink-0" />
 					</button>
@@ -399,40 +385,28 @@ function scrollToActivity() {
 						<div>
 							<h2 class="text-xl font-bold text-slate-900 mb-3">Choose Top Up Method</h2>
 							<div class="space-y-3">
-								<label
-									v-for="method in paymentMethods"
-									:key="method.id"
+								<label v-for="method in paymentMethods" :key="method.id"
 									class="flex items-center gap-3.5 rounded-2xl border bg-white px-4 py-4 cursor-pointer transition-all shadow-xs"
 									:class="selectedPayment === method.id
 										? 'border-green-600 ring-2 ring-green-600/20 bg-green-50/30'
-										: 'border-slate-200 hover:border-green-600/50'"
-								>
-									<div
-										:class="method.badgeBg"
-										class="h-11 w-14 rounded-xl flex items-center justify-center text-base font-bold shrink-0"
-									>
+										: 'border-slate-200 hover:border-green-600/50'">
+									<div :class="method.badgeBg"
+										class="h-11 w-14 rounded-xl flex items-center justify-center text-base font-bold shrink-0">
 										{{ method.badgeText }}
 									</div>
 									<div class="flex-1 min-w-0">
 										<div class="flex flex-wrap items-center gap-2">
 											<p class="text-base font-bold text-slate-900">{{ method.name }}</p>
-											<span
-												v-if="method.recommended"
-												class="px-2.5 py-0.5 rounded-full bg-green-50 text-green-600 border border-green-200 text-base font-semibold"
-											>
+											<span v-if="method.recommended"
+												class="px-2.5 py-0.5 rounded-full bg-green-50 text-green-600 border border-green-200 text-base font-semibold">
 												Recommended
 											</span>
 										</div>
 										<p class="text-base text-slate-600 leading-snug mt-0.5">{{ method.detail }}</p>
 									</div>
-									<input
-										aria-label="Top up payment method"
-										type="radio"
-										name="payment"
-										class="radio checked:bg-green-600 border-green-600"
-										:value="method.id"
-										v-model="selectedPayment"
-									/>
+									<input aria-label="Top up payment method" type="radio" name="payment"
+										class="radio checked:bg-green-600 border-green-600" :value="method.id"
+										v-model="selectedPayment" />
 								</label>
 							</div>
 						</div>
@@ -459,12 +433,8 @@ function scrollToActivity() {
 
 						<!-- Action Buttons -->
 						<div class="space-y-3">
-							<button
-								type="button"
-								@click="handleTopUp"
-								:disabled="isProcessing"
-								class="w-full rounded-2xl py-4 px-5 text-lg font-bold text-white bg-green-600 hover:bg-green-700 shadow-lg shadow-green-600/20 transition-all active:scale-[0.99] flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60"
-							>
+							<button type="button" @click="handleTopUp" :disabled="isProcessing"
+								class="w-full rounded-2xl py-4 px-5 text-lg font-bold text-white bg-green-600 hover:bg-green-700 shadow-lg shadow-green-600/20 transition-all active:scale-[0.99] flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60">
 								<QrCode v-if="selectedPayment === 'bakong'" class="w-6 h-6" />
 								<Wallet v-else class="w-6 h-6" />
 								<span>
@@ -480,11 +450,8 @@ function scrollToActivity() {
 								</span>
 							</button>
 
-							<button
-								type="button"
-								@click="router.push('/add-to-cart')"
-								class="w-full rounded-2xl py-3.5 px-5 text-base font-semibold text-green-600 bg-white border border-green-600/30 hover:bg-green-50 transition cursor-pointer"
-							>
+							<button type="button" @click="router.push('/add-to-cart')"
+								class="w-full rounded-2xl py-3.5 px-5 text-base font-semibold text-green-600 bg-white border border-green-600/30 hover:bg-green-50 transition cursor-pointer">
 								Pay Orders with In-App Wallet
 							</button>
 						</div>
@@ -496,7 +463,8 @@ function scrollToActivity() {
 			<section ref="activitySectionRef" class="mt-8 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
 				<div class="flex items-center justify-between gap-2 mb-4">
 					<h2 class="text-xl font-bold text-slate-900">Recent Wallet &amp; Bakong Activity</h2>
-					<span class="text-base font-semibold text-green-600">{{ walletStore.transactions.length }} records</span>
+					<span class="text-base font-semibold text-green-600">{{ walletStore.transactions.length }}
+						records</span>
 				</div>
 
 				<div v-if="walletStore.transactions.length === 0" class="py-6 text-center text-base text-slate-500">
@@ -504,16 +472,11 @@ function scrollToActivity() {
 				</div>
 
 				<div v-else class="divide-y divide-slate-100">
-					<div
-						v-for="txn in walletStore.transactions.slice(0, 6)"
-						:key="txn.id"
-						class="py-3.5 flex items-center justify-between gap-3"
-					>
+					<div v-for="txn in walletStore.transactions.slice(0, 6)" :key="txn.id"
+						class="py-3.5 flex items-center justify-between gap-3">
 						<div class="flex items-center gap-3.5 min-w-0">
-							<div
-								class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
-								:class="txn.amount >= 0 ? 'bg-green-50 text-green-600' : 'bg-slate-100 text-slate-700'"
-							>
+							<div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
+								:class="txn.amount >= 0 ? 'bg-green-50 text-green-600' : 'bg-slate-100 text-slate-700'">
 								<ArrowDownLeft v-if="txn.amount >= 0" class="w-5 h-5" />
 								<ArrowUpRight v-else class="w-5 h-5" />
 							</div>
@@ -524,10 +487,7 @@ function scrollToActivity() {
 						</div>
 
 						<div class="text-right shrink-0">
-							<p
-								class="text-lg font-bold"
-								:class="txn.amount >= 0 ? 'text-green-600' : 'text-slate-900'"
-							>
+							<p class="text-lg font-bold" :class="txn.amount >= 0 ? 'text-green-600' : 'text-slate-900'">
 								{{ txn.amount >= 0 ? '+' : '-' }}${{ money(txn.amount) }}
 							</p>
 							<span class="text-base font-medium text-green-600">{{ txn.status }}</span>
@@ -538,29 +498,14 @@ function scrollToActivity() {
 		</div>
 	</div>
 
-	<ImagegenerateQrCode
-		ref="qrModalRef"
-		:label="qrData?.label || 'Tola Retail · App Wallet'"
-		:amount="amount"
-		:qr-string="qrData?.qr || ''"
-		:qr-image="qrData?.qrImage || ''"
-		:md5="qrData?.md5 || ''"
-		:transaction-id="qrData?.transactionId || ''"
-		:deeplink="qrData?.deeplink || ''"
-		:payment-method="qrData?.paymentMethod || 'BAKONG'"
-		:is-preview-fallback="Boolean(qrData?.isPreviewFallback)"
-		@payment-success="handleQrPaymentSuccess"
-		@close="handleQrModalClose"
-	/>
+	<ImagegenerateQrCode ref="qrModalRef" :label="qrData?.label || 'Tola Retail · App Wallet'" :amount="amount"
+		:qr-string="qrData?.qr || ''" :qr-image="qrData?.qrImage || ''" :md5="qrData?.md5 || ''"
+		:transaction-id="qrData?.transactionId || ''" :deeplink="qrData?.deeplink || ''"
+		:payment-method="qrData?.paymentMethod || 'BAKONG'" :is-preview-fallback="Boolean(qrData?.isPreviewFallback)"
+		@payment-success="handleQrPaymentSuccess" @close="handleQrModalClose" />
 
-	<TopUpSuccessModal
-		ref="successModal"
-		:added-amount="lastSuccess.addedAmount"
-		:new-balance="lastSuccess.newBalance"
-		:transaction-id="lastSuccess.transactionId"
-		:date-time="lastSuccess.dateTime"
-		:payment-method="lastSuccess.paymentMethod"
-		@continue-shopping="router.push('/add-to-cart')"
-		@view-transaction="scrollToActivity"
-	/>
+	<TopUpSuccessModal ref="successModal" :added-amount="lastSuccess.addedAmount" :new-balance="lastSuccess.newBalance"
+		:transaction-id="lastSuccess.transactionId" :date-time="lastSuccess.dateTime"
+		:payment-method="lastSuccess.paymentMethod" @continue-shopping="router.push('/add-to-cart')"
+		@view-transaction="scrollToActivity" />
 </template>

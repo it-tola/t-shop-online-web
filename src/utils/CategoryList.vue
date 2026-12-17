@@ -155,7 +155,7 @@ defineExpose({ openModal, closeModal, isModalOpen })
     <!-- Modal -->
     <Teleport to="body">
       <Transition name="sheet">
-        <div v-if="isModalOpen" class="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center bg-black/40"
+        <div v-if="isModalOpen" class="fixed inset-0 z-9999 flex items-end sm:items-center justify-center bg-black/40"
           @click.self="closeModal">
           <div role="dialog" aria-modal="true" aria-label="All categories"
             class="panel flex max-h-[85dvh] w-full flex-col rounded-t-2xl bg-white text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 sm:max-w-md sm:rounded-2xl sm:border sm:border-neutral-200/70 sm:shadow-xl sm:shadow-black/10 dark:sm:border-white/10">
@@ -174,7 +174,7 @@ defineExpose({ openModal, closeModal, isModalOpen })
             </div>
 
             <label
-              class="mx-4 sm:mx-5 flex items-center gap-2.5 rounded-xl border border-neutral-200/80 bg-neutral-50 px-3.5 focus-within:border-neutral-300 focus-within:ring-2 focus-within:ring-neutral-900/5 dark:border-white/10 dark:bg-white/[0.04]">
+              class="mx-4 sm:mx-5 flex items-center gap-2.5 rounded-xl border border-neutral-200/80 bg-neutral-50 px-3.5 focus-within:border-neutral-300 focus-within:ring-2 focus-within:ring-neutral-900/5 dark:border-white/10 dark:bg-white/4">
               <Search :size="16" class="shrink-0 text-neutral-400" stroke-width="2" />
               <input v-model="query" type="search" placeholder="Search categories" aria-label="Search categories"
                 class="h-11 w-full bg-transparent text-[15px] text-neutral-900 outline-none placeholder:text-neutral-400 dark:text-neutral-100 sm:text-sm" />
