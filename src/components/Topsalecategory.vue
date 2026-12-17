@@ -2,7 +2,7 @@
   <div class="animate-slide-up" style="animation-delay: 400ms">
     <div class="flex items-center justify-between mb-5">
       <h2 class="font-bold text-slate-800 dark:text-slate-100 text-base">Top Sales Category</h2>
-      <button class="text-xs text-[#14A44D] dark:text-emerald-400 font-semibold hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors cursor-pointer">View All</button>
+      <button class="text-xs text-green-500 dark:text-emerald-400 font-semibold hover:text-green-600 dark:hover:text-green-600 transition-colors cursor-pointer">View All</button>
     </div>
 
     <!-- Loading -->
