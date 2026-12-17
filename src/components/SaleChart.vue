@@ -5,7 +5,7 @@
       <div>
         <div class="flex items-center gap-2.5">
           <div
-            class="w-8 h-8 rounded-xl bg-brand-50 dark:bg-brand-500/10 border border-brand-200/60 dark:border-brand-500/20 flex items-center justify-center text-brand-600 dark:text-brand-400">
+            class="w-8 h-8 rounded-md bg-brand-50 dark:bg-brand-500/10 border-none dark:border-brand-500/20 flex items-center justify-center text-brand-600 dark:text-brand-400">
             <TrendingUp class="w-4 h-4" />
           </div>
           <div>
@@ -23,7 +23,7 @@
       <div class="flex items-center gap-2 self-start sm:self-auto">
         <div class="relative">
           <select v-model="selectedMonth"
-            class="select select-sm pl-8 pr-8 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 font-medium text-xs focus:ring-2 focus:ring-brand-500/20 cursor-pointer">
+            class="select select-sm pl-8 pr-8 rounded-md bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 font-medium text-[16px] focus:ring-2 focus:ring-brand-500/20 cursor-pointer">
             <option v-for="m in monthOptions" :key="m.value" :value="m.value">
               {{ m.label }}
             </option>
@@ -36,25 +36,25 @@
 
     <!-- Period KPI Pills -->
     <div v-if="currentRecords.length" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
-      <div class="p-2.5 rounded-xl bg-slate-50/70 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5">
+      <div class="p-2.5 rounded-md bg-slate-50/70 dark:bg-white/[0.02] border-none dark:border-white/5">
         <p class="text-[11px] font-medium text-slate-400 dark:text-slate-500">Period Revenue</p>
         <p class="text-sm font-bold text-slate-800 dark:text-slate-100 mt-0.5">
           ${{ monthStats.totalRevenue.toFixed(2) }}
         </p>
       </div>
-      <div class="p-2.5 rounded-xl bg-slate-50/70 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5">
+      <div class="p-2.5 rounded-md bg-slate-50/70 dark:bg-white/[0.02] border-none dark:border-white/5">
         <p class="text-[11px] font-medium text-slate-400 dark:text-slate-500">Active Dates</p>
         <p class="text-sm font-bold text-slate-800 dark:text-slate-100 mt-0.5">
           {{ monthStats.activeDays }} {{ monthStats.activeDays === 1 ? 'day' : 'days' }}
         </p>
       </div>
-      <div class="p-2.5 rounded-xl bg-slate-50/70 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5">
+      <div class="p-2.5 rounded-md bg-slate-50/70 dark:bg-white/[0.02] border-none dark:border-white/5">
         <p class="text-[11px] font-medium text-slate-400 dark:text-slate-500">Paid Orders</p>
         <p class="text-sm font-bold text-slate-800 dark:text-slate-100 mt-0.5">
           {{ monthStats.totalOrders }}
         </p>
       </div>
-      <div class="p-2.5 rounded-xl bg-slate-50/70 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5">
+      <div class="p-2.5 rounded-md bg-slate-50/70 dark:bg-white/[0.02] border-none dark:border-white/5">
         <p class="text-[11px] font-medium text-slate-400 dark:text-slate-500">Avg. / Active Day</p>
         <p class="text-sm font-bold text-slate-800 dark:text-slate-100 mt-0.5">
           ${{ monthStats.avgRevenuePerDay.toFixed(2) }}
@@ -92,20 +92,20 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
         <div>
           <div class="flex items-center gap-2">
-            <h4 class="text-sm font-semibold text-slate-800 dark:text-slate-100">Date Report</h4>
+            <h4 class="text-[16px] font-semibold text-slate-800 dark:text-slate-100">Date Report</h4>
             <span v-if="currentRecords.length"
-              class="px-2 py-0.5 text-xs font-medium rounded-full bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300">
+              class="px-2 py-0.5 text-[14px] font-medium rounded-md bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300">
               {{ currentRecords.length }} {{ currentRecords.length === 1 ? 'recorded date' : 'recorded dates' }}
             </span>
           </div>
-          <p class="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
+          <p class="text-[14px] text-slate-400 dark:text-slate-500 mt-0.5">
             Daily revenue performance and order volume breakdown
           </p>
         </div>
 
         <!-- Sort toggle button -->
         <button v-if="currentRecords.length > 1" @click="sortDesc = !sortDesc" type="button"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors self-start sm:self-auto cursor-pointer">
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[14px] font-medium rounded-md border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors self-start sm:self-auto cursor-pointer">
           <ArrowUpDown class="w-3.5 h-3.5" />
           <span>{{ sortDesc ? 'Newest first' : 'Oldest first' }}</span>
         </button>

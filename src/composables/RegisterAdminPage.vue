@@ -1,29 +1,32 @@
 <template>
 	<!-- Full-screen split-panel layout -->
-	<div class="min-h-screen w-full flex items-center justify-center bg-gray-100">
-		<div class="w-full max-w-5xl flex shadow-2xl rounded-2xl overflow-hidden min-h-[600px]">
+	<div class="min-h-screen w-full flex items-center justify-center bg-slate-100 px-4 py-8">
+		<div class="w-full max-w-5xl flex shadow-md rounded-lg">
 
-			<!-- ===================== LEFT PANEL (desktop only) ===================== -->
-			<div class="hidden md:flex md:w-5/12 bg-black text-white flex-col justify-between p-10 relative overflow-hidden shrink-0">
+			<div
+				class="hidden md:flex md:w-5/12 bg-black text-white flex-col justify-between p-10 relative overflow-hidden shrink-0">
 
 				<!-- Decorative: blurred vertical strips -->
 				<div class="absolute inset-0 flex gap-3 px-4 opacity-20 pointer-events-none">
-					<div class="flex-1 rounded-full bg-white/40 blur-2xl"></div>
-					<div class="flex-1 rounded-full bg-white/20 blur-2xl mt-8"></div>
-					<div class="flex-1 rounded-full bg-white/40 blur-2xl mt-16"></div>
-					<div class="flex-1 rounded-full bg-white/20 blur-2xl mt-4"></div>
-					<div class="flex-1 rounded-full bg-white/40 blur-2xl mt-12"></div>
-					<div class="flex-1 rounded-full bg-white/20 blur-2xl"></div>
+					<div class="flex-1 rounded-md bg-white/40 blur-2xl"></div>
+					<div class="flex-1 rounded-md bg-white/20 blur-2xl mt-8"></div>
+					<div class="flex-1 rounded-md bg-white/40 blur-2xl mt-16"></div>
+					<div class="flex-1 rounded-md bg-white/20 blur-2xl mt-4"></div>
+					<div class="flex-1 rounded-md bg-white/40 blur-2xl mt-12"></div>
+					<div class="flex-1 rounded-md bg-white/20 blur-2xl"></div>
 				</div>
 
 				<!-- Decorative: coloured circles -->
-				<div class="absolute -bottom-16 -left-16 w-56 h-56 rounded-full bg-orange-400/50 blur-2xl pointer-events-none"></div>
-				<div class="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-[#14A44D]/40 blur-2xl pointer-events-none"></div>
+				<div
+					class="absolute -bottom-16 -left-16 w-56 h-56 rounded-md bg-orange-400/50 blur-2xl pointer-events-none">
+				</div>
+				<div class="absolute -top-10 -right-10 w-40 h-40 rounded-md bg-green-600 blur-2xl pointer-events-none">
+				</div>
 
 				<!-- Brand content (top) -->
 				<div class="relative z-10">
 					<div class="flex items-center gap-2 mb-8">
-						<div class="w-9 h-9 rounded-lg bg-[#14A44D] flex items-center justify-center">
+						<div class="w-9 h-9 rounded-lg bg-green-500 flex items-center justify-center">
 							<Leaf :size="20" class="text-white" />
 						</div>
 						<span class="font-bold text-lg tracking-wide">SkinCare Admin</span>
@@ -32,7 +35,7 @@
 					<h2 class="text-3xl font-bold leading-tight mb-3">
 						{{ isSignUp ? 'Already have\nan account?' : 'New here?\nJoin us today!' }}
 					</h2>
-					<p class="text-sm text-white/60 leading-relaxed max-w-[220px]">
+					<p class="text-sm text-white/60 leading-relaxed max-w-55">
 						{{ isSignUp
 							? 'Welcome back! Sign in to continue managing your skincare store.'
 							: 'Create your account and discover a world of possibilities!' }}
@@ -45,19 +48,20 @@
 						{{ isSignUp ? 'Already have an account?' : "Don't have an account?" }}
 					</p>
 					<button @click="isSignUp = !isSignUp"
-						class="border border-white/60 text-white bg-transparent px-6 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 hover:bg-white/10 hover:-translate-y-0.5">
+						class="border border-white/60 text-white bg-transparent px-6 py-2.5 rounded-md text-sm font-semibold transition-all duration-300 hover:bg-white/10 hover:-translate-y-0.5">
 						{{ isSignUp ? 'Sign In' : 'Sign Up' }}
 					</button>
 				</div>
 			</div>
 
-			<!-- ===================== RIGHT PANEL ===================== -->
-			<div class="w-full md:w-7/12 bg-white flex flex-col justify-center px-8 py-10 md:px-12 overflow-y-auto">
+			<!--  RIGHT PANEL  -->
+			<div
+				class="w-full md:w-7/12 bg-white flex flex-col justify-center px-6 py-8 sm:px-10 md:px-12 overflow-y-auto">
 
 				<!-- Logo + Title -->
-				<div class="mb-6 text-center">
-					<div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[#14A44D]/10 mb-3">
-						<Leaf :size="24" class="text-[#14A44D]" />
+				<div class="mb-5 text-center">
+					<div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-emerald-50 mb-3">
+						<Leaf :size="24" class="text-green-500" />
 					</div>
 					<h1 class="text-2xl font-bold text-gray-800">
 						{{ isSignUp ? 'Create Account' : 'Welcome Back' }}
@@ -67,20 +71,17 @@
 					</p>
 				</div>
 
-				<!-- =================== LOGIN FORM =================== -->
-				<form v-if="!isSignUp" class="flex flex-col gap-3 w-full max-w-sm mx-auto" @submit.prevent="handleLogin">
+				<!-- LOGIN FORM -->
+				<form v-if="!isSignUp" class="flex flex-col gap-3 w-full max-w-sm mx-auto"
+					@submit.prevent="handleLogin">
 
 					<!-- Phone / Email -->
 					<div class="flex flex-col gap-1">
-						<div :class="loginErrors.phoneNumber ? 'ring-2 ring-red-400 bg-red-50' : 'bg-gray-100 focus-within:ring-2 focus-within:ring-[#14A44D]'"
-							class="flex items-center gap-2 rounded-full px-4 h-12 transition-all focus-within:bg-gray-50">
+						<div :class="loginErrors.phoneNumber ? 'ring-2 ring-red-500 bg-red-50' : 'bg-gray-100 focus-within:ring-2 focus-within:ring-green-600'"
+							class="flex items-center gap-2 rounded-md px-4 h-12 transition-all focus-within:bg-gray-50">
 							<Phone :size="18" class="text-gray-400 shrink-0" />
-							<input
-								aria-label="Phone Number or Email"
-								v-model="loginForm.phoneNumber"
-								type="text"
-								placeholder="Phone Number or Email"
-								@input="loginErrors.phoneNumber = ''"
+							<input aria-label="Phone Number or Email" v-model="loginForm.phoneNumber" type="text"
+								placeholder="Phone Number or Email" @input="loginErrors.phoneNumber = ''"
 								class="bg-transparent outline-none border-none text-sm text-gray-700 w-full placeholder:text-gray-400" />
 						</div>
 						<p v-if="loginErrors.phoneNumber" class="text-xs text-red-500 pl-4 leading-tight">
@@ -90,19 +91,16 @@
 
 					<!-- Password -->
 					<div class="flex flex-col gap-1">
-						<div :class="loginErrors.password ? 'ring-2 ring-red-400 bg-red-50' : 'bg-gray-100 focus-within:ring-2 focus-within:ring-[#14A44D]'"
-							class="flex items-center gap-2 rounded-full px-4 h-12 transition-all focus-within:bg-gray-50">
+						<div :class="loginErrors.password ? 'ring-2 ring-red-500 bg-red-50' : 'bg-gray-100 focus-within:ring-2 focus-within:ring-green-600'"
+							class="flex items-center gap-2 rounded-md px-4 h-12 transition-all focus-within:bg-gray-50">
 							<Lock :size="18" class="text-gray-400 shrink-0" />
-							<input
-								aria-label="Password"
-								v-model="loginForm.password"
-								:type="showLoginPassword ? 'text' : 'password'"
-								placeholder="Password"
+							<input aria-label="Password" v-model="loginForm.password"
+								:type="showLoginPassword ? 'text' : 'password'" placeholder="Password"
 								@input="loginErrors.password = ''"
 								class="bg-transparent outline-none border-none text-sm text-gray-700 w-full placeholder:text-gray-400" />
 							<button type="button" @click="showLoginPassword = !showLoginPassword"
 								aria-label="toggle password visibility"
-								class="shrink-0 text-gray-400 hover:text-[#14A44D] transition-colors">
+								class="shrink-0 text-gray-400 hover:text-green-500 transition-colors">
 								<component :is="showLoginPassword ? EyeOff : Eye" :size="18" />
 							</button>
 						</div>
@@ -112,19 +110,14 @@
 					</div>
 
 					<!-- Cloudflare Turnstile Verification -->
-					<TurnstileWidget
-						ref="loginTurnstileRef"
-						action="login"
-						@success="(t) => turnstileToken = t"
-						@verify="(t) => turnstileToken = t"
-						@expire="() => { turnstileToken = '' }"
+					<TurnstileWidget ref="loginTurnstileRef" action="login" @success="(t) => turnstileToken = t"
+						@verify="(t) => turnstileToken = t" @expire="() => { turnstileToken = '' }"
 						@expired="() => { turnstileToken = '' }"
-						@error="(err) => { turnstileToken = ''; console.warn('[Turnstile Login Error]', err) }"
-					/>
+						@error="(err) => { turnstileToken = ''; console.warn('[Turnstile Login Error]', err) }" />
 
 					<!-- Submit -->
-					<button type="submit" :disabled="isLoggingIn" aria-label="login"
-						class="w-full h-12 bg-[#14A44D] text-white font-semibold text-sm rounded-full transition-all duration-300 hover:bg-[#16a34a] hover:-translate-y-0.5 hover:shadow-[0_5px_15px_rgba(20,164,77,0.35)] disabled:opacity-60 disabled:cursor-not-allowed">
+					<button type="submit" :disabled="!turnstileToken || isLoggingIn" aria-label="login"
+						class="w-full h-12 bg-color text-white font-semibold text-[16px] rounded-md transition-all duration-300 hover:bg-green-500 hover:-translate-y-0.5 hover:shadow-[0_5px_15px_rgba(20,164,77,0.35)] disabled:opacity-60 disabled:cursor-not-allowed">
 						<span v-if="!isLoggingIn">Sign In</span>
 						<span v-else class="flex items-center justify-center gap-1">
 							Signing in
@@ -138,9 +131,9 @@
 
 					<!-- Social -->
 					<div class="text-center">
-						<p class="text-xs text-gray-400 mb-2">Or sign in with</p>
+						<p class="text-xs text-gray-400 mb-2"></p>
 						<div class="flex justify-center gap-3">
-							<SocialIcons />
+							<SocialIcons :disabled="!turnstileToken || isLoggingIn" />
 						</div>
 					</div>
 
@@ -148,25 +141,20 @@
 					<p class="text-center text-xs text-gray-500 mt-1 md:hidden">
 						Don't have an account?
 						<button type="button" @click="isSignUp = true"
-							class="text-[#14A44D] font-semibold hover:underline">Sign up</button>
+							class="text-green-500 font-semibold hover:underline">Sign up</button>
 					</p>
 				</form>
 
-				<!-- =================== REGISTER FORM =================== -->
-				<form v-else class="flex flex-col gap-3 w-full max-w-sm mx-auto" @submit.prevent="handleRegister()">
+				<form v-else class="flex flex-col gap-2.5 w-full max-w-sm mx-auto" @submit.prevent="handleRegister()">
 
 					<!-- First Name -->
 					<div class="flex flex-col gap-1">
-						<div :class="registerErrors.firstName ? 'ring-2 ring-red-400 bg-red-50' : 'bg-gray-100 focus-within:ring-2 focus-within:ring-[#14A44D]'"
-							class="flex items-center gap-2 rounded-full px-4 h-11 transition-all focus-within:bg-gray-50">
+						<div :class="registerErrors.firstName ? 'ring-2 ring-red-500 bg-red-50' : 'bg-gray-100 focus-within:ring-2 focus-within:ring-green-600'"
+							class="flex items-center gap-2 rounded-md px-4 h-11 transition-all focus-within:bg-white">
 							<User :size="17" class="text-gray-400 shrink-0" />
-							<input
-								aria-label="First Name"
-								type="text"
-								v-model="registerForm.firstName"
-								placeholder="First name"
-								@input="registerErrors.firstName = ''"
-								class="bg-transparent outline-none border-none text-sm text-gray-700 w-full placeholder:text-gray-400" />
+							<input aria-label="First Name" type="text" v-model="registerForm.firstName"
+								placeholder="First name" @input="registerErrors.firstName = ''"
+								class="bg-transparent outline-none border-none text-[16px] text-gray-700 w-full placeholder:text-gray-400" />
 						</div>
 						<p v-if="registerErrors.firstName" class="text-xs text-red-500 pl-4 leading-tight">
 							{{ registerErrors.firstName }}
@@ -174,37 +162,29 @@
 					</div>
 
 					<!-- Last Name (optional) -->
-					<div class="flex items-center gap-2 bg-gray-100 rounded-full px-4 h-11 transition-colors focus-within:bg-gray-50 focus-within:ring-2 focus-within:ring-[#14A44D]">
+					<div
+						class="flex items-center gap-2 bg-gray-100 rounded-md px-4 h-11 transition-colors focus-within:bg-white focus-within:ring-2 focus-within:ring-green-600">
 						<User :size="17" class="text-gray-400 shrink-0" />
-						<input
-							aria-label="Last Name"
-							type="text"
-							v-model="registerForm.lastName"
+						<input aria-label="Last Name" type="text" v-model="registerForm.lastName"
 							placeholder="Last name (optional)"
-							class="bg-transparent outline-none border-none text-sm text-gray-700 w-full placeholder:text-gray-400" />
+							class="bg-transparent outline-none border-none text-[16px] text-gray-700 w-full placeholder:text-gray-400" />
 					</div>
 
 					<!-- Gender -->
-					<select
-						id="gender"
-						v-model="registerForm.gender"
-						class="w-full h-11 px-4 text-sm rounded-full bg-gray-100 border border-transparent focus:outline-none focus:ring-2 focus:ring-[#14A44D] focus:bg-white transition text-gray-700">
+					<select id="gender" v-model="registerForm.gender"
+						class="w-full h-11 px-4 text-[16px] rounded-md bg-gray-100 border border-transparent focus:outline-none focus:ring-2 focus:ring-green-600 focus:bg-white transition text-gray-700">
 						<option value="MALE">Male</option>
 						<option value="FEMALE">Female</option>
 					</select>
 
 					<!-- Phone Number -->
 					<div class="flex flex-col gap-1">
-						<div :class="registerErrors.phoneNumber ? 'ring-2 ring-red-400 bg-red-50' : 'bg-gray-100 focus-within:ring-2 focus-within:ring-[#14A44D]'"
-							class="flex items-center gap-2 rounded-full px-4 h-11 transition-all focus-within:bg-gray-50">
+						<div :class="registerErrors.phoneNumber ? 'ring-2 ring-red-500 bg-red-50' : 'bg-gray-100 focus-within:ring-2 focus-within:ring-green-600'"
+							class="flex items-center gap-2 rounded-md px-4 h-11 transition-all focus-within:bg-white">
 							<Phone :size="17" class="text-gray-400 shrink-0" />
-							<input
-								aria-label="Phone Number"
-								type="text"
-								v-model="registerForm.phoneNumber"
-								placeholder="Phone Number"
-								@input="registerErrors.phoneNumber = ''"
-								class="bg-transparent outline-none border-none text-sm text-gray-700 w-full placeholder:text-gray-400" />
+							<input aria-label="Phone Number" type="text" v-model="registerForm.phoneNumber"
+								placeholder="Phone Number" @input="registerErrors.phoneNumber = ''"
+								class="bg-transparent outline-none border-none text-[16px] text-gray-700 w-full placeholder:text-gray-400" />
 						</div>
 						<p v-if="registerErrors.phoneNumber" class="text-xs text-red-500 pl-4 leading-tight">
 							{{ registerErrors.phoneNumber }}
@@ -213,23 +193,15 @@
 
 					<!-- Email + Send OTP -->
 					<div class="flex flex-col gap-1">
-						<div :class="registerErrors.email ? 'ring-2 ring-red-400 bg-red-50' : 'bg-gray-100 focus-within:ring-2 focus-within:ring-[#14A44D]'"
-							class="flex items-center gap-2 rounded-full px-4 h-11 transition-all focus-within:bg-gray-50">
+						<div :class="registerErrors.email ? 'ring-2 ring-red-500 bg-red-50' : 'bg-gray-100 focus-within:ring-2 focus-within:ring-green-600'"
+							class="flex items-center gap-2 rounded-md px-4 h-11 transition-all focus-within:bg-white">
 							<Mail :size="17" class="text-gray-400 shrink-0" />
-							<input
-								aria-label="Email Address"
-								type="email"
-								v-model="registerForm.email"
-								placeholder="Email"
-								@input="registerErrors.email = ''"
-								class="bg-transparent outline-none border-none text-sm text-gray-700 w-full placeholder:text-gray-400" />
-							<button
-								v-if="registerForm.email && registerForm.email.includes('@')"
-								type="button"
-								@click="handleSendOtpOnly"
-								:disabled="isSendingOtp"
-								title="Send OTP to this email"
-								class="shrink-0 text-[11px] font-semibold text-emerald-600 hover:text-emerald-700 bg-white hover:bg-emerald-50 px-2.5 py-1 rounded-full shadow-xs transition disabled:opacity-50">
+							<input aria-label="Email Address" type="email" v-model="registerForm.email"
+								placeholder="Email" @input="registerErrors.email = ''"
+								class="bg-transparent outline-none border-none text-[16px] text-gray-700 w-full placeholder:text-gray-400" />
+							<button v-if="registerForm.email && registerForm.email.includes('@')" type="button"
+								@click="handleSendOtpOnly" :disabled="isSendingOtp" title="Send OTP to this email"
+								class="shrink-0 text-[11px] font-semibold text-green-500 hover:text-green-600 bg-white hover:bg-emerald-50 px-2.5 py-1 rounded-md transition disabled:opacity-50">
 								{{ isSendingOtp ? 'Sending...' : 'Send OTP' }}
 							</button>
 						</div>
@@ -240,36 +212,31 @@
 
 					<!-- Password + strength bar -->
 					<div class="flex flex-col gap-1">
-						<div :class="registerErrors.password ? 'ring-2 ring-red-400 bg-red-50' : 'bg-gray-100 focus-within:ring-2 focus-within:ring-[#14A44D]'"
-							class="flex items-center gap-2 rounded-full px-4 h-11 transition-all focus-within:bg-gray-50">
+						<div :class="registerErrors.password ? 'ring-2 ring-red-500 bg-red-50' : 'bg-gray-100 focus-within:ring-2 focus-within:ring-green-600'"
+							class="flex items-center gap-2 rounded-md px-4 h-11 transition-all focus-within:bg-white">
 							<Lock :size="17" class="text-gray-400 shrink-0" />
-							<input
-								aria-label="Password"
-								:type="showRegisterPassword ? 'text' : 'password'"
-								v-model="registerForm.password"
-								placeholder="Password (≥8 chars, A-z, 0-9, symbol)"
+							<input aria-label="Password" :type="showRegisterPassword ? 'text' : 'password'"
+								v-model="registerForm.password" placeholder="Password (≥8 chars, A-z, 0-9, symbol)"
 								@input="registerErrors.password = ''"
-								class="bg-transparent outline-none border-none text-sm text-gray-700 w-full placeholder:text-gray-400" />
+								class="bg-transparent outline-none border-none text-[16px] text-gray-700 w-full placeholder:text-gray-400" />
 							<button type="button" @click="showRegisterPassword = !showRegisterPassword"
 								aria-label="toggle password visibility"
-								class="shrink-0 text-gray-400 hover:text-[#14A44D] transition-colors">
+								class="shrink-0 text-gray-400 hover:text-green-600 transition-colors">
 								<component :is="showRegisterPassword ? EyeOff : Eye" :size="17" />
 							</button>
 						</div>
 						<!-- Password strength meter -->
 						<div v-if="registerForm.password" class="px-4 flex items-center gap-2 mt-0.5">
 							<div class="flex gap-1 flex-1">
-								<div
-									v-for="i in 5"
-									:key="i"
+								<div v-for="i in 5" :key="i"
 									:class="i <= passwordStrength.level ? passwordStrength.color : 'bg-gray-200'"
-									class="h-1 flex-1 rounded-full transition-all duration-300" />
+									class="h-1 flex-1 rounded-md transition-all duration-300" />
 							</div>
-							<span class="text-xs font-medium min-w-[40px] text-right" :class="{
-								'text-red-400':    passwordStrength.label === 'Weak',
+							<span class="text-xs font-medium min-w-10 text-right" :class="{
+								'text-red-400': passwordStrength.label === 'Weak',
 								'text-yellow-500': passwordStrength.label === 'Fair',
-								'text-blue-500':   passwordStrength.label === 'Good',
-								'text-green-500':  passwordStrength.label === 'Strong',
+								'text-blue-500': passwordStrength.label === 'Good',
+								'text-green-500': passwordStrength.label === 'Strong',
 							}">{{ passwordStrength.label }}</span>
 						</div>
 						<p v-if="registerErrors.password" class="text-xs text-red-500 pl-4 leading-tight">
@@ -278,20 +245,14 @@
 					</div>
 
 					<!-- Cloudflare Turnstile Verification -->
-					<TurnstileWidget
-						ref="registerTurnstileRef"
-						action="register"
-						size="compact"
-						@success="(t) => turnstileToken = t"
-						@verify="(t) => turnstileToken = t"
-						@expire="() => { turnstileToken = '' }"
-						@expired="() => { turnstileToken = '' }"
-						@error="(err) => { turnstileToken = ''; console.warn('[Turnstile Register Error]', err) }"
-					/>
+					<TurnstileWidget ref="registerTurnstileRef" action="register" size="compact"
+						@success="(t) => turnstileToken = t" @verify="(t) => turnstileToken = t"
+						@expire="() => { turnstileToken = '' }" @expired="() => { turnstileToken = '' }"
+						@error="(err) => { turnstileToken = ''; console.warn('[Turnstile Register Error]', err) }" />
 
 					<!-- Submit -->
 					<button type="submit" :disabled="isRegistering" aria-label="submit registration"
-						class="w-full h-12 bg-[#14A44D] text-white font-semibold text-sm rounded-full transition-all duration-300 hover:bg-[#16a34a] hover:-translate-y-0.5 hover:shadow-[0_5px_15px_rgba(20,164,77,0.35)] disabled:opacity-60 disabled:cursor-not-allowed">
+						class="w-full h-12 bg-green-500 text-white font-semibold text-[16px] rounded-md transition-all duration-300 hover:bg-green-600 hover:-translate-y-0.5 hover:shadow-[0_5px_15px_rgba(20,164,77,0.35)] disabled:opacity-60 disabled:cursor-not-allowed">
 						{{ isRegistering ? 'Submitting...' : 'Create Account' }}
 					</button>
 
@@ -299,15 +260,15 @@
 					<div class="text-center">
 						<p class="text-xs text-gray-400 mb-2">Or sign up with</p>
 						<div class="flex justify-center gap-3 z-10">
-							<SocialIcons />
+							<SocialIcons :disabled="!turnstileToken || isRegistering" />
 						</div>
 					</div>
 
 					<!-- Mobile toggle -->
-					<p class="text-center text-xs text-gray-500 mt-1 md:hidden">
+					<p class="text-center text-[16px] text-gray-500 mt-1 md:hidden">
 						Already have an account?
 						<button type="button" @click="isSignUp = false"
-							class="text-[#14A44D] font-semibold hover:underline">Sign in</button>
+							class="text-green-500 font-semibold hover:underline">Sign in</button>
 					</p>
 				</form>
 
@@ -315,54 +276,44 @@
 			<!-- end RIGHT PANEL -->
 		</div>
 
-		<!-- =================== Admin MFA Verification Modal =================== -->
-		<div v-if="showMfaModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-			<div class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 sm:p-8 flex flex-col items-center text-center animate-in fade-in zoom-in-95 duration-200">
+		<div v-if="showMfaModal"
+			class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+			<div
+				class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 sm:p-8 flex flex-col items-center text-center animate-in fade-in zoom-in-95 duration-200">
 				<!-- Shield Icon -->
-				<div class="w-14 h-14 bg-emerald-50 rounded-full flex items-center justify-center text-emerald-600 mb-4 shadow-inner">
-					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7">
-						<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-						<path d="m9 12 2 2 4-4"/>
+				<div
+					class="w-14 h-14 bg-green-50 rounded-md flex items-center justify-center text-green-500 mb-4 shadow-inner">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+						stroke-linejoin="round" class="w-7 h-7">
+						<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+						<path d="m9 12 2 2 4-4" />
 					</svg>
 				</div>
 
 				<h3 class="text-xl font-bold text-slate-800 mb-1">Two-Factor Authentication</h3>
 				<p class="text-sm text-slate-500 mb-6">
-					{{ mfaNoticeMessage || "An MFA verification code has been sent to your registered email/phone. Enter the 6-digit code to complete login." }}
+					{{ mfaNoticeMessage || "An MFA verification code has been sent to your registered email/phone. Enter the 6 - digit code to complete login." }}
 				</p>
 
 				<!-- 6-digit OTP Input -->
 				<div class="w-full mb-6">
-					<input
-						type="text"
-						maxlength="6"
-						inputmode="numeric"
-						placeholder="••••••"
-						v-model="mfaCode"
+					<input type="text" maxlength="6" inputmode="numeric" placeholder="••••••" v-model="mfaCode"
 						@keyup.enter="handleMfaVerify"
-						class="w-full text-center text-2xl tracking-[0.5em] font-bold py-3 px-4 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition"
-						autofocus
-					/>
+						class="w-full text-center text-2xl tracking-[0.5em] font-bold py-3 px-4 rounded-md border border-slate-300 bg-slate-50 focus:bg-white focus:border-green-500 focus:ring-2 focus:ring-green-600 outline-none transition"
+						autofocus />
 				</div>
 
 				<!-- Actions -->
 				<div class="w-full flex flex-col gap-2">
-					<button
-						type="button"
-						@click="handleMfaVerify"
+					<button type="button" @click="handleMfaVerify"
 						:disabled="isVerifyingMfa || mfaCode.trim().length !== 6"
-						class="w-full py-3 bg-color text-white font-semibold text-sm rounded-xl transition-all hover:bg-[#16a34a] hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-					>
+						class="w-full py-3 bg-green-500 text-white font-semibold text-[14px] rounded-md transition-all hover:bg-green-600 hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
 						<span v-if="isVerifyingMfa">Verifying...</span>
 						<span v-else>Verify &amp; Sign In</span>
 					</button>
 
-					<button
-						type="button"
-						@click="cancelMfa"
-						:disabled="isVerifyingMfa"
-						class="w-full py-2.5 text-xs text-slate-500 hover:text-slate-800 transition"
-					>
+					<button type="button" @click="cancelMfa" :disabled="isVerifyingMfa"
+						class="w-full py-2.5 text-xs text-slate-500 hover:text-slate-800 transition">
 						Cancel
 					</button>
 				</div>
@@ -382,7 +333,7 @@ import { useAuthStore } from '../stores/auth.store';
 import { login, register, sendEmailOtp, sendOtp } from '../services/authService'
 import type { LoginRequest, RegisterRequest } from '../types/auth';
 
-// ─── Validation helpers ────────────────────────────────────────────────────
+//  Validation helpers 
 const isValidEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())
 const isValidPhone = (v: string) => /^[+]?\d{8,15}$/.test(v.trim().replace(/[\s\-()]/g, ''))
 const isStrongPassword = (v: string) =>
@@ -392,7 +343,7 @@ const isStrongPassword = (v: string) =>
 	/[0-9]/.test(v) &&
 	/[^A-Za-z0-9]/.test(v)
 
-// ─── Login validation errors ───────────────────────────────────────────────
+//  Login validation errors 
 const loginErrors = ref({ phoneNumber: '', password: '' })
 
 function validateLogin(): boolean {
@@ -416,7 +367,7 @@ function validateLogin(): boolean {
 	return ok
 }
 
-// ─── Register validation errors ───────────────────────────────────────────
+//  Register validation errors
 const registerErrors = ref({
 	firstName: '',
 	lastName: '',

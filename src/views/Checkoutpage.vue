@@ -156,24 +156,38 @@ const validateOrder = (): string | null => {
 const isPlacingOrder = ref(false)
 const showQrModal = ref(false)
 const qrModalRef = ref<InstanceType<typeof ImagegenerateQrCode> | null>(null)
+const txId = ref(`BK-${Date.now().toString().slice(-6)}`)
 
-const selectedWallet = ref<string>('aba')
+const selectedWallet = ref<string>('khqr')
+
+const khqrString = computed(() => {
+	const amtStr = Number(total.value || 0).toFixed(2)
+	return `00020101021229300012khqr@tola01090887991349520459995303840540${amtStr.length}${amtStr}5802KH5911Tola Retail6010Phnom Penh62140110${txId.value.slice(0, 10)}6304ABCD`
+})
 
 const walletOptions: WalletOption[] = [
+	{
+		id: 'khqr',
+		name: 'Bakong KHQR',
+		description: 'Scan to pay with Bakong or any bank app',
+		logoText: 'KHQR',
+		logoBg: 'bg-[#e1251b]',
+		logoTextColor: 'text-white',
+	},
+	{
+		id: 'in_app',
+		name: 'In-App Wallet Money',
+		description: 'Pay instantly using your app wallet',
+		logoText: 'APP',
+		logoBg: 'bg-green-600',
+		logoTextColor: 'text-white',
+	},
 	{
 		id: 'aba',
 		name: 'ABA PAY',
 		description: 'Scan to pay with ABA Mobile',
 		logoText: 'ABA',
 		logoBg: 'bg-[#0a3d5c]',
-		logoTextColor: 'text-white',
-	},
-	{
-		id: 'khqr',
-		name: 'KHQR',
-		description: 'Scan to pay with any banking app',
-		logoText: 'KHQR',
-		logoBg: 'bg-[#e6213d]',
 		logoTextColor: 'text-white',
 	},
 ]
@@ -225,15 +239,20 @@ const openModal = async () => {
 		return
 	}
 
+	txId.value = `BK-${Date.now().toString().slice(-6)}`
 	isPlacingOrder.value = true
 
 	setTimeout(async () => {
 		showQrModal.value = true
 		isPlacingOrder.value = false
-		startTimer()
 		await nextTick()
 		qrModalRef.value?.openModal()
-	}, 1000)
+	}, 350)
+}
+
+const handleQrPaymentSuccess = () => {
+	stopTimer()
+	showQrModal.value = false
 }
 
 onBeforeUnmount(() => {
@@ -406,90 +425,90 @@ onBeforeUnmount(() => {
 						</div>
 					</section>
 
-					<section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-						<h2 class="mb-4 text-sm font-semibold text-slate-900">Payment details</h2>
+					<section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm font-['Inter','Kantumruy_Pro',sans-serif]">
+						<h2 class="mb-4 text-lg font-bold text-slate-900">Payment details</h2>
 
-						<div class="mb-4 grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1">
+						<div class="mb-4 grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1.5">
 							<button type="button" @click="paymentTab = 'card'"
-								class="flex items-center justify-center gap-1.5 rounded-md py-2 text-xs font-semibold transition"
+								class="flex items-center justify-center gap-2 rounded-lg py-2.5 text-base font-semibold transition cursor-pointer"
 								:class="paymentTab === 'card'
-									? 'bg-indigo-600 text-white shadow-sm'
-									: 'text-slate-500 hover:text-slate-700'
+									? 'bg-green-600 text-white shadow-sm'
+									: 'text-slate-600 hover:text-slate-900'
 									">
-								<CreditCard class="h-3.5 w-3.5" />
+								<CreditCard class="h-4 w-4" />
 								Card
 							</button>
 							<button type="button" @click="paymentTab = 'wallet'"
-								class="flex items-center justify-center gap-1.5 rounded-md py-2 text-xs font-semibold transition"
+								class="flex items-center justify-center gap-2 rounded-lg py-2.5 text-base font-semibold transition cursor-pointer"
 								:class="paymentTab === 'wallet'
-									? 'bg-indigo-600 text-white shadow-sm'
-									: 'text-slate-500 hover:text-slate-700'
+									? 'bg-green-600 text-white shadow-sm'
+									: 'text-slate-600 hover:text-slate-900'
 									">
-								<Wallet class="h-3.5 w-3.5" />
-								Wallet
+								<Wallet class="h-4 w-4" />
+								Bakong / Wallet
 							</button>
 						</div>
 
 						<div v-if="paymentTab === 'card'" class="space-y-4">
 							<div>
-								<label for="cardName" class="mb-1.5 block text-xs font-medium text-slate-500">Cardholder
+								<label for="cardName" class="mb-1.5 block text-base font-medium text-slate-700">Cardholder
 									Name</label>
 								<input aria-label="Cardholder Name" id="cardName" v-model="card.name" type="text"
 									placeholder="John Doe" autocomplete="cc-name"
-									class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" />
+									class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-base text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-green-600 focus:ring-2 focus:ring-green-100" />
 							</div>
 							<div>
-								<label for="cardNumber" class="mb-1.5 block text-xs font-medium text-slate-500">Card
+								<label for="cardNumber" class="mb-1.5 block text-base font-medium text-slate-700">Card
 									Number</label>
 								<div class="relative">
 									<input aria-label="Card Number" id="cardNumber" v-model="card.number" type="text"
 										placeholder="•••• •••• •••• 4421" autocomplete="cc-number"
-										class="w-full rounded-lg border border-slate-200 px-3 py-2.5 pr-9 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" />
+										class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 pr-10 text-base text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-green-600 focus:ring-2 focus:ring-green-100" />
 									<CreditCard
-										class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+										class="pointer-events-none absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
 								</div>
 							</div>
 							<div class="grid grid-cols-2 gap-4">
 								<div>
 									<label for="cardExpiry"
-										class="mb-1.5 block text-xs font-medium text-slate-500">Expiry Date</label>
+										class="mb-1.5 block text-base font-medium text-slate-700">Expiry Date</label>
 									<input aria-label="Card Expiry Date" id="cardExpiry" v-model="card.expiry"
 										type="text" placeholder="MM/YY" autocomplete="cc-exp"
-										class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" />
+										class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-base text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-green-600 focus:ring-2 focus:ring-green-100" />
 								</div>
 								<div>
 									<label for="cardCvv"
-										class="mb-1.5 block text-xs font-medium text-slate-500">CVV</label>
+										class="mb-1.5 block text-base font-medium text-slate-700">CVV</label>
 									<input aria-label="Card CVV" id="cardCvv" v-model="card.cvv" type="text"
 										placeholder="•••" autocomplete="cc-csc"
-										class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" />
+										class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-base text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-green-600 focus:ring-2 focus:ring-green-100" />
 								</div>
 							</div>
 						</div>
 
 						<div v-else
-							class="rounded-lg border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">
+							class="rounded-2xl border border-dashed border-green-200 bg-green-50/30 p-4 text-center text-base text-slate-600">
 							<div class="space-y-3">
 								<button v-for="option in walletOptions" :key="option.id" type="button"
 									@click="selectedWallet = option.id"
-									class="flex w-full items-center justify-between rounded-full border-2 px-4 py-3 transition"
+									class="flex w-full items-center justify-between rounded-2xl border-2 px-4 py-3.5 transition cursor-pointer"
 									:class="selectedWallet === option.id
-										? 'border-[#49ad35] bg-color'
-										: 'border-[#49ad35]/60 bg-white hover:border-[#49ad35]'
+										? 'border-green-600 bg-green-600 text-white'
+										: 'border-green-600/30 bg-white hover:border-green-600'
 										">
-									<div class="flex items-center gap-3">
+									<div class="flex items-center gap-3 text-left">
 										<span
-											class="flex h-9 w-9 flex-none items-center justify-center rounded-full text-[9px] font-extrabold leading-none"
-											:class="[option.logoBg, option.logoTextColor]">
+											class="flex h-10 w-10 flex-none items-center justify-center rounded-xl text-base font-extrabold leading-none"
+											:class="selectedWallet === option.id ? 'bg-white text-green-600' : [option.logoBg, option.logoTextColor]">
 											{{ option.logoText }}
 										</span>
-										<span class="text-left">
-											<span class="block text-sm font-bold"
+										<span>
+											<span class="block text-base font-bold"
 												:class="selectedWallet === option.id ? 'text-white' : 'text-slate-900'">
 												{{ option.name }}
 											</span>
-											<span class="block text-xs font-medium"
-												:class="selectedWallet === option.id ? 'text-white/90' : 'text-slate-500'">
+											<span class="block text-base font-medium"
+												:class="selectedWallet === option.id ? 'text-green-50' : 'text-slate-600'">
 												{{ option.description }}
 											</span>
 										</span>
@@ -499,7 +518,7 @@ onBeforeUnmount(() => {
 										class="flex h-5 w-5 flex-none items-center justify-center rounded-full border-2"
 										:class="selectedWallet === option.id
 											? 'border-white'
-											: 'border-[#f5a3bb]'
+											: 'border-green-600/50'
 											">
 										<span v-if="selectedWallet === option.id"
 											class="h-2.5 w-2.5 rounded-full bg-white" />
@@ -509,20 +528,28 @@ onBeforeUnmount(() => {
 						</div>
 
 						<button type="button" :disabled="isPlacingOrder" @click="openModal"
-							class="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-70">
-
-							<Lock class="h-4 w-4" />
+							class="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 py-3.5 text-base font-bold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer">
+							<Lock class="h-5 w-5" />
 							{{ isPlacingOrder ? 'Processing...' : 'Place order' }}
 						</button>
 
-						<p class="mt-3 flex items-center justify-center gap-1.5 text-xs text-slate-400">
-							<ShieldCheck class="h-3.5 w-3.5" />
+						<p class="mt-3 flex items-center justify-center gap-1.5 text-base text-slate-500">
+							<ShieldCheck class="h-4 w-4 text-green-600" />
 							SSL Encrypted Secure Transaction
 						</p>
 					</section>
 				</div>
 			</div>
 		</div>
-		<ImagegenerateQrCode ref="qrModalRef" />
+		<ImagegenerateQrCode
+			ref="qrModalRef"
+			label="Tola Retail"
+			:amount="total"
+			:qr-string="khqrString"
+			:transaction-id="txId"
+			:payment-method="selectedWallet === 'aba' ? 'ABA' : 'BAKONG'"
+			:is-preview-fallback="true"
+			@payment-success="handleQrPaymentSuccess"
+		/>
 	</div>
 </template>

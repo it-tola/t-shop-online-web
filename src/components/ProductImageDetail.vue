@@ -213,27 +213,26 @@ async function handleCreate() {
 </script>
 
 <template>
-  <div class="space-y-6 px-3 animate-fade-in animation-delay-1700">
+  <div class="space-y-6 px-4 animate-fade-in animation-delay-1700">
     <!-- Media & Assets card -->
-    <section class="card bg-base-100 shadow-sm border border-base-300">
+    <section class="card bg-base-100 border border-base-300">
       <div class="card-body gap-4">
-        <div class="flex items-center justify-between">
-          <h2 class="flex items-center gap-2 text-primary font-semibold">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <h2 class="flex shrink-0 items-center gap-2 text-primary font-semibold">
             <ImagePlusIcon class="w-4 h-4" />
             Media &amp; Assets
           </h2>
 
-          <select v-model="selectedProductId"
-            class="text-sm border border-border rounded-md px-2 py-1 bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40">
+          <select v-model="selectedProductId" aria-label="Select a product"
+            class="w-full min-w-0 sm:w-64 truncate text-sm border border-border rounded-md px-3 py-2 bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-success cursor-pointer">
             <option value="" disabled>Select a product</option>
             <option v-for="pro in productList" :key="pro.id" :value="pro.id">
               {{ pro.name }}
             </option>
           </select>
         </div>
-
         <!-- Product detail preview, shown once a product is selected -->
-        <div v-if="selectedProductId" class="rounded-lg border border-base-300 bg-base-200/30 p-3">
+        <div v-if="selectedProductId" class="rounded-md border border-base-300 bg-base-200/30 p-3">
           <div v-if="loadingDetail" class="flex items-center gap-2 text-sm text-base-content/60">
             <span class="loading loading-spinner loading-xs"></span>
             Loading product…

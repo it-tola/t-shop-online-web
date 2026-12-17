@@ -1,65 +1,72 @@
 <template>
-  <div class="min-h-screen bg-slate-100 flex flex-col justify-between">
+  <div class="min-h-screen bg-slate-50 flex flex-col justify-between font-['Inter','Kantumruy_Pro',sans-serif] text-base">
     <!-- Top Nav bar -->
-    <header class="bg-white border-b border-slate-200 px-6 py-4 shadow-sm flex items-center justify-between">
+    <header class="bg-white border-b border-slate-200 px-6 py-4 shadow-xs flex items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center text-white font-black">
-          S
+        <div class="w-10 h-10 rounded-xl bg-green-600 flex items-center justify-center text-white font-black text-lg">
+          T
         </div>
         <div>
-          <h1 class="text-base font-bold text-slate-900 leading-tight">SkinCare Store - ABA PayWay</h1>
-          <p class="text-xs text-slate-500">Official Merchant Integration & PayWay Plugin v2.0</p>
+          <h1 class="text-lg font-bold text-slate-900 leading-tight">Tola Retail · Bakong KHQR</h1>
+          <p class="text-base text-slate-600">Official Bakong KHQR &amp; ABA PayWay Checkout</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button @click="showFigmaModal = true"
-          class="px-3.5 py-2 rounded-xl bg-[#005477] hover:bg-[#003d57] text-white text-xs font-bold transition shadow-sm">
-          Open Figma Guideline Modal
-        </button>
-      </div>
+      <button
+        type="button"
+        @click="showFigmaModal = true"
+        class="px-4 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-base font-bold transition shadow-xs cursor-pointer"
+      >
+        Open Bakong Modal
+      </button>
     </header>
 
     <!-- Main Container -->
     <main class="flex-1 flex items-center justify-center p-4 sm:p-6">
+      <!-- Official Bakong KHQR & PayWay Modal -->
+      <AbaPaywayModal
+        v-if="showFigmaModal"
+        v-model="showFigmaModal"
+        :order-id="orderId"
+        :amount="amount"
+        store-name="Tola Retail"
+        currency="USD"
+        @close="handleModalClose"
+        @success="handlePaymentSuccess"
+      />
 
-      <!-- Option A: Figma v2.11 Component Modal -->
-      <AbaPaywayModal v-if="showFigmaModal" v-model="showFigmaModal" :order-id="orderId" :amount="amount"
-        store-name="Shopping Store" currency="USD" @close="handleModalClose" @success="handlePaymentSuccess" />
-
-      <!-- Option B: Direct Plugin & Checkout View -->
+      <!-- Direct Checkout Card -->
       <div class="max-w-lg w-full bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200">
-        <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-100">
-          <div
-            class="w-12 h-12 rounded-2xl bg-sky-50 text-[#005477] flex items-center justify-center font-black text-lg">
-            ABA
+        <div class="flex items-center gap-3.5 mb-6 pb-4 border-b border-slate-100">
+          <div class="w-12 h-12 rounded-2xl bg-[#E1251B] text-white flex items-center justify-center font-black text-base shrink-0">
+            KHQR
           </div>
           <div>
-            <h2 class="text-lg font-black text-slate-900">ABA PayWay Checkout</h2>
-            <p class="text-xs text-slate-500">Official Hosted Modal & KHQR DeepLink</p>
+            <h2 class="text-xl font-bold text-slate-900">Bakong Official Checkout</h2>
+            <p class="text-base text-slate-600">Scan KHQR or open hosted PayWay checkout</p>
           </div>
         </div>
 
-        <div class="bg-slate-50 rounded-2xl p-4 text-xs space-y-2.5 mb-6 border border-slate-200/80">
-          <div class="flex justify-between items-center">
-            <span class="text-slate-500">Merchant Name:</span>
-            <span class="font-semibold text-slate-800">SkinCare Store (ec000262)</span>
+        <dl class="bg-slate-50 rounded-2xl p-4 text-base space-y-3 mb-6 border border-slate-200/80">
+          <div class="flex justify-between items-center gap-3">
+            <dt class="text-slate-600">Merchant</dt>
+            <dd class="font-semibold text-slate-900">Tola Retail</dd>
           </div>
-          <div class="flex justify-between items-center">
-            <span class="text-slate-500">Order Reference:</span>
-            <span class="font-mono font-medium text-slate-800">{{ orderId.substring(0, 18) }}...</span>
+          <div class="flex justify-between items-center gap-3">
+            <dt class="text-slate-600">Order Reference</dt>
+            <dd class="font-mono font-medium text-slate-900">{{ orderId.substring(0, 14) }}...</dd>
           </div>
-          <div class="flex justify-between items-center">
-            <span class="text-slate-500">Total Amount:</span>
-            <span class="font-black text-emerald-600 text-sm">${{ amount.toFixed(2) }} USD</span>
+          <div class="flex justify-between items-center gap-3">
+            <dt class="text-slate-600">Total Amount</dt>
+            <dd class="font-extrabold text-green-600 text-lg tabular-nums">${{ amount.toFixed(2) }} USD</dd>
           </div>
-          <div class="flex justify-between items-center">
-            <span class="text-slate-500">Gateway Target:</span>
-            <span class="font-mono text-slate-600 text-[11px] truncate max-w-[260px]">{{ pluginActionUrl }}</span>
+          <div class="flex justify-between items-center gap-3">
+            <dt class="text-slate-600">Method</dt>
+            <dd class="font-semibold text-green-600">Bakong KHQR · ABA PayWay</dd>
           </div>
-        </div>
+        </dl>
 
-        <!-- Hidden form for official ABA PayWay checkout2-0.js plugin -->
+        <!-- Hidden form for hosted PayWay plugin -->
         <div id="aba_main_modal" class="aba-modal">
           <div class="aba-modal-content">
             <form id="aba_merchant_request" method="POST" target="aba_webservice" :action="pluginActionUrl">
@@ -78,38 +85,37 @@
           </div>
         </div>
 
-        <!-- Action Buttons -->
-        <div class="space-y-3">
-          <!-- Button 1: Launch Official ABA PayWay Plugin as specified in ABA docs -->
-          <button type="button" id="checkout_button" @click="handleAbaPluginCheckout"
-            class="w-full py-4 px-4 rounded-xl bg-[#005477] hover:bg-[#003d57] text-white font-bold text-base shadow-lg transition active:scale-98 flex items-center justify-center gap-2 cursor-pointer">
-            <CreditCard class="w-5 h-5 text-sky-300" />
-            <span>Checkout Now (ABA PayWay)</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          id="checkout_button"
+          @click="handleAbaPluginCheckout"
+          class="w-full py-4 px-5 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-base shadow-lg shadow-green-600/20 transition flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <CreditCard class="w-5 h-5" />
+          <span>Pay with Bakong KHQR</span>
+        </button>
 
-        <!-- Polling Status -->
-        <div v-if="pollingActive"
-          class="mt-4 p-3 bg-sky-50 border border-sky-200 rounded-xl flex items-center justify-between text-xs text-sky-800">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Polling payment status from ABA...</span>
-          </div>
-          <button @click="verifyPaymentNow" class="font-bold underline text-[#005477]">Check Now</button>
+        <div
+          v-if="pollingActive"
+          class="mt-4 p-3.5 bg-green-50 border border-green-200 rounded-xl flex items-center justify-between text-base text-green-700"
+        >
+          <span>Waiting for Bakong payment confirmation...</span>
+          <button type="button" @click="verifyPaymentNow" class="font-bold underline text-green-600 cursor-pointer">
+            Check Now
+          </button>
         </div>
       </div>
     </main>
 
-    <!-- Footer -->
-    <footer class="py-4 text-center text-xs text-slate-400">
-      SkinCare Store &bull; Powered by ABA Bank PayWay Merchant Integration Guideline v2.11
+    <footer class="py-4 text-center text-base text-slate-500">
+      Tola Retail · National Bank of Cambodia KHQR Standard
     </footer>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive, onMounted, nextTick } from 'vue';
-import { CreditCard, ExternalLink } from 'lucide-vue-next';
+import { CreditCard } from 'lucide-vue-next';
 import AbaPaywayModal from '../components/AbaPaywayModal.vue';
 import { useAbaStore } from '../stores/useAbaStore';
 import { payWayService } from '../services/abaService';
@@ -117,31 +123,27 @@ import Swal from 'sweetalert2';
 
 const abaStore = useAbaStore();
 const showFigmaModal = ref(false);
-const isPluginLoading = ref(false);
 const pollingActive = ref(false);
 
 const orderId = ref<string>('');
-const amount = ref<number>(0.01);
+const amount = ref<number>(12.5);
 
-// IMPORTANT: For hosted web popup, the action must be checkout-popup.html!
-// Posting to /api/.../purchase returns raw JSON (which causes Firefox to show "Pretty-print" and spins forever).
 const pluginActionUrl = ref('https://checkout-sandbox.payway.com.kh/checkout-popup.html');
 
 const pluginFields = reactive({
   hash: '',
   tran_id: '',
-  amount: '0.01',
+  amount: '12.50',
   firstname: 'Makara',
   lastname: 'Prom',
   phone: '093630466',
   email: 'prom.makara@ababank.com',
-  return_params: 'Hello World!',
+  return_params: 'Tola Retail Order',
   merchant_id: 'ec000262',
   req_time: '',
-  payment_option: '',
+  payment_option: 'abapay_khqr',
 });
 
-// Browser HMAC-SHA512 computation matching PayWayApiCheckout::getHash
 async function generateAbaHash(str: string, apiKey: string = '308f1c5f450ff6d971bf8a805b4d18a6ef142464'): Promise<string> {
   const enc = new TextEncoder();
   const key = await window.crypto.subtle.importKey(
@@ -165,7 +167,6 @@ onMounted(() => {
   abaStore.initOrder(orderId.value, amount.value);
 });
 
-// Official ABA Guideline Checkout matching PayWay checkout2-0.js sample
 const handleAbaPluginCheckout = async () => {
   const reqTime = Math.floor(Date.now() / 1000).toString();
   const tranId = 'TLK-' + Date.now().toString().slice(-8);
@@ -184,28 +185,26 @@ const handleAbaPluginCheckout = async () => {
   }
 };
 
-const handleOfficialPluginCheckout = async () => {
-  showFigmaModal.value = true;
-};
-
 const verifyPaymentNow = async () => {
   const tranId = pluginFields.tran_id || abaStore.qrData?.tranId;
   if (!tranId) return;
   try {
     const res = await payWayService.checkPayment(tranId);
     const pStatus = (res?.paymentStatus || res?.data?.paymentStatus || '').toUpperCase();
-    if (pStatus === 'PAID') {
+    if (pStatus === 'PAID' || pStatus === 'APPROVED') {
       Swal.fire({
         icon: 'success',
-        title: 'Payment Confirmed!',
-        text: 'Your transaction has been updated to PAID in our database.',
+        title: 'Bakong Payment Approved',
+        text: 'Your transaction has been verified and approved.',
+        confirmButtonColor: '#16a34a',
       });
       pollingActive.value = false;
     } else {
       Swal.fire({
         icon: 'info',
         title: 'Payment Pending',
-        text: `Current status is ${pStatus || 'PENDING'}. Please complete payment in your ABA app.`,
+        text: `Current status is ${pStatus || 'PENDING'}. Please complete payment in your Bakong app.`,
+        confirmButtonColor: '#16a34a',
       });
     }
   } catch (e: any) {
@@ -213,6 +212,7 @@ const verifyPaymentNow = async () => {
       icon: 'error',
       title: 'Verification Failed',
       text: e.message || 'Error checking payment status.',
+      confirmButtonColor: '#16a34a',
     });
   }
 };
@@ -224,8 +224,9 @@ const handleModalClose = () => {
 const handlePaymentSuccess = (data: any) => {
   Swal.fire({
     icon: 'success',
-    title: 'Payment Completed',
-    text: `Transaction ${data?.tranId || ''} completed successfully!`,
+    title: 'Bakong Payment Approved',
+    text: `Transaction ${data?.tranId || ''} approved successfully!`,
+    confirmButtonColor: '#16a34a',
   });
 };
 </script>

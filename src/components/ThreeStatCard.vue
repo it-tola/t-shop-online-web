@@ -3,16 +3,19 @@
     class="flex flex-col sm:flex-row items-start sm:items-center animate-slide-up border border-slate-100 rounded:md sm:rounded-md p-2.5 sm:p-5 lg:p-6 gap-2 sm:gap-3 transition-all min-w-0"
     :style="{ animationDelay: `${delay}ms` }">
     <!-- Icon Container: in dark mode, no bg-color box — show ONLY the icon -->
-    <div class="w-7 h-7 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-emerald-50 dark:bg-transparent flex items-center justify-center shrink-0">
+    <div
+      class="w-7 h-7 sm:w-11 sm:h-11 rounded-md sm:rounded-md bg-green-50 dark:bg-transparent flex items-center justify-center shrink-0">
       <component :is="stat.icon" class="w-4 h-4 sm:w-6 sm:h-6 text-[#14A44D] dark:text-emerald-400" />
     </div>
 
     <div class="flex-1 min-w-0 w-full">
-      <p class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate mb-0.5" :title="stat.label">
+      <p class="text-[2px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate mb-0.5"
+        :title="stat.label">
         {{ stat.label }}
       </p>
       <div class="flex items-center justify-between gap-1 sm:gap-3">
-        <p class="text-xs sm:text-xl lg:text-2xl font-extrabold text-slate-800 dark:text-slate-100 tracking-tight truncate">
+        <p
+          class="text-xs sm:text-xl lg:text-2xl font-extrabold text-slate-800 dark:text-slate-100 tracking-tight truncate">
           <CountUp :endVal="stat.value" :startVal="0" :duration="1" :options="{
             decimalPlaces: stat.decimals ?? (Number.isInteger(stat.value) ? 0 : 2)
           }" />

@@ -1,5 +1,4 @@
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap');
 
 @import "tailwindcss";
@@ -18,7 +17,8 @@ body {
   height: 100%;
   margin: 0;
   padding: 0;
-  font-family: 'Roboto', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Inter', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -26,12 +26,13 @@ body {
 #app {
   height: 100%;
   height: 100dvh;
-  font-family: 'Roboto', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--app-font-family, 'Inter', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif);
+  font-size: 16px;
+  color: var(--app-text-primary);
 }
 
 /* User control shares the global admin font and theme tokens. */
 .user-management-page {
-  font-family: 'Roboto', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -40,58 +41,120 @@ body {
 }
 
 /* Shared GreenCart components used by the user control and admin pages. */
-.gc-surface { background-color: var(--color-surface); }
-.gc-surface-low { background-color: var(--color-surface-container-low); }
-.gc-surface-container { background-color: var(--color-surface-container); }
-.gc-surface-high { background-color: var(--color-surface-container-high); }
-.gc-border { border-color: var(--color-app-line); }
-.gc-text-primary { color: var(--app-text-primary); }
-.gc-text-secondary { color: var(--app-text-secondary); }
-.gc-text-muted { color: var(--app-text-muted); }
+.gc-surface {
+  background-color: var(--color-surface);
+}
+
+.gc-surface-low {
+  background-color: var(--color-surface-container-low);
+}
+
+.gc-surface-container {
+  background-color: var(--color-surface-container);
+}
+
+.gc-surface-high {
+  background-color: var(--color-surface-container-high);
+}
+
+.gc-border {
+  border-color: var(--color-app-line);
+}
+
+.gc-text-primary {
+  color: var(--app-text-primary);
+}
+
+.gc-text-secondary {
+  color: var(--app-text-secondary);
+}
+
+.gc-text-muted {
+  color: var(--app-text-muted);
+}
+
 .gc-btn-primary {
   background-color: var(--app-color);
   color: #00210a;
   transition: background-color 160ms ease, color 160ms ease, opacity 160ms ease;
 }
-.gc-btn-primary:hover:not(:disabled) { background-color: var(--app-color-hover); color: #fff; }
+
+.gc-btn-primary:hover:not(:disabled) {
+  background-color: var(--app-color-hover);
+  color: #fff;
+}
+
 .gc-btn-secondary {
   background-color: var(--color-surface);
   color: var(--app-text-primary);
   border: 1px solid var(--color-app-line);
   transition: background-color 160ms ease, border-color 160ms ease;
 }
-.gc-btn-secondary:hover:not(:disabled) { background-color: var(--color-surface-container); }
-.gc-badge-success { background-color: var(--color-success-container); color: var(--color-success); }
-.gc-badge-warning { background-color: var(--color-warning-container); color: var(--color-warning); }
-.gc-badge-error { background-color: var(--color-error-container); color: var(--color-error); }
-.gc-badge-info { background-color: var(--color-info-container); color: var(--color-info); }
+
+.gc-btn-secondary:hover:not(:disabled) {
+  background-color: var(--color-surface-container);
+}
+
+.gc-badge-success {
+  background-color: var(--color-success-container);
+  color: var(--color-success);
+}
+
+.gc-badge-warning {
+  background-color: var(--color-warning-container);
+  color: var(--color-warning);
+}
+
+.gc-badge-error {
+  background-color: var(--color-error-container);
+  color: var(--color-error);
+}
+
+.gc-badge-info {
+  background-color: var(--color-info-container);
+  color: var(--color-info);
+}
+
 .gc-input {
   background-color: var(--color-surface);
   color: var(--app-text-primary);
   border: 1px solid var(--color-app-line);
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
-.gc-input::placeholder { color: var(--app-text-muted); }
-.gc-input:focus { outline: none; border-color: var(--app-color); box-shadow: 0 0 0 2px var(--app-color-light); }
 
-.user-management-page { background-color: var(--color-app-canvas); }
+.gc-input::placeholder {
+  color: var(--app-text-muted);
+}
+
+.gc-input:focus {
+  outline: none;
+  border-color: var(--app-color);
+  box-shadow: 0 0 0 2px var(--app-color-light);
+}
+
+.user-management-page {
+  background-color: var(--color-app-canvas);
+}
+
 .user-management-page .user-page-title {
-  color: var(--app-text-primary);
   font-size: 30px;
   line-height: 38px;
   letter-spacing: -0.25px;
   font-weight: 700;
 }
+
 .user-management-page .user-metric-card {
   background-color: var(--color-surface);
   border: 1px solid var(--color-app-line);
   border-radius: var(--radius);
   box-shadow: 0 1px 3px rgb(15 23 42 / 0.04);
 }
-.user-management-page .user-metrics > .user-metric-card:first-child > div:first-child {
+
+.user-management-page .user-metrics>.user-metric-card:first-child>div:first-child {
   background-color: var(--app-color-light);
   color: var(--color-success);
 }
+
 .user-management-page .user-toolbar,
 .user-management-page .user-directory-card {
   background-color: var(--color-surface);
@@ -99,36 +162,85 @@ body {
   border-radius: var(--radius);
   box-shadow: none;
 }
-.user-management-page .user-directory-card thead { background-color: var(--color-surface-container-low); }
-.user-management-page .user-directory-card thead tr { border-color: var(--color-app-line); }
-.user-management-page .user-directory-card tbody tr { border-color: var(--color-app-line); }
-.user-management-page .user-directory-card tbody tr:hover { background-color: var(--color-surface-container-low); }
-.user-management-page .user-filter-input { font-family: inherit; }
+
+.user-management-page .user-directory-card thead {
+  background-color: var(--color-surface-container-low);
+}
+
+.user-management-page .user-directory-card thead tr {
+  border-color: var(--color-app-line);
+}
+
+.user-management-page .user-directory-card tbody tr {
+  border-color: var(--color-app-line);
+}
+
+.user-management-page .user-directory-card tbody tr:hover {
+  background-color: var(--color-surface-container-low);
+}
+
+.user-management-page .user-filter-input {
+  font-family: inherit;
+}
+
 .user-management-page .user-status-filter-active {
   background-color: var(--app-color-light);
   color: var(--color-success);
   border-color: var(--app-color-border);
 }
+
 .user-management-page .user-status-filter-idle {
   background-color: var(--color-surface);
   color: var(--app-text-secondary);
   border-color: var(--color-app-line);
 }
-.user-management-page .user-status-filter-idle:hover { background-color: var(--color-surface-container); }
-.user-management-page .user-role-filter { border-color: var(--color-app-line); }
-.user-management-page .user-role-filter select { border: 0; box-shadow: none; }
-.admin-layout.dark .user-management-page .user-status-filter-idle { background-color: var(--color-surface); }
+
+.user-management-page .user-status-filter-idle:hover {
+  background-color: var(--color-surface-container);
+}
+
+.user-management-page .user-role-filter {
+  border-color: var(--color-app-line);
+}
+
+.user-management-page .user-role-filter select {
+  border: 0;
+  box-shadow: none;
+}
+
+.admin-layout.dark .user-management-page .user-status-filter-idle {
+  background-color: var(--color-surface);
+}
+
 .admin-layout.dark .gc-surface,
-.admin-layout.dark .gc-btn-secondary { background-color: var(--color-surface); }
-.admin-layout.dark .gc-surface-low { background-color: var(--color-surface-container-low); }
-.admin-layout.dark .gc-surface-container { background-color: var(--color-surface-container); }
+.admin-layout.dark .gc-btn-secondary {
+  background-color: var(--color-surface);
+}
+
+.admin-layout.dark .gc-surface-low {
+  background-color: var(--color-surface-container-low);
+}
+
+.admin-layout.dark .gc-surface-container {
+  background-color: var(--color-surface-container);
+}
+
 .admin-layout.dark .user-management-page .user-metric-card,
 .admin-layout.dark .user-management-page .user-toolbar,
-.admin-layout.dark .user-management-page .user-directory-card { background-color: var(--color-surface); border-color: var(--color-app-line); }
-.admin-layout.dark .user-management-page .user-directory-card thead { background-color: var(--color-surface-container-low); }
+.admin-layout.dark .user-management-page .user-directory-card {
+  background-color: var(--color-surface);
+  border-color: var(--color-app-line);
+}
+
+.admin-layout.dark .user-management-page .user-directory-card thead {
+  background-color: var(--color-surface-container-low);
+}
 
 @media (max-width: 640px) {
-  .user-management-page .user-page-title { font-size: 24px; line-height: 32px; }
+  .user-management-page .user-page-title {
+    font-size: 24px;
+    line-height: 32px;
+  }
 }
 
 /* Form controls inherit the active font stack */
@@ -140,17 +252,12 @@ optgroup {
   font-family: inherit;
 }
 
-/* Base font stack: English/Latin in Roboto, Khmer glyphs automatically render in Kantumruy Pro */
-* {
-  font-family: 'Roboto', 'Kantumruy Pro', sans-serif;
-}
-
 /* Theme variables */
 @theme {
-  --font-sans: 'Roboto', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Inter', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-roboto: 'Roboto', sans-serif;
   --font-kantumruy: 'Kantumruy Pro', sans-serif;
-  --font-inter: 'Inter', sans-serif;
+  --font-inter: 'Inter', 'Kantumruy Pro', sans-serif;
   --font-display: 'Red Hat Display', sans-serif;
   --font-headline: 'Red Hat Display', sans-serif;
   --font-title: 'Instrument Sans', sans-serif;
@@ -249,28 +356,39 @@ optgroup {
   --bg: white;
   --text: black;
 
-  /* Global Brand & Text Colour Variables */
-  --app-color: #14A44D;
-  --app-color-hover: #118c41;
-  --app-color-light: rgba(20, 164, 77, 0.1);
-  --app-color-border: rgba(20, 164, 77, 0.3);
-  --app-color-text: #14A44D;
+  /* Global Brand & Text Colour Variables (green-600) */
+  --app-color: #16a34a;
+  --app-color-hover: #15803d;
+  --app-color-light: rgba(22, 163, 74, 0.1);
+  --app-color-border: rgba(22, 163, 74, 0.3);
+  --app-color-text: #16a34a;
   --app-text-primary: #1e293b;
   --app-text-secondary: #475569;
   --app-text-muted: #94a3b8;
 
   /* Global Font Size Variables */
-  --font-size-2xs: 0.625rem;  /* 10px */
-  --font-size-xs: 0.75rem;    /* 12px */
-  --font-size-sm: 0.875rem;   /* 14px */
-  --font-size-base: 1rem;     /* 16px */
-  --font-size-lg: 1.125rem;   /* 18px */
-  --font-size-xl: 1.25rem;    /* 20px */
-  --font-size-2xl: 1.5rem;    /* 24px */
-  --font-size-3xl: 1.875rem;  /* 30px */
+  --font-size-2xs: 0.625rem;
+  /* 10px */
+  --font-size-xs: 0.75rem;
+  /* 12px */
+  --font-size-sm: 0.875rem;
+  /* 14px */
+  --font-size-base: 1rem;
+  /* 16px */
+  --font-size-lg: 1.125rem;
+  /* 18px */
+  --font-size-xl: 1.25rem;
+  /* 20px */
+  --font-size-2xl: 1.5rem;
+  /* 24px */
+  --font-size-3xl: 1.875rem;
+  /* 30px */
 
-  --ion-font-family: 'Roboto', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-family: 'Roboto', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  --ion-font-family: 'Inter', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  --app-font-family: 'Inter', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--app-font-family);
+  font-size: 16px;
+  color: var(--app-text-primary);
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -305,17 +423,41 @@ optgroup {
   --sidebar-ring: oklch(0.708 0 0);
 }
 
+/* Shared baseline for all routes and controls. Semantic colors and sizes may
+   still be applied by utility classes and component state rules. */
+body,
+#app,
+#app *:not(svg):not(path),
+button,
+input,
+textarea,
+select,
+optgroup {
+  font-family: var(--app-font-family);
+}
+
+body {
+  color: var(--app-text-primary);
+}
+
+html,
+body,
+#app {
+  font-size: 16px;
+}
+
+
 /* Explicit Language Rules */
 :lang(km),
 html[lang="km"],
 [lang="km"] {
-  font-family: 'Kantumruy Pro', 'Roboto', sans-serif;
+  font-family: 'Kantumruy Pro', 'Inter', sans-serif;
 }
 
 :lang(en),
 html[lang="en"],
 [lang="en"] {
-  font-family: 'Roboto', 'Kantumruy Pro', sans-serif;
+  font-family: 'Inter', 'Kantumruy Pro', sans-serif;
 }
 
 /* Dedicated Font Utility Classes */
@@ -463,7 +605,7 @@ button:not(:disabled):active {
 
 .card,
 .modal-box,
-dialog > :not(form):not(.modal-backdrop) {
+dialog> :not(form):not(.modal-backdrop) {
   transition: box-shadow 180ms ease, border-color 180ms ease;
 }
 
@@ -475,22 +617,35 @@ dialog[open]::backdrop {
   animation: modal-backdrop-in 180ms ease both;
 }
 
-dialog[open] > .modal-box,
-dialog[open] > div {
+dialog[open]>.modal-box,
+dialog[open]>div {
   animation: modal-content-in 200ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 @keyframes modal-backdrop-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes modal-content-in {
-  from { opacity: 0; transform: translateY(10px) scale(0.99); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
@@ -536,14 +691,37 @@ dialog[open] > div {
 }
 
 /* Global Font Size Utilities (driven by CSS variables) */
-.fs-2xs { font-size: var(--font-size-2xs); }
-.fs-xs  { font-size: var(--font-size-xs); }
-.fs-sm  { font-size: var(--font-size-sm); }
-.fs-base { font-size: var(--font-size-base); }
-.fs-lg  { font-size: var(--font-size-lg); }
-.fs-xl  { font-size: var(--font-size-xl); }
-.fs-2xl { font-size: var(--font-size-2xl); }
-.fs-3xl { font-size: var(--font-size-3xl); }
+.fs-2xs {
+  font-size: var(--font-size-2xs);
+}
+
+.fs-xs {
+  font-size: var(--font-size-xs);
+}
+
+.fs-sm {
+  font-size: var(--font-size-sm);
+}
+
+.fs-base {
+  font-size: var(--font-size-base);
+}
+
+.fs-lg {
+  font-size: var(--font-size-lg);
+}
+
+.fs-xl {
+  font-size: var(--font-size-xl);
+}
+
+.fs-2xl {
+  font-size: var(--font-size-2xl);
+}
+
+.fs-3xl {
+  font-size: var(--font-size-3xl);
+}
 
 /* ─── Admin Portal Dark Mode (strictly scoped to .admin-layout.dark) ──────────
    This NEVER affects or touches the customer storefront (user paths). */
@@ -795,6 +973,7 @@ body,
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }

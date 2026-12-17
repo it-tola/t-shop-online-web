@@ -13,21 +13,21 @@
 				<div class="relative flex-1 min-w-[220px]">
 					<input v-model="searchQuery" type="search"
 						placeholder="Search order #, product, customer, address..."
-						class="input input-bordered input-sm w-full rounded-xl pl-9 text-xs bg-slate-50/80 dark:bg-white/5 border-slate-200 dark:border-white/10 dark:text-slate-100 focus:bg-white dark:focus:bg-white/10" />
+						class="input input-bordered input-sm w-full rounded-md pl-9 text-[14px] bg-slate-50/80 dark:bg-white/5 border-slate-200 dark:border-white/10 dark:text-slate-100 focus:bg-white dark:focus:bg-white/10" />
 					<Search
 						class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
 				</div>
 
 				<!-- Order Status Filter -->
 				<select v-model="filterStatus"
-					class="select select-bordered select-sm rounded-xl text-xs bg-slate-50/80 dark:bg-[#161a23] border-slate-200 dark:border-white/10 dark:text-slate-100 cursor-pointer">
+					class="select select-bordered select-sm rounded-md text-[14px] bg-slate-50/80 dark:bg-[#161a23] border-slate-200 dark:border-white/10 dark:text-slate-100 cursor-pointer">
 					<option value="">All Order Statuses</option>
 					<option v-for="s in orderStatusFilterOptions" :key="s" :value="s">{{ s }}</option>
 				</select>
 
 				<!-- Payment Status Filter -->
 				<select v-model="filterPaymentStatus"
-					class="select select-bordered select-sm rounded-xl text-xs bg-slate-50/80 dark:bg-[#161a23] border-slate-200 dark:border-white/10 dark:text-slate-100 cursor-pointer">
+					class="select select-bordered select-sm rounded-md text-[14px] bg-slate-50/80 dark:bg-[#161a23] border-slate-200 dark:border-white/10 dark:text-slate-100 cursor-pointer">
 					<option value="">All Payments</option>
 					<option value="PAID">PAID</option>
 					<option value="UNPAID">UNPAID</option>
@@ -35,7 +35,7 @@
 
 				<!-- Refresh Button -->
 				<button @click="refreshOrders" :disabled="isLoading"
-					class="btn btn-sm btn-ghost rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5"
+					class="btn btn-sm btn-ghost rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5"
 					title="Refresh orders">
 					<RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': isLoading }" />
 				</button>
@@ -96,7 +96,7 @@
 							<td class="max-w-[220px]">
 								<div class="flex items-center gap-2.5">
 									<div @click="goToProduct(od.productId)"
-										class="relative w-11 h-11 rounded-lg overflow-hidden bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shrink-0 cursor-pointer hover:opacity-85 transition"
+										class="relative w-11 h-11 rounded-md overflow-hidden bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shrink-0 cursor-pointer hover:opacity-85 transition"
 										title="Click to view product detail">
 										<img v-if="od.imageUrl" class="w-full h-full object-cover" :src="od.imageUrl"
 											:alt="od.productName" loading="lazy" />
@@ -149,7 +149,7 @@
 									<!-- Delivery Address snippet -->
 									<div v-if="od.address" class="flex items-start gap-1 mt-1 group">
 										<MapPin class="w-3.5 h-3.5 text-indigo-500 shrink-0 mt-0.5" />
-										<p class="text-[11px] text-slate-600 dark:text-slate-400 truncate max-w-[200px]"
+										<p class="text-[14px] text-slate-600 dark:text-slate-400 truncate max-w-[200px]"
 											:title="od.address">
 											{{ od.address }}
 										</p>
@@ -308,7 +308,7 @@
 
 							<div class="flex items-center gap-1.5 text-slate-400 text-xs font-medium truncate mt-0.5">
 								<span class="font-mono text-slate-500 dark:text-slate-400">#{{ item.orderNumber
-									}}</span>
+								}}</span>
 								<span>•</span>
 								<span class="truncate">{{ formatDate(item.orderDate) }}</span>
 							</div>

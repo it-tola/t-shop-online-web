@@ -219,7 +219,7 @@ const navItems = computed<NavItem[]>(() => [
   { icon: ScanBarcode, label: t('admin.nav.scanBarcode'), route: '/scan-barcode', roles: ['ROLE_ADMIN', 'ROLE_SALE', 'ROLE_MANAGER'] },
   { icon: BadgePercent, label: t('admin.nav.quickSales'), route: '/sales', roles: ['ROLE_ADMIN', 'ROLE_SALE', 'ROLE_SUPERVISOR', 'ROLE_MANAGER'] },
   { icon: LayoutGrid, label: t('admin.nav.customerOrders'), route: '/report-order-product', roles: ['ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_MANAGER', 'ROLE_AUDIT'] },
-  { icon: MessageSquare, label: t('admin.nav.liveChat'), route: '/chart', roles: ['ROLE_ADMIN'] },
+  { icon: MessageSquare, label: t('admin.nav.liveChat'), route: '/chart', roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN'] },
   { icon: DollarSign, label: t('admin.nav.historyTransaction'), route: '/history-transaction', roles: ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_MANAGER'] },
   { icon: TrendingUp, label: t('admin.nav.reports'), route: '/reports', roles: ['ROLE_ADMIN', 'ROLE_SUPERVISOR', 'ROLE_MANAGER', 'ROLE_AUDIT'] },
   { icon: Logs, label: t('admin.nav.audit'), route: '/audit', roles: ['ROLE_ADMIN', 'ROLE_AUDIT', 'ROLE_DBA'] },
@@ -285,12 +285,12 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
 <template>
   <SplashScreen v-if="loading" />
   <div v-else-if="route.meta.hideLayout"
-    class="min-h-screen w-full p-1 flex items-center justify-center font-sans overflow-x-hidden overflow-y-auto">
+    class="min-h-screen w-full p-0 flex items-center justify-center overflow-x-hidden overflow-y-auto">
     <router-view />
   </div>
 
   <div v-else
-    :class="['admin-layout flex h-screen font-sans overflow-hidden no-scrollbar transition-colors duration-300', isDark ? 'dark bg-[#0d1017]' : 'bg-white']"
+    :class="['admin-layout flex h-screen overflow-hidden no-scrollbar transition-colors duration-300', isDark ? 'dark bg-[#0d1017]' : 'bg-white']"
     :data-theme="isDark ? 'dark' : 'light'">
     <!-- Mobile overlay -->
     <div v-if="isSidebarOpen" @click="isSidebarOpen = false"
@@ -328,7 +328,7 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
             <Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input aria-label="search" v-model="searchQuery" type="search" enterkeyhint="search"
               :placeholder="t('admin.header.searchPlaceholder')" id="site-search" @input="onSearchInput"
-              class="w-full pl-9 pr-8 py-2 text-xs font-medium bg-slate-50 dark:bg-white/5 hover:bg-slate-100/80 dark:hover:bg-white/8 focus:bg-white dark:focus:bg-white/10 border border-slate-200/90 dark:border-white/10 rounded-xl text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all" />
+              class="w-full pl-9 pr-8 py-2 text-[16px] font-medium bg-slate-50 dark:bg-white/5 hover:bg-slate-100/80 dark:hover:bg-white/8 focus:bg-white dark:focus:bg-white/10 border border-slate-200/90 dark:border-white/10 rounded-xl text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all" />
             <button type="submit" aria-label="Submit search"
               class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-emerald-600 transition-colors">
               <Search class="w-3.5 h-3.5" />
@@ -358,7 +358,7 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
             class="relative p-2 text-slate-500 dark:text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition active:scale-95 cursor-pointer touch-manipulation">
             <Bell class="w-5 h-5" />
             <span
-              class="absolute top-1.5 right-1.5 w-2 h-2 bg-emerald-500 rounded-full ring-2 ring-white dark:ring-[#111318]"></span>
+              class="absolute top-1.5 right-1.5 w-2 h-2 bg-green-500 rounded-full ring-2 ring-white dark:ring-[#111318]"></span>
           </button>
 
           <!-- Dark Mode Toggle -->
@@ -369,10 +369,10 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
 
           <!-- Language Switcher Toggle Pill (Khmer <-> English) -->
           <button @click="languageStore.toggleLocale()" type="button"
-            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 hover:border-emerald-400 text-xs font-semibold text-slate-700 dark:text-slate-300 transition-all cursor-pointer shadow-xs active:scale-95 touch-manipulation"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border-none dark:border-white/10 dark:bg-white/5 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 hover:border-emerald-400 text-xs text-slate-700 dark:text-slate-300 transition-all cursor-pointer shadow-xs active:scale-95 touch-manipulation"
             :title="languageStore.currentLocale === 'km' ? 'ប្ដូរទៅជាភាសា English' : 'Switch to Khmer (ភាសាខ្មែរ)'"
             aria-label="Toggle language">
-            <Globe class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+            <Globe class="w-3.5 h-3.5 text-green-600 dark:text-green-400" />
             <span class="font-bold tracking-tight text-slate-800 dark:text-slate-200 text-[11px]">
               {{ languageStore.currentLocale === 'km' ? 'ខ្មែរ' : 'EN' }}
             </span>

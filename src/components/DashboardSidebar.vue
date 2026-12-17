@@ -135,27 +135,25 @@ computed(() => {
 
 <template>
   <!-- Sidebar Wrapper -->
-  <aside
-    :class="[
-      'flex flex-col h-full transition-all duration-300 ease-in-out shrink-0 overflow-hidden',
-      'bg-white dark:bg-[#111318] border-r border-slate-100 dark:border-white/5',
-      isOpen ? 'w-[260px] opacity-100' : 'w-0 opacity-0 border-none'
-    ]"
-  >
+  <aside :class="[
+    'flex flex-col h-full transition-all duration-300 ease-in-out shrink-0 overflow-hidden',
+    'bg-white dark:bg-[#111318] border-r border-slate-100 dark:border-white/5',
+    isOpen ? 'w-[260px] opacity-100' : 'w-0 opacity-0 border-none'
+  ]">
     <div class="flex flex-col h-full w-[260px]">
 
       <!-- Workspace Switcher -->
       <div class="relative px-3 pt-3">
-        <div
-          @click="workspaceDropdownOpen = !workspaceDropdownOpen"
-          class="flex items-center justify-between px-2 py-2 mb-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer transition-colors select-none group"
-        >
+        <div @click="workspaceDropdownOpen = !workspaceDropdownOpen"
+          class="flex items-center justify-between px-2 py-2 mb-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer transition-colors select-none group">
           <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-[6px] bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shadow-sm shrink-0">
+            <div
+              class="w-8 h-8 rounded-[6px] bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shadow-sm shrink-0">
               {{ currentWorkspace.charAt(0) }}
             </div>
             <div class="flex flex-col overflow-hidden">
-              <span class="text-[13px] font-semibold leading-none mb-1 text-slate-800 dark:text-slate-100 truncate max-w-[130px]">
+              <span
+                class="text-[13px] font-semibold leading-none mb-1 text-slate-800 dark:text-slate-100 truncate max-w-[130px]">
                 {{ currentWorkspace }}
               </span>
               <span class="text-[11px] text-slate-400 dark:text-slate-500 leading-none">{{ workspacePlan }}</span>
@@ -163,39 +161,26 @@ computed(() => {
           </div>
           <ChevronDown
             class="w-4 h-4 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300 transition-colors shrink-0"
-            :class="workspaceDropdownOpen ? 'rotate-180' : ''"
-            :stroke-width="1.5"
-          />
+            :class="workspaceDropdownOpen ? 'rotate-180' : ''" :stroke-width="1.5" />
         </div>
 
         <!-- Dropdown -->
-        <Transition
-          enter-active-class="transition duration-100 ease-out"
-          enter-from-class="opacity-0 scale-95"
-          enter-to-class="opacity-100 scale-100"
-          leave-active-class="transition duration-75 ease-in"
-          leave-from-class="opacity-100 scale-100"
-          leave-to-class="opacity-0 scale-95"
-        >
-          <div
-            v-if="workspaceDropdownOpen"
-            class="absolute top-[70px] left-3 right-3 bg-white dark:bg-[#1a1f2e] border border-slate-100 dark:border-white/5 rounded-lg shadow-xl z-50 py-1 flex flex-col gap-0.5"
-          >
-            <div
-              v-for="ws in workspaces"
-              :key="ws"
-              @click="selectWorkspace(ws)"
-              :class="[
-                'px-3 py-2 mx-1 text-[13px] rounded-md cursor-pointer transition-colors',
-                currentWorkspace === ws
-                  ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 font-medium'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5'
-              ]"
-            >
+        <Transition enter-active-class="transition duration-100 ease-out" enter-from-class="opacity-0 scale-95"
+          enter-to-class="opacity-100 scale-100" leave-active-class="transition duration-75 ease-in"
+          leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
+          <div v-if="workspaceDropdownOpen"
+            class="absolute top-[70px] left-3 right-3 bg-white dark:bg-[#1a1f2e] border border-slate-100 dark:border-white/5 rounded-lg shadow-xl z-50 py-1 flex flex-col gap-0.5">
+            <div v-for="ws in workspaces" :key="ws" @click="selectWorkspace(ws)" :class="[
+              'px-3 py-2 mx-1 text-[13px] rounded-md cursor-pointer transition-colors',
+              currentWorkspace === ws
+                ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 font-medium'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5'
+            ]">
               {{ ws }}
             </div>
             <div class="h-px bg-slate-100 dark:bg-white/5 my-1 mx-2" />
-            <div class="px-3 py-2 mx-1 text-[13px] text-slate-400 dark:text-slate-500 hover:bg-slate-50 dark:hover:bg-white/5 rounded-md cursor-pointer flex items-center gap-2 transition-colors">
+            <div
+              class="px-3 py-2 mx-1 text-[13px] text-slate-400 dark:text-slate-500 hover:bg-slate-50 dark:hover:bg-white/5 rounded-md cursor-pointer flex items-center gap-2 transition-colors">
               <span class="text-base leading-none">+</span> Create Workspace
             </div>
           </div>
@@ -207,92 +192,64 @@ computed(() => {
 
       <!-- Nav Scroll Area -->
       <div class="flex-1 overflow-y-auto no-scrollbar px-3 mt-1 flex flex-col gap-3">
-        <div
-          v-for="(group, gIdx) in navGroups"
-          :key="gIdx"
-          class="flex flex-col gap-0.5"
-        >
+        <div v-for="(group, gIdx) in navGroups" :key="gIdx" class="flex flex-col gap-0.5">
           <!-- Group Heading -->
-          <span
-            v-if="group.heading"
-            class="px-2.5 mb-1 mt-1 text-[10px] font-bold tracking-widest text-slate-400 dark:text-slate-600 uppercase"
-          >
+          <span v-if="group.heading"
+            class="px-2.5 mb-1 mt-1 text-[10px] font-bold tracking-widest text-slate-400 dark:text-slate-600 uppercase">
             {{ group.heading }}
           </span>
 
           <!-- Nav Items -->
           <div v-for="item in group.items" :key="item.id" class="flex flex-col w-full">
             <!-- Item Row -->
-            <div
-              @click="handleItemClick(item)"
-              :class="[
-                'group flex items-center justify-between px-2.5 py-[7px] rounded-[8px] cursor-pointer transition-all duration-150 select-none',
-                (isActive(item.route) || isChildActive(item.children))
-                  ? 'bg-emerald-50 dark:bg-emerald-900/15 text-emerald-700 dark:text-emerald-400'
-                  : 'text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-800 dark:hover:text-slate-200'
-              ]"
-            >
+            <div @click="handleItemClick(item)" :class="[
+              'group flex items-center justify-between px-2.5 py-[7px] rounded-[8px] cursor-pointer transition-all duration-150 select-none',
+              (isActive(item.route) || isChildActive(item.children))
+                ? 'bg-emerald-50 dark:bg-emerald-900/15 text-emerald-700 dark:text-emerald-400'
+                : 'text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-800 dark:hover:text-slate-200'
+            ]">
               <div class="flex items-center gap-2.5">
-                <component
-                  :is="item.icon"
-                  :class="[
-                    'w-4 h-4 shrink-0 transition-colors',
-                    (isActive(item.route) || isChildActive(item.children))
-                      ? 'text-emerald-600 dark:text-emerald-400'
-                      : 'text-slate-400 dark:text-slate-500 group-hover:text-slate-600 dark:group-hover:text-slate-300'
-                  ]"
-                  :stroke-width="1.5"
-                />
-                <span class="text-[13px] font-medium truncate">{{ item.label }}</span>
+                <component :is="item.icon" :class="[
+                  'w-4 h-4 shrink-0 transition-colors',
+                  (isActive(item.route) || isChildActive(item.children))
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-slate-400 dark:text-slate-500 group-hover:text-slate-600 dark:group-hover:text-slate-300'
+                ]" :stroke-width="1.5" />
+                <span class="text-[14px] font-medium truncate">{{ item.label }}</span>
               </div>
 
               <div class="flex items-center gap-1.5">
                 <!-- Shortcut badge -->
-                <kbd
-                  v-if="item.shortcut"
-                  class="hidden group-hover:inline-flex items-center justify-center h-5 px-1.5 text-[10px] font-mono text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-[4px]"
-                >
+                <kbd v-if="item.shortcut"
+                  class="hidden group-hover:inline-flex items-center justify-center h-5 px-1.5 text-[10px] font-mono text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-[4px]">
                   {{ item.shortcut }}
                 </kbd>
                 <!-- Badge count -->
-                <span
-                  v-if="item.badge"
-                  class="flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[10px] font-semibold rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400"
-                >
+                <span v-if="item.badge"
+                  class="flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[10px] font-semibold rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400">
                   {{ item.badge }}
                 </span>
                 <!-- Chevron for children -->
-                <ChevronRight
-                  v-if="item.children?.length"
-                  :class="[
-                    'w-3.5 h-3.5 text-slate-300 dark:text-slate-600 transition-transform duration-200',
-                    expandedMenus.has(item.id) ? 'rotate-90' : ''
-                  ]"
-                  :stroke-width="2"
-                />
+                <ChevronRight v-if="item.children?.length" :class="[
+                  'w-3.5 h-3.5 text-slate-300 dark:text-slate-600 transition-transform duration-200',
+                  expandedMenus.has(item.id) ? 'rotate-90' : ''
+                ]" :stroke-width="2" />
               </div>
             </div>
 
             <!-- Children (animated accordion) -->
-            <div
-              v-if="item.children?.length"
-              :class="[
-                'grid transition-[grid-template-rows,opacity] duration-300 ease-in-out',
-                expandedMenus.has(item.id) ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
-              ]"
-            >
-              <div class="overflow-hidden min-h-0 relative flex flex-col gap-0.5 mt-0.5 ml-6 pl-3 border-l border-slate-100 dark:border-white/5">
-                <div
-                  v-for="child in item.children"
-                  :key="child.route"
-                  @click="handleChildClick(child)"
-                  :class="[
-                    'flex items-center gap-2 px-2 py-[6px] rounded-[6px] cursor-pointer transition-all text-[12.5px] font-medium select-none',
-                    isActive(child.route)
-                      ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/15'
-                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5'
-                  ]"
-                >
+            <div v-if="item.children?.length" :class="[
+              'grid transition-[grid-template-rows,opacity] duration-300 ease-in-out',
+              expandedMenus.has(item.id) ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+            ]">
+              <div
+                class="overflow-hidden min-h-0 relative flex flex-col gap-0.5 mt-0.5 ml-6 pl-3 border-l border-slate-100 dark:border-white/5">
+                <div v-for="child in item.children" :key="child.route" @click="handleChildClick(child)" :class="[
+                  'flex items-center gap-2 px-2 py-[6px] rounded-[6px] cursor-pointer transition-all text-[12.5px] font-medium select-none',
+                  isActive(child.route)
+                    ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/15'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5'
+                ]">
                   {{ child.label }}
                 </div>
               </div>
@@ -304,23 +261,16 @@ computed(() => {
       <!-- Bottom Section -->
       <div class="shrink-0 px-3 pb-3 pt-3 border-t border-slate-100 dark:border-white/5">
         <!-- Dark Mode Toggle -->
-        <button
-          @click="toggleTheme"
-          class="w-full flex items-center gap-2.5 px-2.5 py-[7px] rounded-[8px] cursor-pointer transition-all duration-150 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-800 dark:hover:text-slate-200 mb-1"
-        >
-          <component
-            :is="isDark ? Sun : Moon"
-            class="w-4 h-4 shrink-0 text-slate-400 dark:text-slate-500"
-            :stroke-width="1.5"
-          />
+        <button @click="toggleTheme"
+          class="w-full flex items-center gap-2.5 px-2.5 py-[7px] rounded-[8px] cursor-pointer transition-all duration-150 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-800 dark:hover:text-slate-200 mb-1">
+          <component :is="isDark ? Sun : Moon" class="w-4 h-4 shrink-0 text-slate-400 dark:text-slate-500"
+            :stroke-width="1.5" />
           <span class="text-[13px] font-medium">{{ isDark ? 'Light Mode' : 'Dark Mode' }}</span>
         </button>
 
         <!-- Sidebar Toggle (collapse) -->
-        <button
-          @click="emit('toggle')"
-          class="w-full flex items-center gap-2.5 px-2.5 py-[7px] rounded-[8px] cursor-pointer transition-all duration-150 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-800 dark:hover:text-slate-200"
-        >
+        <button @click="emit('toggle')"
+          class="w-full flex items-center gap-2.5 px-2.5 py-[7px] rounded-[8px] cursor-pointer transition-all duration-150 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-800 dark:hover:text-slate-200">
           <PanelLeftClose class="w-4 h-4 shrink-0 text-slate-400 dark:text-slate-500" :stroke-width="1.5" />
           <span class="text-[13px] font-medium">Collapse</span>
         </button>
@@ -329,55 +279,36 @@ computed(() => {
   </aside>
 
   <!-- Search Modal (Cmd+K) -->
-  <Transition
-    enter-active-class="transition duration-200 ease-out"
-    enter-from-class="opacity-0"
-    enter-to-class="opacity-100"
-    leave-active-class="transition duration-150 ease-in"
-    leave-from-class="opacity-100"
-    leave-to-class="opacity-0"
-  >
-    <div
-      v-if="isSearchOpen"
-      class="fixed inset-0 z-[200] flex items-start justify-center pt-[15vh] bg-black/20 dark:bg-black/40 backdrop-blur-sm px-4"
-    >
+  <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0"
+    enter-to-class="opacity-100" leave-active-class="transition duration-150 ease-in" leave-from-class="opacity-100"
+    leave-to-class="opacity-0">
+    <div v-if="isSearchOpen"
+      class="fixed inset-0 z-[200] flex items-start justify-center pt-[15vh] bg-black/20 dark:bg-black/40 backdrop-blur-sm px-4">
       <div class="absolute inset-0" @click="isSearchOpen = false" />
-      <Transition
-        enter-active-class="transition duration-200 ease-out"
-        enter-from-class="opacity-0 scale-95"
-        enter-to-class="opacity-100 scale-100"
-      >
-        <div
-          v-if="isSearchOpen"
-          class="relative w-full max-w-xl bg-white dark:bg-[#1a1f2e] border border-slate-100 dark:border-white/5 rounded-xl shadow-2xl overflow-hidden"
-        >
+      <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 scale-95"
+        enter-to-class="opacity-100 scale-100">
+        <div v-if="isSearchOpen"
+          class="relative w-full max-w-xl bg-white dark:bg-[#1a1f2e] border border-slate-100 dark:border-white/5 rounded-xl shadow-2xl overflow-hidden">
           <form @submit.prevent="handleSearchSubmit">
             <div class="flex items-center px-4 border-b border-slate-100 dark:border-white/5">
               <Search class="w-[18px] h-[18px] text-slate-400 mr-3 shrink-0" :stroke-width="1.5" />
-              <input
-                v-model="searchQuery"
-                autofocus
+              <input v-model="searchQuery" autofocus
                 class="flex-1 bg-transparent py-4 outline-none text-[14px] text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600"
-                placeholder="Search products, pages, or actions..."
-              />
-              <kbd
-                @click="isSearchOpen = false"
-                class="hidden sm:inline-flex items-center justify-center h-5 px-1.5 ml-2 text-[10px] font-mono text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-[4px] cursor-pointer hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
-              >
+                placeholder="Search products, pages, or actions..." />
+              <kbd @click="isSearchOpen = false"
+                class="hidden sm:inline-flex items-center justify-center h-5 px-1.5 ml-2 text-[10px] font-mono text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-[4px] cursor-pointer hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
                 ESC
               </kbd>
-              <button
-                type="button"
-                @click="isSearchOpen = false"
-                class="ml-3 p-1 rounded-md text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
-              >
+              <button type="button" @click="isSearchOpen = false"
+                class="ml-3 p-1 rounded-md text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
                 <X class="w-[18px] h-[18px]" :stroke-width="1.5" />
               </button>
             </div>
           </form>
           <div class="p-2 py-8 flex flex-col items-center justify-center">
             <Command class="w-6 h-6 text-slate-300 dark:text-slate-600 mb-2" :stroke-width="1.5" />
-            <p class="text-[13px] text-slate-400 dark:text-slate-500 font-medium">Type to search products or pages...</p>
+            <p class="text-[13px] text-slate-400 dark:text-slate-500 font-medium">Type to search products or pages...
+            </p>
           </div>
         </div>
       </Transition>
