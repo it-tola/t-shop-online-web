@@ -55,6 +55,7 @@ const emit = defineEmits<{
 const containerRef = ref<HTMLDivElement | null>(null)
 const widgetId = ref<string | null>(null)
 const errorMsg = ref<string>('')
+const isVerifying = ref(false)
 let pollTimer: ReturnType<typeof setInterval> | null = null
 let lastResetTime = 0
 let consecutiveErrors = 0
@@ -92,22 +93,26 @@ function renderWidget() {
       'refresh-expired': 'auto',
       callback: (token: string) => {
         errorMsg.value = ''
+        isVerifying.value = false
         consecutiveErrors = 0
         emit('verify', token)
         emit('success', token)
       },
       'expired-callback': () => {
+        isVerifying.value = false
         errorMsg.value = 'Security token expired. Please re-verify.'
         emit('expire')
         emit('expired')
         reset()
       },
       'timeout-callback': () => {
+        isVerifying.value = false
         console.warn('[Cloudflare Turnstile] Challenge evaluation timed out.')
         errorMsg.value = 'Verification timed out. Please try again.'
         emit('error', 'timeout')
       },
       'error-callback': (err?: any) => {
+        isVerifying.value = false
         consecutiveErrors++
         errorMsg.value = 'Security verification failed. Please try again.'
         console.warn(`[Cloudflare Turnstile] Verification error (attempt ${consecutiveErrors}):`, err)
@@ -206,8 +211,10 @@ defineExpose({
 </script>
 
 <template>
-  <div class="turnstile-wrapper flex flex-col justify-center items-center my-2 w-full">
-    <div ref="containerRef" class="turnstile-container flex justify-center items-center min-h-[65px]"></div>
+  <div class="turnstile-wrapper flex flex-col justify-center items-center my-1 w-full">
+    <div class="relative flex min-h-[65px] w-full justify-center items-center">
+      <div ref="containerRef" class="turnstile-container flex justify-center items-center min-h-[65px]"></div>
+    </div>
     <div v-if="errorMsg" class="flex flex-col items-center gap-1 mt-1">
       <p class="text-xs text-red-500">{{ errorMsg }}</p>
       <button

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { reactive, ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
-import { ShoppingCart, Check, Heart, X, Sparkles, LayoutGrid } from 'lucide-vue-next'
+import { reactive, ref, computed, onMounted, onActivated, onBeforeUnmount, nextTick, watch } from 'vue'
+import { ShoppingCart, Check, Heart, X, LayoutGrid, LogIn } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import type { ProductResponse } from '../types/Product'
 import CategoryList from '../utils/CategoryList.vue'
@@ -34,6 +34,7 @@ const userId = ref<string>('')
 const isLoading = ref(true)
 const isLoadingMore = ref(false)
 const loadError = ref<string | null>(null)
+const requiresSignIn = ref(false)
 const filtersOpen = ref(false)
 
 // Pagination & Infinite Scroll State
@@ -116,6 +117,12 @@ async function getCategory() {
         const response = await CategoryService.getCategory()
         categoryResponse.value = response.data
     } catch (err: any) {
+        if (err?.status === 401) {
+            if (!authStore.isLoggedIn && productResponse.length === 0) {
+                requiresSignIn.value = true
+            }
+            return
+        }
         loadError.value = err.message ?? 'Could not load categories.'
     }
 }
@@ -167,6 +174,11 @@ async function loadProducts(reset = false) {
 
         currentPage.value++
     } catch (err: any) {
+        if (err?.status === 401) {
+            requiresSignIn.value = true
+            hasNextPage.value = false
+            return
+        }
         loadError.value = err.message ?? 'Could not load products.'
         hasNextPage.value = false
     } finally {
@@ -219,12 +231,20 @@ watch(hasNextPage, (hasNext) => {
 async function loadAll() {
     isLoading.value = true
     loadError.value = null
-    await Promise.all([getCategory(), loadProducts(true)])
+    requiresSignIn.value = false
+
+    await Promise.allSettled([
+        authStore.initAuth(),
+        getCategory(),
+        loadProducts(true),
+    ])
 
     const resolvedUserId = authStore.userId || authStore.user?.id || (authStore.user as any)?.userId || ''
-    if (resolvedUserId) {
+    if (authStore.isLoggedIn && resolvedUserId) {
         userId.value = resolvedUserId
         await cartStore.fetchCart(resolvedUserId)
+    } else {
+        userId.value = ''
     }
     isLoading.value = false
 
@@ -232,9 +252,33 @@ async function loadAll() {
     setupObserver()
 }
 
+watch(
+    () => authStore.isLoggedIn,
+    async (loggedIn) => {
+        if (loggedIn) {
+            const resolvedUserId = authStore.userId || authStore.user?.id || (authStore.user as any)?.userId || ''
+            if (resolvedUserId) {
+                userId.value = resolvedUserId
+                await cartStore.fetchCart(resolvedUserId)
+            }
+            if (productResponse.length === 0 || requiresSignIn.value) {
+                loadAll()
+            }
+        } else {
+            userId.value = ''
+        }
+    }
+)
+
 onMounted(() => {
     loadAll()
     window.addEventListener('scroll', onGlobalScroll, { passive: true })
+})
+
+onActivated(() => {
+    if (productResponse.length === 0) {
+        loadAll()
+    }
 })
 
 onBeforeUnmount(() => {
@@ -429,6 +473,28 @@ function goToProductDetail(id: string) {
                 </div>
             </div>
 
+            <div v-else-if="requiresSignIn && filteredProducts.length === 0"
+                class="my-8 mx-auto max-w-md rounded-2xl border border-stone-200 bg-white p-8 text-center shadow-sm">
+                <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-50 text-green-600">
+                    <LogIn :size="24" />
+                </div>
+                <h3 class="text-lg font-semibold text-stone-900">Sign in to browse the catalog</h3>
+                <p class="mt-2 text-base text-stone-600">
+                    Sign in to view live skincare products, categories, prices, and your shopping cart.
+                </p>
+                <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                    <button type="button" @click="router.push({ name: 'register', query: { redirect: '/inventory' } })"
+                        class="inline-flex items-center gap-2 rounded-xl bg-green-600 px-5 py-2.5 text-base font-semibold text-white hover:bg-green-700 transition cursor-pointer">
+                        <LogIn :size="18" />
+                        Sign In
+                    </button>
+                    <button type="button" @click="loadAll"
+                        class="rounded-xl border border-stone-300 px-4 py-2.5 text-base font-medium text-stone-700 hover:bg-stone-50 transition cursor-pointer">
+                        Refresh
+                    </button>
+                </div>
+            </div>
+
             <p v-else-if="filteredProducts.length === 0" class="py-16 text-center text-sm text-stone-500">
                 No products match your filters. <button type="button" class="underline text-blue-700"
                     @click="clearFilters">Clear filters</button>
@@ -436,7 +502,7 @@ function goToProductDetail(id: string) {
 
             <div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 pb-8 mt-4 no-scrollbar">
                 <article v-for="p in filteredProducts" :key="p.id"
-                    class="bg-white rounded shadow-sm p-2 border border-stone-200 text-xs cursor-pointer group flex flex-col justify-between"
+                    class="bg-white rounded-md p-2 border border-stone-200 text-xs cursor-pointer group flex flex-col justify-between"
                     @click="goToProductDetail(p.id)">
                     <div class="flex flex-col h-full justify-between">
                         <div class="space-y-1.5 grow">

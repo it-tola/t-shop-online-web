@@ -83,8 +83,10 @@ export const useAuthStore = defineStore("auth", {
      */
     isLoggedIn: (state): boolean => state.isAuthenticated && !!state.user,
 
-    canUseSupportChat: (state): boolean =>
-      state.user?.role === "ROLE_ADMIN" && state.user.supportChatEnabled === true,
+    canUseSupportChat: (state): boolean => {
+      const roles = state.user?.roles?.length ? state.user.roles : state.user?.role
+      return isAdmin(roles)
+    },
 
     /**
      * Authenticated user profile.

@@ -13,6 +13,11 @@ let listenersRegistered = false
 export async function registerPush ( router?: Router ): Promise<string | null>
 {
 	if ( !Capacitor.isNativePlatform() ) return null
+	if ( Capacitor.getPlatform() === 'android' && ( import.meta.env as any ).VITE_ANDROID_FCM_CONFIGURED !== true )
+	{
+		console.info( '[Push] Skipping Android push setup: android/app/google-services.json is missing' )
+		return null
+	}
 
 	try
 	{

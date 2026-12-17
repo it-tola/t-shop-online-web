@@ -31,13 +31,13 @@
 
     <!-- Form Card (Add / Edit Category with File Upload) -->
     <div v-show="isActiveForm"
-      class="card bg-white dark:bg-[#111318] border border-slate-100 dark:border-white/5 shadow-sm rounded-2xl overflow-hidden transition-all">
+      class="card bg-white dark:bg-[#111318] border border-slate-100 dark:border-white/5 rounded-md overflow-hidden transition-all">
       <div class="card-body p-4 sm:p-6">
 
         <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 dark:border-white/5">
           <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-              <Info :size="18" />
+            <div class="w-9 h-9 rounded-xl bg-green-50 dark:bg-green-950/40 text-green-600 dark:text-green-00 flex items-center justify-center">
+              <Info :size="18" />5
             </div>
             <div>
               <p class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
@@ -62,13 +62,13 @@
             <!-- Category Name -->
             <div class="form-control">
               <label class="label pb-1.5 pt-0">
-                <span class="label-text text-xs font-bold text-slate-700 dark:text-slate-300">
+                <span class="label-text text-[16px] font-bold text-slate-700 dark:text-slate-300">
                   Category Name <span class="text-error">*</span>
                 </span>
               </label>
               <input aria-label="Category Name" v-model="form.name" @input="handleNameInput" type="text"
                 placeholder="e.g. Sunscreen, Cleanser, Toner"
-                class="input input-sm w-full rounded-xl bg-slate-50/80 dark:bg-white/5 border-slate-200 dark:border-white/10 dark:text-slate-100 focus:border-[#14A44D] focus:ring-1 focus:ring-[#14A44D] text-xs sm:text-sm"
+                class="input input-md w-full rounded-md bg-slate-50/80 dark:bg-white/5 border-slate-200 dark:border-white/10 dark:text-slate-100 focus:border-green-500 focus:ring-1 focus:ring-green-600 text-[16px] sm:text-sm"
                 :class="{ 'input-error': errors.name }" />
               <label v-if="errors.name" class="label pt-1 pb-0">
                 <span class="label-text-alt text-error text-[11px]">{{ errors.name }}</span>
@@ -78,13 +78,13 @@
             <!-- Category Slug -->
             <div class="form-control">
               <label class="label pb-1.5 pt-0">
-                <span class="label-text text-xs font-bold text-slate-700 dark:text-slate-300">
+                <span class="label-text text-[16px] font-bold text-slate-700 dark:text-slate-300">
                   Category Slug
                 </span>
               </label>
               <input aria-label="Category Slug" v-model="form.slug" type="text"
                 placeholder="e.g. sunscreen, cleanser"
-                class="input input-sm w-full rounded-xl bg-slate-50/80 dark:bg-white/5 border-slate-200 dark:border-white/10 dark:text-slate-100 focus:border-[#14A44D] focus:ring-1 focus:ring-[#14A44D] text-xs sm:text-sm font-mono"
+                class="input input-md w-full rounded-md bg-slate-50/80 dark:bg-white/5 border-slate-200 dark:border-white/10 dark:text-slate-100 focus:border-green-500 focus:ring-1 focus:ring-green-600 text-[16px] sm:text-sm"
                 :class="{ 'input-error': errors.slug }" />
               <label v-if="errors.slug" class="label pt-1 pb-0">
                 <span class="label-text-alt text-error text-[11px]">{{ errors.slug }}</span>
@@ -94,13 +94,13 @@
             <!-- Description -->
             <div class="form-control sm:col-span-2 lg:col-span-1">
               <label class="label pb-1.5 pt-0">
-                <span class="label-text text-xs font-bold text-slate-700 dark:text-slate-300">
+                <span class="label-text text-[16px] font-bold text-slate-700 dark:text-slate-300">
                   Description <span class="text-error">*</span>
                 </span>
               </label>
               <input aria-label="Category Description" v-model="form.description" type="text"
                 placeholder="e.g. SPF 50 Protection"
-                class="input input-sm w-full rounded-xl bg-slate-50/80 dark:bg-white/5 border-slate-200 dark:border-white/10 dark:text-slate-100 focus:border-[#14A44D] focus:ring-1 focus:ring-[#14A44D] text-xs sm:text-sm"
+                class="input input-md w-full rounded-md bg-slate-50/80 dark:bg-white/5 border-slate-200 dark:border-white/10 dark:text-slate-100 focus:border-green-500 focus:ring-1 focus:ring-green-600 text-[16px] sm:text-sm"
                 :class="{ 'input-error': errors.description }" />
               <label v-if="errors.description" class="label pt-1 pb-0">
                 <span class="label-text-alt text-error text-[11px]">{{ errors.description }}</span>
@@ -113,7 +113,7 @@
           <div class="form-control">
             <label class="label pb-1.5 pt-0">
               <span class="label-text text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                <UploadCloud :size="14" class="text-emerald-600 dark:text-emerald-400" />
+                <UploadCloud :size="14" class="text-green-500 dark:text-green-500" />
                 Category Image File
               </span>
             </label>
@@ -175,7 +175,7 @@
               </div>
 
               <button type="button" @click="triggerFileInput"
-                class="btn btn-outline btn-xs rounded-lg text-[#14A44D] border-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 gap-1 shrink-0">
+                class="btn btn-outline btn-xs rounded-md text-green-500 border-green-500 hover:bg-green-600 dark:hover:bg-emerald-950/40 gap-1 shrink-0">
                 <UploadCloud :size="13" />
                 <span>Replace File</span>
               </button>
@@ -186,8 +186,8 @@
               @click="triggerFileInput"
               @dragover.prevent
               @drop.prevent="handleFileDrop"
-              class="border-2 border-dashed border-slate-200 dark:border-white/10 hover:border-[#14A44D] dark:hover:border-[#14A44D] rounded-2xl p-6 text-center cursor-pointer transition-colors bg-slate-50/50 dark:bg-white/[0.02] flex flex-col items-center justify-center gap-2 group">
-              <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
+              class="border-2 border-dashed border-slate-200 dark:border-white/10 hover:border-green-600 dark:hover:border-green-600 rounded-2xl p-6 text-center cursor-pointer transition-colors bg-slate-50/50 dark:bg-white/[0.02] flex flex-col items-center justify-center gap-2 group">
+              <div class="w-12 h-12 rounded-2xl bg-green-50 dark:bg-green-950/40 text-green-600 dark:text-green-500 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
                 <UploadCloud :size="24" />
               </div>
               <div>
@@ -213,7 +213,7 @@
               Cancel
             </button>
             <button type="submit" aria-label="Save" :disabled="isSubmitting"
-              class="btn bg-[#14A44D] hover:bg-[#118c41] text-white btn-sm rounded-md px-4 text-xs border-0 gap-1.5 cursor-pointer disabled:opacity-60">
+              class="btn bg-green-500 hover:bg-green-600 text-white btn-sm rounded-md px-4 text-xs border-0 gap-1.5 cursor-pointer disabled:opacity-60">
               <template v-if="!isSubmitting">
                 <CloudUpload :size="14" />
                 <span>{{ isEditing ? 'Update Category' : 'Save Category' }}</span>
@@ -245,7 +245,7 @@
 
         <input v-model="searchQuery" type="text"
           placeholder="Search by category name, slug, or description..."
-          class="input input-sm sm:input-md w-full pl-9 pr-8 rounded-xl text-xs sm:text-sm bg-slate-50/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 dark:text-slate-100 focus:outline-none focus:border-[#14A44D] focus:ring-1 focus:ring-[#14A44D]" />
+          class="input input-sm sm:input-md w-full pl-9 pr-8 rounded-md text-[16px] sm:text-sm bg-slate-50/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 dark:text-slate-100 focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-600" />
 
         <button v-if="searchQuery" type="button" @click="searchQuery = ''"
           class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
@@ -257,9 +257,9 @@
       <!-- Status Filter Select -->
       <div class="flex items-center gap-1.5 bg-slate-50 dark:bg-white/5 rounded-md px-2.5 py-1 sm:py-0 border border-slate-200 dark:border-white/10 shrink-0">
         <Filter class="w-3.5 h-3.5 text-slate-400 shrink-0 hidden sm:block" />
-        <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">Status:</span>
+        <!-- <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">Status:</span> -->
         <select v-model="selectedStatus"
-          class="select select-ghost select-xs sm:select-sm font-medium text-xs focus:outline-none bg-transparent dark:text-slate-200">
+          class="select select-ghost select-md sm:select-sm font-medium text-[16px] focus:outline-none bg-transparent dark:text-slate-200">
           <option value="All">All Categories</option>
           <option value="ACTIVE">Active Only</option>
           <option value="INACTIVE">Inactive Only</option>
@@ -344,9 +344,9 @@
               </td>
 
               <!-- Status -->
-              <td class="py-3 px-4">
-                <span class="badge badge-sm text-[11px] font-bold px-2.5 py-1 border-0"
-                  :class="category.isActive ? 'badge-success text-white' : 'badge-ghost text-slate-400 dark:text-slate-500'">
+              <td>
+                <span class="text-[14px] px-2.5 py-1.5 rounded-md border-0"
+                  :class="category.isActive ? 'badge-ghost text-green-500' : 'badge-ghost text-red-500 dark:text-red-500'">
                   {{ category.isActive ? 'Active' : 'Inactive' }}
                 </span>
               </td>
@@ -402,7 +402,7 @@
       </div>
 
       <div v-else v-for="item in filteredCategories" :key="item.id"
-        class="bg-white dark:bg-[#111318] rounded-2xl p-3.5 shadow-xs border border-slate-100 dark:border-white/5 flex flex-col gap-3 transition-all">
+        class="bg-white dark:bg-[#111318] rounded-2xl p-3.5 border border-slate-100 dark:border-white/5 flex flex-col gap-3 transition-all">
         <!-- Top Row: Thumbnail + Name + Status -->
         <div class="flex items-start gap-3">
           <div class="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shrink-0"
@@ -419,17 +419,17 @@
               <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100 truncate">
                 {{ item.name }}
               </h3>
-              <span class="badge badge-xs text-[10px] font-bold px-2 py-0.5 border-0"
-                :class="item.isActive ? 'badge-success text-white' : 'badge-ghost text-slate-400'">
+              <span class="badge badge-xs text-[14px] px-2 py-0.5 border-0"
+                :class="item.isActive ? 'badge-ghost text-green-500' : 'badge-ghost text-red-500'">
                 {{ item.isActive ? 'Active' : 'Inactive' }}
               </span>
             </div>
 
-            <p class="text-[11px] font-mono text-slate-400 dark:text-slate-500 mt-0.5">
+            <p class="text-[16px] text-slate-400 dark:text-slate-500 mt-0.5">
               /{{ item.slug }}
             </p>
 
-            <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mt-1">
+            <p class="text-[16px] text-slate-500 dark:text-slate-400 line-clamp-2 mt-1">
               {{ item.description }}
             </p>
           </div>
@@ -437,20 +437,20 @@
 
         <!-- Footer / Action Row -->
         <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-white/5">
-          <span class="text-[10px] text-slate-400 font-mono">
+          <span class="text-[14px] text-slate-400 font-mono">
             {{ formatDate(item.createdAt) }}
           </span>
 
           <div class="flex items-center gap-1.5">
             <button @click="editCategory(item)"
-              class="btn btn-ghost btn-xs text-slate-500 dark:text-slate-300 hover:text-amber-600 px-2"
+              class="btn btn-ghost btn-xs text-slate-500 dark:text-slate-300 hover:text-yellow-500 px-2"
               title="Edit">
               <SquarePen :size="14" />
-              <span class="text-[11px]">Edit</span>
+              <span class="text-[14px]">Edit</span>
             </button>
 
             <button @click="handleDelete(item)"
-              class="btn btn-ghost btn-xs text-slate-400 hover:text-error px-2"
+              class="btn btn-ghost btn-xs text-slate-400 hover:text-red-600 px-2"
               title="Delete">
               <Trash2 :size="14" />
             </button>
@@ -483,7 +483,7 @@
 
         <div class="mt-3 flex items-center justify-end">
           <button @click="zoomImageUrl = null"
-            class="btn bg-[#14A44D] hover:bg-[#118c41] text-white btn-sm rounded-xl px-4 text-xs border-0">
+            class="btn bg-green-500 hover:bg-green-600 text-white btn-sm rounded-xl px-4 text-xs border-0">
             Close
           </button>
         </div>

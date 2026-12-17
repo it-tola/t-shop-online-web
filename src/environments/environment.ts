@@ -45,7 +45,7 @@ function resolveWsUrl(): string {
     // It initiates connection via HTTP handshake and automatically upgrades to WebSocket.
     if (apiBase.startsWith('/')) {
         const proto = typeof window !== 'undefined' && window.location.protocol === 'https:' ? 'https:' : 'http:'
-        const host = typeof window !== 'undefined' ? window.location.host : 'localhost:5173'
+        const host = typeof window !== 'undefined' ? window.location.host : 'localhost:3000'
         return `${proto}//${host}${apiBase.replace(/\/+$/, '')}/ws`
     }
 

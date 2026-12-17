@@ -9,6 +9,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useOrderIteamStore } from '../stores/OrderIteam.store'
 import { useAuthStore } from '../stores/auth.store'
 import { orderNotificationService } from '../services/orderNotificationService'
+import type { OrderStatus, ReportOrderProduct } from '../types/orderProduct'
 
 /*  Router & Stores                                                    */
 
@@ -19,31 +20,7 @@ const navigate = (path: string) => router.push(path)
 const orderItemStore = useOrderIteamStore()
 const session = useAuthStore()
 
-/*  Types — matches the real "Order report retrieved successfully" API   */
-
-type OrderStatus = 'PENDING' | 'PROCESSING' | 'SHIPPING' | 'DELIVERED' | 'CANCELLED' | 'REFUNDED'
-
-interface ReportOrderProduct {
-	orderId: string
-	orderNumber: string
-	orderStatus: OrderStatus
-	productId: string
-	productName: string
-	imageUrl: string
-	quantity: number
-	totalPrice: number
-	paymentStatus: string | null
-	paymentMethod?: string | null
-	paymentMethodId?: string | null
-	paymentMethodName: string | null
-	userId: string
-	username: string
-	orderDate: string
-	categoryName?: string
-	categoryId?: string
-	brandName?: string
-	brandId?: string
-}
+const bannerUrl = 'https://i.pinimg.com/736x/15/42/96/15429691dabd8081a21903547fb9939f.jpg'
 
 interface TimelineStep {
 	label: string
@@ -94,11 +71,6 @@ function onMapError() {
 
 function onThumbnailError(productId: string) {
 	imageFailed.value[productId] = true
-}
-
-function onCourierImageError(e: Event) {
-	const target = e.target as HTMLImageElement
-	target.style.display = 'none'
 }
 
 /*  Helpers                                                            */
@@ -242,7 +214,15 @@ const firstRow = computed(() => selectedOrderRows.value[0])
 
 /*  Derived Customer / Order Info                                      */
 
-const customerName = computed(() => firstRow.value?.username ?? 'Guest')
+const profileName = computed(() => {
+	const user = session.user
+	return [user?.firstName, user?.lastName].filter(Boolean).join(' ').trim()
+})
+const customerName = computed(() => {
+	const orderName = firstRow.value?.username?.trim()
+	return orderName || profileName.value || session.user?.email || 'Guest'
+})
+const customerAvatar = computed(() => session.userAvatar || session.user?.avatar || '')
 const customerInitials = computed(() => getInitials(customerName.value) || 'GU')
 const orderNumber = computed(() => firstRow.value?.orderNumber)
 const orderStatus = computed<OrderStatus | null>(() => firstRow.value?.orderStatus ?? null)
@@ -272,21 +252,14 @@ const showCourier = computed(() => {
 	return s === 'SHIPPING' || s === 'DELIVERED'
 })
 
-const showDeliveryInfo = computed(() => showCourier.value)
-
-const courier = computed(() => {
-	if (!showCourier.value) return { name: '', avatar: '', phone: '' }
-	return {
-		name: 'Julian Vance',
-		avatar: 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?w=200&h=200&fit=crop&crop=faces',
-		phone: '+1 (555) 014-2371',
-	}
-})
-
 const deliveryAddress = computed(() => {
-	if (!showCourier.value) return ''
-	return '221B Baker Street, London NW1 6XE'
+	const savedAddress = session.user?.addresses?.find((address) => address.isDefault)?.address
+		|| session.user?.addresses?.[0]?.address
+	return firstRow.value?.address?.trim() || savedAddress || session.user?.address || ''
 })
+const showDeliveryInfo = computed(() => showCourier.value && Boolean(
+	deliveryAddress.value || firstRow.value?.trackingNumber || firstRow.value?.estimatedArrival
+))
 
 /*  Status Config                                                      */
 
@@ -321,7 +294,7 @@ function buildTimeline(status: OrderStatus | null): TimelineStep[] {
 		]
 	}
 
-	if (status === 'PROCESSING' || (status as any) === 'PAID') {
+	if (status === 'PROCESSING') {
 		return [
 			{ label: 'Delivered', description: 'Package signed and received', done: false },
 			{ label: 'Out for Delivery', description: 'Courier is on the way to your location', done: false },
@@ -529,12 +502,18 @@ const order = computed<OrderView>(() => {
 	]
 
 	if (showCourier.value) {
-		details.push(
-			{ label: 'Tracking No.', value: 'LX-88420931', icon: Navigation },
-			{ label: 'Estimated Arrival', value: '2:45 – 4:15 PM', icon: Clock },
-			{ label: 'Delivery To', value: deliveryAddress.value, icon: MapPin },
-			{ label: 'Courier', value: courier.value.name, icon: User }
-		)
+		if (firstRow.value?.trackingNumber) {
+			details.push({ label: 'Tracking No.', value: firstRow.value.trackingNumber, icon: Navigation })
+		}
+		if (firstRow.value?.estimatedArrival) {
+			details.push({ label: 'Estimated Arrival', value: firstRow.value.estimatedArrival, icon: Clock })
+		}
+		if (deliveryAddress.value) {
+			details.push({ label: 'Delivery To', value: deliveryAddress.value, icon: MapPin })
+		}
+		if (firstRow.value?.courierName) {
+			details.push({ label: 'Courier', value: firstRow.value.courierName, icon: User })
+		}
 	} else {
 		details.push({ label: 'Customer', value: customerName.value, icon: User })
 	}
@@ -596,12 +575,7 @@ onMounted(async () => {
 			} else if (userId) {
 				// Re-fetch to ensure fresh data
 				orderItemStore.handleGetReportOrderByuserId(userId).then((res) => {
-					const rows = (res as any)?.data
-					if (Array.isArray(rows)) {
-						allRows.value = rows as unknown as ReportOrderProduct[]
-					} else if (Array.isArray(res)) {
-						allRows.value = res as unknown as ReportOrderProduct[]
-					}
+					allRows.value = res.data ?? []
 				})
 			}
 		}
@@ -616,14 +590,7 @@ onMounted(async () => {
 	isLoading.value = true
 	try {
 		const result = await orderItemStore.handleGetReportOrderByuserId(userId)
-		const rows = (result as any)?.data
-		if (Array.isArray(rows)) {
-			allRows.value = rows as unknown as ReportOrderProduct[]
-		} else if (Array.isArray(result)) {
-			allRows.value = result as unknown as ReportOrderProduct[]
-		} else {
-			allRows.value = []
-		}
+		allRows.value = result.data
 	} catch (err) {
 		console.error("Failed to load order report:", err)
 		allRows.value = []
@@ -638,417 +605,397 @@ onUnmounted(() => {
 		cleanupOrderListener = null
 	}
 })
+const customerAvatarFailed = ref(false)
 </script>
 
 <template>
-	<div class="w-full h-full flex flex-col overflow-hidden bg-slate-50/40 relative no-scrollbar">
-		<!-- Sticky Map/Courier Header Panel Deck -->
-		<header class="relative h-[190px] w-full overflow-hidden bg-[#eef1f6] shrink-0 border-b border-slate-100">
-			<img fetchpriority="high"
-				src="https://imgs.search.brave.com/LjDWQTW31LQPkrCZlMXQzgz5-E1G-IZUxv1cGUnujrg/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/aW1nYWNhZGVteS5j/b20vc2l0ZXMvZGVm/YXVsdC9maWxlcy9p/bWctYWNhZGVteS1h/Y2FkZW1pY3MtdHJh/bnNpdGlvbi5qcGc"
-				alt="" class="absolute inset-0 h-full w-full object-cover opacity-90" @error="onMapError" />
-			<div v-if="mapFailed" class="absolute inset-0 bg-gradient-to-br from-[#eef1f6] to-[#e3e8f0]" />
+	<!-- Sticky Map/Courier Header Panel Deck -->
+	<header class="relative h-[350px] w-full overflow-hidden">
+		<template v-if="!mapFailed">
+			<!-- Blurred copy fills the empty sides -->
+			<img :src="bannerUrl" alt="" aria-hidden="true"
+				class="absolute inset-0 h-full w-full object-cover blur-2xl scale-110" />
 
-			<!-- Action controls row layout -->
-			<div class="absolute top-0 inset-x-0 flex items-center justify-between px-4 pt-2 pb-2 z-20">
-				<button @click="navigate('/inventory')"
-					class="h-9 w-9 rounded-full bg-white/90 backdrop-blur flex items-center justify-center hover:shadow-md active:scale-95 transition"
-					aria-label="Go back">
-					<ChevronLeft class="h-5 w-5 text-slate-700" />
-				</button>
-				<!-- <h1
-					class="text-xs font-bold tracking-wider text-green-700 bg-white/80 px-2.5 py-1 rounded-md ">
-					{{ orderLabel }}
-				</h1> -->
-				<button
-					class="h-9 w-9 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm hover:shadow-md transition">
-					<HelpCircle class="h-5 w-5 text-slate-700" />
-				</button>
-			</div>
+			<!-- Whole picture, ending above the profile bar -->
+			<img :src="bannerUrl" alt="Customer service" fetchpriority="high"
+				class="absolute inset-x-0 top-0 h-[280px] w-full object-contain" @error="onMapError" />
+		</template>
+		<div v-else class="absolute inset-0 bg-gradient-to-br from-[#eef1f6] to-[#e3e8f0]" />
 
-			<!-- Floating Profile Bar Container Block -->
-			<div class="absolute bottom-3 inset-x-4 z-20">
-				<div class="bg-white/95 backdrop-blur rounded-md px-4 py-2 flex items-center gap-4">
-					<!-- Courier Avatar (delivery statuses) -->
-					<template v-if="showCourier">
-						<img fetchpriority="high" :src="courier.avatar" :alt="courier.name"
-							class="h-9 w-9 rounded-full object-cover shrink-0 ring-2 ring-white"
-							@error="onCourierImageError" />
-						<div class="flex-1 min-w-0">
-							<p class="text-[9px] text-slate-400 font-medium uppercase tracking-wider">Courier Assigned
-							</p>
-							<p class="text-xs font-bold text-green-700 truncate leading-tight">{{ courier.name }}</p>
-						</div>
-						<button
-							class="h-8 w-8 rounded-full border border-slate-100 flex items-center justify-center shrink-0 hover:bg-slate-50 transition">
-							<Phone class="h-3.5 w-3.5 text-green-600" />
-						</button>
-					</template>
-
-					<!-- Customer Avatar (non-delivery statuses) -->
-					<template v-else>
-						<div
-							class="h-9 w-9 rounded-full bg-green-50 flex items-center justify-center shrink-0 ring-2 ring-white text-xs font-bold text-green-700">
-							{{ customerInitials }}
-						</div>
-						<div class="flex-1 min-w-0">
-							<p class="text-[9px] text-slate-400 font-medium uppercase tracking-wider">Customer</p>
-							<p class="text-xs font-bold text-green-700 truncate leading-tight">{{ customerName }}</p>
-						</div>
-					</template>
-
-					<button @click="navigate('/chart')"
-						class="h-8 w-8 rounded-full bg-green-600 flex items-center justify-center shrink-0 hover:bg-green-700 transition">
-						<MessageSquare class="h-3.5 w-3.5 text-white" />
-					</button>
-				</div>
-			</div>
-		</header>
-
-		<!-- Multiple Active Orders Selector Pill Bar -->
-		<div v-if="activeOrderList.length > 1"
-			class="px-4 py-2 bg-white border-b border-slate-100 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
-			<span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">Orders:</span>
-			<button v-for="ord in activeOrderList" :key="ord.orderId" type="button"
-				@click="manualSelectedOrderId = ord.orderId"
-				class="px-2.5 py-1 rounded-full text-xs font-bold transition shrink-0 cursor-pointer flex items-center gap-1.5"
-				:class="(firstRow?.orderId === ord.orderId) ? 'bg-[#14A44D] text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'">
-				<span>#{{ ord.orderNumber }}</span>
-				<span class="text-[9px] px-1.5 py-0.2 rounded font-semibold uppercase"
-					:class="(firstRow?.orderId === ord.orderId) ? 'bg-white/20 text-white' : 'bg-white text-slate-500 border border-slate-200/50'">
-					{{ ord.status }}
-				</span>
+		<!-- Back and help buttons -->
+		<div class="absolute top-0 inset-x-0 z-20 flex items-center justify-between px-4 py-2">
+			<button type="button" @click="navigate('/inventory')" aria-label="Go back"
+				class="h-9 w-9 rounded-full bg-white/90 backdrop-blur flex items-center justify-center hover:shadow-md active:scale-95 transition">
+				<ChevronLeft class="h-5 w-5 text-slate-700" />
+			</button>
+			<button type="button" aria-label="Help"
+				class="h-9 w-9 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm hover:shadow-md transition">
+				<HelpCircle class="h-5 w-5 text-slate-700" />
 			</button>
 		</div>
 
-		<!-- Loading -->
-		<div v-if="isLoading" class="flex-1 flex flex-col items-center justify-center gap-2 text-slate-400">
-			<Loader2 class="h-6 w-6 animate-spin text-green-600" />
-			<p class="text-xs font-medium">Loading order…</p>
-		</div>
+		<!-- Floating customer profile bar -->
+		<div class="absolute bottom-3 inset-x-4 z-20">
+			<div class="bg-white/95 backdrop-blur rounded-md px-4 py-2 flex items-center gap-4">
+				<img v-if="customerAvatar && !customerAvatarFailed" :src="customerAvatar" :alt="customerName"
+					class="h-9 w-9 rounded-full object-cover shrink-0 ring-2 ring-white"
+					@error="customerAvatarFailed = true" />
+				<div v-else
+					class="h-9 w-9 rounded-full bg-green-50 flex items-center justify-center shrink-0 ring-2 ring-white text-xs font-bold text-green-700">
+					{{ customerInitials }}
+				</div>
+				<div class="flex-1 min-w-0">
+					<p class="text-[9px] text-slate-400 font-medium uppercase tracking-wider">Customer</p>
+					<p class="text-xs font-bold text-green-700 truncate leading-tight">{{ customerName }}</p>
+				</div>
 
-		<!-- Not found or No Orders -->
-		<div v-else-if="!selectedOrderRows.length"
-			class="flex-1 flex flex-col items-center justify-center gap-3 text-slate-400 px-6 text-center py-16">
-			<div class="w-14 h-14 rounded-2xl bg-emerald-50 text-[#14A44D] flex items-center justify-center shadow-xs">
-				<Package class="h-7 w-7 text-[#14A44D]" />
-			</div>
-			<div class="space-y-1 max-w-xs">
-				<p class="text-sm font-bold text-slate-800">
-					{{ allRows.length === 0 ? 'No Orders Found' : 'Order Not Selected' }}
-				</p>
-				<p class="text-xs text-slate-400 leading-relaxed">
-					{{ allRows.length === 0 ? "You haven’t placed any orders yet. Discover our latest skincareproducts!"
-						: "Select an order from the list above to view full details." }}
-				</p>
-			</div>
-			<button v-if="allRows.length === 0" @click="navigate('/inventory')"
-				class="mt-2 btn btn-sm bg-[#14A44D] hover:bg-[#0f8a3f] text-white rounded-xl text-xs font-bold px-4 shadow-xs cursor-pointer active:scale-95 transition">
-				Browse Products
-			</button>
-			<button v-else-if="allRows.length > 0" @click="manualSelectedOrderId = allRows[0].orderId"
-				class="mt-2 btn btn-sm bg-[#14A44D] hover:bg-[#0f8a3f] text-white rounded-xl text-xs font-bold px-4 shadow-xs cursor-pointer active:scale-95 transition">
-				View Latest Order
-			</button>
-		</div>
-
-		<!-- Interactive Scroll Workspace Content Blocks Grid Layout -->
-		<div v-else
-			class="flex-1 overflow-y-auto px-4 pt-6 pb-28 space-y-5 md:grid md:grid-cols-[1.1fr_1fr] md:gap-8 md:space-y-0 md:px-8 no-scrollbar">
-			<div>
-				<span
-					class="inline-flex items-center gap-1 rounded-full text-[10px] font-bold px-2.5 py-1 uppercase tracking-wider"
-					:class="statusMeta.badgeClasses">
-					<component :is="statusMeta.badgeIcon" class="h-3 w-3" />
-					{{ statusMeta.badgeText }}
-				</span>
-
-				<h2 class="mt-2 text-xl font-bold text-slate-900 tracking-tight">{{ order.statusTitle }}</h2>
-				<p class="mt-1 text-xs text-slate-400 leading-relaxed md:max-w-sm">
-					{{ order.statusDescription }}
-				</p>
-
-				<!-- Logistics Timeline Trace Block -->
-				<ol class="mt-5">
-					<li v-for="(step, i) in order.timeline" :key="step.label" class="relative pl-7 pb-5 last:pb-0">
-						<span v-if="i < order.timeline.length - 1" class="absolute left-[9px] top-5 w-px h-full"
-							:class="step.done ? 'bg-green-600' : 'bg-slate-200'" />
-						<span
-							class="absolute left-0 top-0.5 h-[18px] w-[18px] rounded-full flex items-center justify-center border-2 border-white shadow-xs"
-							:class="stepDotClass(step)">
-							<Check v-if="step.done" class="h-2.5 w-2.5 text-white" />
-							<span v-else class="h-1.5 w-1.5 rounded-full bg-white" />
-						</span>
-
-						<p class="text-sm font-bold leading-tight"
-							:class="step.done ? 'text-green-600' : step.active ? 'text-amber-600' : 'text-slate-400'">
-							{{ step.label }}
-						</p>
-						<p class="text-xs leading-snug mt-0.5"
-							:class="step.done ? 'text-slate-500' : step.active ? 'text-slate-500' : 'text-slate-400'">
-							{{ step.description }}
-						</p>
-						<p v-if="step.timestamp" class="text-[10px] font-mono mt-0.5 font-semibold text-slate-400"
-							:class="{ 'text-green-600': step.done && !step.active, 'text-amber-600': step.active }">
-							{{ step.timestamp }}
-						</p>
-					</li>
-				</ol>
-			</div>
-
-			<!-- Package Details Grid Container Frame Block -->
-			<div class="space-y-3">
-				<!-- Product Cards (Click to view product status & information modal) -->
-				<button v-for="item in order.items" :key="item.productId" type="button"
-					@click="openProductInfoModal(item)"
-					class="w-full bg-white rounded-md border border-slate-100 px-3 py-6 flex items-center gap-3 text-left hover:shadow-sm hover:border-emerald-200 transition group cursor-pointer active:scale-[0.99]"
-					title="Click to view product status & information">
-					<!-- Thumbnail with fallback placeholder -->
-					<div class="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg">
-						<img fetchpriority="high" :src="item.imageUrl" :alt="item.productName"
-							class="h-12 w-12 rounded-lg object-cover bg-slate-50 border border-slate-100 group-hover:scale-105 transition-transform duration-200"
-							:class="{ hidden: imageFailed[item.productId] }"
-							@error="onThumbnailError(item.productId)" />
-					</div>
-
-					<div class="flex-1 min-w-0">
-						<div class="flex items-center gap-1.5 flex-wrap">
-							<span v-if="item.brandName"
-								class="text-[9px] font-bold tracking-wider text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded uppercase">
-								{{ item.brandName }}
-							</span>
-							<span v-if="item.categoryName"
-								class="text-[9px] font-medium text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
-								{{ item.categoryName }}
-							</span>
-							<span v-if="!item.brandName && !item.categoryName"
-								class="text-[9px] font-bold tracking-wider text-emerald-600 uppercase">Product</span>
-							<span class="text-[10px] text-slate-400 font-medium">• Status & Info</span>
-						</div>
-						<p
-							class="text-xs font-bold text-slate-900 group-hover:text-emerald-700 transition truncate leading-snug mt-1">
-							{{ item.productName }}
-						</p>
-						<p class="text-[11px] text-slate-400 truncate leading-none mt-1">
-							${{ money(item.totalPrice) }} &middot; Qty {{ item.quantity }}
-						</p>
-					</div>
-					<ChevronRight
-						class="h-4 w-4 text-slate-300 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition shrink-0" />
+				<button type="button" @click="navigate('/chart')" aria-label="Open chat"
+					class="h-8 w-8 rounded-full bg-green-600 flex items-center justify-center shrink-0 hover:bg-green-700 transition">
+					<MessageSquare class="h-3.5 w-3.5 text-white" />
 				</button>
-
-				<!-- Delivery Info Banner (SHIPPING / DELIVERED only) -->
-				<div v-if="showDeliveryInfo"
-					class="bg-white border border-slate-100 rounded-xl shadow-xs p-3 space-y-2">
-					<p class="text-[9px] font-bold tracking-wider text-indigo-600 uppercase">Delivery Info</p>
-					<div class="flex items-center gap-2">
-						<MapPin class="h-3.5 w-3.5 text-slate-400 shrink-0" />
-						<p class="text-xs text-slate-700">{{ deliveryAddress }}</p>
-					</div>
-					<div v-if="courier.phone" class="flex items-center gap-2">
-						<Phone class="h-3.5 w-3.5 text-slate-400 shrink-0" />
-						<p class="text-xs text-slate-700">{{ courier.phone }}</p>
-					</div>
-				</div>
-
-				<!-- Meta Fields Info Box Grid Matrices -->
-				<div class="grid grid-cols-2 gap-2.5">
-					<div v-for="detail in order.details" :key="detail.label"
-						class="bg-white border border-slate-100 rounded-xl shadow-xs p-3">
-						<span class="h-7 w-7 rounded-lg bg-green-50/50 flex items-center justify-center">
-							<component :is="detail.icon" class="h-3.5 w-3.5 text-green-600" />
-						</span>
-						<p class="text-[10px] text-slate-400 mt-2 leading-tight uppercase font-medium tracking-wide">
-							{{ detail.label }}
-						</p>
-						<p class="text-xs font-bold text-slate-800 mt-0.5 truncate leading-tight">
-							{{ detail.value }}
-						</p>
-					</div>
-				</div>
 			</div>
 		</div>
+	</header>
 
-		<!-- Mobile Bottom Safe Navigation Deck Frame -->
-		<nav
-			class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-100 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden z-30 shadow-lg">
-			<ul class="flex items-stretch justify-between">
-				<li v-for="tab in tabs" :key="tab.name" class="flex-1">
-					<button class="w-full flex flex-col items-center gap-0.5 py-1 text-[10px] font-medium transition"
-						:class="tab.active ? 'text-green-600' : 'text-slate-400'">
-						<component :is="tab.icon" class="h-4.5 w-4.5" />
-						{{ tab.name }}
-					</button>
-				</li>
-			</ul>
-		</nav>
-
-		<!-- Product Status & Information Modal Sheet -->
-		<Teleport to="body">
-			<Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0"
-				enter-to-class="opacity-100" leave-active-class="transition duration-150 ease-in"
-				leave-from-class="opacity-100" leave-to-class="opacity-0">
-				<div v-if="isProductInfoModalOpen && selectedProductInfo"
-					class="fixed inset-0 z-[120] bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
-					@click.self="closeProductInfoModal">
-					<div
-						class="w-full sm:max-w-2xl bg-white rounded-t-3xl sm:rounded-md border border-slate-100 overflow-hidden flex flex-col max-h-[90vh] animate-slide-up">
-						<!-- Modal Header -->
-						<div
-							class="px-6 pt-3.5 pb-3 border-b border-slate-100 flex items-center justify-between shrink-0 bg-slate-50/60">
-							<div class="flex items-center gap-2">
-								<span class="w-2 h-2 rounded-full bg-[#14A44D]"></span>
-								<h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">
-									Product Status & Info
-								</h3>
-							</div>
-							<button type="button" @click="closeProductInfoModal"
-								class="w-7 h-7 rounded-full bg-slate-200/80 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition cursor-pointer text-xs font-bold leading-none"
-								aria-label="Close">
-								✕
-							</button>
-						</div>
-
-						<div class="p-5 overflow-y-auto space-y-4 no-scrollbar">
-							<!-- Product Card Hero -->
-							<div
-								class="flex items-center gap-3.5 bg-slate-50/80 p-3.5 rounded-md border border-slate-100">
-								<img v-if="selectedProductInfo.imageUrl" :src="selectedProductInfo.imageUrl"
-									:alt="selectedProductInfo.productName"
-									class="w-16 h-16 rounded-xl object-cover bg-white border border-slate-200 shadow-2xs shrink-0" />
-								<div v-else
-									class="w-16 h-16 rounded-xl bg-slate-200 flex items-center justify-center text-slate-500 font-bold text-sm shrink-0 uppercase">
-									{{ selectedProductInfo.productName.slice(0, 2) }}
-								</div>
-
-								<div class="min-w-0 flex-1">
-									<div class="flex items-center gap-1.5 flex-wrap mb-1">
-										<span v-if="selectedProductInfo.brandName"
-											class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded uppercase">
-											{{ selectedProductInfo.brandName }}
-										</span>
-										<span v-if="selectedProductInfo.categoryName"
-											class="text-[10px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
-											{{ selectedProductInfo.categoryName }}
-										</span>
-									</div>
-									<h4 class="text-sm font-bold text-slate-900 line-clamp-2 leading-snug">
-										{{ selectedProductInfo.productName }}
-									</h4>
-									<div class="flex items-center gap-2 mt-1">
-										<span class="text-xs font-bold text-[#14A44D]">
-											${{ money(selectedProductInfo.totalPrice) }}
-										</span>
-										<span class="text-[11px] text-slate-400 font-medium">
-											Qty: {{ selectedProductInfo.quantity }}
-										</span>
-									</div>
-								</div>
-							</div>
-
-							<!-- Status Alert Box -->
-							<div class="p-3.5 rounded-md border flex flex-col gap-1.5"
-								:class="getProductStatusMeta(selectedProductInfo.orderStatus).badgeClasses">
-								<div class="flex items-center justify-between">
-									<span class="text-xs font-extrabold uppercase tracking-wide">
-										{{ getProductStatusMeta(selectedProductInfo.orderStatus).title }}
-									</span>
-									<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/90 shadow-2xs">
-										{{ selectedProductInfo.orderStatus }}
-									</span>
-								</div>
-								<p class="text-xs leading-relaxed opacity-90">
-									{{ getProductStatusMeta(selectedProductInfo.orderStatus).description }}
-								</p>
-							</div>
-
-							<!-- 4-Stage Progress Tracker -->
-							<div class="py-1">
-								<p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Order
-									Progress</p>
-								<div class="grid grid-cols-4 gap-1.5 text-center">
-									<div v-for="(st, idx) in ['Confirmed', 'Processing', 'Shipping', 'Delivered']"
-										:key="st" class="flex flex-col items-center gap-1">
-										<div class="w-full h-1.5 rounded-md transition-colors"
-											:class="idx + 1 <= getProductStatusMeta(selectedProductInfo.orderStatus).step ? 'bg-[#14A44D]' : 'bg-slate-200'">
-										</div>
-										<span class="text-[9px] font-semibold truncate"
-											:class="idx + 1 <= getProductStatusMeta(selectedProductInfo.orderStatus).step ? 'text-[#14A44D]' : 'text-slate-400'">
-											{{ st }}
-										</span>
-									</div>
-								</div>
-							</div>
-
-							<!-- Information Breakdown List -->
-							<div class="space-y-1.5 pt-1">
-								<p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Order
-									Information</p>
-								<div
-									class="bg-slate-50/80 rounded-md p-3 border border-slate-100 divide-y divide-slate-100 text-xs">
-									<div class="flex items-center justify-between py-1.5">
-										<span class="text-slate-500 font-medium">Order Number</span>
-										<span class="font-mono font-bold text-slate-800">#{{
-											selectedProductInfo.orderNumber
-										}}</span>
-									</div>
-									<div v-if="selectedProductInfo.brandName"
-										class="flex items-center justify-between py-1.5">
-										<span class="text-slate-500 font-medium">Brand</span>
-										<span class="text-slate-800 font-semibold">{{ selectedProductInfo.brandName
-										}}</span>
-									</div>
-									<div v-if="selectedProductInfo.categoryName"
-										class="flex items-center justify-between py-1.5">
-										<span class="text-slate-500 font-medium">Category</span>
-										<span class="text-slate-800 font-semibold">{{ selectedProductInfo.categoryName
-										}}</span>
-									</div>
-									<div class="flex items-center justify-between py-1.5">
-										<span class="text-slate-500 font-medium">Order Date</span>
-										<span class="text-slate-700 font-semibold">{{
-											formatDate(selectedProductInfo.orderDate)
-										}}</span>
-									</div>
-									<div class="flex items-center justify-between py-1.5">
-										<span class="text-slate-500 font-medium">Payment Method</span>
-										<span class="text-slate-700 font-semibold">{{
-											selectedProductInfo.paymentMethodName ||
-											'—' }}</span>
-									</div>
-									<div class="flex items-center justify-between py-1.5">
-										<span class="text-slate-500 font-medium">Payment Status</span>
-										<span class="inline-flex items-center gap-1 font-bold"
-											:class="(selectedProductInfo.paymentStatus || '').toUpperCase() === 'PAID' ? 'text-emerald-700' : 'text-slate-600'">
-											<span class="w-1.5 h-1.5 rounded-full"
-												:class="(selectedProductInfo.paymentStatus || '').toUpperCase() === 'PAID' ? 'bg-[#14A44D]' : 'bg-slate-400'"></span>
-											{{ selectedProductInfo.paymentStatus || 'UNPAID' }}
-										</span>
-									</div>
-									<div class="flex items-center justify-between py-1.5">
-										<span class="text-slate-500 font-medium">Quantity</span>
-										<span class="text-slate-800 font-bold">{{ selectedProductInfo.quantity }}
-											item(s)</span>
-									</div>
-									<div class="flex items-center justify-between py-1.5">
-										<span class="text-slate-500 font-medium">Subtotal</span>
-										<span class="text-sm font-extrabold text-slate-900">${{
-											money(selectedProductInfo.totalPrice) }}</span>
-									</div>
-								</div>
-							</div>
-						</div>
-
-						<!-- Modal Footer -->
-						<div class="p-4 bg-white border-t border-slate-100 shrink-0">
-							<button type="button" @click="closeProductInfoModal"
-								class="w-full btn btn-sm bg-color text-white rounded-md text-xs cursor-pointer active:scale-[0.99] transition">
-								Close
-							</button>
-						</div>
-					</div>
-				</div>
-			</Transition>
-		</Teleport>
+	<!-- Multiple Active Orders Selector Pill Bar -->
+	<div v-if="activeOrderList.length > 1"
+		class="px-4 py-2 bg-white border-b border-slate-100 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
+		<span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">Orders:</span>
+		<button v-for="ord in activeOrderList" :key="ord.orderId" type="button"
+			@click="manualSelectedOrderId = ord.orderId"
+			class="px-2.5 py-1 rounded-full text-xs font-bold transition shrink-0 cursor-pointer flex items-center gap-1.5"
+			:class="(firstRow?.orderId === ord.orderId) ? 'bg-[#14A44D] text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'">
+			<span>#{{ ord.orderNumber }}</span>
+			<span class="text-[9px] px-1.5 py-0.2 rounded font-semibold uppercase"
+				:class="(firstRow?.orderId === ord.orderId) ? 'bg-white/20 text-white' : 'bg-white text-slate-500 border border-slate-200/50'">
+				{{ ord.status }}
+			</span>
+		</button>
 	</div>
+
+	<!-- Loading -->
+	<div v-if="isLoading" class="flex-1 flex flex-col items-center justify-center gap-2 text-slate-400">
+		<Loader2 class="h-6 w-6 animate-spin text-green-600" />
+		<p class="text-xs font-medium">Loading order…</p>
+	</div>
+
+	<!-- Not found or No Orders -->
+	<div v-else-if="!selectedOrderRows.length"
+		class="flex-1 flex flex-col items-center justify-center gap-3 text-slate-400 px-6 text-center py-16">
+		<div class="w-14 h-14 rounded-2xl bg-emerald-50 text-[#14A44D] flex items-center justify-center shadow-xs">
+			<Package class="h-7 w-7 text-[#14A44D]" />
+		</div>
+		<div class="space-y-1 max-w-xs">
+			<p class="text-sm font-bold text-slate-800">
+				{{ allRows.length === 0 ? 'No Orders Found' : 'Order Not Selected' }}
+			</p>
+			<p class="text-xs text-slate-400 leading-relaxed">
+				{{ allRows.length === 0 ? "You haven’t placed any orders yet. Discover our latest skincareproducts!"
+					: "Select an order from the list above to view full details." }}
+			</p>
+		</div>
+		<button v-if="allRows.length === 0" @click="navigate('/inventory')"
+			class="mt-2 btn btn-sm bg-[#14A44D] hover:bg-[#0f8a3f] text-white rounded-xl text-xs font-bold px-4 shadow-xs cursor-pointer active:scale-95 transition">
+			Browse Products
+		</button>
+		<button v-else-if="allRows.length > 0" @click="manualSelectedOrderId = allRows[0].orderId"
+			class="mt-2 btn btn-sm bg-[#14A44D] hover:bg-[#0f8a3f] text-white rounded-xl text-xs font-bold px-4 shadow-xs cursor-pointer active:scale-95 transition">
+			View Latest Order
+		</button>
+	</div>
+
+	<!-- Interactive Scroll Workspace Content Blocks Grid Layout -->
+	<div v-else
+		class="flex-1 overflow-y-auto px-4 pt-6 pb-28 space-y-5 md:grid md:grid-cols-[1.1fr_1fr] md:gap-8 md:space-y-0 md:px-8 no-scrollbar">
+		<div>
+			<span
+				class="inline-flex items-center gap-1 rounded-full text-[10px] font-bold px-2.5 py-1 uppercase tracking-wider"
+				:class="statusMeta.badgeClasses">
+				<component :is="statusMeta.badgeIcon" class="h-3 w-3" />
+				{{ statusMeta.badgeText }}
+			</span>
+
+			<h2 class="mt-2 text-xl font-bold text-slate-900 tracking-tight">{{ order.statusTitle }}</h2>
+			<p class="mt-1 text-xs text-slate-400 leading-relaxed md:max-w-sm">
+				{{ order.statusDescription }}
+			</p>
+
+			<!-- Logistics Timeline Trace Block -->
+			<ol class="mt-5">
+				<li v-for="(step, i) in order.timeline" :key="step.label" class="relative pl-7 pb-5 last:pb-0">
+					<span v-if="i < order.timeline.length - 1" class="absolute left-[9px] top-5 w-px h-full"
+						:class="step.done ? 'bg-green-600' : 'bg-slate-200'" />
+					<span
+						class="absolute left-0 top-0.5 h-[18px] w-[18px] rounded-full flex items-center justify-center border-2 border-white shadow-xs"
+						:class="stepDotClass(step)">
+						<Check v-if="step.done" class="h-2.5 w-2.5 text-white" />
+						<span v-else class="h-1.5 w-1.5 rounded-full bg-white" />
+					</span>
+
+					<p class="text-sm font-bold leading-tight"
+						:class="step.done ? 'text-green-600' : step.active ? 'text-amber-600' : 'text-slate-400'">
+						{{ step.label }}
+					</p>
+					<p class="text-xs leading-snug mt-0.5"
+						:class="step.done ? 'text-slate-500' : step.active ? 'text-slate-500' : 'text-slate-400'">
+						{{ step.description }}
+					</p>
+					<p v-if="step.timestamp" class="text-[10px] font-mono mt-0.5 font-semibold text-slate-400"
+						:class="{ 'text-green-600': step.done && !step.active, 'text-amber-600': step.active }">
+						{{ step.timestamp }}
+					</p>
+				</li>
+			</ol>
+		</div>
+
+		<!-- Package Details Grid Container Frame Block -->
+		<div class="space-y-3">
+			<!-- Product Cards (Click to view product status & information modal) -->
+			<button v-for="item in order.items" :key="item.productId" type="button" @click="openProductInfoModal(item)"
+				class="w-full bg-white rounded-md border border-slate-100 px-3 py-6 flex items-center gap-3 text-left hover:border-green-600 transition group cursor-pointer active:scale-[0.99]"
+				title="Click to view product status & information">
+				<!-- Thumbnail with fallback placeholder -->
+				<div class="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg">
+					<img fetchpriority="high" :src="item.imageUrl" :alt="item.productName"
+						class="h-12 w-12 rounded-lg object-cover bg-slate-50 border border-slate-100 group-hover:scale-105 transition-transform duration-200"
+						:class="{ hidden: imageFailed[item.productId] }" @error="onThumbnailError(item.productId)" />
+				</div>
+
+				<div class="flex-1 min-w-0">
+					<div class="flex items-center gap-1.5 flex-wrap">
+						<span v-if="item.brandName"
+							class="text-[9px] font-bold tracking-wider text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded uppercase">
+							{{ item.brandName }}
+						</span>
+						<span v-if="item.categoryName"
+							class="text-[9px] font-medium text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
+							{{ item.categoryName }}
+						</span>
+						<span v-if="!item.brandName && !item.categoryName"
+							class="text-[9px] font-bold tracking-wider text-emerald-600 uppercase">Product</span>
+						<span class="text-[10px] text-slate-400 font-medium">• Status & Info</span>
+					</div>
+					<p
+						class="text-xs font-bold text-slate-900 group-hover:text-emerald-700 transition truncate leading-snug mt-1">
+						{{ item.productName }}
+					</p>
+					<p class="text-[11px] text-slate-400 truncate leading-none mt-1">
+						${{ money(item.totalPrice) }} &middot; Qty {{ item.quantity }}
+					</p>
+				</div>
+				<ChevronRight
+					class="h-4 w-4 text-slate-300 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition shrink-0" />
+			</button>
+
+			<!-- Delivery Info Banner (only show values supplied by the order/profile) -->
+			<div v-if="showDeliveryInfo" class="bg-white border border-slate-100 rounded-md p-4 space-y-2">
+				<p class="text-[9px] font-bold tracking-wider text-indigo-600 uppercase">Delivery Info</p>
+				<div v-if="deliveryAddress" class="flex items-center gap-2">
+					<MapPin class="h-3.5 w-3.5 text-slate-400 shrink-0" />
+					<p class="text-xs text-slate-700">{{ deliveryAddress }}</p>
+				</div>
+				<div v-if="firstRow?.courierPhone" class="flex items-center gap-2">
+					<Phone class="h-3.5 w-3.5 text-slate-400 shrink-0" />
+					<p class="text-xs text-slate-700">{{ firstRow.courierPhone }}</p>
+				</div>
+			</div>
+
+			<!-- Meta Fields Info Box Grid Matrices -->
+			<div class="grid grid-cols-2 gap-2.5">
+				<div v-for="detail in order.details" :key="detail.label"
+					class="bg-white border border-slate-100 rounded-md p-2">
+					<span class="h-7 w-7 rounded-lg bg-green-50/50 flex items-center justify-center">
+						<component :is="detail.icon" class="h-3.5 w-3.5 text-green-600" />
+					</span>
+					<p class="text-[10px] text-slate-400 mt-2 leading-tight uppercase font-medium tracking-wide">
+						{{ detail.label }}
+					</p>
+					<p class="text-xs font-bold text-slate-800 mt-0.5 truncate leading-tight">
+						{{ detail.value }}
+					</p>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Mobile Bottom Safe Navigation Deck Frame -->
+	<nav
+		class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-100 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden z-30 shadow-lg">
+		<ul class="flex items-stretch justify-between">
+			<li v-for="tab in tabs" :key="tab.name" class="flex-1">
+				<button class="w-full flex flex-col items-center gap-0.5 py-1 text-[10px] font-medium transition"
+					:class="tab.active ? 'text-green-600' : 'text-slate-400'">
+					<component :is="tab.icon" class="h-4.5 w-4.5" />
+					{{ tab.name }}
+				</button>
+			</li>
+		</ul>
+	</nav>
+
+	<!-- Product Status & Information Modal Sheet -->
+	<Teleport to="body">
+		<Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0"
+			enter-to-class="opacity-100" leave-active-class="transition duration-150 ease-in"
+			leave-from-class="opacity-100" leave-to-class="opacity-0">
+			<div v-if="isProductInfoModalOpen && selectedProductInfo"
+				class="fixed inset-0 z-[120] bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+				@click.self="closeProductInfoModal">
+				<div
+					class="w-full sm:max-w-2xl bg-white rounded-t-3xl sm:rounded-md border border-slate-100 overflow-hidden flex flex-col max-h-[90vh] animate-slide-up">
+					<!-- Modal Header -->
+					<div
+						class="px-6 pt-3.5 pb-3 border-b border-slate-100 flex items-center justify-between shrink-0 bg-slate-50/60">
+						<div class="flex items-center gap-2">
+							<span class="w-2 h-2 rounded-full bg-[#14A44D]"></span>
+							<h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">
+								Product Status & Info
+							</h3>
+						</div>
+						<button type="button" @click="closeProductInfoModal"
+							class="w-7 h-7 rounded-full bg-slate-200/80 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition cursor-pointer text-xs font-bold leading-none"
+							aria-label="Close">
+							✕
+						</button>
+					</div>
+
+					<div class="p-5 overflow-y-auto space-y-4 no-scrollbar">
+						<!-- Product Card Hero -->
+						<div class="flex items-center gap-3.5 bg-slate-50/80 p-3.5 rounded-md border border-slate-100">
+							<img v-if="selectedProductInfo.imageUrl" :src="selectedProductInfo.imageUrl"
+								:alt="selectedProductInfo.productName"
+								class="w-16 h-16 rounded-xl object-cover bg-white border border-slate-200 shadow-2xs shrink-0" />
+							<div v-else
+								class="w-16 h-16 rounded-xl bg-slate-200 flex items-center justify-center text-slate-500 font-bold text-sm shrink-0 uppercase">
+								{{ selectedProductInfo.productName.slice(0, 2) }}
+							</div>
+
+							<div class="min-w-0 flex-1">
+								<div class="flex items-center gap-1.5 flex-wrap mb-1">
+									<span v-if="selectedProductInfo.brandName"
+										class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded uppercase">
+										{{ selectedProductInfo.brandName }}
+									</span>
+									<span v-if="selectedProductInfo.categoryName"
+										class="text-[10px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
+										{{ selectedProductInfo.categoryName }}
+									</span>
+								</div>
+								<h4 class="text-sm font-bold text-slate-900 line-clamp-2 leading-snug">
+									{{ selectedProductInfo.productName }}
+								</h4>
+								<div class="flex items-center gap-2 mt-1">
+									<span class="text-xs font-bold text-[#14A44D]">
+										${{ money(selectedProductInfo.totalPrice) }}
+									</span>
+									<span class="text-[11px] text-slate-400 font-medium">
+										Qty: {{ selectedProductInfo.quantity }}
+									</span>
+								</div>
+							</div>
+						</div>
+
+						<!-- Status Alert Box -->
+						<div class="p-3.5 rounded-md border flex flex-col gap-1.5"
+							:class="getProductStatusMeta(selectedProductInfo.orderStatus).badgeClasses">
+							<div class="flex items-center justify-between">
+								<span class="text-xs font-extrabold uppercase tracking-wide">
+									{{ getProductStatusMeta(selectedProductInfo.orderStatus).title }}
+								</span>
+								<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/90 shadow-2xs">
+									{{ selectedProductInfo.orderStatus }}
+								</span>
+							</div>
+							<p class="text-xs leading-relaxed opacity-90">
+								{{ getProductStatusMeta(selectedProductInfo.orderStatus).description }}
+							</p>
+						</div>
+
+						<!-- 4-Stage Progress Tracker -->
+						<div class="py-1">
+							<p class="text-[16px] font-bold uppercase tracking-wider mb-2">Order
+								Progress</p>
+							<div class="grid grid-cols-4 gap-1.5 text-center">
+								<div v-for="(st, idx) in ['Confirmed', 'Processing', 'Shipping', 'Delivered']" :key="st"
+									class="flex flex-col items-center gap-1">
+									<div class="w-full h-2 rounded-md transition-colors"
+										:class="idx + 1 <= getProductStatusMeta(selectedProductInfo.orderStatus).step ? 'bg-[#14A44D]' : 'bg-slate-200'">
+									</div>
+									<span class="text-[14px] font-semibold truncate"
+										:class="idx + 1 <= getProductStatusMeta(selectedProductInfo.orderStatus).step ? 'text-[#14A44D]' : 'text-slate-400'">
+										{{ st }}
+									</span>
+								</div>
+							</div>
+						</div>
+
+						<!-- Information Breakdown List -->
+						<div class="space-y-1.5 pt-1">
+							<p class="text-[16px] font-bold uppercase tracking-wider">Order
+								Information</p>
+							<div
+								class="bg-slate-50/80 rounded-md p-4 border border-slate-100 divide-y divide-slate-100 text-[16px]">
+								<div class="flex items-center justify-between py-1.5">
+									<span class="text-slate-500 font-medium">Order Number</span>
+									<span class="font-mono font-bold text-slate-800">#{{
+										selectedProductInfo.orderNumber
+									}}</span>
+								</div>
+								<div v-if="selectedProductInfo.brandName"
+									class="flex items-center justify-between py-1.5">
+									<span class="text-slate-500 font-medium">Brand</span>
+									<span class="text-slate-800 font-semibold">{{ selectedProductInfo.brandName
+									}}</span>
+								</div>
+								<div v-if="selectedProductInfo.categoryName"
+									class="flex items-center justify-between py-1.5">
+									<span class="text-slate-500 font-medium">Category</span>
+									<span class="text-slate-800 font-semibold">{{ selectedProductInfo.categoryName
+									}}</span>
+								</div>
+								<div class="flex items-center justify-between py-1.5">
+									<span class="text-slate-500 font-medium">Order Date</span>
+									<span class="text-slate-700 font-semibold">{{
+										formatDate(selectedProductInfo.orderDate)
+									}}</span>
+								</div>
+								<div class="flex items-center justify-between py-1.5">
+									<span class="text-slate-500 font-medium">Payment Method</span>
+									<span class="text-slate-700 font-semibold">{{
+										selectedProductInfo.paymentMethodName ||
+										'—' }}</span>
+								</div>
+								<div class="flex items-center justify-between py-1.5">
+									<span class="text-slate-500 font-medium">Payment Status</span>
+									<span class="inline-flex items-center gap-1 font-bold"
+										:class="(selectedProductInfo.paymentStatus || '').toUpperCase() === 'PAID' ? 'text-emerald-700' : 'text-slate-600'">
+										<span class="w-1.5 h-1.5 rounded-full"
+											:class="(selectedProductInfo.paymentStatus || '').toUpperCase() === 'PAID' ? 'bg-[#14A44D]' : 'bg-slate-400'"></span>
+										{{ selectedProductInfo.paymentStatus || 'UNPAID' }}
+									</span>
+								</div>
+								<div class="flex items-center justify-between py-1.5">
+									<span class="text-slate-500 font-medium">Quantity</span>
+									<span class="text-slate-800 font-bold">{{ selectedProductInfo.quantity }}
+										item(s)</span>
+								</div>
+								<div class="flex items-center justify-between py-1.5">
+									<span class="text-slate-500 font-medium">Subtotal</span>
+									<span class="text-lg font-extrabold text-slate-900">${{
+										money(selectedProductInfo.totalPrice) }}</span>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Modal Footer -->
+					<div class="p-4 bg-white shrink-0">
+						<button type="button" @click="closeProductInfoModal"
+							class="w-full p-2 bg-color text-white rounded-md text-xs cursor-pointer transition">
+							Close
+						</button>
+					</div>
+				</div>
+			</div>
+		</Transition>
+	</Teleport>
 </template>

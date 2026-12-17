@@ -5,7 +5,9 @@ import type { GoogleCredentialResponse } from '../types/google.ts'
 import { useRouter } from 'vue-router'
 import Swal from 'sweetalert2'
 import { Capacitor } from '@capacitor/core'
-import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth'
+import { SocialLogin } from '@capgo/capacitor-social-login'
+
+const props = withDefaults(defineProps<{ disabled?: boolean }>(), { disabled: false })
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -84,16 +86,19 @@ const googleError = (err: any) => {
     console.warn('[Google Login Web Error]:', err)
 }
 
-// ─── Android flow: Capacitor Google Auth ─────────────────────────────────────
+//  Android flow: Capacitor Google Auth
 const nativeGoogleSignIn = async () => {
     if (isLoading.value) return
     isLoading.value = true
 
     try {
-        const googleUser = await GoogleAuth.signIn()
+        const { result: googleUser } = await SocialLogin.login({
+            provider: 'google',
+            options: {},
+        })
         // console.log('Login Success:', googleUser)
 
-        const idToken = googleUser?.authentication?.idToken
+        const idToken = 'idToken' in googleUser ? googleUser.idToken : null
         if (!idToken) throw new Error('No ID Token returned by Google')
 
         await finishLogin(idToken)
@@ -120,10 +125,11 @@ const nativeGoogleSignIn = async () => {
 </script>
 
 <template>
-    <div class="google-auth-wrapper flex justify-center items-center w-full min-h-[44px]">
+    <div class="google-auth-wrapper flex justify-center items-center w-full min-h-[44px]" :class="{ 'opacity-50 pointer-events-none': props.disabled }" :aria-disabled="props.disabled">
         <!-- Web: Google Identity Services Official Rendered Button -->
         <div v-if="!isNative" class="flex justify-center items-center w-full">
             <GoogleLogin
+                v-if="!props.disabled"
                 :callback="googleCallback"
                 :error="googleError"
                 :buttonConfig="{
@@ -135,6 +141,7 @@ const nativeGoogleSignIn = async () => {
                     logo_alignment: 'left'
                 }"
             />
+            <div v-else class="h-11 w-[240px] rounded-md border border-gray-200 bg-gray-50" aria-label="Google sign in disabled until security verification completes"></div>
         </div>
 
         <!-- Android/iOS Native Capacitor Button -->
@@ -142,7 +149,7 @@ const nativeGoogleSignIn = async () => {
             v-else
             type="button"
             class="google-btn"
-            :disabled="isLoading"
+            :disabled="isLoading || props.disabled"
             @click="nativeGoogleSignIn"
             aria-label="sign in with Google"
         >
@@ -169,12 +176,12 @@ const nativeGoogleSignIn = async () => {
     gap: 10px;
     padding: 10px 20px;
     border: 1.5px solid #dadce0;
-    border-radius: 50px;
+    /* border-radius: 20px; */
     background: #fff;
     color: #3c4043;
     font-size: 14px;
     font-weight: 600;
-    font-family: inherit;
+    /* font-family: inherit; */
     cursor: pointer;
     transition: box-shadow 0.2s, border-color 0.2s;
     white-space: nowrap;
@@ -202,7 +209,7 @@ const nativeGoogleSignIn = async () => {
     height: 18px;
     border: 2.5px solid #dadce0;
     border-top-color: #4285F4;
-    border-radius: 50%;
+    /* border-radius: 50%; */
     animation: spin 0.7s linear infinite;
     flex-shrink: 0;
 }

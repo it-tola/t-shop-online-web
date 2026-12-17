@@ -12,7 +12,7 @@ export function getMessageProductReviews(productId: string, page = 0, size = 10)
 export function createReview(productId: string, review: ReviewCreateRequest): Promise<unknown> {
   return api(`/products/${encodeURIComponent(productId)}/reviews`, {
     method: 'POST',
-    body: JSON.stringify({ rating: review.rating, comment: review.comment }),
+    body: JSON.stringify({ productId, rating: review.rating, comment: review.comment }),
   })
 }
 

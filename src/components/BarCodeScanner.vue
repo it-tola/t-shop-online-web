@@ -95,7 +95,7 @@ function playBeep() {
     gain.connect(ctx.destination)
     osc.start()
     osc.stop(ctx.currentTime + 0.12)
-  } catch {}
+  } catch { }
 }
 
 function triggerHaptic() {
@@ -365,7 +365,7 @@ function stopCamera() {
   if (zxingControls) {
     try {
       zxingControls.stop()
-    } catch {}
+    } catch { }
     zxingControls = null
     zxingReader = null
   }
@@ -480,7 +480,8 @@ onUnmounted(() => {
 
     <!-- Toast Notification -->
     <div v-if="toastMessage" class="toast toast-top toast-end z-50">
-      <div class="alert alert-info bg-slate-900 text-white shadow-xl text-sm py-2 px-4 rounded-xl flex items-center gap-2">
+      <div
+        class="alert alert-info bg-slate-900 text-white shadow-xl text-sm py-2 px-4 rounded-xl flex items-center gap-2">
         <Check class="w-4 h-4 text-emerald-400" />
         <span>{{ toastMessage }}</span>
       </div>
@@ -489,42 +490,32 @@ onUnmounted(() => {
     <!-- Header Section -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div class="flex items-center gap-3">
-        <button
-          @click="router.back()"
-          class="btn btn-ghost btn-circle btn-sm text-slate-500 hover:text-slate-800 hover:bg-slate-100"
-          title="Back"
-        >
+        <button @click="router.back()"
+          class="btn btn-ghost btn-circle btn-sm text-slate-500 hover:text-slate-800 hover:bg-slate-100" title="Back">
           <ArrowLeft class="w-5 h-5" />
         </button>
         <div>
           <div class="flex items-center gap-2.5">
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">
+            <h1 class="text-[16px] sm:text-3xl font-extrabold text-slate-800 tracking-tight">
               Product Barcode Scanner
             </h1>
-            <span class="badge badge-sm bg-emerald-50 text-emerald-700 border-emerald-200 font-mono text-[11px] font-semibold">
+            <!-- <span class="badge badge-sm bg-emerald-50 text-emerald-700 border-emerald-200 font-mono text-[11px] font-semibold">
               POST /barCodeScan
-            </span>
+            </span> -->
           </div>
-          <p class="text-slate-500 text-sm mt-0.5">
+          <p class="text-slate-500 text-[14px] mt-0.5">
             Scan multiple barcodes via camera or input codes manually to assign them to products.
           </p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <button
-          v-if="!isRunning"
-          @click="startCamera"
-          class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white btn-sm sm:btn-md gap-2 rounded-xl shadow-md"
-        >
+        <button v-if="!isRunning" @click="startCamera"
+          class="btn bg-green-500 hover:bg-green-600 text-white btn-sm sm:btn-md gap-2 rounded-md">
           <Camera class="w-4 h-4" />
           <span>Start Camera</span>
         </button>
-        <button
-          v-else
-          @click="stopCamera"
-          class="btn btn-error btn-outline btn-sm sm:btn-md gap-2 rounded-xl"
-        >
+        <button v-else @click="stopCamera" class="btn btn-error btn-outline btn-sm sm:btn-md gap-2 rounded-md">
           <CameraOff class="w-4 h-4" />
           <span>Stop Camera</span>
         </button>
@@ -538,27 +529,21 @@ onUnmounted(() => {
       <div class="lg:col-span-7 space-y-4">
 
         <!-- CAMERA VIEWPORT -->
-        <div class="card bg-slate-900 border border-slate-800 shadow-xl overflow-hidden rounded-3xl relative">
+        <div class="card bg-slate-900 border border-slate-800 overflow-hidden rounded-3xl relative">
 
           <!-- Viewport Box -->
-          <div
-            id="camera-container"
-            class="relative w-full h-[360px] sm:h-[440px] bg-black flex items-center justify-center overflow-hidden cursor-crosshair select-none"
-            @click="handleTapToFocus"
-          >
+          <div id="camera-container"
+            class="relative w-full h-90 sm:h-110 bg-black flex items-center justify-center overflow-hidden cursor-crosshair select-none"
+            @click="handleTapToFocus">
             <!-- Live HTML5 Video Stream -->
-            <video
-              ref="videoEl"
-              v-show="isRunning"
-              class="absolute inset-0 w-full h-full object-cover"
-              autoplay
-              muted
-              playsinline
-            />
+            <video ref="videoEl" v-show="isRunning" class="absolute inset-0 w-full h-full object-cover" autoplay muted
+              playsinline />
 
             <!-- Placeholder when camera stopped -->
-            <div v-if="!isRunning" class="flex flex-col items-center justify-center text-slate-400 p-6 text-center space-y-3 z-10">
-              <div class="w-16 h-16 rounded-3xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-300 shadow-inner">
+            <div v-if="!isRunning"
+              class="flex flex-col items-center justify-center text-slate-400 p-6 text-center space-y-3 z-10">
+              <div
+                class="w-16 h-16 rounded-3xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-300 shadow-inner">
                 <Camera class="w-8 h-8" />
               </div>
               <div>
@@ -567,10 +552,8 @@ onUnmounted(() => {
                   {{ cameraError || 'Tap "Start Camera" to scan 1D/2D barcodes (Code 128, QR, EAN, etc.)' }}
                 </p>
               </div>
-              <button
-                @click="startCamera"
-                class="btn btn-sm bg-[#14A44D] hover:bg-[#14A44D]/90 text-white rounded-xl gap-2 mt-2 px-5"
-              >
+              <button @click="startCamera"
+                class="btn btn-md bg-green-500 hover:bg-green-600 text-white rounded-md gap-2 mt-2 px-4">
                 <Camera class="w-4 h-4" />
                 <span>Activate Camera</span>
               </button>
@@ -583,55 +566,54 @@ onUnmounted(() => {
 
               <!-- Reticle Scanner Box -->
               <div
-                class="relative w-64 sm:w-80 h-44 sm:h-52 rounded-2xl border transition-all duration-200 z-10 pointer-events-none flex items-center justify-center"
-                :class="scanSuccessFlash ? 'border-emerald-400 shadow-[0_0_30px_rgba(52,211,153,0.5)] bg-emerald-500/10' : 'border-white/30 shadow-[0_0_15px_rgba(0,0,0,0.5)]'"
-              >
+                class="relative w-64 sm:w-80 h-44 sm:h-52 rounded-md border transition-all duration-200 z-10 pointer-events-none flex items-center justify-center"
+                :class="scanSuccessFlash ? 'border-green-500 bg-green-500' : 'border-white/30 shadow-[0_0_15px_rgba(0,0,0,0.5)]'">
                 <!-- Glowing Corners -->
-                <span class="absolute -top-1 -left-1 w-7 h-7 border-t-4 border-l-4 rounded-tl-xl border-emerald-400"></span>
-                <span class="absolute -top-1 -right-1 w-7 h-7 border-t-4 border-r-4 rounded-tr-xl border-emerald-400"></span>
-                <span class="absolute -bottom-1 -left-1 w-7 h-7 border-b-4 border-l-4 rounded-bl-xl border-emerald-400"></span>
-                <span class="absolute -bottom-1 -right-1 w-7 h-7 border-b-4 border-r-4 rounded-br-xl border-emerald-400"></span>
+                <span
+                  class="absolute -top-1 -left-1 w-7 h-7 border-t-4 border-l-4 rounded-tl-xl border-green-500"></span>
+                <span
+                  class="absolute -top-1 -right-1 w-7 h-7 border-t-4 border-r-4 rounded-tr-xl border-green-500"></span>
+                <span
+                  class="absolute -bottom-1 -left-1 w-7 h-7 border-b-4 border-l-4 rounded-bl-xl border-green-500"></span>
+                <span
+                  class="absolute -bottom-1 -right-1 w-7 h-7 border-b-4 border-r-4 rounded-br-xl border-green-500"></span>
 
                 <!-- Animated Laser Scan Line -->
-                <div class="absolute left-2 right-2 h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent laser-line shadow-[0_0_8px_#34d399]"></div>
+                <div
+                  class="absolute left-2 right-2 h-0.5 bg-linear-to-r from-transparent via-green-500 to-transparent laser-line shadow-[0_0_8px_#34d399]">
+                </div>
 
                 <!-- Center Crosshair Target -->
                 <div class="w-3 h-3 border-t border-l border-white/40"></div>
               </div>
 
               <!-- Tap to Focus Reticle -->
-              <div
-                v-if="focusPoint"
-                class="absolute w-12 h-12 border-2 border-yellow-300 rounded-full pointer-events-none z-30 focus-ping"
-                :style="{ left: focusPoint.x + 'px', top: focusPoint.y + 'px', transform: 'translate(-50%, -50%)' }"
-              ></div>
+              <div v-if="focusPoint"
+                class="absolute w-12 h-12 border-2 border-yellow-400 rounded-full pointer-events-none z-30 focus-ping"
+                :style="{ left: focusPoint.x + 'px', top: focusPoint.y + 'px', transform: 'translate(-50%, -50%)' }">
+              </div>
 
               <!-- Camera Controls Header Overlay -->
               <div class="absolute top-4 inset-x-4 flex items-center justify-between z-20 pointer-events-auto">
-                <div class="flex items-center gap-2 bg-slate-900/80 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10 text-xs text-white">
-                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <div
+                  class="flex items-center gap-2 bg-slate-900/80 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10 text-xs text-white">
+                  <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
                   <span class="font-medium">Live Scanner</span>
                 </div>
 
                 <div class="flex items-center gap-2">
                   <!-- Flashlight Toggle -->
-                  <button
-                    v-if="hasTorch"
-                    @click="toggleTorch"
+                  <button v-if="hasTorch" @click="toggleTorch"
                     class="btn btn-circle btn-sm bg-slate-900/80 backdrop-blur-md border border-white/10 text-white hover:bg-slate-800"
-                    :class="{ 'text-yellow-400 border-yellow-400/50': isTorchOn }"
-                    title="Toggle Flashlight"
-                  >
+                    :class="{ 'text-yellow-400 border-yellow-400/50': isTorchOn }" title="Toggle Flashlight">
                     <Flashlight v-if="!isTorchOn" class="w-4 h-4" />
                     <FlashlightOff v-else class="w-4 h-4" />
                   </button>
 
                   <!-- Flip Camera (Front/Rear) -->
-                  <button
-                    @click="toggleFacingMode"
+                  <button @click="toggleFacingMode"
                     class="btn btn-circle btn-sm bg-slate-900/80 backdrop-blur-md border border-white/10 text-white hover:bg-slate-800"
-                    title="Switch Camera"
-                  >
+                    title="Switch Camera">
                     <RefreshCw class="w-4 h-4" />
                   </button>
                 </div>
@@ -639,8 +621,9 @@ onUnmounted(() => {
 
               <!-- Scan Prompt Hint Overlay -->
               <div class="absolute bottom-4 inset-x-0 flex justify-center z-20 pointer-events-none">
-                <div class="bg-slate-900/85 backdrop-blur-md text-slate-200 text-xs px-4 py-1.5 rounded-full border border-white/10 shadow-lg flex items-center gap-2">
-                  <Scan class="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
+                <div
+                  class="bg-slate-900/85 backdrop-blur-md text-slate-200 text-xs px-4 py-1.5 rounded-full border border-white/10 shadow-lg flex items-center gap-2">
+                  <Scan class="w-3.5 h-3.5 text-green-400 animate-pulse" />
                   <span>Align barcode inside the glowing reticle</span>
                 </div>
               </div>
@@ -648,43 +631,31 @@ onUnmounted(() => {
           </div>
 
           <!-- Zoom Slider (If Supported by hardware) -->
-          <div v-if="isRunning && zoomCaps" class="px-5 py-3 bg-slate-950 border-t border-slate-800 flex items-center gap-3">
+          <div v-if="isRunning && zoomCaps"
+            class="px-5 py-3 bg-slate-950 border-t border-slate-800 flex items-center gap-3">
             <span class="text-xs text-slate-400 font-medium">Zoom</span>
-            <input
-              type="range"
-              :min="zoomCaps.min"
-              :max="zoomCaps.max"
-              :step="zoomCaps.step || 0.1"
-              v-model.number="zoomValue"
-              @input="applyZoom"
-              class="range range-xs range-primary flex-1"
-            />
+            <input type="range" :min="zoomCaps.min" :max="zoomCaps.max" :step="zoomCaps.step || 0.1"
+              v-model.number="zoomValue" @input="applyZoom" class="range range-xs range-primary flex-1" />
             <span class="text-xs font-mono text-slate-300 w-8 text-right">{{ zoomValue.toFixed(1) }}x</span>
           </div>
         </div>
 
         <!-- MANUAL BARCODE ENTRY BOX -->
-        <div class="card bg-white border border-slate-100 shadow-sm p-4 rounded-2xl space-y-3">
+        <div class="card bg-white border border-slate-100 shadow-sm p-4 rounded-md space-y-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2 text-xs font-bold text-slate-700 uppercase tracking-wider">
               <QrCode class="w-4 h-4 text-slate-500" />
               <span>Manual Barcode Input</span>
             </div>
-            <span class="text-[11px] text-slate-400">Can't scan? Type code directly</span>
+            <span class="text-[14px] text-slate-400">Can't scan? Type code directly</span>
           </div>
 
           <div class="flex items-center gap-2">
-            <input
-              v-model="manualBarcodeInput"
-              @keyup.enter="handleManualAdd"
-              type="text"
+            <input v-model="manualBarcodeInput" @keyup.enter="handleManualAdd" type="text"
               placeholder="e.g. CA-001 or AC-002"
-              class="input input-sm sm:input-md input-bordered w-full rounded-xl text-sm focus:border-success focus:ring-1 focus:ring-success"
-            />
-            <button
-              @click="handleManualAdd"
-              class="btn btn-sm sm:btn-md bg-[#14A44D] hover:bg-[#14A44D]/90 text-white rounded-xl gap-1.5 px-4"
-            >
+              class="input input-sm sm:input-md input-bordered w-full rounded-md text-[14px] focus:border-success focus:ring-1 focus:ring-success" />
+            <button @click="handleManualAdd"
+              class="btn btn-md sm:btn-md bg-green-500 hover:bg-green-600 text-white rounded-md gap-1.5 px-4">
               <Plus class="w-4 h-4" />
               <span>Add</span>
             </button>
@@ -697,10 +668,10 @@ onUnmounted(() => {
       <div class="lg:col-span-5 space-y-4">
 
         <!-- 1. PRODUCT SELECTOR CARD -->
-        <div class="card bg-white border border-slate-100 shadow-sm p-5 rounded-3xl space-y-4">
+        <div class="card bg-white border border-slate-100 p-6 rounded-md space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <div class="flex items-center gap-2 text-sm font-bold text-slate-800">
-              <Package class="w-4 h-4 text-[#14A44D]" />
+              <Package class="w-4 h-4 text-green-500" />
               <span>Target Product</span>
             </div>
             <span class="text-xs text-slate-400">Step 1</span>
@@ -710,18 +681,15 @@ onUnmounted(() => {
           <div class="relative">
             <label class="block text-xs font-bold text-slate-600 mb-1.5">Select Product *</label>
 
-            <div
-              @click="isProductDropdownOpen = !isProductDropdownOpen"
-              class="border border-slate-200 hover:border-slate-300 rounded-2xl p-3 bg-slate-50/60 cursor-pointer flex items-center justify-between gap-3 transition-colors"
-            >
+            <div @click="isProductDropdownOpen = !isProductDropdownOpen"
+              class="border border-slate-200 hover:border-slate-300 rounded-md p-3 bg-slate-50/60 cursor-pointer flex items-center justify-between gap-3 transition-colors">
               <div v-if="selectedProduct" class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 overflow-hidden flex-shrink-0 flex items-center justify-center">
+                <div
+                  class="w-10 h-10 rounded-xl bg-white border border-slate-200 overflow-hidden flex-shrink-0 flex items-center justify-center">
                   <img
                     v-if="selectedProduct.thumbnail || (selectedProduct.productImages && selectedProduct.productImages[0]?.url)"
                     :src="selectedProduct.thumbnail || selectedProduct.productImages[0]?.url"
-                    :alt="selectedProduct.name"
-                    class="w-full h-full object-cover"
-                  />
+                    :alt="selectedProduct.name" class="w-full h-full object-cover" />
                   <Package v-else class="w-5 h-5 text-slate-400" />
                 </div>
                 <div class="min-w-0">
@@ -732,38 +700,27 @@ onUnmounted(() => {
               <div v-else class="text-slate-400 text-sm">
                 {{ isLoadingProducts ? 'Loading products...' : 'Choose a product to assign barcodes' }}
               </div>
-              <ChevronDown class="w-4 h-4 text-slate-400 flex-shrink-0 transition-transform" :class="{ 'rotate-180': isProductDropdownOpen }" />
+              <ChevronDown class="w-4 h-4 text-slate-400 flex-shrink-0 transition-transform"
+                :class="{ 'rotate-180': isProductDropdownOpen }" />
             </div>
 
             <!-- Dropdown Menu -->
-            <div
-              v-if="isProductDropdownOpen"
-              class="absolute top-full left-0 right-0 mt-2 bg-white border border-slate-100 rounded-2xl shadow-xl z-50 p-2 space-y-2 max-h-72 overflow-y-auto"
-            >
+            <div v-if="isProductDropdownOpen"
+              class="absolute top-full left-0 right-0 mt-2 bg-white border border-slate-100 rounded-2xl shadow-xl z-50 p-2 space-y-2 max-h-72 overflow-y-auto">
               <div class="relative">
                 <Search class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                <input
-                  v-model="productSearchQuery"
-                  type="text"
-                  placeholder="Search product by name or ID..."
-                  class="input input-xs sm:input-sm input-bordered w-full pl-9 rounded-xl text-xs"
-                />
+                <input v-model="productSearchQuery" type="text" placeholder="Search product by name or ID..."
+                  class="input input-md sm:input-sm input-bordered w-full pl-9 rounded-md text-[16px]" />
               </div>
 
               <div class="space-y-1">
-                <div
-                  v-for="p in filteredProducts"
-                  :key="p.id"
-                  @click="selectProduct(p)"
-                  class="flex items-center gap-3 p-2 rounded-xl hover:bg-slate-50 cursor-pointer transition-colors"
-                  :class="{ 'bg-emerald-50/70 border border-emerald-200': p.id === selectedProductId }"
-                >
-                  <div class="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden flex-shrink-0 flex items-center justify-center">
-                    <img
-                      v-if="p.thumbnail || (p.productImages && p.productImages[0]?.url)"
-                      :src="p.thumbnail || p.productImages[0]?.url"
-                      class="w-full h-full object-cover"
-                    />
+                <div v-for="p in filteredProducts" :key="p.id" @click="selectProduct(p)"
+                  class="flex items-center gap-4 p-2 rounded-md hover:bg-slate-50 cursor-pointer transition-colors"
+                  :class="{ 'bg-emerald-50/70 border border-emerald-200': p.id === selectedProductId }">
+                  <div
+                    class="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden flex-shrink-0 flex items-center justify-center">
+                    <img v-if="p.thumbnail || (p.productImages && p.productImages[0]?.url)"
+                      :src="p.thumbnail || p.productImages[0]?.url" class="w-full h-full object-cover" />
                     <Package v-else class="w-4 h-4 text-slate-400" />
                   </div>
                   <div class="min-w-0 flex-1">
@@ -781,77 +738,61 @@ onUnmounted(() => {
           </div>
 
           <!-- Or Manual Product ID input -->
-          <div class="pt-1">
-            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+          <div class="pt-1 hidden">
+            <div class="flex items-center justify-between text-[14px] text-slate-400 mb-1">
               <span>Product ID (UUID):</span>
-              <button
-                v-if="selectedProductId"
-                @click="selectedProductId = ''"
-                class="text-primary hover:underline"
-              >
+              <button v-if="selectedProductId" @click="selectedProductId = ''" class="text-primary hover:underline">
                 Clear
               </button>
             </div>
-            <input
-              v-model="selectedProductId"
-              type="text"
-              placeholder="e.g. b972dfed-96ad-42bb-bf5b-e0c08345ac89"
-              class="input input-sm input-bordered w-full rounded-xl font-mono text-xs focus:border-success focus:ring-1 focus:ring-success"
-            />
+            <input v-model="selectedProductId" type="text" placeholder="e.g. b972dfed-96ad-42bb-bf5b-e0c08345ac89"
+              class="input input-sm w-full rounded-md hidden text-xs focus:border-success focus:ring-1 focus:ring-success" />
           </div>
         </div>
 
         <!-- 2. SCANNED BARCODES QUEUE CARD -->
-        <div class="card bg-white border border-slate-100 shadow-sm p-5 rounded-3xl space-y-4">
+        <div class="card bg-white border border-slate-100 p-6 rounded-md space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <div class="flex items-center gap-2">
               <span class="text-sm font-bold text-slate-800">Scanned Barcodes</span>
-              <span class="badge badge-sm font-bold" :class="barcodeList.length > 0 ? 'bg-[#14A44D] text-white' : 'badge-ghost text-slate-400'">
+              <span class="badge badge-sm font-bold"
+                :class="barcodeList.length > 0 ? 'bg-[#14A44D] text-white' : 'badge-ghost text-slate-400'">
                 {{ barcodeList.length }}
               </span>
             </div>
 
-            <button
-              v-if="barcodeList.length > 0"
-              @click="clearAllBarcodes"
-              class="btn btn-ghost btn-xs text-slate-400 hover:text-error gap-1"
-            >
+            <button v-if="barcodeList.length > 0" @click="clearAllBarcodes"
+              class="btn btn-ghost btn-xs text-slate-400 hover:text-error gap-1">
               <Trash2 class="w-3.5 h-3.5" />
               <span>Clear</span>
             </button>
           </div>
 
           <!-- Empty State -->
-          <div
-            v-if="barcodeList.length === 0"
-            class="py-8 px-4 border-2 border-dashed border-slate-100 rounded-2xl flex flex-col items-center justify-center text-center space-y-2 text-slate-400"
-          >
+          <div v-if="barcodeList.length === 0"
+            class="py-8 px-4 border-2 border-dashed border-slate-100 rounded-2xl flex flex-col items-center justify-center text-center space-y-2 text-slate-400">
             <QrCode class="w-8 h-8 text-slate-300" />
-            <p class="text-xs font-medium text-slate-600">No barcodes scanned yet</p>
-            <p class="text-[11px] text-slate-400">
+            <p class="text-sm font-medium text-slate-600">No barcodes scanned yet</p>
+            <p class="text-[14px] text-slate-400">
               Point camera at product barcodes or enter them above.
             </p>
           </div>
 
           <!-- Barcode Chips Grid -->
           <div v-else class="space-y-2 max-h-56 overflow-y-auto pr-1">
-            <div
-              v-for="(code, idx) in barcodeList"
-              :key="code + idx"
-              class="flex items-center justify-between p-2.5 bg-slate-50 border border-slate-100 rounded-xl hover:border-slate-200 transition-colors group"
-            >
+            <div v-for="(code, idx) in barcodeList" :key="code + idx"
+              class="flex items-center justify-between p-2.5 bg-slate-50 border border-slate-100 rounded-xl hover:border-slate-200 transition-colors group">
               <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-mono text-[10px] flex items-center justify-center font-bold flex-shrink-0">
+                <span
+                  class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-mono text-[10px] flex items-center justify-center font-bold flex-shrink-0">
                   {{ idx + 1 }}
                 </span>
                 <span class="font-mono text-xs font-bold text-slate-800 truncate">{{ code }}</span>
               </div>
 
-              <button
-                @click="removeBarcode(idx)"
+              <button @click="removeBarcode(idx)"
                 class="btn btn-circle btn-ghost btn-xs text-slate-400 hover:text-error hover:bg-error/10"
-                title="Remove barcode"
-              >
+                title="Remove barcode">
                 <X class="w-3.5 h-3.5" />
               </button>
             </div>
@@ -859,11 +800,8 @@ onUnmounted(() => {
 
           <!-- SUBMIT ACTION BUTTON -->
           <div class="pt-2">
-            <button
-              @click="handleSubmit"
-              :disabled="isSubmitting || !selectedProductId || barcodeList.length === 0"
-              class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white w-full rounded-2xl shadow-lg hover:shadow-[#14A44D]/25 transition-all text-sm gap-2"
-            >
+            <button @click="handleSubmit" :disabled="isSubmitting || !selectedProductId || barcodeList.length === 0"
+              class="btn bg-color hover:bg-color/90 text-white w-full rounded-md hover:shadow-[#14A44D]/25 transition-all text-sm gap-2">
               <RefreshCw v-if="isSubmitting" class="w-4 h-4 animate-spin" />
               <Send v-else class="w-4 h-4" />
               <span>
@@ -872,15 +810,14 @@ onUnmounted(() => {
             </button>
 
             <!-- Error Banner -->
-            <div v-if="submitError" class="alert bg-red-50 border border-red-200 text-red-800 text-xs py-2.5 px-3 rounded-xl flex items-center gap-2 mt-3">
-              <AlertCircle class="w-4 h-4 text-red-600 flex-shrink-0" />
+            <div v-if="submitError"
+              class="alert bg-red-50 border border-red-200 text-red-800 text-xs py-2.5 px-3 rounded-xl flex items-center gap-2 mt-3">
+              <AlertCircle class="w-4 h-4 text-red-600 shrink-0" />
               <span>{{ submitError }}</span>
             </div>
           </div>
         </div>
-
-        <!-- 3. EXPANDABLE JSON REQUEST PREVIEW -->
-        <div class="collapse collapse-arrow bg-white border border-slate-100 shadow-sm rounded-3xl">
+        <!-- <div class="collapse collapse-arrow bg-white border border-slate-100 shadow-sm rounded-3xl">
           <input type="checkbox" />
           <div class="collapse-title text-xs font-bold text-slate-700 flex items-center gap-2">
             <Sparkles class="w-3.5 h-3.5 text-[#14A44D]" />
@@ -897,16 +834,14 @@ onUnmounted(() => {
             </div>
             <pre class="p-3 bg-slate-900 text-emerald-300 rounded-xl text-[11px] font-mono overflow-x-auto select-all">{{ JSON.stringify(payloadPreview, null, 2) }}</pre>
           </div>
-        </div>
-
+        </div> -->
       </div>
-
     </div>
-
     <!-- SUCCESS MODAL -->
     <div v-if="submitSuccess" class="modal modal-open">
       <div class="modal-box max-w-sm bg-white p-6 rounded-3xl text-center space-y-4 shadow-2xl">
-        <div class="w-16 h-16 rounded-full bg-emerald-100 text-[#14A44D] flex items-center justify-center mx-auto shadow-inner">
+        <div
+          class="w-16 h-16 rounded-full bg-green-400 text-green-500 flex items-center justify-center mx-auto shadow-inner">
           <CheckCircle2 class="w-8 h-8" />
         </div>
 
@@ -927,7 +862,8 @@ onUnmounted(() => {
         </div>
 
         <div class="flex items-center justify-center gap-3 pt-2">
-          <button @click="handleDoneSuccess" class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white btn-sm rounded-xl px-6">
+          <button @click="handleDoneSuccess"
+            class="btn bg-color hover:bg-green-600 text-white btn-sm rounded-md px-6">
             Continue Scanning
           </button>
         </div>
@@ -947,6 +883,7 @@ onUnmounted(() => {
   0% {
     top: 8%;
   }
+
   100% {
     top: 92%;
   }
@@ -962,6 +899,7 @@ onUnmounted(() => {
     opacity: 1;
     transform: translate(-50%, -50%) scale(1.4);
   }
+
   100% {
     opacity: 0;
     transform: translate(-50%, -50%) scale(1);
@@ -972,5 +910,4 @@ onUnmounted(() => {
 .bg-radial-gradient {
   background: radial-gradient(circle at center, transparent 35%, rgba(0, 0, 0, 0.65) 90%);
 }
-
 </style>
