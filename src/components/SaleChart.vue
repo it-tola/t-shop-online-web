@@ -36,25 +36,25 @@
 
     <!-- Period KPI Pills -->
     <div v-if="currentRecords.length" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
-      <div class="p-2.5 rounded-md bg-slate-50/70 dark:bg-white/[0.02] border-none dark:border-white/5">
+      <div class="p-2.5 rounded-md bg-slate-50/70 dark:bg-white/2 border-none dark:border-white/5">
         <p class="text-[11px] font-medium text-slate-400 dark:text-slate-500">Period Revenue</p>
         <p class="text-sm font-bold text-slate-800 dark:text-slate-100 mt-0.5">
           ${{ monthStats.totalRevenue.toFixed(2) }}
         </p>
       </div>
-      <div class="p-2.5 rounded-md bg-slate-50/70 dark:bg-white/[0.02] border-none dark:border-white/5">
+      <div class="p-2.5 rounded-md bg-slate-50/70 dark:bg-white/2 border-none dark:border-white/5">
         <p class="text-[11px] font-medium text-slate-400 dark:text-slate-500">Active Dates</p>
         <p class="text-sm font-bold text-slate-800 dark:text-slate-100 mt-0.5">
           {{ monthStats.activeDays }} {{ monthStats.activeDays === 1 ? 'day' : 'days' }}
         </p>
       </div>
-      <div class="p-2.5 rounded-md bg-slate-50/70 dark:bg-white/[0.02] border-none dark:border-white/5">
+      <div class="p-2.5 rounded-md bg-slate-50/70 dark:bg-white/2 border-none dark:border-white/5">
         <p class="text-[11px] font-medium text-slate-400 dark:text-slate-500">Paid Orders</p>
         <p class="text-sm font-bold text-slate-800 dark:text-slate-100 mt-0.5">
           {{ monthStats.totalOrders }}
         </p>
       </div>
-      <div class="p-2.5 rounded-md bg-slate-50/70 dark:bg-white/[0.02] border-none dark:border-white/5">
+      <div class="p-2.5 rounded-md bg-slate-50/70 dark:bg-white/2 border-none dark:border-white/5">
         <p class="text-[11px] font-medium text-slate-400 dark:text-slate-500">Avg. / Active Day</p>
         <p class="text-sm font-bold text-slate-800 dark:text-slate-100 mt-0.5">
           ${{ monthStats.avgRevenuePerDay.toFixed(2) }}
@@ -88,7 +88,7 @@
     </div>
 
     <!-- Date Report Section -->
-    <div class="mt-6 pt-5 border-t border-slate-100 dark:border-white/5">
+    <div class="mt-4 pt-4 border-slate-100 dark:border-white/5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
         <div>
           <div class="flex items-center gap-2">
@@ -118,7 +118,7 @@
 
       <!-- Empty State -->
       <div v-else-if="!reportList.length"
-        class="py-10 flex flex-col items-center justify-center text-center rounded-xl bg-slate-50/50 dark:bg-white/[0.02] border border-dashed border-slate-200 dark:border-white/10">
+        class="py-10 flex flex-col items-center justify-center text-center rounded-xl bg-slate-50/50 dark:bg-white/2 border border-dashed border-slate-200 dark:border-white/10">
         <CalendarX2 class="w-10 h-10 text-slate-300 dark:text-slate-600 mb-2 stroke-[1.5]" />
         <p class="text-sm font-medium text-slate-600 dark:text-slate-300">No paid sales recorded</p>
         <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">There are no paid orders for {{ selectedMonthLabel ||
@@ -203,8 +203,6 @@ import {
   CalendarDays,
   CalendarX2,
   ArrowUpDown,
-  ShoppingBag,
-  Package,
 } from 'lucide-vue-next';
 import {
   Chart as ChartJS,
@@ -251,9 +249,7 @@ function parseDateKey(dateKey: string | Date): Date {
   return new Date(dateKey);
 }
 
-// -----------------------------
 // 1. Group store report into daily breakdown mapped by month "YYYY-MM"
-// -----------------------------
 const dailyReportsByMonth = computed<Record<string, DailyReportItem[]>>(() => {
   const items = orderStore.reportOrderProduct || [];
 
@@ -348,9 +344,7 @@ const dailyReportsByMonth = computed<Record<string, DailyReportItem[]>>(() => {
   return byMonth;
 });
 
-// -----------------------------
 // 2. Month selector options
-// -----------------------------
 const monthOptions = computed(() =>
   Object.keys(dailyReportsByMonth.value)
     .sort()
@@ -402,9 +396,7 @@ const monthStats = computed(() => {
   };
 });
 
-// -----------------------------
 // 3. Chart data & options builder
-// -----------------------------
 const chartData = ref<{ labels: string[]; datasets: any[] }>({ labels: [], datasets: [] });
 
 function buildDataset() {
@@ -529,9 +521,7 @@ const chartOptions = computed<ChartOptions<'line'>>(() => ({
   },
 }));
 
-// -----------------------------
 // 4. Lifecycle & Watchers
-// -----------------------------
 async function loadReport() {
   loading.value = true;
   loadError.value = false;

@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-slate-50 flex flex-col justify-between font-['Inter','Kantumruy_Pro',sans-serif] text-base">
+  <div class="min-h-screen bg-slate-50 flex flex-col justify-between text-base">
     <!-- Top Nav bar -->
     <header class="bg-white border-b border-slate-200 px-6 py-4 shadow-xs flex items-center justify-between gap-4">
       <div class="flex items-center gap-3">

@@ -1,4 +1,4 @@
-import type { Role, UserRole, AuthUser } from "./user"
+import type { Role, AuthUser } from "./user"
 
 export type { Role, AuthUser }
 

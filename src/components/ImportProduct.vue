@@ -10,13 +10,13 @@
 			class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-base-100 p-3 sm:p-4 rounded-md border border-base-200/80">
 			<div class="flex items-center gap-3">
 				<div
-					class="w-10 h-10 rounded-md bg-[#14A44D]/10 text-green-500 flex items-center justify-center shrink-0">
+					class="w-10 h-10 rounded-md bg-brand-green/10 text-green-500 flex items-center justify-center shrink-0">
 					<Package :size="20" />
 				</div>
 				<div>
 					<div class="flex items-center gap-2">
 						<h1 class="font-bold text-base sm:text-xl text-base-content tracking-tight">Import Products</h1>
-						<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#14A44D]/10 text-[#14A44D]">
+						<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand-green/10 text-brand-green">
 							{{ totalElements }}
 						</span>
 					</div>
@@ -28,7 +28,7 @@
 			<!-- Mobile & Desktop Add Button -->
 			<div class="flex items-center gap-2 w-full sm:w-auto">
 				<button type="button"
-					class="btn bg-color hover:bg-[#14A44D]/90 transition-all text-white btn-sm sm:btn-md gap-2 rounded-md text-[16px] sm:text-sm font-semibold flex-1 sm:flex-none active:scale-95 touch-manipulation cursor-pointer border-0"
+					class="btn bg-brand-green hover:bg-brand-green/90 transition-all text-white btn-sm sm:btn-md gap-2 rounded-md text-[16px] sm:text-sm font-semibold flex-1 sm:flex-none active:scale-95 touch-manipulation cursor-pointer border-0"
 					aria-label="New Import Record" @click="ModelForm">
 					<Plus :size="16" />
 					<span>{{ isActiveForm ? 'Close Form' : 'Import Product' }}</span>
@@ -46,7 +46,7 @@
 					<div class="flex items-center justify-between pb-4 border-b border-base-200 gap-2">
 						<div class="flex items-center gap-2.5 min-w-0">
 							<div
-								class="w-9 h-9 rounded-md bg-[#14A44D]/10 text-green-500 flex items-center justify-center shrink-0">
+								class="w-9 h-9 rounded-md bg-brand-green/10 text-green-500 flex items-center justify-center shrink-0">
 								<Info :size="18" />
 							</div>
 							<div class="min-w-0">
@@ -77,7 +77,7 @@
 								</label>
 								<div class="relative">
 									<select v-model="form.productId"
-										class="select select-bordered select-md w-full rounded-xl text-xs sm:text-sm focus:border-[#14A44D] focus:outline-none"
+										class="select select-bordered select-md w-full rounded-xl text-xs sm:text-sm focus:border-green-500 focus:outline-none"
 										:class="{ 'select-error': errors.productId }">
 										<option value="" disabled selected>ជ្រើសរើសទំនិញ (Select Product)</option>
 										<option v-for="item in productResponse" :key="item.id" :value="item.id">
@@ -87,7 +87,7 @@
 								</div>
 								<label v-if="errors.productId" class="label pt-1 pb-0">
 									<span class="label-text-alt text-error text-[11px] font-medium">{{ errors.productId
-										}}</span>
+									}}</span>
 								</label>
 							</div>
 
@@ -101,7 +101,7 @@
 								</label>
 								<div class="relative">
 									<select v-model="form.supplierId"
-										class="select select-bordered select-md w-full rounded-xl text-xs sm:text-sm focus:border-[#14A44D] focus:outline-none"
+										class="select select-bordered select-md w-full rounded-xl text-xs sm:text-sm focus:border-green-500 focus:outline-none"
 										:class="{ 'select-error': errors.supplierId }">
 										<option value="" disabled selected>ជ្រើសរើសអ្នកផ្គត់ផ្គង់ (Select Supplier)
 										</option>
@@ -114,7 +114,7 @@
 								</div>
 								<label v-if="errors.supplierId" class="label pt-1 pb-0">
 									<span class="label-text-alt text-error text-[11px] font-medium">{{ errors.supplierId
-										}}</span>
+									}}</span>
 								</label>
 							</div>
 
@@ -129,11 +129,11 @@
 								<div class="relative">
 									<div
 										class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-base-content/40">
-										<DollarSign :size="16" class="text-[#14A44D]" />
+										<DollarSign :size="16" class="text-brand-green-500" />
 									</div>
 									<input aria-label="Import Price" v-model.number="form.importPrice" type="number"
 										min="0" step="0.01" placeholder="0.00"
-										class="input input-bordered input-md w-full pl-9 rounded-xl text-xs sm:text-sm focus:border-[#14A44D] focus:outline-none"
+										class="input input-bordered input-md w-full pl-9 rounded-xl text-xs sm:text-sm focus:border-green-500 focus:outline-none"
 										:class="{ 'input-error': errors.importPrice }" />
 								</div>
 								<label v-if="errors.importPrice" class="label pt-1 pb-0">
@@ -157,7 +157,7 @@
 									</div>
 									<input aria-label="Stock Quantity" v-model.number="form.stockQuantity" type="number"
 										min="0" step="1" placeholder="0"
-										class="input input-bordered input-md w-full pl-9 rounded-xl text-xs sm:text-sm focus:border-[#14A44D] focus:outline-none"
+										class="input input-bordered input-md w-full pl-9 rounded-xl text-xs sm:text-sm focus:border-brand-green-500 focus:outline-none"
 										:class="{ 'input-error': errors.stockQuantity }" />
 								</div>
 								<label v-if="errors.stockQuantity" class="label pt-1 pb-0">
@@ -169,14 +169,14 @@
 
 						<!-- Batch Estimation Summary Banner -->
 						<div v-if="form.importPrice > 0 || form.stockQuantity > 0"
-							class="p-3 bg-[#14A44D]/10 border border-[#14A44D]/25 rounded-xl flex items-center justify-between gap-2">
+							class="p-3 bg-brand-green/10 border border-brand-green/25 rounded-xl flex items-center justify-between gap-2">
 							<div class="flex items-center gap-2">
-								<CircleDollarSign :size="18" class="text-[#14A44D] shrink-0" />
+								<CircleDollarSign :size="18" class="text-brand-green-500 shrink-0" />
 								<span class="text-xs font-medium text-base-content">
 									សរុបតម្លៃដើមនាំចូល (Estimated Total Cost):
 								</span>
 							</div>
-							<span class="text-sm font-bold text-[#14A44D]">
+							<span class="text-sm font-bold text-brand-green-500">
 								{{ formatCurrency(estimatedBatchTotal) }}
 							</span>
 						</div>
@@ -189,10 +189,10 @@
 								Cancel
 							</button>
 							<button type="submit" :disabled="isSubmitting"
-								class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white btn-sm sm:btn-md rounded-xl text-xs sm:text-sm font-semibold gap-2 shadow-xs active:scale-95 touch-manipulation cursor-pointer border-0 disabled:opacity-60">
+								class="btn bg-green-500 hover:bg-green-500/90 text-white btn-sm sm:btn-md rounded-xl text-xs sm:text-sm font-semibold gap-2 active:scale-95 touch-manipulation cursor-pointer border-0 disabled:opacity-60">
 								<CloudUpload :size="16" />
 								<span>{{ isSubmitting ? 'Saving...' : (editingId ? 'Update Record' : 'Save Import')
-									}}</span>
+								}}</span>
 							</button>
 						</div>
 					</form>
@@ -208,7 +208,7 @@
 				<Search :size="16"
 					class="absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40 pointer-events-none" />
 				<input v-model="searchQuery" type="text" placeholder="Search by product or supplier..."
-					class="input input-bordered input-sm sm:input-md w-full pl-9 pr-8 text-xs sm:text-sm rounded-xl focus:border-[#14A44D] focus:outline-none" />
+					class="input input-bordered input-sm sm:input-md w-full pl-9 pr-8 text-xs sm:text-sm rounded-xl focus:border-brand-green-500 focus:outline-none" />
 				<button v-if="searchQuery" type="button" @click="searchQuery = ''"
 					class="absolute right-2.5 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-base-content p-1"
 					aria-label="Clear search">
@@ -222,7 +222,7 @@
 					@click="statusFilter = filter.value"
 					class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer touch-manipulation active:scale-95"
 					:class="statusFilter === filter.value
-						? 'bg-[#14A44D] text-white shadow-2xs'
+						? 'bg-brand-green-500 text-white shadow-2xs'
 						: 'bg-base-200/80 text-base-content/70 hover:bg-base-200'">
 					{{ filter.label }}
 				</button>
@@ -254,7 +254,7 @@
 			<div v-else-if="filteredData.length === 0"
 				class="text-center py-12 px-4 bg-base-100 rounded-2xl border border-base-200/80 shadow-xs">
 				<div
-					class="w-14 h-14 rounded-2xl bg-[#14A44D]/10 text-[#14A44D] flex items-center justify-center mx-auto mb-3">
+					class="w-14 h-14 rounded-2xl bg-brand-green/10 text-brand-green-500 flex items-center justify-center mx-auto mb-3">
 					<Package :size="28" />
 				</div>
 				<h3 class="font-bold text-base text-base-content mb-1">No Import Records Found</h3>
@@ -266,20 +266,20 @@
 					Reset Filters
 				</button>
 				<button v-else @click="ModelForm"
-					class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white btn-sm gap-2 rounded-xl border-0">
+					class="btn bg-green-500 hover:bg-green-600 text-white btn-sm gap-2 rounded-md border-0">
 					<Plus :size="16" /> Import Product
 				</button>
 			</div>
 
 			<!-- Mobile Cards List -->
 			<div v-else v-for="(item, index) in filteredData" :key="item.id ?? index"
-				class="bg-base-100 rounded-2xl p-3.5 shadow-xs border border-base-200/80 flex flex-col gap-3 transition-all hover:border-[#14A44D]/40">
+				class="bg-base-100 rounded-2xl p-3.5 shadow-xs border border-base-200/80 flex flex-col gap-3 transition-all hover:border-brand-green/40">
 
 				<!-- Top Row: Product Name, Number & Status Badge -->
 				<div class="flex items-start justify-between gap-2">
 					<div class="flex items-start gap-2.5 min-w-0">
 						<div
-							class="w-9 h-9 rounded-xl bg-[#14A44D]/10 text-[#14A44D] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+							class="w-9 h-9 rounded-xl bg-brand-green/10 text-brand-green-500 flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
 							<Package :size="18" />
 						</div>
 						<div class="min-w-0 flex-1">
@@ -302,7 +302,7 @@
 					<!-- Status Badge: App brand color #14A44D for active, red-500 for inactive -->
 					<span
 						class="badge badge-sm rounded-full px-2.5 py-1 text-[11px] font-bold text-white border-0 shrink-0"
-						:class="item.isActive ? 'bg-[#14A44D]' : 'bg-red-500'">
+						:class="item.isActive ? 'bg-brand-green-500' : 'bg-red-500'">
 						{{ item.isActive ? 'Active' : 'Inactive' }}
 					</span>
 				</div>
@@ -321,7 +321,7 @@
 
 					<!-- Direct Phone Link in brand green -->
 					<a v-if="item.supplierPhoneNumber" :href="'tel:' + item.supplierPhoneNumber"
-						class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#14A44D] hover:underline shrink-0 ml-2"
+						class="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-green-500 hover:underline shrink-0 ml-2"
 						:title="'Call ' + item.supplierPhoneNumber">
 						<Phone :size="12" />
 						<span class="font-mono">{{ item.supplierPhoneNumber }}</span>
@@ -333,7 +333,7 @@
 					<!-- Unit Price -->
 					<div class="bg-base-200/30 rounded-xl p-2 border border-base-200/60 flex flex-col">
 						<span class="text-[10px] font-medium text-base-content/60 truncate flex items-center gap-1">
-							<DollarSign :size="11" class="text-[#14A44D]" />
+							<DollarSign :size="11" class="text-brand-green-500" />
 							Unit Price
 						</span>
 						<span class="text-xs sm:text-sm font-extrabold text-base-content mt-0.5 truncate">
@@ -342,7 +342,7 @@
 					</div>
 
 					<!-- Quantity -->
-					<div class="bg-base-200/30 rounded-xl p-2 border border-base-200/60 flex flex-col">
+					<div class="bg-base-200/30 rounded-md p-2 border border-base-200/60 flex flex-col">
 						<span class="text-[10px] font-medium text-base-content/60 truncate flex items-center gap-1">
 							<Layers :size="11" />
 							Quantity
@@ -354,12 +354,12 @@
 					</div>
 
 					<!-- Total Cost in Brand Green -->
-					<div class="bg-[#14A44D]/10 rounded-xl p-2 border border-[#14A44D]/25 flex flex-col">
-						<span class="text-[10px] font-bold text-[#14A44D] truncate flex items-center gap-1">
+					<div class="bg-brand-green/10 rounded-md p-2 border border-brand-green/25 flex flex-col">
+						<span class="text-[10px] font-bold text-brand-green-500 truncate flex items-center gap-1">
 							<CircleDollarSign :size="11" />
 							Total Cost
 						</span>
-						<span class="text-xs sm:text-sm font-black text-[#14A44D] mt-0.5 truncate">
+						<span class="text-xs sm:text-sm font-black text-brand-green-500 mt-0.5 truncate">
 							{{ formatCurrency((item.importPrice ?? 0) * (item.stockQuantity ?? 0)) }}
 						</span>
 					</div>
@@ -372,7 +372,7 @@
 						<input aria-label="Toggle active status" type="checkbox" :checked="item.isActive"
 							@change="toggleActive(item.id)" class="toggle toggle-success toggle-sm cursor-pointer" />
 						<span class="text-xs font-semibold"
-							:class="item.isActive ? 'text-[#14A44D]' : 'text-base-content/50'">
+							:class="item.isActive ? 'text-brand-green-500' : 'text-base-content/50'">
 							{{ item.isActive ? 'Active' : 'Inactive' }}
 						</span>
 					</label>
@@ -440,12 +440,12 @@
 							<td class="font-mono text-base-content/80">{{ item.supplierPhoneNumber || '-' }}</td>
 							<td class="font-semibold text-base-content">{{ formatCurrency(item.importPrice) }}</td>
 							<td class="font-bold text-base-content">{{ item.stockQuantity?.toLocaleString() }} pcs</td>
-							<td class="font-extrabold text-[#14A44D]">
+							<td class="font-extrabold text-brand-green-500">
 								{{ formatCurrency((item.importPrice ?? 0) * (item.stockQuantity ?? 0)) }}
 							</td>
 							<td>
 								<span class="rounded-md px-2.5 py-1 text-[16px] text-white border-0"
-									:class="item.isActive ? 'bg-color' : 'bg-red-500'">
+									:class="item.isActive ? 'bg-brand-green-500' : 'bg-red-500'">
 									{{ item.isActive ? 'Active' : 'Inactive' }}
 								</span>
 							</td>
@@ -493,7 +493,7 @@
 				</button>
 
 				<!-- Mobile Compact Page Indicator -->
-				<span class="sm:hidden px-3 py-1 text-xs font-bold bg-[#14A44D]/10 text-[#14A44D] rounded-xl">
+				<span class="sm:hidden px-3 py-1 text-xs font-bold bg-brand-green/10 text-brand-green-500 rounded-xl">
 					{{ currentPage }} / {{ totalPages }}
 				</span>
 
@@ -504,7 +504,7 @@
 						:disabled="isLoading || typeof page !== 'number'"
 						class="w-8 h-8 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center"
 						:class="currentPage === page
-							? 'bg-[#14A44D] text-white shadow-2xs'
+							? 'bg-brand-green-500 text-white shadow-2xs'
 							: 'text-base-content/70 hover:bg-base-200'">
 						{{ page }}
 					</button>

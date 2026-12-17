@@ -8,7 +8,6 @@ import {
   UserMinus,
   ShieldCheck,
   User as UserIcon,
-  Plus,
   Search,
   Filter,
   Mail,
@@ -442,18 +441,18 @@ function saveUser() {
       deviceName: navigator.userAgent.includes('Chrome') ? 'Chrome / Web' : 'Browser Session',
       addresses: formAddress.value
         ? [
-            {
-              id: crypto.randomUUID ? crypto.randomUUID() : 'addr_' + Date.now(),
-              address: formAddress.value,
-              phoneNumber: formPhone.value || null,
-              recipientName: [formFirstName.value, formLastName.value].filter(Boolean).join(' '),
-              isDefault: true,
-              isActive: true,
-              createdAt: new Date().toISOString().split('T')[0],
-              updatedAt: new Date().toISOString().split('T')[0],
-              userId: newUid,
-            },
-          ]
+          {
+            id: crypto.randomUUID ? crypto.randomUUID() : 'addr_' + Date.now(),
+            address: formAddress.value,
+            phoneNumber: formPhone.value || null,
+            recipientName: [formFirstName.value, formLastName.value].filter(Boolean).join(' '),
+            isDefault: true,
+            isActive: true,
+            createdAt: new Date().toISOString().split('T')[0],
+            updatedAt: new Date().toISOString().split('T')[0],
+            userId: newUid,
+          },
+        ]
         : [],
     }
     users.value.unshift(newUser)
@@ -506,8 +505,8 @@ onMounted(() => {
     <!-- Toast Notification -->
     <div v-if="toastMessage" class="toast toast-top toast-end z-50">
       <div
-        class="gc-surface border gc-border shadow-xl text-xs sm:text-sm py-2.5 px-4 rounded-md flex items-center gap-2 gc-text-primary">
-        <Check class="w-4 h-4 text-[#14A44D] shrink-0" />
+        class="gc-surface border gc-border text-xs sm:text-sm py-2.5 px-4 rounded-md flex items-center gap-2 gc-text-primary">
+        <Check class="w-4 h-4 text-green-500 shrink-0" />
         <span class="font-medium">{{ toastMessage }}</span>
       </div>
     </div>
@@ -515,10 +514,10 @@ onMounted(() => {
     <!-- Page Title & Primary CTA -->
     <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
-        <h1 class="text-2xl sm:text-3xl font-bold gc-text-primary tracking-tight">User Management</h1>
-        <p class="text-xs sm:text-sm gc-text-secondary mt-1">
+        <h1 class="text-2xl sm:text-3xl gc-text-primary tracking-tight">User Management</h1>
+        <!-- <p class="text-xs sm:text-sm gc-text-secondary mt-1">
           Manage administrator accounts, store staff roles, customer profiles, and support chat permissions.
-        </p>
+        </p> -->
       </div>
 
       <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -614,10 +613,8 @@ onMounted(() => {
           <!-- Search Input -->
           <div class="relative flex-1 max-w-md">
             <Search class="w-4 h-4 gc-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input v-model="searchQuery" type="search"
-              placeholder="Search by name, email, phone, address, or ID..."
-              aria-label="Search users"
-              class="gc-input w-full rounded-lg pl-9 pr-8 py-2 text-xs sm:text-sm" />
+            <input v-model="searchQuery" type="search" placeholder="Search by name, email, phone, address, or ID..."
+              aria-label="Search users" class="gc-input w-full rounded-lg pl-9 pr-8 py-2 text-xs sm:text-sm" />
             <button v-if="searchQuery" type="button" @click="searchQuery = ''"
               class="absolute right-2.5 top-1/2 -translate-y-1/2 gc-text-muted hover:gc-text-primary cursor-pointer"
               aria-label="Clear search">
@@ -638,18 +635,14 @@ onMounted(() => {
 
         <!-- Status Filter Pills -->
         <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by status">
-          <button
-            v-for="status in [
-              { value: 'All', label: 'All' },
-              { value: 'ACTIVE', label: 'Active' },
-              { value: 'PENDING', label: 'Pending' },
-              { value: 'INACTIVE', label: 'Inactive' }
-            ]"
-            :key="status.value" type="button"
-            :aria-pressed="selectedStatus === status.value"
-            @click="selectedStatus = status.value"
-            :class="[
-              'px-3 py-1.5 rounded-full border text-xs font-medium transition-colors cursor-pointer',
+          <button v-for="status in [
+            { value: 'All', label: 'All' },
+            { value: 'ACTIVE', label: 'Active' },
+            { value: 'PENDING', label: 'Pending' },
+            { value: 'INACTIVE', label: 'Inactive' }
+          ]" :key="status.value" type="button" :aria-pressed="selectedStatus === status.value"
+            @click="selectedStatus = status.value" :class="[
+              'px-4 py-1.5 rounded-md border text-[12px] font-medium transition-colors cursor-pointer',
               selectedStatus === status.value ? 'gc-filter-active' : 'gc-border gc-text-secondary hover:gc-surface-container'
             ]">
             {{ status.label }}
@@ -665,7 +658,7 @@ onMounted(() => {
         </span>
         <div class="flex items-center gap-2">
           <button type="button" @click="bulkUpdateStatus('ACTIVE')"
-            class="gc-btn-secondary px-3 py-1 rounded-lg text-xs font-medium cursor-pointer">
+            class="gc-btn-secondary px-3 py-1 rounded-md text-[12px] font-medium cursor-pointer">
             Activate Selected
           </button>
           <button type="button" @click="bulkUpdateStatus('INACTIVE')"
@@ -691,22 +684,21 @@ onMounted(() => {
               <div class="w-40 h-2.5 gc-surface-container rounded"></div>
             </div>
           </div>
-          <div class="h-8 gc-surface-container rounded-lg"></div>
+          <div class="h-8 gc-surface-container rounded-md"></div>
         </div>
 
         <!-- Mobile Cards -->
         <div v-else-if="filteredUsers.length > 0" v-for="user in filteredUsers" :key="'mob-' + getUserId(user)"
-          class="gc-surface-low rounded-xl p-3.5 border gc-border flex flex-col gap-3">
+          class="gc-surface-low rounded-md p-3.5 border gc-border flex flex-col gap-3">
           <div class="flex items-start justify-between gap-2.5">
             <div class="flex items-center gap-2.5 min-w-0 flex-1">
-              <input type="checkbox"
-                :checked="selectedIds.has(getUserId(user))"
+              <input type="checkbox" :checked="selectedIds.has(getUserId(user))"
                 @change="toggleSelectRow(getUserId(user), ($event.target as HTMLInputElement).checked)"
-                :aria-label="'Select ' + getFullName(user)"
-                class="rounded-sm border gc-border shrink-0" />
-              <div class="w-10 h-10 rounded-full overflow-hidden shrink-0 border gc-border flex items-center justify-center gc-avatar-initials text-xs font-semibold">
-                <img v-if="user.avatar" :src="user.avatar" :alt="getFullName(user)"
-                  class="w-full h-full object-cover" referrerpolicy="no-referrer" loading="lazy" />
+                :aria-label="'Select ' + getFullName(user)" class="rounded-sm border gc-border shrink-0" />
+              <div
+                class="w-10 h-10 rounded-full overflow-hidden shrink-0 border gc-border flex items-center justify-center gc-avatar-initials text-xs font-semibold">
+                <img v-if="user.avatar" :src="user.avatar" :alt="getFullName(user)" class="w-full h-full object-cover"
+                  referrerpolicy="no-referrer" loading="lazy" />
                 <span v-else>{{ getInitials(user) }}</span>
               </div>
               <div class="min-w-0 flex-1">
@@ -719,30 +711,32 @@ onMounted(() => {
                 <p class="text-xs gc-text-secondary truncate">{{ user.email }}</p>
               </div>
             </div>
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0" :class="getStatusBadgeClass(user.status)">
+            <span class="px-2.5 py-0.5 rounded-full text-[14px] font-semibold shrink-0"
+              :class="getStatusBadgeClass(user.status)">
               {{ user.status }}
             </span>
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium" :class="getRoleBadgeMeta(user.role).class">
+            <span class="px-2.5 py-0.5 rounded-md text-[14px] font-medium" :class="getRoleBadgeMeta(user.role).class">
               {{ getRoleBadgeMeta(user.role).label }}
             </span>
-            <span v-if="user.phoneNumber" class="text-[11px] font-mono gc-text-secondary">
+            <span v-if="user.phoneNumber" class="text-[14px] font-mono gc-text-secondary">
               {{ user.phoneNumber }}
             </span>
           </div>
 
-          <div v-if="user.address || user.addresses?.[0]?.address" class="flex items-start gap-1.5 text-xs gc-text-secondary">
-            <MapPin class="w-3.5 h-3.5 text-[#14A44D] shrink-0 mt-0.5" />
+          <div v-if="user.address || user.addresses?.[0]?.address"
+            class="flex items-start gap-1.5 text-xs gc-text-secondary">
+            <MapPin class="w-3.5 h-3.5 text-green-500 shrink-0 mt-0.5" />
             <span class="line-clamp-2">{{ user.address || user.addresses?.[0]?.address }}</span>
           </div>
 
           <div class="flex items-center justify-between pt-2 border-t gc-border">
             <button @click="copyToClipboard(getUserId(user), getUserId(user))" type="button"
-              class="inline-flex items-center gap-1 font-mono text-[11px] gc-text-muted hover:gc-text-primary cursor-pointer">
+              class="inline-flex items-center gap-1 font-mono text-[14px] gc-text-muted hover:gc-text-primary cursor-pointer">
               <span>{{ getUserId(user).slice(0, 10) }}...</span>
-              <Check v-if="copiedId === getUserId(user)" class="w-3 h-3 text-emerald-500" />
+              <Check v-if="copiedId === getUserId(user)" class="w-3 h-3 text-green-500" />
               <Copy v-else class="w-3 h-3" />
             </button>
 
@@ -776,10 +770,8 @@ onMounted(() => {
           <thead class="gc-surface-low border-b gc-border">
             <tr>
               <th scope="col" class="w-11 px-4 py-3">
-                <input type="checkbox"
-                  :checked="allFilteredSelected"
-                  @change="toggleSelectAll(($event.target as HTMLInputElement).checked)"
-                  aria-label="Select all users"
+                <input type="checkbox" :checked="allFilteredSelected"
+                  @change="toggleSelectAll(($event.target as HTMLInputElement).checked)" aria-label="Select all users"
                   class="rounded-sm border gc-border" />
               </th>
               <th scope="col" class="px-4 py-3 text-xs font-medium gc-text-secondary">User</th>
@@ -794,7 +786,9 @@ onMounted(() => {
           <tbody>
             <!-- Loading Skeletons -->
             <tr v-if="isLoading" v-for="n in 5" :key="'skeleton-' + n" class="gc-table-row animate-pulse">
-              <td class="px-4 py-3.5"><div class="w-4 h-4 gc-surface-high rounded"></div></td>
+              <td class="px-4 py-3.5">
+                <div class="w-4 h-4 gc-surface-high rounded"></div>
+              </td>
               <td class="px-4 py-3.5">
                 <div class="flex items-center gap-3">
                   <div class="w-9 h-9 gc-surface-high rounded-full"></div>
@@ -804,29 +798,37 @@ onMounted(() => {
                   </div>
                 </div>
               </td>
-              <td class="px-4 py-3.5"><div class="w-36 h-3 gc-surface-high rounded"></div></td>
-              <td class="px-4 py-3.5"><div class="w-24 h-3 gc-surface-high rounded"></div></td>
-              <td class="px-4 py-3.5"><div class="w-20 h-5 gc-surface-high rounded-full"></div></td>
-              <td class="px-4 py-3.5"><div class="w-16 h-5 gc-surface-high rounded-full"></div></td>
-              <td class="px-4 py-3.5 text-right"><div class="w-20 h-6 gc-surface-high rounded ml-auto"></div></td>
+              <td class="px-4 py-3.5">
+                <div class="w-36 h-3 gc-surface-high rounded"></div>
+              </td>
+              <td class="px-4 py-3.5">
+                <div class="w-24 h-3 gc-surface-high rounded"></div>
+              </td>
+              <td class="px-4 py-3.5">
+                <div class="w-20 h-5 gc-surface-high rounded-md"></div>
+              </td>
+              <td class="px-4 py-3.5">
+                <div class="w-16 h-5 gc-surface-high rounded-md"></div>
+              </td>
+              <td class="px-4 py-3.5 text-right">
+                <div class="w-20 h-6 gc-surface-high rounded-md ml-auto"></div>
+              </td>
             </tr>
 
             <!-- User Rows -->
-            <tr v-else v-for="user in filteredUsers" :key="getUserId(user)"
-              class="gc-table-row"
+            <tr v-else v-for="user in filteredUsers" :key="getUserId(user)" class="gc-table-row"
               :aria-selected="selectedIds.has(getUserId(user)) ? 'true' : 'false'">
               <td class="px-4 py-3">
-                <input type="checkbox"
-                  :checked="selectedIds.has(getUserId(user))"
+                <input type="checkbox" :checked="selectedIds.has(getUserId(user))"
                   @change="toggleSelectRow(getUserId(user), ($event.target as HTMLInputElement).checked)"
-                  :aria-label="'Select ' + getFullName(user)"
-                  class="rounded-sm border gc-border" />
+                  :aria-label="'Select ' + getFullName(user)" class="rounded-sm border gc-border" />
               </td>
 
               <!-- User -->
               <td class="px-4 py-3">
                 <div class="flex items-center gap-3">
-                  <div class="w-9 h-9 rounded-full overflow-hidden shrink-0 flex items-center justify-center text-xs font-semibold gc-avatar-initials">
+                  <div
+                    class="w-9 h-9 rounded-full overflow-hidden shrink-0 flex items-center justify-center text-xs font-semibold gc-avatar-initials">
                     <img v-if="user.avatar" :src="user.avatar" :alt="getFullName(user)"
                       class="w-full h-full object-cover" referrerpolicy="no-referrer" loading="lazy" />
                     <span v-else>{{ getInitials(user) }}</span>
@@ -839,7 +841,7 @@ onMounted(() => {
                       </span>
                     </div>
                     <a :href="getMailtoUrl(user.email)"
-                      class="text-xs gc-text-secondary hover:underline truncate block max-w-[220px]"
+                      class="text-xs gc-text-secondary hover:underline truncate block max-w-55"
                       :title="'Email ' + user.email">
                       {{ user.email }}
                     </a>
@@ -850,21 +852,23 @@ onMounted(() => {
               <!-- Contact & Address -->
               <td class="px-4 py-3 max-w-xs">
                 <div class="space-y-1">
-                  <div v-if="user.phoneNumber || user.addresses?.[0]?.phoneNumber" class="flex items-center gap-2 flex-wrap">
+                  <div v-if="user.phoneNumber || user.addresses?.[0]?.phoneNumber"
+                    class="flex items-center gap-2 flex-wrap">
                     <span class="font-mono text-xs gc-text-primary">
                       {{ user.phoneNumber || user.addresses?.[0]?.phoneNumber }}
                     </span>
                     <a :href="getTelegramUrl(user.phoneNumber)" target="_blank" rel="noopener noreferrer"
-                      class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#229ED9]/10 hover:bg-[#229ED9]/20 text-[#229ED9] text-[10px] font-bold">
+                      class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-500/10 hover:bg-blue-500/20 text-blue-500 text-[10px] font-bold">
                       TG
                     </a>
                     <a :href="getSmsUrl(user.phoneNumber)"
-                      class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded gc-badge-success text-[10px] font-bold">
+                      class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded gc-badge-success text-[12px] font-bold">
                       SMS
                     </a>
                   </div>
-                  <div v-if="user.address || (user.addresses && user.addresses.length > 0)" class="flex items-start gap-1">
-                    <MapPin class="w-3.5 h-3.5 text-[#14A44D] shrink-0 mt-0.5" />
+                  <div v-if="user.address || (user.addresses && user.addresses.length > 0)"
+                    class="flex items-start gap-1">
+                    <MapPin class="w-3.5 h-3.5 text-green-500 shrink-0 mt-0.5" />
                     <span class="text-xs gc-text-secondary line-clamp-1"
                       :title="user.address || user.addresses?.[0]?.address">
                       {{ user.address || user.addresses?.[0]?.address }}
@@ -884,7 +888,7 @@ onMounted(() => {
                 <div class="space-y-0.5">
                   <div class="flex items-center gap-1.5 text-xs gc-text-primary">
                     <Laptop class="w-3.5 h-3.5 gc-text-muted shrink-0" />
-                    <span class="truncate max-w-[140px]">{{ user.deviceName || 'Web Session' }}</span>
+                    <span class="truncate max-w-35">{{ user.deviceName || 'Web Session' }}</span>
                   </div>
                   <div v-if="user.ipAddress" class="flex items-center gap-1 font-mono text-[11px] gc-text-muted">
                     <Globe class="w-3 h-3 shrink-0" />
@@ -895,7 +899,7 @@ onMounted(() => {
 
               <!-- Role -->
               <td class="px-4 py-3">
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium"
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[12px] font-medium"
                   :class="getRoleBadgeMeta(user.role).class">
                   <ShieldCheck v-if="toAppRole(user.role) === 'ADMIN' || toAppRole(user.role) === 'SUPER_ADMIN'"
                     class="w-3.5 h-3.5" />
@@ -915,13 +919,12 @@ onMounted(() => {
               <!-- Actions -->
               <td class="px-4 py-3 text-right">
                 <div class="inline-flex items-center justify-end gap-1">
-                  <button type="button" @click="openDetailModal(user)"
-                    aria-label="View user details" title="View Details &amp; Addresses"
+                  <button type="button" @click="openDetailModal(user)" aria-label="View user details"
+                    title="View Details &amp; Addresses"
                     class="p-1.5 rounded-lg gc-text-secondary hover:gc-surface-container cursor-pointer">
                     <Eye class="w-4 h-4" />
                   </button>
-                  <button type="button" @click="openEditModal(user)"
-                    aria-label="Edit user" title="Edit User"
+                  <button type="button" @click="openEditModal(user)" aria-label="Edit user" title="Edit User"
                     class="p-1.5 rounded-lg gc-text-secondary hover:gc-surface-container cursor-pointer">
                     <Edit class="w-4 h-4" />
                   </button>
@@ -932,8 +935,7 @@ onMounted(() => {
                     <UserCheck v-if="user.status === 'ACTIVE'" class="w-4 h-4 text-emerald-600" />
                     <UserMinus v-else class="w-4 h-4" />
                   </button>
-                  <button type="button" @click="requestDeleteUser(user)"
-                    aria-label="Delete user" title="Delete User"
+                  <button type="button" @click="requestDeleteUser(user)" aria-label="Delete user" title="Delete User"
                     class="p-1.5 rounded-lg gc-text-muted hover:text-rose-500 hover:gc-surface-container cursor-pointer">
                     <Trash2 class="w-4 h-4" />
                   </button>
@@ -945,8 +947,7 @@ onMounted(() => {
       </div>
 
       <!-- Empty State -->
-      <div v-if="!isLoading && filteredUsers.length === 0"
-        class="p-8 text-center flex flex-col items-center gap-2">
+      <div v-if="!isLoading && filteredUsers.length === 0" class="p-8 text-center flex flex-col items-center gap-2">
         <div class="w-12 h-12 rounded-full gc-surface-container flex items-center justify-center gc-text-secondary">
           <Users class="w-6 h-6" />
         </div>
@@ -959,9 +960,8 @@ onMounted(() => {
             class="gc-btn-primary px-4 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
             Try Again
           </button>
-          <button v-else-if="searchQuery || selectedRole !== 'All' || selectedStatus !== 'All'"
-            @click="resetFilters" type="button"
-            class="gc-btn-secondary px-4 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
+          <button v-else-if="searchQuery || selectedRole !== 'All' || selectedStatus !== 'All'" @click="resetFilters"
+            type="button" class="gc-btn-secondary px-4 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
             Reset Filters
           </button>
           <button v-else @click="openAddModal" type="button"
@@ -972,10 +972,12 @@ onMounted(() => {
       </div>
 
       <!-- Table Footer / Pagination -->
-      <div class="px-4 py-3 border-t gc-border gc-surface-low flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div
+        class="px-4 py-3 border-t gc-border gc-surface-low flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div class="flex items-center justify-between sm:justify-start gap-3">
           <span class="text-xs gc-text-secondary tabular-nums">
-            Showing {{ filteredUsers.length ? (currentPage - 1) * pageSize + 1 : 0 }}–{{ Math.min(currentPage * pageSize, totalElements) }} of {{ totalElements }} users
+            Showing {{ filteredUsers.length ? (currentPage - 1) * pageSize + 1 : 0 }}–{{ Math.min(currentPage *
+              pageSize, totalElements) }} of {{ totalElements }} users
           </span>
           <select v-model="pageSize" @change="handlePageSizeChange" aria-label="Rows per page"
             class="gc-input rounded-lg px-2 py-1 text-xs">
@@ -987,24 +989,19 @@ onMounted(() => {
         </div>
 
         <div class="flex items-center justify-end gap-1.5">
-          <button type="button"
-            :disabled="currentPage === 1 || isLoading"
-            @click="goToPage(currentPage - 1)"
+          <button type="button" :disabled="currentPage === 1 || isLoading" @click="goToPage(currentPage - 1)"
             class="gc-btn-secondary px-2.5 py-1 rounded-lg text-xs font-medium disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
             Previous
           </button>
           <button v-for="page in displayedPages" :key="page" type="button"
-            @click="typeof page === 'number' && goToPage(page)"
-            :disabled="typeof page !== 'number' || isLoading"
+            @click="typeof page === 'number' && goToPage(page)" :disabled="typeof page !== 'number' || isLoading"
             :class="[
               'px-2.5 py-1 rounded-lg text-xs font-medium tabular-nums cursor-pointer',
               currentPage === page ? 'gc-btn-primary' : 'gc-btn-secondary'
             ]">
             {{ page }}
           </button>
-          <button type="button"
-            :disabled="currentPage === totalPages || isLoading"
-            @click="goToPage(currentPage + 1)"
+          <button type="button" :disabled="currentPage === totalPages || isLoading" @click="goToPage(currentPage + 1)"
             class="gc-btn-secondary px-2.5 py-1 rounded-lg text-xs font-medium disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
             Next
           </button>
@@ -1017,11 +1014,11 @@ onMounted(() => {
       class="fixed inset-0 z-50 flex justify-end bg-slate-900/55 backdrop-blur-[1px]"
       @click.self="isDetailModalOpen = false">
       <aside role="dialog" aria-modal="true" aria-labelledby="detailUserName"
-        class="gc-surface border-l gc-border w-full max-w-md h-full flex flex-col shadow-2xl overflow-hidden">
+        class="gc-surface border-l gc-border w-full max-w-md h-full flex flex-col overflow-hidden">
         <header class="flex items-center justify-between px-5 py-4 border-b gc-border shrink-0">
           <h2 class="text-base font-semibold gc-text-primary">Account Details</h2>
           <button type="button" @click="isDetailModalOpen = false" aria-label="Close drawer"
-            class="p-1.5 rounded-lg gc-text-secondary hover:gc-surface-container cursor-pointer">
+            class="p-1.5 rounded-md gc-text-secondary hover:gc-surface-container cursor-pointer">
             <X class="w-4 h-4" />
           </button>
         </header>
@@ -1029,21 +1026,26 @@ onMounted(() => {
         <div class="flex-1 overflow-y-auto p-5 space-y-5">
           <!-- Profile Header -->
           <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-full overflow-hidden shrink-0 flex items-center justify-center text-base font-semibold gc-avatar-initials">
+            <div
+              class="w-12 h-12 rounded-full overflow-hidden shrink-0 flex items-center justify-center text-base font-semibold gc-avatar-initials">
               <img v-if="selectedUser.avatar" :src="selectedUser.avatar" :alt="getFullName(selectedUser)"
                 class="w-full h-full object-cover" referrerpolicy="no-referrer" />
               <span v-else>{{ getInitials(selectedUser) }}</span>
             </div>
             <div class="min-w-0 flex-1">
-              <h3 id="detailUserName" class="text-base font-semibold gc-text-primary truncate">{{ getFullName(selectedUser) }}</h3>
-              <a :href="getMailtoUrl(selectedUser.email)" class="text-xs gc-text-secondary hover:underline truncate block">
+              <h3 id="detailUserName" class="text-base font-semibold gc-text-primary truncate">{{
+                getFullName(selectedUser) }}</h3>
+              <a :href="getMailtoUrl(selectedUser.email)"
+                class="text-xs gc-text-secondary hover:underline truncate block">
                 {{ selectedUser.email }}
               </a>
               <div class="flex items-center gap-1.5 mt-1.5">
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium" :class="getRoleBadgeMeta(selectedUser.role).class">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium"
+                  :class="getRoleBadgeMeta(selectedUser.role).class">
                   {{ getRoleBadgeMeta(selectedUser.role).label }}
                 </span>
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium" :class="getStatusBadgeClass(selectedUser.status)">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium"
+                  :class="getStatusBadgeClass(selectedUser.status)">
                   {{ selectedUser.status }}
                 </span>
               </div>
@@ -1062,20 +1064,20 @@ onMounted(() => {
               </div>
               <button type="button" role="switch" :aria-checked="selectedUser.supportChatEnabled === true"
                 :disabled="updatingSupportAccess"
-                @click="setSupportChatAccess(selectedUser.supportChatEnabled !== true)"
-                :class="[
+                @click="setSupportChatAccess(selectedUser.supportChatEnabled !== true)" :class="[
                   'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 cursor-pointer',
                   selectedUser.supportChatEnabled === true ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-600'
                 ]">
                 <span :class="[
-                  'inline-block h-4 w-4 rounded-full bg-white shadow transition-transform',
+                  'inline-block h-4 w-4 rounded-full bg-white transition-transform',
                   selectedUser.supportChatEnabled === true ? 'translate-x-6' : 'translate-x-1'
                 ]" />
               </button>
             </div>
             <span class="mt-2 block text-[10px] font-semibold"
               :class="selectedUser.supportChatEnabled === true ? 'text-emerald-600' : 'gc-text-muted'">
-              {{ updatingSupportAccess ? 'Updating…' : selectedUser.supportChatEnabled === true ? 'Enabled' : 'Disabled' }}
+              {{ updatingSupportAccess ? 'Updating…' : selectedUser.supportChatEnabled === true ? 'Enabled' : 'Disabled'
+              }}
             </span>
           </div>
 
@@ -1101,7 +1103,8 @@ onMounted(() => {
             <div>
               <p class="text-[11px] font-medium gc-text-muted">Device Session</p>
               <p class="gc-text-primary mt-0.5 truncate">{{ selectedUser.deviceName || 'Chrome / Web' }}</p>
-              <p v-if="selectedUser.ipAddress" class="font-mono text-[10px] gc-text-muted">{{ selectedUser.ipAddress }}</p>
+              <p v-if="selectedUser.ipAddress" class="font-mono text-[10px] gc-text-muted">{{ selectedUser.ipAddress }}
+              </p>
             </div>
           </div>
 
@@ -1109,13 +1112,13 @@ onMounted(() => {
           <div class="gc-surface-low rounded-xl p-3.5 border gc-border space-y-2">
             <div class="flex items-center justify-between">
               <h4 class="font-semibold gc-text-primary text-xs flex items-center gap-1.5">
-                <Home class="w-3.5 h-3.5 text-[#14A44D]" />
+                <Home class="w-3.5 h-3.5 text-green-500" />
                 <span>Primary Delivery Address</span>
               </h4>
-              <button v-if="selectedUser.address"
-                @click="copyToClipboard(selectedUser.address, 'detail-primary-addr')" type="button"
-                class="p-1 rounded gc-text-muted hover:gc-text-primary cursor-pointer" title="Copy primary address">
-                <Check v-if="copiedId === 'detail-primary-addr'" class="w-3.5 h-3.5 text-emerald-500" />
+              <button v-if="selectedUser.address" @click="copyToClipboard(selectedUser.address, 'detail-primary-addr')"
+                type="button" class="p-1 rounded gc-text-muted hover:gc-text-primary cursor-pointer"
+                title="Copy primary address">
+                <Check v-if="copiedId === 'detail-primary-addr'" class="w-3.5 h-3.5 text-green-500" />
                 <Copy v-else class="w-3.5 h-3.5" />
               </button>
             </div>
@@ -1128,7 +1131,7 @@ onMounted(() => {
           <!-- All Saved Addresses -->
           <div class="space-y-2">
             <h4 class="font-semibold gc-text-primary text-xs flex items-center gap-1.5">
-              <MapPin class="w-3.5 h-3.5 text-[#14A44D]" />
+              <MapPin class="w-3.5 h-3.5 text-green-500" />
               <span>All Saved Addresses ({{ selectedUser.addresses?.length || 0 }})</span>
             </h4>
             <div v-if="selectedUser.addresses && selectedUser.addresses.length > 0" class="space-y-2">
@@ -1136,7 +1139,8 @@ onMounted(() => {
                 class="gc-surface-low p-3 rounded-xl border gc-border space-y-1">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5 text-xs">
-                    <span class="font-semibold gc-text-primary">{{ addr.recipientName || getFullName(selectedUser) }}</span>
+                    <span class="font-semibold gc-text-primary">{{ addr.recipientName || getFullName(selectedUser)
+                    }}</span>
                     <span v-if="addr.phoneNumber" class="font-mono gc-text-muted">&bull; {{ addr.phoneNumber }}</span>
                   </div>
                   <div class="flex items-center gap-1">
@@ -1146,7 +1150,7 @@ onMounted(() => {
                     </span>
                     <button @click="copyToClipboard(addr.address, 'sub-addr-' + addr.id)" type="button"
                       class="p-1 gc-text-muted hover:gc-text-primary cursor-pointer" title="Copy address">
-                      <Check v-if="copiedId === 'sub-addr-' + addr.id" class="w-3 h-3 text-emerald-500" />
+                      <Check v-if="copiedId === 'sub-addr-' + addr.id" class="w-3 h-3 text-green-500" />
                       <Copy v-else class="w-3 h-3" />
                     </button>
                   </div>
@@ -1160,22 +1164,23 @@ onMounted(() => {
           </div>
         </div>
 
-        <footer class="px-5 py-3.5 border-t gc-border gc-surface-low flex flex-wrap items-center justify-end gap-2 shrink-0">
+        <footer
+          class="px-5 py-3.5 border-t gc-border gc-surface-low flex flex-wrap items-center justify-end gap-2 shrink-0">
           <a v-if="selectedUser.phoneNumber" :href="getTelegramUrl(selectedUser.phoneNumber)" target="_blank"
             rel="noopener noreferrer"
-            class="px-3 py-1.5 rounded-lg bg-[#229ED9] hover:bg-[#1e8ec3] text-white text-xs font-medium">
+            class="px-3 py-1.5 rounded-md bg-[#229ED9] hover:bg-[#1e8ec3] text-white text-xs font-medium">
             Telegram
           </a>
           <a v-if="selectedUser.phoneNumber" :href="getSmsUrl(selectedUser.phoneNumber)"
-            class="gc-btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1">
+            class="gc-btn-secondary px-3 py-1.5 rounded-md text-xs font-medium inline-flex items-center gap-1">
             <MessageSquare class="w-3.5 h-3.5" /> SMS
           </a>
           <a :href="getMailtoUrl(selectedUser.email)"
-            class="gc-btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1">
+            class="gc-btn-secondary px-3 py-1.5 rounded-md text-xs font-medium inline-flex items-center gap-1">
             <Mail class="w-3.5 h-3.5" /> Email
           </a>
           <button type="button" @click="isDetailModalOpen = false"
-            class="gc-btn-primary px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">
+            class="gc-btn-primary px-4 py-1.5 rounded-md text-xs font-semibold cursor-pointer">
             Close
           </button>
         </footer>
@@ -1198,7 +1203,7 @@ onMounted(() => {
             </p>
           </div>
           <button type="button" @click="isModalOpen = false" aria-label="Close dialog"
-            class="p-1.5 rounded-lg gc-text-secondary hover:gc-surface-container cursor-pointer">
+            class="p-1.5 rounded-md gc-text-secondary hover:gc-surface-container cursor-pointer">
             <X class="w-4 h-4" />
           </button>
         </header>
@@ -1208,43 +1213,43 @@ onMounted(() => {
             <label class="flex flex-col gap-1.5">
               <span class="text-xs font-medium gc-text-primary">First Name *</span>
               <input v-model="formFirstName" type="text" required placeholder="First name"
-                class="gc-input w-full rounded-lg px-3 py-2 text-sm" />
+                class="gc-input w-full rounded-md px-3 py-2 text-sm" />
             </label>
             <label class="flex flex-col gap-1.5">
               <span class="text-xs font-medium gc-text-primary">Last Name</span>
               <input v-model="formLastName" type="text" placeholder="Last name"
-                class="gc-input w-full rounded-lg px-3 py-2 text-sm" />
+                class="gc-input w-full rounded-md px-3 py-2 text-sm" />
             </label>
           </div>
 
           <label class="flex flex-col gap-1.5">
             <span class="text-xs font-medium gc-text-primary">Email Address *</span>
             <input v-model="formEmail" type="email" required placeholder="user@example.com"
-              class="gc-input w-full rounded-lg px-3 py-2 text-sm" />
+              class="gc-input w-full rounded-md px-4 py-2 text-sm" />
           </label>
 
           <label class="flex flex-col gap-1.5">
             <span class="text-xs font-medium gc-text-primary">Phone Number</span>
             <input v-model="formPhone" type="tel" placeholder="012 345 678"
-              class="gc-input w-full rounded-lg px-3 py-2 text-sm" />
+              class="gc-input w-full rounded-md px-3 py-2 text-sm" />
           </label>
 
           <label class="flex flex-col gap-1.5">
             <span class="text-xs font-medium gc-text-primary">Primary Delivery Address</span>
             <textarea v-model="formAddress" rows="2" placeholder="Street, sangkat, khan, province/city"
-              class="gc-input w-full rounded-lg px-3 py-2 text-sm"></textarea>
+              class="gc-input w-full rounded-md px-3 py-2 text-sm"></textarea>
           </label>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label class="flex flex-col gap-1.5">
               <span class="text-xs font-medium gc-text-primary">Role</span>
-              <select v-model="formRole" class="gc-input w-full rounded-lg px-3 py-2 text-sm">
+              <select v-model="formRole" class="gc-input w-full rounded-md px-3 py-2 text-sm">
                 <option v-for="r in VALID_ROLES" :key="r" :value="r">{{ getRoleBadgeMeta(r).label }} ({{ r }})</option>
               </select>
             </label>
             <label class="flex flex-col gap-1.5">
               <span class="text-xs font-medium gc-text-primary">Account Status</span>
-              <select v-model="formStatus" class="gc-input w-full rounded-lg px-3 py-2 text-sm">
+              <select v-model="formStatus" class="gc-input w-full rounded-md px-3 py-2 text-sm">
                 <option value="ACTIVE">ACTIVE</option>
                 <option value="PENDING">PENDING</option>
                 <option value="INACTIVE">INACTIVE</option>
@@ -1252,13 +1257,13 @@ onMounted(() => {
             </label>
           </div>
 
-          <footer class="flex items-center justify-end gap-2 pt-3 border-t gc-border">
+          <footer class="flex items-center justify-end gap-2 pt-3 gc-border">
             <button type="button" @click="isModalOpen = false"
-              class="gc-btn-secondary px-4 py-2 rounded-lg text-xs sm:text-sm font-medium cursor-pointer">
+              class="gc-btn-secondary px-4 py-2 rounded-md text-[16px] sm:text-sm font-medium cursor-pointer">
               Cancel
             </button>
             <button type="submit"
-              class="gc-btn-primary px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer">
+              class="gc-btn-primary px-4 py-2 rounded-md text-[16px] sm:text-sm font-semibold cursor-pointer">
               {{ isEditMode ? 'Update User' : 'Save User' }}
             </button>
           </footer>
@@ -1271,7 +1276,7 @@ onMounted(() => {
       class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-[1px] p-4"
       @click.self="confirmDialog.open = false">
       <div role="alertdialog" aria-modal="true"
-        class="gc-surface border gc-border w-full max-w-md rounded-xl shadow-2xl overflow-hidden">
+        class="gc-surface border gc-border w-full max-w-md rounded-md overflow-hidden">
         <header class="px-5 pt-5 pb-2 flex items-center gap-2.5">
           <AlertTriangle class="w-5 h-5 shrink-0 gc-danger-icon" />
           <h2 class="text-base font-semibold gc-text-primary">
@@ -1291,7 +1296,7 @@ onMounted(() => {
         </div>
         <footer class="flex items-center justify-end gap-2 px-5 py-3.5 border-t gc-border gc-surface-low">
           <button type="button" @click="confirmDialog.open = false"
-            class="gc-btn-secondary px-4 py-2 rounded-lg text-xs sm:text-sm font-medium cursor-pointer">
+            class="gc-btn-secondary px-4 py-2 rounded-md text-xs sm:text-sm font-medium cursor-pointer">
             Cancel
           </button>
           <button type="button" @click="executeConfirmDialog"
@@ -1362,6 +1367,7 @@ onMounted(() => {
     opacity: 0;
     transform: translateY(-12px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);

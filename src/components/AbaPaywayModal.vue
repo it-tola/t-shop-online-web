@@ -240,10 +240,10 @@ onUnmounted(() => {
 
 <template>
   <div
-    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-3 sm:p-4 backdrop-blur-sm transition-all overflow-y-auto font-['Inter','Kantumruy_Pro',sans-serif] text-base">
+    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-3 sm:p-4 backdrop-blur-sm transition-all overflow-y-auto text-base">
     <div
       class="relative w-full bg-white rounded-2xl overflow-hidden border border-slate-200 flex flex-col my-auto transition-all"
-      :class="abaStore.step === 'payment' && (abaStore.selectedMethod === 'khqr' || abaStore.selectedMethod === 'abapay') ? 'max-w-[760px]' : 'max-w-[460px] min-h-[580px]'">
+      :class="abaStore.step === 'payment' && (abaStore.selectedMethod === 'khqr' || abaStore.selectedMethod === 'abapay') ? 'max-w-190' : 'max-w-115 min-h-145'">
 
       <!-- TOP OFFICIAL BAKONG CHECKOUT BAR (hidden on Screen 2 where red KHQR header takes over) -->
       <div
@@ -391,7 +391,7 @@ onUnmounted(() => {
             <p class="text-lg font-bold text-slate-900 mb-3 truncate max-w-full">{{ storeName }}</p>
 
             <div
-              class="w-[216px] h-[216px] rounded-xl border border-slate-200 p-2.5 bg-white shadow-2xs flex items-center justify-center">
+              class="w-54 h-54 rounded-md border border-slate-200 p-2.5 bg-white shadow-2xs flex items-center justify-center">
               <img v-if="qrImage" :src="qrImage" alt="Official Bakong KHQR Code" class="w-full h-full object-contain" />
               <div v-else class="flex flex-col items-center justify-center gap-2">
                 <RefreshCw class="w-8 h-8 text-green-600 animate-spin" />
@@ -463,7 +463,7 @@ onUnmounted(() => {
         class="flex-1 flex flex-col justify-between p-5 bg-white">
         <div>
           <div
-            class="relative w-full h-44 rounded-2xl bg-gradient-to-tr from-slate-900 via-slate-800 to-green-950 p-5 text-white shadow-xl overflow-hidden mb-5 border border-slate-700">
+            class="relative w-full h-44 rounded-2xl bg-linear-to-tr from-slate-900 via-slate-800 to-green-950 p-5 text-white shadow-xl overflow-hidden mb-5 border border-slate-700">
             <div class="flex items-center justify-between">
               <span class="text-base font-semibold text-slate-300">Credit / Debit Card</span>
               <span v-if="cardBrand === 'visa'" class="font-black text-base italic text-blue-300">VISA</span>

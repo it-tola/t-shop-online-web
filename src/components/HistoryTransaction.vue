@@ -133,32 +133,32 @@ onMounted(refresh)
         </div>
         <section
             class="flex flex-col gap-4 rounded-lg border border-outline-variant bg-white p-4 sm:flex-row sm:flex-wrap sm:items-end sm:p-5">
-            <label class="min-w-[220px] flex-1"><span
+            <label class="min-w-55 flex-1"><span
                     class="mb-1.5 block font-label text-label-md text-on-surface-variant">Search</span><span
                     class="relative block">
                     <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-outline" /><input
                         v-model="query" type="search" placeholder="Transaction ID, order or customer"
-                        class="w-full rounded border border-outline-variant bg-surface-container-low py-2.5 pl-9 pr-3 text-sm outline-none focus:border-brand-green focus:ring-2 focus:ring-primary-container" />
+                        class="w-full rounded-md border border-outline-variant py-2.5 pl-9 pr-3 text-sm outline-none focus:border-brand-green focus:ring-2 focus:ring-primary-container" />
                 </span></label>
             <label><span class="mb-1.5 block font-label text-label-md text-on-surface-variant">Payment
                     status</span><select v-model="paymentFilter"
-                    class="w-full rounded border border-outline-variant bg-white px-3 py-2.5 text-sm sm:w-40">
+                    class="w-full rounded-md border border-outline-variant bg-white px-3 py-2.5 text-sm sm:w-40">
                     <option value="">All statuses</option>
                     <option v-for="status in [...new Set(records.map(row => row.status))]" :key="status">{{ status }}
                     </option>
                 </select></label>
             <label><span class="mb-1.5 block font-label text-label-md text-on-surface-variant">Payment
                     method</span><select v-model="methodFilter"
-                    class="w-full rounded border border-outline-variant bg-white px-3 py-2.5 text-sm sm:w-40">
+                    class="w-full rounded-md border border-outline-variant bg-white px-3 py-2.5 text-sm sm:w-40">
                     <option value="">All methods</option>
                     <option v-for="method in methods" :key="method">{{ method }}</option>
                 </select></label>
             <label><span class="mb-1.5 block font-label text-label-md text-on-surface-variant">From</span><input
                     v-model="dateFrom" type="date"
-                    class="rounded border border-outline-variant bg-white px-3 py-2.5 text-sm" /></label><label><span
+                    class="rounded-md border border-outline-variant bg-white px-3 py-2.5 text-sm" /></label><label><span
                     class="mb-1.5 block font-label text-label-md text-on-surface-variant">To</span><input
                     v-model="dateTo" type="date"
-                    class="rounded border border-outline-variant bg-white px-3 py-2.5 text-sm" /></label>
+                    class="rounded-md border border-outline-variant bg-white px-3 py-2.5 text-sm" /></label>
             <p class="text-body-sm text-on-surface-variant sm:ml-auto">Showing <b class="text-primary">{{
                 filtered.length }}</b> of {{ records.length }}</p>
         </section>
@@ -174,7 +174,7 @@ onMounted(refresh)
                 {{ error }}<button class="rounded bg-error px-3 py-2 font-semibold text-white"
                     @click="refresh">Retry</button></div>
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[900px] border-collapse text-left">
+                <table class="w-full min-w-225 border-collapse text-left">
                     <thead class="border-b border-outline-variant bg-surface-container-low">
                         <tr>
                             <th class="px-4 py-3 font-label text-label-md text-on-surface-variant">Date &amp; time</th>

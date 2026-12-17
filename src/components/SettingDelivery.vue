@@ -298,7 +298,7 @@ function formatCurrency(val: number | string | undefined | null): string {
     <!-- Header Section -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-[#14A44D]/10 text-[#14A44D] flex items-center justify-center shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-green-500/10 text-green-500 flex items-center justify-center shrink-0">
           <Truck :size="20" />
         </div>
         <div>
@@ -306,7 +306,7 @@ function formatCurrency(val: number | string | undefined | null): string {
             <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-800 tracking-tight">
               Delivery Settings
             </h1>
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#14A44D]/10 text-[#14A44D]">
+            <span class="px-2 py-0.5 rounded-md text-[14px] font-bold bg-green-500/10 text-green-500">
               {{ totalCount }}
             </span>
           </div>
@@ -325,7 +325,7 @@ function formatCurrency(val: number | string | undefined | null): string {
         </button>
 
         <button @click="openCreateModal"
-          class="btn bg-[#14A44D] hover:bg-[#118c41] text-white btn-sm sm:btn-md gap-1.5 shadow-xs transition-all border-0 text-xs sm:text-sm flex-1 sm:flex-none cursor-pointer">
+          class="btn bg-green-500 hover:bg-green-600 text-white btn-sm sm:btn-md gap-1.5 shadow-xs transition-all border-0 text-xs sm:text-sm flex-1 sm:flex-none cursor-pointer">
           <Plus class="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           <span>Add Method</span>
         </button>
@@ -383,7 +383,7 @@ function formatCurrency(val: number | string | undefined | null): string {
         </span>
 
         <input ref="searchInput" v-model="searchQuery" type="text" placeholder="Search by method name or fee..."
-          class="input input-sm sm:input-md w-full pl-9 pr-8 rounded-xl text-xs sm:text-sm bg-white border border-slate-200 focus:outline-none focus:border-[#14A44D] focus:ring-1 focus:ring-[#14A44D]" />
+          class="input input-sm sm:input-md w-full pl-9 pr-8 rounded-xl text-xs sm:text-sm bg-white border border-slate-200 focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500" />
 
         <button v-if="searchQuery" type="button" @click="clearSearch"
           class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
@@ -435,7 +435,7 @@ function formatCurrency(val: number | string | undefined | null): string {
       <!-- Empty State -->
       <div v-else-if="paginatedData.length === 0"
         class="text-center py-12 px-4 bg-white rounded-2xl border border-slate-100 shadow-xs">
-        <div class="w-12 h-12 rounded-2xl bg-[#14A44D]/10 text-[#14A44D] flex items-center justify-center mx-auto mb-3">
+        <div class="w-12 h-12 rounded-2xl bg-green-500/10 text-green-500 flex items-center justify-center mx-auto mb-3">
           <Truck class="w-6 h-6" />
         </div>
         <h3 class="font-bold text-sm text-slate-800 mb-1">No Delivery Methods Found</h3>
@@ -446,7 +446,7 @@ function formatCurrency(val: number | string | undefined | null): string {
           class="btn btn-xs btn-ghost text-xs">
           Reset Filters
         </button>
-        <button v-else @click="openCreateModal" class="btn btn-xs bg-[#14A44D] text-white border-0">
+        <button v-else @click="openCreateModal" class="btn btn-xs bg-green-500 text-white border-0">
           <Plus class="w-3.5 h-3.5" /> Add Delivery Method
         </button>
       </div>
@@ -459,7 +459,7 @@ function formatCurrency(val: number | string | undefined | null): string {
         <div class="flex items-start justify-between gap-2.5">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
             <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border"
-              :class="Number(item.settingValue) === 0 ? 'bg-purple-50 text-purple-600 border-purple-100' : 'bg-emerald-50 text-[#14A44D] border-emerald-100'">
+              :class="Number(item.settingValue) === 0 ? 'bg-purple-50 text-purple-600 border-purple-100' : 'bg-emerald-50 text-green-500 border-green-100'">
               <Sparkles v-if="Number(item.settingValue) === 0" class="w-5 h-5" />
               <Truck v-else class="w-5 h-5" />
             </div>
@@ -475,7 +475,7 @@ function formatCurrency(val: number | string | undefined | null): string {
 
           <!-- Status Badge -->
           <span class="badge badge-sm font-bold text-[10px] px-2 py-0.5 shrink-0 border-0 text-white"
-            :class="item.isActive ? 'bg-[#14A44D]' : 'bg-red-500'">
+            :class="item.isActive ? 'bg-green-500' : 'bg-red-500'">
             {{ item.isActive ? 'Active' : 'Inactive' }}
           </span>
         </div>
@@ -504,7 +504,7 @@ function formatCurrency(val: number | string | undefined | null): string {
           <label class="flex items-center gap-2 cursor-pointer select-none">
             <input type="checkbox" :checked="item.isActive" @change="toggleActive(item.id, $event)"
               class="toggle toggle-success toggle-xs cursor-pointer" aria-label="Toggle method status" />
-            <span class="text-[11px] font-bold" :class="item.isActive ? 'text-[#14A44D]' : 'text-slate-400'">
+            <span class="text-[11px] font-bold" :class="item.isActive ? 'text-green-500' : 'text-slate-400'">
               {{ item.isActive ? 'Active' : 'Disabled' }}
             </span>
           </label>
@@ -512,7 +512,7 @@ function formatCurrency(val: number | string | undefined | null): string {
           <!-- Edit & Delete Buttons -->
           <div class="flex items-center gap-1.5">
             <button @click="openEditModal(item)"
-              class="btn btn-ghost btn-xs rounded-lg text-slate-600 hover:text-amber-600 hover:bg-amber-50 px-2.5 gap-1"
+              class="btn btn-ghost btn-xs rounded-lg text-slate-600 hover:text-green-500 hover:bg-green-50 px-2.5 gap-1"
               title="Edit Method">
               <SquarePen class="w-3.5 h-3.5 text-amber-500" />
               <span class="text-[11px]">Edit</span>
@@ -602,7 +602,7 @@ function formatCurrency(val: number | string | undefined | null): string {
               <td class="py-3.5 px-4">
                 <div class="flex items-center gap-3">
                   <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border"
-                    :class="Number(row.settingValue) === 0 ? 'bg-purple-50 text-purple-600 border-purple-100' : 'bg-emerald-50 text-[#14A44D] border-emerald-100'">
+                    :class="Number(row.settingValue) === 0 ? 'bg-purple-50 text-purple-600 border-purple-100' : 'bg-emerald-50 text-green-500 border-green-100'">
                     <Sparkles v-if="Number(row.settingValue) === 0" class="w-4 h-4" />
                     <Truck v-else class="w-4 h-4" />
                   </div>
@@ -630,7 +630,7 @@ function formatCurrency(val: number | string | undefined | null): string {
               <!-- Status -->
               <td class="py-3.5 px-4">
                 <span class="badge text-xs font-bold px-2.5 py-1 text-white border-0"
-                  :class="row.isActive ? 'bg-[#14A44D]' : 'bg-red-500'">
+                  :class="row.isActive ? 'bg-green-500' : 'bg-red-500'">
                   {{ row.isActive ? 'Active' : 'Inactive' }}
                 </span>
               </td>
@@ -682,7 +682,7 @@ function formatCurrency(val: number | string | undefined | null): string {
                   <p class="text-slate-400 text-xs">
                     {{ searchQuery ? 'Try adjusting your search criteria.' : 'Create your first delivery method to get started.' }}
                   </p>
-                  <button @click="openCreateModal" class="btn btn-xs bg-[#14A44D] text-white border-0 mt-2">
+                  <button @click="openCreateModal" class="btn btn-xs bg-green-500 text-white border-0 mt-2">
                     <Plus class="w-3.5 h-3.5" /> Add Delivery Method
                   </button>
                 </div>
@@ -722,7 +722,7 @@ function formatCurrency(val: number | string | undefined | null): string {
               <button v-for="p in totalPages" :key="p" @click="goToPage(p)" :class="[
                 'w-8 h-8 rounded-lg text-sm font-medium transition-colors cursor-pointer',
                 currentPage === p
-                  ? 'bg-[#14A44D] text-white shadow-xs'
+                  ? 'bg-green-500 text-white shadow-xs'
                   : 'text-slate-500 hover:bg-slate-100'
               ]">
                 {{ p }}
@@ -756,7 +756,7 @@ function formatCurrency(val: number | string | undefined | null): string {
 
         <!-- Modal Header -->
         <div class="flex items-center gap-3 mb-4 pb-3 border-b border-slate-100">
-          <div class="w-10 h-10 rounded-xl bg-[#14A44D]/10 text-[#14A44D] flex items-center justify-center shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-green-500/10 text-green-500 flex items-center justify-center shrink-0">
             <Truck class="w-5 h-5" />
           </div>
           <div>
@@ -778,7 +778,7 @@ function formatCurrency(val: number | string | undefined | null): string {
             <button v-for="preset in presets" :key="preset.key" type="button" @click="applyPreset(preset)"
               class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer active:scale-95"
               :class="formSettingKey === preset.key
-                ? 'bg-[#14A44D] text-white border-[#14A44D] shadow-2xs'
+                ? 'bg-green-500 text-white border-green-500 shadow-2xs'
                 : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300'">
               {{ preset.key }} ({{ preset.label }})
             </button>
@@ -793,7 +793,7 @@ function formatCurrency(val: number | string | undefined | null): string {
             </label>
             <div class="relative">
               <input v-model="formSettingKey" type="text" placeholder="e.g. Shipping Free"
-                class="input input-bordered input-sm sm:input-md w-full rounded-xl text-xs sm:text-sm bg-white border border-slate-200 focus:outline-none focus:border-[#14A44D] focus:ring-1 focus:ring-[#14A44D]"
+                class="input input-bordered input-sm sm:input-md w-full rounded-md text-xs sm:text-sm bg-white border border-slate-200 focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500"
                 required />
             </div>
             <span class="text-[10px] text-slate-400 mt-1">This name will be displayed during customer checkout</span>
@@ -806,7 +806,7 @@ function formatCurrency(val: number | string | undefined | null): string {
                 <span class="label-text text-xs font-bold text-slate-700">Shipping Fee (USD) *</span>
               </label>
               <button type="button" @click="formSettingValue = 0.0"
-                class="text-[11px] font-bold text-[#14A44D] hover:underline cursor-pointer">
+                class="text-[11px] font-bold text-green-500 hover:underline cursor-pointer">
                 Set Free ($0.00)
               </button>
             </div>
@@ -816,7 +816,7 @@ function formatCurrency(val: number | string | undefined | null): string {
                 $
               </span>
               <input v-model.number="formSettingValue" type="number" min="0" step="0.01" placeholder="0.00"
-                class="input input-bordered input-sm sm:input-md w-full pl-7 rounded-xl text-xs sm:text-sm bg-white border border-slate-200 focus:outline-none focus:border-[#14A44D] focus:ring-1 focus:ring-[#14A44D]"
+                class="input input-bordered input-sm sm:input-md w-full pl-7 rounded-xl text-xs sm:text-sm bg-white border border-slate-200 focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500"
                 required />
             </div>
             <div v-if="Number(formSettingValue) === 0"
@@ -832,7 +832,7 @@ function formatCurrency(val: number | string | undefined | null): string {
               Cancel
             </button>
             <button type="submit" :disabled="isSubmitting"
-              class="btn bg-[#14A44D] hover:bg-[#118c41] text-white btn-sm rounded-xl px-4 text-xs border-0 shadow-xs cursor-pointer">
+              class="btn bg-green-500 hover:bg-green-600 text-white btn-sm rounded-xl px-4 text-xs border-0 shadow-xs cursor-pointer">
               <RefreshCw v-if="isSubmitting" class="w-3.5 h-3.5 animate-spin" />
               <span>{{ isSubmitting ? 'Saving...' : (isEditMode ? 'Update Method' : 'Create Method') }}</span>
             </button>

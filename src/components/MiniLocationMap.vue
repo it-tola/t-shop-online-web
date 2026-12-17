@@ -317,9 +317,7 @@ async function reverseGeocode(lat: number, lng: number): Promise<string> {
   }
 }
 
-// -------------------------------------------------------------
 // Set Location & Update Form
-// -------------------------------------------------------------
 async function updateLocation(lat: number, lng: number, autoResolveAddress = true) {
   selectedCoords.value = { lat, lng };
 

@@ -923,7 +923,7 @@ const emit = defineEmits(['submit'])
 		<div class="mt-4">
 			<div class="tabs tabs-bordered border-stone-200">
 				<a v-for="tab in tabs" :key="tab" class="tab border-stone-300 text-stone-600 transition-all" :class="{
-					'tab-active font-bold text-blue-800 !border-blue-800': activeTab === tab,
+					'tab-active font-bold text-blue-800 border-blue-800!': activeTab === tab,
 					'font-normal': activeTab !== tab
 				}" @click="activeTab = tab">
 					{{ tab }}
@@ -943,7 +943,7 @@ const emit = defineEmits(['submit'])
 					</button>
 				</div>
 
-				<div class="aspect-square bg-stone-100 rounded-lg overflow-hidden max-h-[350px]">
+				<div class="aspect-square bg-stone-100 rounded-lg overflow-hidden max-h-87.5">
 					<img loading="lazy" :src="currentProduct?.thumbnail" class="w-full h-full object-cover"
 						:alt="currentProduct?.thumbnail" />
 				</div>
@@ -1020,7 +1020,7 @@ const emit = defineEmits(['submit'])
 				<!-- True Zero-Action Infinite Scroll Sentinel for Reviews -->
 				<div ref="reviewSentinelRef" class="w-full py-4 flex items-center justify-center">
 					<div v-if="isLoadingReviews" class="flex items-center gap-2 text-stone-500 text-xs font-medium">
-						<span class="loading loading-spinner loading-sm text-[#14A44D]"></span>
+						<span class="loading loading-spinner loading-sm text-green-500"></span>
 						<span>Loading more reviews...</span>
 					</div>
 				</div>
@@ -1091,7 +1091,7 @@ const emit = defineEmits(['submit'])
 			<!-- True Zero-Action Infinite Scroll Sentinel for Bottom Products -->
 			<div ref="productSentinelRef" class="w-full py-8 flex flex-col items-center justify-center">
 				<div v-if="isLoadingMoreProducts" class="flex items-center gap-2 text-stone-500 text-xs font-medium">
-					<span class="loading loading-spinner loading-sm text-[#14A44D]"></span>
+					<span class="loading loading-spinner loading-sm text-green-500"></span>
 					<span>Loading more products...</span>
 				</div>
 				<div v-else-if="!hasMoreProducts && displayRecommendations.length > 0"
@@ -1140,7 +1140,7 @@ const emit = defineEmits(['submit'])
 
 	<!-- Fullscreen Lightbox Frame Container Overlay -->
 	<Teleport to="body">
-		<div v-if="isFullscreenOpen" class="fixed inset-0 z-[200] bg-black/95 flex items-center justify-center"
+		<div v-if="isFullscreenOpen" class="fixed inset-0 z-200 bg-black/95 flex items-center justify-center"
 			@click.self="closeFullscreen">
 			<button type="button" @click="closeFullscreen"
 				class="absolute top-4 right-4 z-10 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">

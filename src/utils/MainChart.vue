@@ -94,7 +94,7 @@ onMounted(async () => {
     <div class="flex border-b border-slate-200 bg-white lg:hidden shrink-0">
       <button v-for="tab in (['list', 'chat', 'info'] as const)" :key="tab"
         class="flex-1 py-2.5 text-xs font-bold uppercase tracking-wider transition-colors border-b-2"
-        :class="mobilePane === tab ? 'border-[#14A44D] text-[#14A44D]' : 'border-transparent text-slate-400 hover:text-slate-600'"
+        :class="mobilePane === tab ? 'border-green-500 text-green-500' : 'border-transparent text-slate-400 hover:text-slate-600'"
         @click="mobilePane = tab">
         {{ tab === 'list' ? 'ការសន្ទនា (Chats)' : tab === 'chat' ? 'សារជជែក (Chat)' : (authStore.isAdmin ?
           'អតិថិជន(User)' : 'ជំនួយ(Help)') }}

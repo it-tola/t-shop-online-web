@@ -318,7 +318,7 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
         </button>
         <!-- Desktop: show expand button when sidebar is collapsed -->
         <button v-if="isDesktopCollapsed" @click="toggleDesktopCollapse" aria-label="Expand Sidebar"
-          class="hidden md:flex p-2 text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition-all cursor-pointer">
+          class="hidden md:flex p-2 text-slate-500 dark:text-slate-400 hover:text-green-600 dark:hover:text-green-400 hover:bg-slate-100 dark:hover:bg-white/5 rounded-md transition-all cursor-pointer">
           <PanelLeftOpen class="w-5 h-5" />
         </button>
 
@@ -328,9 +328,9 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
             <Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input aria-label="search" v-model="searchQuery" type="search" enterkeyhint="search"
               :placeholder="t('admin.header.searchPlaceholder')" id="site-search" @input="onSearchInput"
-              class="w-full pl-9 pr-8 py-2 text-[16px] font-medium bg-slate-50 dark:bg-white/5 hover:bg-slate-100/80 dark:hover:bg-white/8 focus:bg-white dark:focus:bg-white/10 border border-slate-200/90 dark:border-white/10 rounded-xl text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all" />
+              class="w-full pl-9 pr-8 py-2 text-[16px] font-medium dark:bg-white/5 dark:hover:bg-white/8 focus:bg-white dark:focus:bg-white/10 border border-slate-200/90 dark:border-white/10 rounded-md text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all" />
             <button type="submit" aria-label="Submit search"
-              class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-emerald-600 transition-colors">
+              class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-green-600 transition-colors">
               <Search class="w-3.5 h-3.5" />
             </button>
           </form>
@@ -340,7 +340,7 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
         <div class="flex items-center gap-1 sm:gap-2 ml-auto">
           <!-- Mobile Search Trigger -->
           <button
-            class="md:hidden text-slate-500 dark:text-slate-400 hover:text-emerald-600 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition active:scale-95 touch-manipulation"
+            class="md:hidden text-slate-500 dark:text-slate-400 hover:text-green-600 p-2 rounded-md hover:bg-slate-100 dark:hover:bg-white/5 transition active:scale-95 touch-manipulation"
             aria-label="Search" @click="openAdminSearch">
             <Search class="w-5 h-5" />
           </button>
@@ -348,14 +348,14 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
           <!-- Chat -->
           <button v-if="authSession.canUseSupportChat" @click="router.push('/chart')" aria-label="Live Chat"
             :title="t('admin.header.chat')"
-            class="p-2 text-slate-500 dark:text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition active:scale-95 cursor-pointer touch-manipulation">
+            class="p-2 text-slate-500 dark:text-slate-400 hover:text-green-600 hover:bg-slate-100 dark:hover:bg-white/5 rounded-md transition active:scale-95 cursor-pointer touch-manipulation">
             <MessageSquare class="w-5 h-5" />
           </button>
 
           <!-- Notifications -->
           <button @click="router.push('/reports')" aria-label="Reports & Notifications"
             :title="t('admin.header.notifications')"
-            class="relative p-2 text-slate-500 dark:text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition active:scale-95 cursor-pointer touch-manipulation">
+            class="relative p-2 text-slate-500 dark:text-slate-400 hover:text-green-600 hover:bg-slate-100 dark:hover:bg-white/5 rounded-md transition active:scale-95 cursor-pointer touch-manipulation">
             <Bell class="w-5 h-5" />
             <span
               class="absolute top-1.5 right-1.5 w-2 h-2 bg-green-500 rounded-full ring-2 ring-white dark:ring-[#111318]"></span>
@@ -363,7 +363,7 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
 
           <!-- Dark Mode Toggle -->
           <button @click="toggleTheme" aria-label="Toggle dark mode"
-            class="p-2 text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition active:scale-95 cursor-pointer">
+            class="p-2 text-slate-500 dark:text-slate-400 hover:text-green-600 dark:hover:text-green-400 hover:bg-slate-100 dark:hover:bg-white/5 rounded-md transition active:scale-95 cursor-pointer">
             <component :is="isDark ? Sun : Moon" class="w-5 h-5" />
           </button>
 
@@ -391,13 +391,13 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
 
         <div :class="[
           'px-0 md:px-4 lg:px-0 py-6 space-y-6 animate-fade-in no-scrollbar dark:text-slate-100',
-          route.meta.lockViewport && 'h-full min-h-0 overflow-hidden !p-0 !space-y-0'
+          route.meta.lockViewport && 'h-full min-h-0 overflow-hidden p-0! space-y-0!'
         ]">
           <router-view v-slot="{ Component, route }">
             <div v-if="!initialRouteReady || (route.meta.requiresAuth && !authSession.authReady)"
               class="min-h-[45vh] flex flex-col items-center justify-center gap-3 text-slate-500 dark:text-slate-400"
               role="status" aria-live="polite">
-              <span class="loading loading-spinner loading-md text-emerald-600"></span>
+              <span class="loading loading-spinner loading-md text-green-600"></span>
               <p class="text-sm font-medium">Restoring your session…</p>
             </div>
             <MotionTransition v-else>

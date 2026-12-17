@@ -685,7 +685,7 @@ onUnmounted(() => {
               class="border border-slate-200 hover:border-slate-300 rounded-md p-3 bg-slate-50/60 cursor-pointer flex items-center justify-between gap-3 transition-colors">
               <div v-if="selectedProduct" class="flex items-center gap-3 min-w-0">
                 <div
-                  class="w-10 h-10 rounded-xl bg-white border border-slate-200 overflow-hidden flex-shrink-0 flex items-center justify-center">
+                  class="w-10 h-10 rounded-xl bg-white border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
                   <img
                     v-if="selectedProduct.thumbnail || (selectedProduct.productImages && selectedProduct.productImages[0]?.url)"
                     :src="selectedProduct.thumbnail || selectedProduct.productImages[0]?.url"
@@ -700,7 +700,7 @@ onUnmounted(() => {
               <div v-else class="text-slate-400 text-sm">
                 {{ isLoadingProducts ? 'Loading products...' : 'Choose a product to assign barcodes' }}
               </div>
-              <ChevronDown class="w-4 h-4 text-slate-400 flex-shrink-0 transition-transform"
+              <ChevronDown class="w-4 h-4 text-slate-400 shrink-0 transition-transform"
                 :class="{ 'rotate-180': isProductDropdownOpen }" />
             </div>
 
@@ -718,7 +718,7 @@ onUnmounted(() => {
                   class="flex items-center gap-4 p-2 rounded-md hover:bg-slate-50 cursor-pointer transition-colors"
                   :class="{ 'bg-emerald-50/70 border border-emerald-200': p.id === selectedProductId }">
                   <div
-                    class="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden flex-shrink-0 flex items-center justify-center">
+                    class="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
                     <img v-if="p.thumbnail || (p.productImages && p.productImages[0]?.url)"
                       :src="p.thumbnail || p.productImages[0]?.url" class="w-full h-full object-cover" />
                     <Package v-else class="w-4 h-4 text-slate-400" />
@@ -727,7 +727,7 @@ onUnmounted(() => {
                     <p class="text-xs font-bold text-slate-800 truncate">{{ p.name }}</p>
                     <p class="text-[10px] text-slate-400 font-mono truncate">{{ p.id }}</p>
                   </div>
-                  <Check v-if="p.id === selectedProductId" class="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                  <Check v-if="p.id === selectedProductId" class="w-4 h-4 text-emerald-600 shrink-0" />
                 </div>
 
                 <div v-if="filteredProducts.length === 0" class="text-center py-4 text-xs text-slate-400">
@@ -756,7 +756,7 @@ onUnmounted(() => {
             <div class="flex items-center gap-2">
               <span class="text-sm font-bold text-slate-800">Scanned Barcodes</span>
               <span class="badge badge-sm font-bold"
-                :class="barcodeList.length > 0 ? 'bg-[#14A44D] text-white' : 'badge-ghost text-slate-400'">
+                :class="barcodeList.length > 0 ? 'bg-green-500 text-white' : 'badge-ghost text-slate-400'">
                 {{ barcodeList.length }}
               </span>
             </div>
@@ -784,7 +784,7 @@ onUnmounted(() => {
               class="flex items-center justify-between p-2.5 bg-slate-50 border border-slate-100 rounded-xl hover:border-slate-200 transition-colors group">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span
-                  class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-mono text-[10px] flex items-center justify-center font-bold flex-shrink-0">
+                  class="w-5 h-5 rounded-full bg-green-100 text-emerald-700 text-[14px] flex items-center justify-center font-bold shrink-0">
                   {{ idx + 1 }}
                 </span>
                 <span class="font-mono text-xs font-bold text-slate-800 truncate">{{ code }}</span>
@@ -801,7 +801,7 @@ onUnmounted(() => {
           <!-- SUBMIT ACTION BUTTON -->
           <div class="pt-2">
             <button @click="handleSubmit" :disabled="isSubmitting || !selectedProductId || barcodeList.length === 0"
-              class="btn bg-color hover:bg-color/90 text-white w-full rounded-md hover:shadow-[#14A44D]/25 transition-all text-sm gap-2">
+              class="btn bg-green-500 hover:bg-green-600 text-white w-full rounded-md hover:shadow-green-500/25 transition-all text-sm gap-2">
               <RefreshCw v-if="isSubmitting" class="w-4 h-4 animate-spin" />
               <Send v-else class="w-4 h-4" />
               <span>
@@ -863,7 +863,7 @@ onUnmounted(() => {
 
         <div class="flex items-center justify-center gap-3 pt-2">
           <button @click="handleDoneSuccess"
-            class="btn bg-color hover:bg-green-600 text-white btn-sm rounded-md px-6">
+            class="btn bg-green-500 hover:bg-green-600 text-white btn-sm rounded-md px-6">
             Continue Scanning
           </button>
         </div>
