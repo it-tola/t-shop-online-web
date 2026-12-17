@@ -76,7 +76,7 @@ const goBack = () => {
 
     <!-- Loading state -->
     <div v-if="isLoading" class="flex justify-center py-16">
-      <span class="loading loading-spinner loading-lg text-[#14A44D]"></span>
+      <span class="loading loading-spinner loading-lg text-green-500"></span>
     </div>
 
     <!-- Empty state: no keyword at all -->
@@ -104,7 +104,7 @@ const goBack = () => {
           <p class="text-sm font-medium text-slate-800 truncate">{{ product.name }}</p>
           <p class="text-xs text-slate-400 truncate">{{ product.brandName }}</p>
           <div class="flex items-center justify-between mt-1">
-            <span class="text-sm font-semibold text-[#14A44D]">
+            <span class="text-sm font-semibold text-green-500">
               ${{ product.discountPrice ?? product.salePrice }}
             </span>
             <span v-if="product.discountPrice" class="text-xs text-slate-400 line-through">

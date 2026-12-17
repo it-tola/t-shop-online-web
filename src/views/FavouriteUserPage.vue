@@ -126,7 +126,7 @@ function goToProductDetail(product: AddFavouriteResponse) {
 			</div>
 			<div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
 				<article v-for="p in addFavouriteresponse" :key="p.id"
-					class="bg-white rounded shadow p-2 border border-gray-200 text-xs cursor-pointer group"
+					class="bg-white rounded p-2 border border-gray-200 text-xs cursor-pointer group"
 					@click="goToProductDetail(p)">
 					<div class="flex flex-col h-full">
 						<div class="space-y-1 grow">

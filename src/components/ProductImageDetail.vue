@@ -240,7 +240,7 @@ async function handleCreate() {
 
           <div v-else-if="productDetail" class="flex gap-3">
             <img fetchpriority="high" :src="productDetail.thumbnail" :alt="productDetail.name"
-              class="w-16 h-16 rounded-md object-cover flex-shrink-0 bg-base-300" />
+              class="w-16 h-16 rounded-md object-cover shrink-0 bg-base-300" />
             <div class="min-w-0 flex-1">
               <p class="font-medium text-sm truncate">{{ productDetail.name }}</p>
               <p class="text-xs text-base-content/60">
@@ -303,7 +303,7 @@ async function handleCreate() {
               class="flex flex-col gap-2 border border-base-300 rounded-lg px-3 py-2 bg-base-100">
               <div class="flex items-center gap-2">
                 <div
-                  class="w-8 h-8 rounded-md overflow-hidden bg-base-200 flex-shrink-0 flex items-center justify-center">
+                  class="w-8 h-8 rounded-md overflow-hidden bg-base-200 shrink-0 flex items-center justify-center">
                   <img loading="lazy" v-if="asset.previewUrl" :src="asset.previewUrl" :alt="asset.label || asset.name"
                     class="w-full h-full object-cover" />
                   <ImageIcon v-else class="w-4 h-4 text-base-content/40" />
@@ -311,7 +311,7 @@ async function handleCreate() {
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-xs truncate">{{ asset.name }}</span>
-                    <span class="text-xs flex-shrink-0"
+                    <span class="text-xs shrink-0"
                       :class="asset.status === 'error' ? 'text-error' : 'text-primary'">
                       {{ asset.status === 'waiting' ? 'Waiting...' : asset.status === 'error' ? 'Failed' :
                         `${asset.progress}%` }}
@@ -320,7 +320,7 @@ async function handleCreate() {
                   <progress class="progress progress-primary w-full h-1 mt-1"
                     :class="{ 'progress-error': asset.status === 'error' }" :value="asset.progress" max="100" />
                 </div>
-                <button type="button" class="btn btn-ghost btn-xs btn-circle flex-shrink-0" aria-label="Remove asset"
+                <button type="button" class="btn btn-ghost btn-xs btn-circle shrink-0" aria-label="Remove asset"
                   @click="removeAsset(asset.id)">
                   <Trash2Icon class="w-3.5 h-3.5" />
                 </button>

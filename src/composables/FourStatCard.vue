@@ -9,7 +9,7 @@ defineProps<{ stat: Stat }>()
     class="flex flex-col sm:flex-row items-start sm:items-center gap-1.5 sm:gap-3 rounded-md border border-slate-200 dark:border-white/5 bg-white dark:bg-[#111318] p-2.5 sm:p-4 min-w-0">
     <!-- Icon Container: in dark mode, no bg box, show only icon -->
     <div
-      :class="['flex h-7 w-7 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg dark:!bg-transparent', stat.iconBg, stat.iconColor, 'dark:!text-emerald-400']">
+      :class="['flex h-7 w-7 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg dark:bg-transparent!', stat.iconBg, stat.iconColor, 'dark:text-green-400!']">
       <svg v-if="stat.icon === 'layers'" class="h-4 w-4 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24"
         stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 6l8 5 8-5M4 6v6l8 5 8-5V6" />

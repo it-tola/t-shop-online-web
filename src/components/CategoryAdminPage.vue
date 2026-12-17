@@ -21,7 +21,7 @@
         </button>
 
         <button aria-label="Add Category"
-          class="btn bg-[#14A44D] hover:bg-[#118c41] text-white btn-sm sm:btn-md gap-1.5 shadow-xs transition-all border-0 text-xs sm:text-sm flex-1 sm:flex-none cursor-pointer"
+          class="btn bg-green-500 hover:bg-green-600 text-white btn-sm sm:btn-md gap-1.5 shadow-xs transition-all border-0 text-xs sm:text-sm flex-1 sm:flex-none cursor-pointer"
           @click="toggleForm">
           <Plus :size="16" />
           <span>{{ isActiveForm ? 'Close Form' : 'Add Category' }}</span>
@@ -36,7 +36,8 @@
 
         <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 dark:border-white/5">
           <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-green-50 dark:bg-green-950/40 text-green-600 dark:text-green-00 flex items-center justify-center">
+            <div
+              class="w-9 h-9 rounded-xl bg-green-50 dark:bg-green-950/40 text-green-600 dark:text-green-00 flex items-center justify-center">
               <Info :size="18" />5
             </div>
             <div>
@@ -82,8 +83,7 @@
                   Category Slug
                 </span>
               </label>
-              <input aria-label="Category Slug" v-model="form.slug" type="text"
-                placeholder="e.g. sunscreen, cleanser"
+              <input aria-label="Category Slug" v-model="form.slug" type="text" placeholder="e.g. sunscreen, cleanser"
                 class="input input-md w-full rounded-md bg-slate-50/80 dark:bg-white/5 border-slate-200 dark:border-white/10 dark:text-slate-100 focus:border-green-500 focus:ring-1 focus:ring-green-600 text-[16px] sm:text-sm"
                 :class="{ 'input-error': errors.slug }" />
               <label v-if="errors.slug" class="label pt-1 pb-0">
@@ -125,7 +125,8 @@
             <div v-if="previewUrl"
               class="bg-slate-50 dark:bg-white/5 p-3 rounded-2xl border border-slate-200 dark:border-white/10 flex items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
-                <div class="relative w-16 h-16 rounded-xl overflow-hidden bg-white dark:bg-[#161a23] border border-slate-200 dark:border-white/10 shrink-0 shadow-2xs">
+                <div
+                  class="relative w-16 h-16 rounded-xl overflow-hidden bg-white dark:bg-[#161a23] border border-slate-200 dark:border-white/10 shrink-0 shadow-2xs">
                   <img :src="previewUrl" alt="Selected Preview" class="w-full h-full object-cover" />
                 </div>
                 <div class="min-w-0">
@@ -133,7 +134,8 @@
                     <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
                       {{ fileInfo?.name || 'Selected Image' }}
                     </span>
-                    <span class="badge badge-xs bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-0 font-semibold shrink-0">
+                    <span
+                      class="badge badge-xs bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-0 font-semibold shrink-0">
                       {{ isEditing && form.imageUrl ? 'New File' : 'Ready to Upload' }}
                     </span>
                   </div>
@@ -160,13 +162,16 @@
             <div v-else-if="isEditing && form.imageUrl"
               class="bg-slate-50 dark:bg-white/5 p-3 rounded-2xl border border-slate-200 dark:border-white/10 flex items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
-                <div class="relative w-16 h-16 rounded-xl overflow-hidden bg-white dark:bg-[#161a23] border border-slate-200 dark:border-white/10 shrink-0 shadow-2xs">
+                <div
+                  class="relative w-16 h-16 rounded-xl overflow-hidden bg-white dark:bg-[#161a23] border border-slate-200 dark:border-white/10 shrink-0 shadow-2xs">
                   <img :src="form.imageUrl" alt="Current Image" class="w-full h-full object-cover" />
                 </div>
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
-                    <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">Current Category Image</span>
-                    <span class="badge badge-xs bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300 border-0 font-medium">Existing</span>
+                    <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">Current Category
+                      Image</span>
+                    <span
+                      class="badge badge-xs bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300 border-0 font-medium">Existing</span>
                   </div>
                   <p class="text-[11px] text-slate-400 dark:text-slate-500 truncate max-w-sm font-mono mt-0.5">
                     {{ form.imageUrl }}
@@ -182,12 +187,10 @@
             </div>
 
             <!-- Case C: Dropzone to select a file -->
-            <div v-else
-              @click="triggerFileInput"
-              @dragover.prevent
-              @drop.prevent="handleFileDrop"
-              class="border-2 border-dashed border-slate-200 dark:border-white/10 hover:border-green-600 dark:hover:border-green-600 rounded-2xl p-6 text-center cursor-pointer transition-colors bg-slate-50/50 dark:bg-white/[0.02] flex flex-col items-center justify-center gap-2 group">
-              <div class="w-12 h-12 rounded-2xl bg-green-50 dark:bg-green-950/40 text-green-600 dark:text-green-500 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
+            <div v-else @click="triggerFileInput" @dragover.prevent @drop.prevent="handleFileDrop"
+              class="border-2 border-dashed border-slate-200 dark:border-white/10 hover:border-green-600 dark:hover:border-green-600 rounded-2xl p-6 text-center cursor-pointer transition-colors bg-slate-50/50 dark:bg-white/2 flex flex-col items-center justify-center gap-2 group">
+              <div
+                class="w-12 h-12 rounded-2xl bg-green-50 dark:bg-green-950/40 text-green-600 dark:text-green-500 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
                 <UploadCloud :size="24" />
               </div>
               <div>
@@ -208,8 +211,7 @@
           <!-- Actions -->
           <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-white/5">
             <button type="button" aria-label="Cancel"
-              class="btn btn-ghost btn-sm rounded-md text-slate-600 dark:text-slate-300 text-xs"
-              @click="resetForm">
+              class="btn btn-ghost btn-sm rounded-md text-slate-600 dark:text-slate-300 text-xs" @click="resetForm">
               Cancel
             </button>
             <button type="submit" aria-label="Save" :disabled="isSubmitting"
@@ -239,12 +241,12 @@
       class="card bg-white dark:bg-[#111318] border border-slate-100 dark:border-white/5 p-6 sm:p-4 rounded-md flex flex-col sm:flex-row sm:items-center justify-between gap-6 sm:gap-4 transition-colors">
       <!-- Search Input -->
       <div class="relative flex-1 min-w-0">
-        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 dark:text-slate-500 pointer-events-none">
+        <span
+          class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 dark:text-slate-500 pointer-events-none">
           <Search class="w-4 h-4" />
         </span>
 
-        <input v-model="searchQuery" type="text"
-          placeholder="Search by category name, slug, or description..."
+        <input v-model="searchQuery" type="text" placeholder="Search by category name, slug, or description..."
           class="input input-sm sm:input-md w-full pl-9 pr-8 rounded-md text-[16px] sm:text-sm bg-slate-50/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 dark:text-slate-100 focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-600" />
 
         <button v-if="searchQuery" type="button" @click="searchQuery = ''"
@@ -255,7 +257,8 @@
       </div>
 
       <!-- Status Filter Select -->
-      <div class="flex items-center gap-1.5 bg-slate-50 dark:bg-white/5 rounded-md px-2.5 py-1 sm:py-0 border border-slate-200 dark:border-white/10 shrink-0">
+      <div
+        class="flex items-center gap-1.5 bg-slate-50 dark:bg-white/5 rounded-md px-2.5 py-1 sm:py-0 border border-slate-200 dark:border-white/10 shrink-0">
         <Filter class="w-3.5 h-3.5 text-slate-400 shrink-0 hidden sm:block" />
         <!-- <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">Status:</span> -->
         <select v-model="selectedStatus"
@@ -268,11 +271,13 @@
     </div>
 
     <!-- Desktop Table View (Hidden on mobile < sm) -->
-    <div class="hidden sm:block card bg-white dark:bg-[#111318] border border-slate-100 dark:border-white/5 overflow-hidden rounded-md transition-colors">
+    <div
+      class="hidden sm:block card bg-white dark:bg-[#111318] border border-slate-100 dark:border-white/5 overflow-hidden rounded-md transition-colors">
       <div class="overflow-x-auto">
         <table class="table table-zebra w-full text-left">
           <thead>
-            <tr class="bg-slate-50/80 dark:bg-white/5 border-b border-slate-100 dark:border-white/5 text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">
+            <tr
+              class="bg-slate-50/80 dark:bg-white/5 border-b border-slate-100 dark:border-white/5 text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider">
               <th class="py-3 px-4 w-12">#</th>
               <th class="py-3 px-4 w-16">Image</th>
               <th class="py-3 px-4">Category</th>
@@ -296,7 +301,8 @@
                   </div>
                   <p class="font-bold text-slate-700 dark:text-slate-200 text-sm">No categories found</p>
                   <p class="text-slate-400 dark:text-slate-500 text-xs">
-                    {{ searchQuery ? 'No categories match your search query.' : 'Click "Add Category" above to create one.' }}
+                    {{ searchQuery ? 'No categories match your search query.' : 'Click "Add Category" above to create one.'
+                    }}
                   </p>
                 </div>
               </td>
@@ -304,19 +310,22 @@
 
             <!-- Category Rows -->
             <tr v-else v-for="(category, index) in filteredCategories" :key="category.id"
-              class="hover:bg-slate-50/70 dark:hover:bg-white/[0.02] transition-colors border-b border-slate-50 dark:border-white/5">
+              class="hover:bg-slate-50/70 dark:hover:bg-white/2 transition-colors border-b border-slate-50 dark:border-white/5">
               <td class="py-3 px-4 font-mono text-xs text-slate-400">{{ index + 1 }}</td>
 
               <!-- Category Image Thumbnail -->
               <td class="py-3 px-4">
-                <div class="relative w-11 h-11 rounded-xl overflow-hidden bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shrink-0 cursor-pointer hover:opacity-85 transition group"
+                <div
+                  class="relative w-11 h-11 rounded-xl overflow-hidden bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shrink-0 cursor-pointer hover:opacity-85 transition group"
                   @click="openImageZoom(category)">
                   <img v-if="category.imageUrl" :src="category.imageUrl" :alt="category.name"
                     class="w-full h-full object-cover" loading="lazy" />
-                  <div v-else class="w-full h-full flex items-center justify-center text-slate-300 dark:text-slate-600 bg-slate-50 dark:bg-white/5">
+                  <div v-else
+                    class="w-full h-full flex items-center justify-center text-slate-300 dark:text-slate-600 bg-slate-50 dark:bg-white/5">
                     <ImageIcon :size="18" />
                   </div>
-                  <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white">
+                  <div
+                    class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white">
                     <Eye :size="14" />
                   </div>
                 </div>
@@ -331,7 +340,8 @@
 
               <!-- Slug -->
               <td class="py-3 px-4">
-                <span class="badge badge-sm bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 font-mono text-xs">
+                <span
+                  class="badge badge-sm bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 font-mono text-xs">
                   {{ category.slug || '—' }}
                 </span>
               </td>
@@ -371,11 +381,9 @@
                     <Trash2 :size="15" />
                   </button>
 
-                  <input aria-label="Toggle Active" type="checkbox"
-                    :checked="category.isActive"
+                  <input aria-label="Toggle Active" type="checkbox" :checked="category.isActive"
                     @change="toggleActive(category.id, $event)"
-                    class="toggle toggle-success toggle-sm cursor-pointer ml-1"
-                    title="Toggle Status" />
+                    class="toggle toggle-success toggle-sm cursor-pointer ml-1" title="Toggle Status" />
                 </div>
               </td>
             </tr>
@@ -392,7 +400,7 @@
 
       <div v-else-if="filteredCategories.length === 0"
         class="text-center py-12 px-4 bg-white dark:bg-[#111318] rounded-2xl border border-slate-100 dark:border-white/5 shadow-xs">
-        <div class="w-12 h-12 rounded-2xl bg-[#14A44D]/10 text-[#14A44D] flex items-center justify-center mx-auto mb-3">
+        <div class="w-12 h-12 rounded-2xl bg-green-100 text-green-700 flex items-center justify-center mx-auto mb-3">
           <Layers :size="24" />
         </div>
         <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100 mb-1">No Categories Found</h3>
@@ -405,10 +413,11 @@
         class="bg-white dark:bg-[#111318] rounded-2xl p-3.5 border border-slate-100 dark:border-white/5 flex flex-col gap-3 transition-all">
         <!-- Top Row: Thumbnail + Name + Status -->
         <div class="flex items-start gap-3">
-          <div class="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shrink-0"
+          <div
+            class="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shrink-0"
             @click="openImageZoom(item)">
-            <img v-if="item.imageUrl" :src="item.imageUrl" :alt="item.name"
-              class="w-full h-full object-cover" loading="lazy" />
+            <img v-if="item.imageUrl" :src="item.imageUrl" :alt="item.name" class="w-full h-full object-cover"
+              loading="lazy" />
             <div v-else class="w-full h-full flex items-center justify-center text-slate-300 dark:text-slate-600">
               <ImageIcon :size="20" />
             </div>
@@ -443,22 +452,18 @@
 
           <div class="flex items-center gap-1.5">
             <button @click="editCategory(item)"
-              class="btn btn-ghost btn-xs text-slate-500 dark:text-slate-300 hover:text-yellow-500 px-2"
-              title="Edit">
+              class="btn btn-ghost btn-xs text-slate-500 dark:text-slate-300 hover:text-yellow-500 px-2" title="Edit">
               <SquarePen :size="14" />
               <span class="text-[14px]">Edit</span>
             </button>
 
-            <button @click="handleDelete(item)"
-              class="btn btn-ghost btn-xs text-slate-400 hover:text-red-600 px-2"
+            <button @click="handleDelete(item)" class="btn btn-ghost btn-xs text-slate-400 hover:text-red-600 px-2"
               title="Delete">
               <Trash2 :size="14" />
             </button>
 
-            <input aria-label="Toggle Active" type="checkbox"
-              :checked="item.isActive"
-              @change="toggleActive(item.id, $event)"
-              class="toggle toggle-success toggle-xs cursor-pointer ml-1" />
+            <input aria-label="Toggle Active" type="checkbox" :checked="item.isActive"
+              @change="toggleActive(item.id, $event)" class="toggle toggle-success toggle-xs cursor-pointer ml-1" />
           </div>
         </div>
       </div>
@@ -466,7 +471,8 @@
 
     <!-- Image Zoom Modal -->
     <div v-if="zoomImageUrl" class="modal modal-open z-50">
-      <div class="modal-box p-4 max-w-md bg-white dark:bg-[#111318] rounded-2xl relative shadow-2xl border border-slate-100 dark:border-white/10 text-center">
+      <div
+        class="modal-box p-4 max-w-md bg-white dark:bg-[#111318] rounded-2xl relative shadow-2xl border border-slate-100 dark:border-white/10 text-center">
         <button @click="zoomImageUrl = null"
           class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
           aria-label="Close modal">
@@ -477,7 +483,8 @@
           {{ zoomCategoryName || 'Category Image' }}
         </h3>
 
-        <div class="w-full max-h-80 rounded-xl overflow-hidden bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 flex items-center justify-center">
+        <div
+          class="w-full max-h-80 rounded-xl overflow-hidden bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 flex items-center justify-center">
           <img :src="zoomImageUrl" :alt="zoomCategoryName" class="w-full h-full object-contain max-h-80 rounded-xl" />
         </div>
 

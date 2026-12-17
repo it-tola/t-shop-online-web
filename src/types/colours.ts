@@ -1,4 +1,3 @@
-
 type UUID = string;
 
 export interface ColourRequest

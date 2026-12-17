@@ -122,32 +122,24 @@ onBeforeUnmount(() => {
 <template>
   <section class="flex flex-col h-full w-full min-h-0 overflow-hidden bg-slate-50/60 flex-1">
     <!-- Header Frame Bar -->
-    <header class="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 shrink-0 shadow-xs">
+    <header
+      class="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 shrink-0 shadow-xs">
       <!-- Left: Identity Profile -->
       <div class="flex min-w-0 items-center gap-3">
         <!-- Back button on mobile to return to list -->
-        <button
-          type="button"
-          @click="emit('back')"
-          class="lg:hidden p-1.5 -ml-1 text-slate-500 hover:text-slate-800 rounded-lg hover:bg-slate-100 transition-colors"
-          aria-label="Back to conversations"
-        >
+        <button type="button" @click="emit('back')"
+          class="lg:hidden p-1.5 -ml-1 text-slate-500 hover:text-slate-800 rounded-md hover:bg-slate-100 transition-colors"
+          aria-label="Back to conversations">
           <ArrowLeft class="w-5 h-5" />
         </button>
 
         <div class="relative shrink-0">
-          <div
-            v-if="authStore.isAdmin"
-            class="h-10 w-10 rounded-full flex items-center justify-center text-xs font-bold text-white bg-gradient-to-tr from-[#14A44D] to-teal-600 shadow-xs"
-          >
+          <div v-if="authStore.isAdmin"
+            class="h-10 w-10 rounded-full flex items-center justify-center text-xs font-bold text-white bg-linear-to-tr from-[#14A44D] to-teal-600 shadow-xs">
             {{ initials }}
           </div>
-          <img
-            v-else
-            :src="Logo"
-            alt="Store Logo"
-            class="h-10 w-10 rounded-full object-cover ring-1 ring-slate-200 shadow-xs"
-          />
+          <img v-else :src="Logo" alt="Store Logo"
+            class="h-10 w-10 rounded-full object-cover ring-1 ring-slate-200 shadow-xs" />
           <span class="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
         </div>
 
@@ -156,66 +148,60 @@ onBeforeUnmount(() => {
             <p class="truncate font-bold text-sm text-slate-800">
               {{ authStore.isAdmin ? (currentConvo?.requesterName || 'អតិថិជន (Customer)') : 'ផ្នែកសេវាកម្មអតិថិជន (TLK Support)' }}
             </p>
-            <span
-              v-if="authStore.isAdmin && currentConvo?.status"
-              class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border"
-              :class="getStatusBadgeClass(currentConvo.status)"
-            >
+            <span v-if="authStore.isAdmin && currentConvo?.status"
+              class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[12px] font-bold border"
+              :class="getStatusBadgeClass(currentConvo.status)">
               {{ currentConvo.status }}
             </span>
           </div>
           <p class="truncate text-xs text-slate-400">
-            {{ authStore.isAdmin ? `Ticket #${currentConvo?.conversationId?.slice(0, 8) || 'Active'} • ${messages.length} messages` : 'ឆ្លើយតបភ្លាមៗ • Online' }}
+            {{ authStore.isAdmin ? `Ticket #${currentConvo?.conversationId?.slice(0, 8) || 'Active'} •
+            ${messages.length} messages` : 'ឆ្លើយតបភ្លាមៗ • Online' }}
           </p>
         </div>
       </div>
 
       <!-- Right: Action / Toggle Panel -->
       <div class="flex items-center gap-1.5">
-        <button
-          v-if="props.showRightToggle"
-          type="button"
-          @click="emit('toggleRight')"
+        <button v-if="props.showRightToggle" type="button" @click="emit('toggleRight')"
           :title="props.isRightOpen ? 'Hide Details' : 'Show Details'"
           class="btn btn-sm btn-ghost gap-1.5 text-xs text-slate-600 rounded-lg hover:bg-slate-100 transition-colors"
-          :class="props.isRightOpen ? 'bg-slate-100 text-[#14A44D]' : ''"
-        >
-          <User class="w-4 h-4 text-[#14A44D]" />
+          :class="props.isRightOpen ? 'bg-slate-100 text-green-500' : ''">
+          <User class="w-4 h-4 text-green-500" />
           <span class="hidden sm:inline">{{ authStore.isAdmin ? 'ព័ត៌មានអតិថិជន' : 'ព័ត៌មានជំនួយ' }}</span>
         </button>
       </div>
     </header>
 
     <!-- Messages Container Area -->
-    <div ref="messageContainer" class="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-4 overscroll-contain no-scrollbar">
+    <div ref="messageContainer"
+      class="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-4 overscroll-contain no-scrollbar">
       <div class="flex justify-center">
-        <span class="rounded-full bg-slate-200/60 px-3 py-0.5 text-[10px] font-medium text-slate-500 uppercase tracking-wide">
+        <span
+          class="rounded-full bg-slate-200/60 px-3 py-0.5 text-[10px] font-medium text-slate-500 uppercase tracking-wide">
           {{ new Date().toLocaleDateString('km-KH', { weekday: 'short', month: 'short', day: 'numeric' }) }}
         </span>
       </div>
 
       <!-- Empty Messages State -->
-      <div v-if="messages.length === 0" class="flex flex-col items-center justify-center py-16 text-center text-slate-400 space-y-2">
-        <div class="h-12 w-12 rounded-full bg-emerald-50 text-[#14A44D] flex items-center justify-center">
+      <div v-if="messages.length === 0"
+        class="flex flex-col items-center justify-center py-16 text-center text-slate-400 space-y-2">
+        <div class="h-12 w-12 rounded-full bg-emerald-50 text-green-500 flex items-center justify-center">
           <CornerUpLeft class="w-6 h-6" />
         </div>
         <p class="text-sm font-semibold text-slate-600">ចាប់ផ្តើមការសន្ទនា</p>
         <p class="text-xs max-w-xs">ផ្ញើសារខាងក្រោមដើម្បីជជែកផ្ទាល់</p>
       </div>
 
-      <MessageBubble
-        v-for="m in messages"
-        :key="m.messageId"
-        :support-message-response="m"
-        @reply="handleReply"
-      />
+      <MessageBubble v-for="m in messages" :key="m.messageId" :support-message-response="m" @reply="handleReply" />
     </div>
 
     <!-- Reply Banner Preview (if replyTarget is active) -->
-    <div v-if="replyTarget" class="shrink-0 flex items-center justify-between border-t border-slate-200 bg-emerald-50/70 px-4 py-2 text-xs">
+    <div v-if="replyTarget"
+      class="shrink-0 flex items-center justify-between border-t border-slate-200 bg-emerald-50/70 px-4 py-2 text-xs">
       <div class="flex items-center gap-2 truncate">
-        <CornerUpLeft class="w-3.5 h-3.5 text-[#14A44D] shrink-0" />
-        <span class="font-bold text-[#14A44D]">ឆ្លើយតបទៅ {{ replyTarget.senderName }}:</span>
+        <CornerUpLeft class="w-3.5 h-3.5 text-green-500 shrink-0" />
+        <span class="font-bold text-green-500">ឆ្លើយតបទៅ {{ replyTarget.senderName }}:</span>
         <span class="truncate text-slate-600 italic">"{{ replyTarget.message }}"</span>
       </div>
       <button @click="clearReply" class="text-slate-400 hover:text-slate-600 p-1" title="Cancel reply">
@@ -226,21 +212,12 @@ onBeforeUnmount(() => {
     <!-- Pinned Typing Controller Deck Bar -->
     <form
       class="sticky bottom-0 z-10 shrink-0 flex items-center gap-2 border-t border-slate-200 bg-white px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]"
-      @submit.prevent="handleSendMessage"
-    >
-      <input
-        aria-label="Message"
-        v-model="draft"
-        type="text"
-        placeholder="សរសេរសារនៅទីនេះ... (Type a message...)"
-        class="input input-bordered h-11 flex-1 rounded-full border-slate-200 bg-slate-50 text-sm focus:border-[#14A44D] focus:bg-white focus:outline-none text-slate-800 placeholder:text-slate-400 px-4"
-      />
-      <button
-        type="submit"
-        class="btn btn-circle btn-sm border-none bg-[#14A44D] hover:bg-[#0f8a3f] text-white h-11 w-11 shrink-0 shadow-sm transition-transform active:scale-95"
-        :disabled="!draft.trim() || chatStore.loading"
-        aria-label="Send message"
-      >
+      @submit.prevent="handleSendMessage">
+      <input aria-label="Message" v-model="draft" type="text" placeholder="សរសេរសារនៅទីនេះ... (Type a message...)"
+        class="input input-bordered h-11 flex-1 rounded-full border-slate-200 bg-slate-50 text-sm focus:border-green-500 focus:bg-white focus:outline-none text-slate-800 placeholder:text-slate-400 px-4" />
+      <button type="submit"
+        class="btn btn-circle btn-sm border-none bg-green-500 hover:bg-green-600 text-white h-11 w-11 shrink-0 shadow-sm transition-transform active:scale-95"
+        :disabled="!draft.trim() || chatStore.loading" aria-label="Send message">
         <Send class="w-4 h-4 ml-0.5" />
       </button>
     </form>

@@ -551,7 +551,7 @@ const productColumns: SkeletonColumn[] = [
 					@click="resetForm(); isActiveForm = false">
 					<X :size="14" /> Cancel Edit
 				</button>
-				<button class="btn bg-[#14A44D] text-white btn-sm gap-2 hover:bg-[#14A44D]/90 cursor-pointer shadow-xs"
+				<button class="btn bg-green-500 text-white btn-sm gap-2 hover:bg-green-600 cursor-pointer shadow-xs"
 					@click="ModelForm">
 					<Plus :size="16" /> Add Products
 				</button>
@@ -565,7 +565,7 @@ const productColumns: SkeletonColumn[] = [
 				<div class="flex items-center justify-between mb-6 pb-4 border-b border-base-200">
 					<div class="flex items-center gap-2">
 						<div class="w-8 h-8 rounded-lg flex items-center justify-center transition-colors"
-							:class="isEditing ? 'bg-amber-500/10 text-amber-600' : 'bg-[#14A44D]/10 text-[#14A44D]'">
+							:class="isEditing ? 'bg-amber-500/10 text-amber-600' : 'bg-green-500/10 text-green-500'">
 							<SquarePen v-if="isEditing" :size="16" />
 							<Info v-else :size="16" />
 						</div>
@@ -763,7 +763,7 @@ const productColumns: SkeletonColumn[] = [
 						</button>
 						<button aria-label="save" type="submit"
 							class="btn text-white btn-sm gap-2 transition-colors cursor-pointer shadow-xs"
-							:class="isEditing ? 'bg-amber-600 hover:bg-amber-700' : 'bg-[#14A44D] hover:bg-[#14A44D]/90'">
+							:class="isEditing ? 'bg-amber-600 hover:bg-amber-700' : 'bg-green-500 hover:bg-green-600'">
 							<SquarePen v-if="isEditing" :size="14" />
 							<CloudUpload v-else :size="14" />
 							{{ isEditing ? 'Update product' : 'Save product' }}
@@ -777,7 +777,7 @@ const productColumns: SkeletonColumn[] = [
 			<div
 				class="px-6 py-4 bg-base-100 border-b border-base-200 flex flex-wrap items-center justify-between gap-3">
 				<div class="flex flex-wrap items-center gap-2.5 flex-1 max-w-2xl">
-					<div class="relative flex-1 min-w-[200px]">
+					<div class="relative flex-1 min-w-50">
 						<input v-model="searchQuery" type="search" placeholder="Search product name, category, brand..."
 							class="input input-bordered input-sm w-full rounded-md pl-9" />
 						<Search
@@ -793,7 +793,7 @@ const productColumns: SkeletonColumn[] = [
 					</select>
 				</div>
 				<div class="text-xs text-slate-500 font-medium">
-					Total Products: <span class="font-bold text-[#14A44D]">{{ totalElements }}</span>
+					Total Products: <span class="font-bold text-green-500">{{ totalElements }}</span>
 				</div>
 			</div>
 
@@ -829,7 +829,7 @@ const productColumns: SkeletonColumn[] = [
 						<!-- row 1 -->
 						<tr v-else v-for="(item, index) in paginatedProducts" :key="item.id">
 							<td>{{ (currentPage - 1) * pageSize + index + 1 }}</td>
-							<td class="truncate max-w-[100px]">{{ item.name }}</td>
+							<td class="truncate max-w-25">{{ item.name }}</td>
 							<td><img loading="lazy" class="w-12 h-12 object-cover" :src="item.thumbnail"
 									:alt="item.name"></td>
 							<td>{{ item.categoryName }}</td>
@@ -853,7 +853,7 @@ const productColumns: SkeletonColumn[] = [
 									</div>
 								</div>
 							</td>
-							<td class="text-xs max-w-[150px] truncate">{{ item.description }}</td>
+							<td class="text-xs max-w-37.5 truncate">{{ item.description }}</td>
 							<td>
 								<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
 									:class="{ 'bg-green-100 text-green-800': item.isActive, 'bg-red-100 text-red-800': !item.isActive }">
@@ -921,7 +921,7 @@ const productColumns: SkeletonColumn[] = [
 								<div class="flex items-start justify-between gap-1">
 									<div class="min-w-0 pr-1">
 										<span
-											class="text-[11px] text-[#14A44D] font-bold uppercase tracking-tight block truncate">{{
+											class="text-[11px] text-green-500 font-bold uppercase tracking-tight block truncate">{{
 												p.brandName || 'Skincare' }}</span>
 										<h3 class="text-sm font-bold text-slate-800 truncate leading-snug">{{ p.name }}
 										</h3>
@@ -943,7 +943,7 @@ const productColumns: SkeletonColumn[] = [
 								<div class="flex items-baseline justify-between mt-1">
 									<div class="flex items-baseline gap-1.5">
 										<span class="text-sm font-extrabold text-slate-900"
-											:class="p.discountPrice ? 'text-[#14A44D]' : ''">
+											:class="p.discountPrice ? 'text-green-500' : ''">
 											${{ p.salePrice ?? '0.00' }}
 										</span>
 										<span v-if="p.discountPrice" class="text-xs text-slate-400 line-through">
@@ -961,7 +961,7 @@ const productColumns: SkeletonColumn[] = [
 						<div
 							class="flex items-center justify-between bg-slate-50/90 rounded-xl p-1.5 border border-slate-100">
 							<button type="button"
-								class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200/70 text-xs font-semibold text-slate-700 shadow-xs hover:text-[#14A44D] transition-colors cursor-pointer"
+								class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200/70 text-xs font-semibold text-slate-700 shadow-xs hover:text-green-500 transition-colors cursor-pointer"
 								@click="inspectProduct(p)">
 								<Eye :size="13" class="text-slate-400" />
 								<span>Inspect</span>
@@ -969,12 +969,12 @@ const productColumns: SkeletonColumn[] = [
 
 							<div class="flex items-center gap-2">
 								<button v-if="p.availableStock <= 10" type="button"
-									class="px-2 py-1 rounded-lg bg-[#14A44D] text-white text-xs font-bold shadow-xs hover:bg-[#14A44D]/90 transition-colors cursor-pointer"
+									class="px-2 py-1 rounded-lg bg-green-500 text-white text-xs font-bold shadow-xs hover:bg-green-600 transition-colors cursor-pointer"
 									@click="inspectProduct(p)">
 									Restock
 								</button>
 								<button type="button"
-									class="px-2 py-1 rounded-lg bg-white border border-slate-200/70 text-slate-700 text-xs font-semibold shadow-xs hover:text-[#14A44D] transition-colors cursor-pointer"
+									class="px-2 py-1 rounded-lg bg-white border border-slate-200/70 text-slate-700 text-xs font-semibold shadow-xs hover:text-green-500 transition-colors cursor-pointer"
 									@click="editProduct(p)">
 									Edit
 								</button>
@@ -1005,7 +1005,7 @@ const productColumns: SkeletonColumn[] = [
 					<template v-if="selectedProduct">
 						<div class="flex items-start justify-between">
 							<div class="min-w-0 pr-2">
-								<span class="text-xs text-[#14A44D] uppercase font-bold tracking-tight">
+								<span class="text-xs text-green-500 uppercase font-bold tracking-tight">
 									{{ selectedProduct.brandName || 'Skincare' }} • {{ selectedProduct.categoryName ||
 										'General' }}
 								</span>
@@ -1035,7 +1035,7 @@ const productColumns: SkeletonColumn[] = [
 							</div>
 							<div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
 								<span class="text-[11px] text-slate-400 font-medium">Price</span>
-								<p class="text-xs font-extrabold text-[#14A44D] mt-0.5">
+								<p class="text-xs font-extrabold text-green-500 mt-0.5">
 									${{ selectedProduct.salePrice ?? '0.00' }}
 								</p>
 							</div>
@@ -1088,7 +1088,7 @@ const productColumns: SkeletonColumn[] = [
 							</button>
 							<button type="button"
 								class="flex-1 py-2.5 rounded-xl text-white font-bold text-xs shadow-sm transition-colors cursor-pointer"
-								:class="selectedProduct.isActive ? 'bg-rose-600 hover:bg-rose-700' : 'bg-[#14A44D] hover:bg-[#14A44D]/90'"
+								:class="selectedProduct.isActive ? 'bg-rose-600 hover:bg-rose-700' : 'bg-green-500 hover:bg-green-600'"
 								@click="toggleActive(selectedProduct.id)">
 								{{ selectedProduct.isActive ? 'Freeze' : 'Open' }}
 							</button>
@@ -1124,7 +1124,7 @@ const productColumns: SkeletonColumn[] = [
 							:class="[
 								'w-8 h-8 rounded-lg text-sm font-medium transition-colors',
 								currentPage === page
-									? 'bg-[#14A44D] text-white'
+									? 'bg-green-500 text-white'
 									: typeof page === 'number'
 										? 'text-slate-500 hover:bg-slate-100 cursor-pointer'
 										: 'text-slate-400 cursor-default'

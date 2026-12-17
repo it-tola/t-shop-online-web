@@ -143,8 +143,8 @@ const navigateToSearch = (search: string) => {
 			<!-- Normal header: inventory/orders/prices/ai/profile/me pages -->
 			<div v-if="showMainHeader" class="max-w-7xl mx-auto flex items-center gap-4">
 				<div
-					class="hidden lg:flex flex-1 items-center gap-2.5 max-w-[420px] bg-white/10 backdrop-blur-md rounded-xl px-4 py-2 transition-all">
-					<Search class="w-4 h-4 text-emerald-100 group-focus-within:text-slate-400 transition-colors" />
+					class="hidden lg:flex flex-1 items-center gap-2.5 max-w-105 bg-white/10 backdrop-blur-md rounded-md px-4 py-2 transition-all">
+					<Search class="w-4 h-4 text-green-100 group-focus-within:text-slate-400 transition-colors" />
 					<input aria-label="Search" v-model="searchQuery" type="text"
 						:placeholder="t('header.searchPlaceholder')" @input="onSearchInput"
 						class="flex-1 border-none outline-none text-sm text-white bg-transparent" />
@@ -157,11 +157,11 @@ const navigateToSearch = (search: string) => {
 						<Search class="w-6 h-6" />
 					</button>
 					<button type="button"
-						class="relative text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95 touch-manipulation"
+						class="relative text-white p-1.5 hover:bg-white/10 rounded-md transition-transform active:scale-95 touch-manipulation"
 						@click="navigateTo('/add-to-cart')">
 						<ShoppingCart class="w-6 h-6" />
 						<span
-							class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center bg-rose-500 text-white text-[10px] rounded-full font-bold shadow-sm animate-pulse">
+							class="absolute -top-0.5 -right-0.5 min-w-4.5 h-4.5 px-1 flex items-center justify-center bg-rose-500 text-white text-[10px] rounded-full font-bold shadow-sm animate-pulse">
 							{{ count }}
 						</span>
 					</button>
@@ -197,7 +197,7 @@ const navigateToSearch = (search: string) => {
 						@click="navigateTo('/add-to-cart')">
 						<ShoppingCart class="w-6 h-6" />
 						<span
-							class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center bg-rose-500 text-white text-[10px] rounded-full font-bold shadow-sm animate-pulse">
+							class="absolute -top-0.5 -right-0.5 min-w-4.5 h-4.5 px-1 flex items-center justify-center bg-rose-500 text-white text-[10px] rounded-full font-bold shadow-sm animate-pulse">
 							{{ count }}
 						</span>
 					</button>
@@ -212,7 +212,7 @@ const navigateToSearch = (search: string) => {
 
 			<main class="relative flex flex-col w-full min-h-0 flex-1" :class="[
 				isViewportLocked
-					? 'h-[calc(100dvh-68px-64px)] overflow-hidden mt-[68px] mb-[64px]'
+					? 'h-[calc(100dvh-68px-64px)] overflow-hidden mt-17 mb-16'
 					: 'min-h-0 pt-17 pb-20'
 			]">
 				<div class="w-full max-w-7xl mx-auto px-1 flex flex-col flex-1 min-h-0"

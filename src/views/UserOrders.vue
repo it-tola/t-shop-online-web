@@ -610,7 +610,7 @@ const customerAvatarFailed = ref(false)
 
 <template>
 	<!-- Sticky Map/Courier Header Panel Deck -->
-	<header class="relative h-[350px] w-full overflow-hidden">
+	<header class="relative h-87.5 w-full overflow-hidden">
 		<template v-if="!mapFailed">
 			<!-- Blurred copy fills the empty sides -->
 			<img :src="bannerUrl" alt="" aria-hidden="true"
@@ -618,9 +618,9 @@ const customerAvatarFailed = ref(false)
 
 			<!-- Whole picture, ending above the profile bar -->
 			<img :src="bannerUrl" alt="Customer service" fetchpriority="high"
-				class="absolute inset-x-0 top-0 h-[280px] w-full object-contain" @error="onMapError" />
+				class="absolute inset-x-0 top-0 h-70 w-full object-contain" @error="onMapError" />
 		</template>
-		<div v-else class="absolute inset-0 bg-gradient-to-br from-[#eef1f6] to-[#e3e8f0]" />
+		<div v-else class="absolute inset-0 bg-linear-to-br from-[#eef1f6] to-[#e3e8f0]" />
 
 		<!-- Back and help buttons -->
 		<div class="absolute top-0 inset-x-0 z-20 flex items-center justify-between px-4 py-2">
@@ -664,7 +664,7 @@ const customerAvatarFailed = ref(false)
 		<button v-for="ord in activeOrderList" :key="ord.orderId" type="button"
 			@click="manualSelectedOrderId = ord.orderId"
 			class="px-2.5 py-1 rounded-full text-xs font-bold transition shrink-0 cursor-pointer flex items-center gap-1.5"
-			:class="(firstRow?.orderId === ord.orderId) ? 'bg-[#14A44D] text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'">
+			:class="(firstRow?.orderId === ord.orderId) ? 'bg-green-500 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'">
 			<span>#{{ ord.orderNumber }}</span>
 			<span class="text-[9px] px-1.5 py-0.2 rounded font-semibold uppercase"
 				:class="(firstRow?.orderId === ord.orderId) ? 'bg-white/20 text-white' : 'bg-white text-slate-500 border border-slate-200/50'">
@@ -682,8 +682,8 @@ const customerAvatarFailed = ref(false)
 	<!-- Not found or No Orders -->
 	<div v-else-if="!selectedOrderRows.length"
 		class="flex-1 flex flex-col items-center justify-center gap-3 text-slate-400 px-6 text-center py-16">
-		<div class="w-14 h-14 rounded-2xl bg-emerald-50 text-[#14A44D] flex items-center justify-center shadow-xs">
-			<Package class="h-7 w-7 text-[#14A44D]" />
+		<div class="w-14 h-14 rounded-2xl bg-emerald-50 text-green-500 flex items-center justify-center shadow-xs">
+			<Package class="h-7 w-7 text-green-500" />
 		</div>
 		<div class="space-y-1 max-w-xs">
 			<p class="text-sm font-bold text-slate-800">
@@ -695,11 +695,11 @@ const customerAvatarFailed = ref(false)
 			</p>
 		</div>
 		<button v-if="allRows.length === 0" @click="navigate('/inventory')"
-			class="mt-2 btn btn-sm bg-[#14A44D] hover:bg-[#0f8a3f] text-white rounded-xl text-xs font-bold px-4 shadow-xs cursor-pointer active:scale-95 transition">
+			class="mt-2 btn btn-sm bg-green-500 hover:bg-green-600 text-white rounded-xl text-xs font-bold px-4 shadow-xs cursor-pointer active:scale-95 transition">
 			Browse Products
 		</button>
 		<button v-else-if="allRows.length > 0" @click="manualSelectedOrderId = allRows[0].orderId"
-			class="mt-2 btn btn-sm bg-[#14A44D] hover:bg-[#0f8a3f] text-white rounded-xl text-xs font-bold px-4 shadow-xs cursor-pointer active:scale-95 transition">
+			class="mt-2 btn btn-sm bg-green-500 hover:bg-green-600 text-white rounded-xl text-xs font-bold px-4 shadow-xs cursor-pointer active:scale-95 transition">
 			View Latest Order
 		</button>
 	</div>
@@ -723,13 +723,13 @@ const customerAvatarFailed = ref(false)
 			<!-- Logistics Timeline Trace Block -->
 			<ol class="mt-5">
 				<li v-for="(step, i) in order.timeline" :key="step.label" class="relative pl-7 pb-5 last:pb-0">
-					<span v-if="i < order.timeline.length - 1" class="absolute left-[9px] top-5 w-px h-full"
+					<span v-if="i < order.timeline.length - 1" class="absolute left-2.25 top-5 w-px h-full"
 						:class="step.done ? 'bg-green-600' : 'bg-slate-200'" />
 					<span
-						class="absolute left-0 top-0.5 h-[18px] w-[18px] rounded-full flex items-center justify-center border-2 border-white shadow-xs"
+						class="absolute left-0 top-0.5 h-4.5 w-4.5 rounded-md flex items-center justify-center border-2 border-white"
 						:class="stepDotClass(step)">
 						<Check v-if="step.done" class="h-2.5 w-2.5 text-white" />
-						<span v-else class="h-1.5 w-1.5 rounded-full bg-white" />
+						<span v-else class="h-1.5 w-1.5 rounded-md bg-white" />
 					</span>
 
 					<p class="text-sm font-bold leading-tight"
@@ -838,7 +838,7 @@ const customerAvatarFailed = ref(false)
 			enter-to-class="opacity-100" leave-active-class="transition duration-150 ease-in"
 			leave-from-class="opacity-100" leave-to-class="opacity-0">
 			<div v-if="isProductInfoModalOpen && selectedProductInfo"
-				class="fixed inset-0 z-[120] bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+				class="fixed inset-0 z-120 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
 				@click.self="closeProductInfoModal">
 				<div
 					class="w-full sm:max-w-2xl bg-white rounded-t-3xl sm:rounded-md border border-slate-100 overflow-hidden flex flex-col max-h-[90vh] animate-slide-up">
@@ -846,7 +846,7 @@ const customerAvatarFailed = ref(false)
 					<div
 						class="px-6 pt-3.5 pb-3 border-b border-slate-100 flex items-center justify-between shrink-0 bg-slate-50/60">
 						<div class="flex items-center gap-2">
-							<span class="w-2 h-2 rounded-full bg-[#14A44D]"></span>
+							<span class="w-2 h-2 rounded-full bg-green-500"></span>
 							<h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">
 								Product Status & Info
 							</h3>
@@ -884,7 +884,7 @@ const customerAvatarFailed = ref(false)
 									{{ selectedProductInfo.productName }}
 								</h4>
 								<div class="flex items-center gap-2 mt-1">
-									<span class="text-xs font-bold text-[#14A44D]">
+									<span class="text-xs font-bold text-green-500">
 										${{ money(selectedProductInfo.totalPrice) }}
 									</span>
 									<span class="text-[11px] text-slate-400 font-medium">
@@ -918,10 +918,10 @@ const customerAvatarFailed = ref(false)
 								<div v-for="(st, idx) in ['Confirmed', 'Processing', 'Shipping', 'Delivered']" :key="st"
 									class="flex flex-col items-center gap-1">
 									<div class="w-full h-2 rounded-md transition-colors"
-										:class="idx + 1 <= getProductStatusMeta(selectedProductInfo.orderStatus).step ? 'bg-[#14A44D]' : 'bg-slate-200'">
+										:class="idx + 1 <= getProductStatusMeta(selectedProductInfo.orderStatus).step ? 'bg-green-500' : 'bg-slate-200'">
 									</div>
 									<span class="text-[14px] font-semibold truncate"
-										:class="idx + 1 <= getProductStatusMeta(selectedProductInfo.orderStatus).step ? 'text-[#14A44D]' : 'text-slate-400'">
+										:class="idx + 1 <= getProductStatusMeta(selectedProductInfo.orderStatus).step ? 'text-green-500' : 'text-slate-400'">
 										{{ st }}
 									</span>
 								</div>
@@ -969,7 +969,7 @@ const customerAvatarFailed = ref(false)
 									<span class="inline-flex items-center gap-1 font-bold"
 										:class="(selectedProductInfo.paymentStatus || '').toUpperCase() === 'PAID' ? 'text-emerald-700' : 'text-slate-600'">
 										<span class="w-1.5 h-1.5 rounded-full"
-											:class="(selectedProductInfo.paymentStatus || '').toUpperCase() === 'PAID' ? 'bg-[#14A44D]' : 'bg-slate-400'"></span>
+											:class="(selectedProductInfo.paymentStatus || '').toUpperCase() === 'PAID' ? 'bg-green-500' : 'bg-slate-400'"></span>
 										{{ selectedProductInfo.paymentStatus || 'UNPAID' }}
 									</span>
 								</div>

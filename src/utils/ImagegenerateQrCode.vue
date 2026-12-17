@@ -364,9 +364,9 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 
 <template>
 	<Teleport to="body">
-		<dialog ref="paymentModal" :class="['modal', { 'modal-open': isOpen }]" class="z-[9999]" :open="isOpen">
+		<dialog ref="paymentModal" :class="['modal', { 'modal-open': isOpen }]" class="z-9999" :open="isOpen">
 			<div
-				class="modal-box payment-modal-box w-full max-w-[760px] p-0 overflow-hidden bg-white relative z-50 rounded-md border border-slate-200 shadow-2xl font-['Inter','Kantumruy_Pro',sans-serif] text-base">
+				class="modal-box payment-modal-box w-full max-w-190 p-0 overflow-hidden bg-white relative z-50 rounded-md border border-slate-200 text-base">
 
 				<!-- TOP OFFICIAL RED KHQR HEADER -->
 				<header class="bg-[#DC2626] text-white px-6 py-4 flex flex-wrap items-center justify-between gap-4">
@@ -388,12 +388,8 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 							</p>
 						</div>
 
-						<button
-							type="button"
-							@click="closeModal"
-							aria-label="Close Bakong payment dialog"
-							class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition cursor-pointer"
-						>
+						<button type="button" @click="closeModal" aria-label="Close Bakong payment dialog"
+							class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition cursor-pointer">
 							<X class="w-5 h-5" />
 						</button>
 					</div>
@@ -403,7 +399,8 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 				<div v-if="isPaid" class="p-6 sm:p-8 bg-white">
 					<div class="max-w-lg mx-auto">
 						<div class="text-center">
-							<div class="w-16 h-16 mx-auto rounded-full bg-green-600 text-white flex items-center justify-center shadow-md shadow-green-600/20 mb-4">
+							<div
+								class="w-16 h-16 mx-auto rounded-full bg-green-600 text-white flex items-center justify-center shadow-md shadow-green-600/20 mb-4">
 								<CheckCircle2 class="w-9 h-9" />
 							</div>
 							<h3 class="text-2xl font-bold text-slate-900">Bakong Payment Approved</h3>
@@ -416,7 +413,8 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 							</p>
 						</div>
 
-						<dl class="mt-6 rounded-2xl bg-slate-50 border border-slate-200 divide-y divide-slate-200 text-base">
+						<dl
+							class="mt-6 rounded-2xl bg-slate-50 border border-slate-200 divide-y divide-slate-200 text-base">
 							<div class="px-4 py-3 flex items-center justify-between gap-3">
 								<dt class="text-slate-600">Settlement Status</dt>
 								<dd class="font-bold text-green-600 flex items-center gap-1.5">
@@ -447,19 +445,13 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 						</dl>
 
 						<div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
-							<button
-								type="button"
-								@click="downloadApprovalReceipt"
-								class="w-full py-3 px-4 rounded-xl border border-green-600/30 bg-white hover:bg-green-50 text-green-600 text-base font-bold flex items-center justify-center gap-2 transition cursor-pointer"
-							>
+							<button type="button" @click="downloadApprovalReceipt"
+								class="w-full py-3 px-4 rounded-xl border border-green-600/30 bg-white hover:bg-green-50 text-green-600 text-base font-bold flex items-center justify-center gap-2 transition cursor-pointer">
 								<Download class="w-5 h-5" />
 								<span>Save Receipt</span>
 							</button>
-							<button
-								type="button"
-								@click="closeModal"
-								class="w-full py-3 px-4 rounded-xl bg-green-600 hover:bg-green-700 text-white text-base font-bold flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"
-							>
+							<button type="button" @click="closeModal"
+								class="w-full py-3 px-4 rounded-xl bg-green-600 hover:bg-green-700 text-white text-base font-bold flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
 								<span>Done</span>
 							</button>
 						</div>
@@ -470,21 +462,20 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 				<div v-else class="p-6 sm:p-8 bg-white">
 					<div class="grid grid-cols-1 md:grid-cols-[290px_1fr] gap-7 items-center">
 						<!-- LEFT: FRAMED QR CARD -->
-						<div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col items-center text-center">
+						<div
+							class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col items-center text-center">
 							<p class="text-lg font-bold text-slate-900 mb-3 truncate max-w-full">
 								{{ label }}
 							</p>
 
-							<div class="w-[216px] h-[216px] rounded-xl border border-slate-200 p-2.5 bg-white shadow-2xs flex items-center justify-center">
-								<img
-									loading="lazy"
-									v-if="qrImage"
-									:src="qrImage"
-									class="w-full h-full object-contain"
-									alt="Official Bakong KHQR Code"
-								/>
+							<div
+								class="w-54 h-54 rounded-md border border-slate-200 p-2.5 bg-white shadow-2xs flex items-center justify-center">
+								<img loading="lazy" v-if="qrImage" :src="qrImage" class="w-full h-full object-contain"
+									alt="Official Bakong KHQR Code" />
 								<div v-else class="flex items-center justify-center h-full">
-									<div class="animate-spin h-9 w-9 border-4 border-green-600 border-t-transparent rounded-full"></div>
+									<div
+										class="animate-spin h-9 w-9 border-4 border-green-600 border-t-transparent rounded-full">
+									</div>
 								</div>
 							</div>
 
@@ -492,7 +483,8 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 								{{ bakongAccount }} · MD5: {{ displayMd5 }}
 							</p>
 
-							<div :class="['mt-3 flex items-center justify-center gap-1.5 text-base font-semibold tabular-nums', paymentExpired ? 'text-amber-700' : 'text-red-600']">
+							<div
+								:class="['mt-3 flex items-center justify-center gap-1.5 text-base font-semibold tabular-nums', paymentExpired ? 'text-amber-700' : 'text-red-600']">
 								<Clock class="w-4 h-4 shrink-0" />
 								<span>{{ paymentExpired ? 'QR code expired' : `Expires in ${formattedTime}` }}</span>
 							</div>
@@ -512,19 +504,18 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 									Select KHQR Scan and scan the generated QR code.
 								</li>
 								<li>
-									Confirm merchant <strong class="text-slate-900">{{ label }}</strong> and exact amount, then authorize payment.
+									Confirm merchant <strong class="text-slate-900">{{ label }}</strong> and exact
+									amount, then authorize payment.
 								</li>
 								<li>
-									Click "Verify Payment Status" below to run server-side NBC Bakong API settlement verification.
+									Click "Verify Payment Status" below to run server-side NBC Bakong API settlement
+									verification.
 								</li>
 							</ol>
 
 							<div v-if="deeplink" class="mt-4">
-								<button
-									type="button"
-									@click="openAbaApp"
-									class="w-full py-3 px-4 rounded-xl border border-green-600 text-green-600 hover:bg-green-50 font-bold text-base flex items-center justify-center gap-2 transition cursor-pointer"
-								>
+								<button type="button" @click="openAbaApp"
+									class="w-full py-3 px-4 rounded-xl border border-green-600 text-green-600 hover:bg-green-50 font-bold text-base flex items-center justify-center gap-2 transition cursor-pointer">
 									<Smartphone class="w-5 h-5" />
 									<span>Open Banking App</span>
 								</button>
@@ -533,59 +524,50 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 							<p v-if="checkError" role="alert" class="mt-3 text-base text-red-600 font-medium">
 								{{ checkError }}
 							</p>
-							<div v-if="paymentExpired" class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" role="status">
+							<div v-if="paymentExpired"
+								class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
+								role="status">
 								<p class="font-semibold">This payment QR has expired.</p>
 								<p class="mt-1">Generate a new code to continue with this order.</p>
-								<button v-if="canRegenerate" type="button" @click="emit('regenerate')" class="mt-3 w-full rounded-lg bg-green-600 px-4 py-2.5 font-bold text-white transition hover:bg-green-700">
+								<button v-if="canRegenerate" type="button" @click="emit('regenerate')"
+									class="mt-3 w-full rounded-lg bg-green-600 px-4 py-2.5 font-bold text-white transition hover:bg-green-700">
 									Generate a fresh KHQR
 								</button>
 							</div>
 
 							<!-- Primary Verify Payment Status CTA -->
-							<button
-								type="button"
-								@click="checkPaymentStatus"
-								:disabled="isChecking || paymentExpired"
-								class="mt-5 w-full py-3.5 px-5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-base font-bold flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.99] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-							>
+							<button type="button" @click="checkPaymentStatus" :disabled="isChecking || paymentExpired"
+								class="mt-5 w-full py-3.5 px-5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-base font-bold flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.99] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
 								<RefreshCw :class="['w-5 h-5', isChecking ? 'animate-spin' : '']" />
 								<span>{{ isChecking ? 'Verifying Payment...' : 'Verify Payment Status' }}</span>
 							</button>
 
 							<!-- Secondary Action Row -->
 							<div class="mt-3.5 flex flex-wrap items-center justify-between gap-3 text-base">
-								<button
-									type="button"
-									@click="closeModal"
-									class="text-red-600 hover:text-red-700 font-semibold transition cursor-pointer"
-								>
+								<button type="button" @click="closeModal"
+									class="text-red-600 hover:text-red-700 font-semibold transition cursor-pointer">
 									Cancel Payment
 								</button>
 
 								<div class="flex items-center gap-4">
-									<button
-										type="button"
-										@click="downloadQr"
-										:disabled="!qrImage"
-										class="underline text-slate-700 hover:text-green-600 font-medium transition cursor-pointer disabled:opacity-40"
-									>
+									<button type="button" @click="downloadQr" :disabled="!qrImage"
+										class="underline text-slate-700 hover:text-green-600 font-medium transition cursor-pointer disabled:opacity-40">
 										Save QR
 									</button>
-									<button
-										type="button"
-										@click="goToOrderTracking"
-										class="underline text-slate-700 hover:text-green-600 font-medium transition cursor-pointer"
-									>
+									<button type="button" @click="goToOrderTracking"
+										class="underline text-slate-700 hover:text-green-600 font-medium transition cursor-pointer">
 										Order Tracking Timeline
 									</button>
 								</div>
 							</div>
 
 							<!-- Server-side NBC Bakong verification notice -->
-							<div class="mt-4 pt-4 border-t border-slate-200 flex items-start gap-2.5 text-base text-slate-600 leading-snug">
+							<div
+								class="mt-4 pt-4 border-t border-slate-200 flex items-start gap-2.5 text-base text-slate-600 leading-snug">
 								<ShieldCheck class="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
 								<span>
-									Zero client-side trust: payment status updates strictly via server-side NBC Bakong API verification.
+									Zero client-side trust: payment status updates strictly via server-side NBC Bakong
+									API verification.
 								</span>
 							</div>
 						</div>

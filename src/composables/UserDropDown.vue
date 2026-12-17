@@ -124,7 +124,7 @@ const dropdownPositionClasses = computed(() => {
             class="w-9 h-9 rounded-full object-cover border border-white/20 bg-white shadow-xs"
             @error="(e) => ((e.target as HTMLImageElement).src = LogoStore)" />
           <span
-            class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#14A44D]"></span>
+            class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-green-400 border-2 border-green-500"></span>
         </div>
         <div class="flex-1 min-w-0">
           <p class="text-xs font-bold text-white truncate leading-tight">{{ userName }}</p>
@@ -149,7 +149,7 @@ const dropdownPositionClasses = computed(() => {
           class="w-8 h-8 rounded-full object-cover border border-white/20 bg-white shadow-xs"
           @error="(e) => ((e.target as HTMLImageElement).src = LogoStore)" />
         <span
-          class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 border-2 border-[#14A44D]"></span>
+          class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-green-400 border-2 border-green-500"></span>
       </div>
     </button>
 
@@ -165,7 +165,7 @@ const dropdownPositionClasses = computed(() => {
           class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-[#111318]"></span>
       </div>
       <div class="hidden sm:flex flex-col text-left pr-0.5">
-        <span class="text-xs font-bold text-slate-800 dark:text-slate-100 leading-tight truncate max-w-[110px]">{{
+        <span class="text-xs font-bold text-slate-800 dark:text-slate-100 leading-tight truncate max-w-27.5">{{
           userName }}</span>
         <span class="text-[10px] text-slate-400 dark:text-slate-500 leading-none mt-0.5">{{ userRole }}</span>
       </div>
@@ -235,7 +235,7 @@ const dropdownPositionClasses = computed(() => {
               </p>
             </div>
             <ChevronRight
-              class="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-emerald-500 transition-colors shrink-0" />
+              class="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-green-500 transition-colors shrink-0" />
           </button>
 
           <!-- 2. Switch Account -->

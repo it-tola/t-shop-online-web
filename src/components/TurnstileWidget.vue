@@ -212,8 +212,8 @@ defineExpose({
 
 <template>
   <div class="turnstile-wrapper flex flex-col justify-center items-center my-1 w-full">
-    <div class="relative flex min-h-[65px] w-full justify-center items-center">
-      <div ref="containerRef" class="turnstile-container flex justify-center items-center min-h-[65px]"></div>
+    <div class="relative flex min-h-16.25 w-full justify-center items-center">
+      <div ref="containerRef" class="turnstile-container flex justify-center items-center min-h-16.25"></div>
     </div>
     <div v-if="errorMsg" class="flex flex-col items-center gap-1 mt-1">
       <p class="text-xs text-red-500">{{ errorMsg }}</p>
