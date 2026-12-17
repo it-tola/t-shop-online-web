@@ -3,6 +3,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useProductStore } from '../stores/product.store'
 import { useAuthStore } from '../stores/auth.store'
 import { findProductByBarcode } from '../services/barcodeService'
+import { getAllProduct } from '../services/productService'
 import { payWayService } from '../services/abaService'
 import type { PayWayPurchaseRequest } from '../types/aba'
 import { createOrder } from '../services/orderItemService'
@@ -44,8 +45,8 @@ const productStore = useProductStore()
 const authStore = useAuthStore()
 
 // Tax & Discount constants
-const DISCOUNT_RATE = 0.08
-const TAX_RATE = 0.15
+const DISCOUNT_RATE = 0.00;
+const TAX_RATE = 0.00;
 
 // Item in the sales report list
 interface ScannedSaleItem {
@@ -113,7 +114,7 @@ const tax = computed(() => {
 })
 
 const grandTotal = computed(() => {
-  return Math.max(0, subtotal.value - discount.value + tax.value)
+  return Number(Math.max(0, subtotal.value - discount.value + tax.value).toFixed(2))
 })
 
 const totalUnitsCount = computed(() => {
@@ -132,14 +133,59 @@ async function handleScanBarcode(barcode: string) {
       const data = res.data
       const code = (data.barcode && data.barcode[0]) || clean
 
-      // Look up matching product to obtain actual price & image
-      const allProducts = productStore.productResponse
-      const matched = allProducts.find(
-        (p) => p.id === data.productId || p.name.toLowerCase() === data.productName.toLowerCase()
-      )
-
-      const unitPrice = matched?.discountPrice ?? matched?.salePrice ?? 25.0
-      const thumb = matched?.thumbnail || (matched?.productImages && matched?.productImages[0]?.url)
+      // The barcode endpoint identifies the product but does not include pricing.
+      // Ensure the catalog has loaded, then resolve by ID (preferred) or name.
+      // Fetch a fresh catalog when empty. The shared store can be empty on this
+      // route, and silently using a fallback price makes the sale incorrect.
+      if (!productStore.productResponse.length) {
+        const catalog = await getAllProduct()
+        productStore.setProductResponse(catalog.data || [])
+      }
+      const productName = String(data.productName || '').trim().toLocaleLowerCase()
+      let matched = productStore.productResponse.find((p) => p.id === data.productId)
+      if (!matched && productName) {
+        matched = productStore.productResponse.find(
+          (p) => String(p.name || '').trim().toLocaleLowerCase() === productName
+        )
+      }
+      // If getAllProduct is paginated or excludes this product, use the product
+      // search endpoint as a fallback and retain its exact ID match.
+      if (!matched) {
+        const searchResult = await productStore.handleFilterProducts(data.productName)
+        const candidates = searchResult?.content || []
+        const product = candidates.find((p) => p.id === data.productId) || candidates.find(
+          (p) => String(p.name || '').trim().toLocaleLowerCase() === productName
+        )
+        if (product) {
+          matched = {
+            ...product,
+            message: '',
+            barCode: undefined,
+            discountPrice: product.discountPrice ?? undefined,
+            description: product.description || '',
+            availableStock: product.availableStock || 0,
+            brandId: product.brandId || '',
+            brandName: product.brandName || '',
+            colourIds: product.colourIds || [],
+            colourDto: product.colourDto || [],
+            productImages: product.productImages || [],
+            categoryId: product.categoryId || '',
+            categoryName: product.categoryName || '',
+            isActive: product.isActive ?? true,
+            createdDate: product.createdDate || '',
+            updatedAt: product.updatedAt || ''
+          }
+        }
+      }
+      const rawPrice = matched?.discountPrice != null && Number(matched.discountPrice) > 0
+        ? matched.discountPrice
+        : matched?.salePrice
+      const unitPrice = Number(rawPrice)
+      if (!matched || !Number.isFinite(unitPrice) || unitPrice < 0) {
+        showToast(`Price not found for ${data.productName || clean}. Refresh products and try again.`)
+        return false
+      }
+      const thumb = matched?.thumbnail || matched?.productImages?.[0]?.url
 
       // Check if already in scanned list
       const existingIdx = scannedItems.value.findIndex(
@@ -511,7 +557,10 @@ function startPollingPayment(tranId: string) {
 }
 
 async function generateKhqr() {
-  if (grandTotal.value <= 0) return
+  if (grandTotal.value <= 0) {
+    showToast('Cannot generate KHQR: sale total must be greater than $0.00')
+    return
+  }
   isGeneratingQr.value = true
   khqrDataUrl.value = ''
   khqrString.value = ''
@@ -628,6 +677,10 @@ function selectTab(method: PaymentMethod) {
 function openPaymentModal() {
   if (scannedItems.value.length === 0) {
     showToast('Please scan at least one product before payment')
+    return
+  }
+  if (grandTotal.value <= 0) {
+    showToast('Cannot accept payment: sale total must be greater than $0.00')
     return
   }
   cashReceived.value = Math.ceil(grandTotal.value)
@@ -898,7 +951,7 @@ onUnmounted(() => {
               </div>
 
               <button @click="submitManualBarcode" :disabled="isSearching || !barcodeInput.trim()"
-                class="btn btn-sm bg-[#14A44D] hover:bg-[#14A44D]/90 text-white rounded-md px-4 gap-1 disabled:opacity-40">
+                class="btn btn-sm bg-color hover:bg-[#14A44D]/90 text-white rounded-md px-4 gap-1 disabled:opacity-40">
                 <RefreshCw v-if="isSearching" class="w-3.5 h-3.5 animate-spin" />
                 <Plus v-else class="w-3.5 h-3.5" />
                 <span>Find</span>
@@ -908,10 +961,10 @@ onUnmounted(() => {
 
           <!-- 3. LAST SCANNED PREVIEW CARD -->
           <div v-if="lastScannedItem"
-            class="card bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 p-3.5 rounded-2xl flex items-center justify-between gap-3 flex-shrink-0 transition-colors">
+            class="card bg-green-50/70 dark:bg-green-950/30 border border-green-200 dark:border-green-800/40 p-3.5 rounded-md flex items-center justify-between gap-3 flex-shrink-0 transition-colors">
             <div class="flex items-center gap-3 min-w-0">
               <div
-                class="w-9 h-9 rounded-xl bg-white dark:bg-white/10 border border-emerald-200 dark:border-emerald-800/40 flex items-center justify-center font-bold text-emerald-700 dark:text-emerald-400 flex-shrink-0">
+                class="w-9 h-9 rounded-md bg-white dark:bg-white/10 border border-green-200 dark:border-green-800/40 flex items-center justify-center font-bold text-green-700 dark:text-green-400 flex-shrink-0">
                 <Check class="w-5 h-5" />
               </div>
               <div class="min-w-0">
@@ -920,7 +973,7 @@ onUnmounted(() => {
                   }} · ${{ lastScannedItem.price.toFixed(2) }}</p>
               </div>
             </div>
-            <span class="badge badge-sm bg-emerald-600 text-white font-mono font-bold">x{{ lastScannedItem.quantity
+            <span class="badge badge-sm bg-green-600 text-white font-mono font-bold">x{{ lastScannedItem.quantity
               }}</span>
           </div>
 
@@ -934,10 +987,10 @@ onUnmounted(() => {
           <div
             class="px-5 py-3.5 border-b border-slate-100 dark:border-white/5 flex items-center justify-between flex-shrink-0">
             <div class="flex items-center gap-2">
-              <ShoppingCart class="w-4 h-4 text-[#14A44D]" />
-              <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100">Scanned Sales List</h2>
-              <span class="badge badge-sm font-bold"
-                :class="scannedItems.length > 0 ? 'bg-[#14A44D] text-white' : 'badge-ghost bg-slate-100 dark:bg-white/5 text-slate-400 dark:text-slate-500 border-none'">
+              <ShoppingCart class="w-4 h-4 text-color" />
+              <h2 class="text-[16px] font-bold text-slate-800 dark:text-slate-100">Scanned Sales List</h2>
+              <span class="badge text-[16px] font-bold"
+                :class="scannedItems.length > 0 ? 'bg-color text-white' : 'badge-ghost bg-slate-100 dark:bg-white/5 text-slate-400 dark:text-slate-500 border-none'">
                 {{ totalUnitsCount }} item(s)
               </span>
             </div>
@@ -967,21 +1020,21 @@ onUnmounted(() => {
 
             <!-- Scanned Item Rows -->
             <div v-else v-for="(item, idx) in scannedItems" :key="item.id + idx"
-              class="p-3 bg-slate-50/70 dark:bg-white/[0.03] border border-slate-200/60 dark:border-white/5 rounded-2xl hover:border-slate-300 dark:hover:border-white/15 hover:bg-slate-100/70 dark:hover:bg-white/[0.06] transition-colors flex items-center justify-between gap-3">
+              class="p-4 bg-slate-50/70 dark:bg-white/[0.03] border border-slate-200/60 dark:border-white/5 rounded-md hover:border-slate-300 dark:hover:border-white/15 hover:bg-slate-100/70 dark:hover:bg-white/[0.06] transition-colors flex items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0 flex-1">
                 <span
-                  class="w-6 h-6 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 font-mono text-xs flex items-center justify-center font-bold flex-shrink-0">
+                  class="w-6 h-6 rounded-md bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 font-mono text-xs flex items-center justify-center font-bold flex-shrink-0">
                   {{ idx + 1 }}
                 </span>
 
                 <div class="min-w-0 flex-1">
-                  <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{{ item.name }}</p>
+                  <p class="text-[16px] font-bold text-slate-800 dark:text-slate-100 truncate">{{ item.name }}</p>
                   <div class="flex items-center gap-2 mt-0.5">
                     <span
-                      class="badge badge-xs font-mono bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400">
+                      class="badge bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400">
                       #{{ item.barcode }}
                     </span>
-                    <span class="text-[11px] text-slate-400 dark:text-slate-500 font-mono">
+                    <span class="text-[16px] text-slate-400 dark:text-slate-500">
                       @ ${{ item.price.toFixed(2) }}
                     </span>
                   </div>
@@ -994,13 +1047,13 @@ onUnmounted(() => {
                 <div
                   class="flex items-center bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-1 py-0.5 shadow-2xs">
                   <button type="button" @click="updateItemQuantity(idx, -1)"
-                    class="w-6 h-6 flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors">
+                    class="w-6 h-6 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors">
                     <Minus class="w-3 h-3" />
                   </button>
                   <span class="w-7 text-center font-mono font-bold text-xs text-slate-800 dark:text-slate-100">{{
                     item.quantity }}</span>
                   <button type="button" @click="updateItemQuantity(idx, 1)"
-                    class="w-6 h-6 flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors">
+                    class="w-6 h-6 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors">
                     <Plus class="w-3 h-3" />
                   </button>
                 </div>
@@ -1024,7 +1077,7 @@ onUnmounted(() => {
           <div
             class="p-5 border-t border-slate-100 dark:border-white/5 bg-slate-50/50 dark:bg-black/20 flex-shrink-0 space-y-3">
             <!-- Calculation Breakdown -->
-            <div class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 font-mono">
+            <div class="space-y-1.5 text-[16px] text-slate-600 dark:text-slate-300 font-mono">
               <div class="flex justify-between">
                 <span>Subtotal ({{ totalUnitsCount }} units):</span>
                 <span class="font-bold text-slate-800 dark:text-slate-100">${{ subtotal.toFixed(2) }}</span>
@@ -1065,7 +1118,7 @@ onUnmounted(() => {
     <!-- ============================================================== -->
     <div v-if="isPaymentModalOpen" class="modal modal-open no-print">
       <div
-        class="modal-box max-w-md bg-white dark:bg-[#161a23] dark:border dark:border-white/10 p-6 rounded-3xl relative shadow-2xl space-y-4 text-slate-800 dark:text-slate-100 transition-colors duration-300">
+        class="modal-box max-w-xl bg-white dark:bg-[#161a23] dark:border dark:border-white/10 p-6 rounded-md relative space-y-4 text-slate-800 dark:text-slate-100 transition-colors duration-300">
         <button @click="closePaymentModal"
           class="btn btn-sm btn-circle btn-ghost absolute right-4 top-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
           aria-label="Close">
@@ -1088,7 +1141,7 @@ onUnmounted(() => {
         </div>
 
         <!-- Payment Method Tabs -->
-        <div class="grid grid-cols-3 gap-2 bg-slate-100 dark:bg-white/5 p-1 rounded-2xl">
+        <div class="grid grid-cols-3 gap-2 bg-slate-100 dark:bg-white/5 p-1 rounded-md">
           <button type="button" @click="selectTab('CASH')"
             class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
             :class="selectedPaymentMethod === 'CASH' ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">
@@ -1120,27 +1173,27 @@ onUnmounted(() => {
                 * KHR_RATE).toLocaleString() }} ៛</span>
             </label>
             <input v-model.number="cashReceived" type="number" step="0.01" placeholder="0.00"
-              class="input input-bordered w-full rounded-xl font-mono text-lg font-bold bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white focus:border-success" />
+              class="input input-bordered w-full rounded-md font-mono text-[16px] font-bold bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white focus:border-success" />
           </div>
 
           <!-- Quick Cash Chips -->
           <div class="flex items-center gap-1.5 flex-wrap">
             <button v-for="amt in quickCashSuggestions" :key="amt" type="button" @click="cashReceived = amt"
-              class="btn btn-xs rounded-lg font-mono"
-              :class="cashReceived === amt ? 'bg-[#14A44D] text-white' : 'btn-outline border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5'">
+              class="btn btn-md rounded-md"
+              :class="cashReceived === amt ? 'bg-color text-white' : 'btn-outline border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5'">
               ${{ amt }}
             </button>
           </div>
 
           <!-- Change Due -->
           <div
-            class="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/40 rounded-2xl flex items-center justify-between">
+            class="p-3 bg-green-100 dark:bg-green-950/40 border border-green-200 dark:border-green-800/40 rounded-md flex items-center justify-between">
             <div>
               <span class="text-xs font-bold text-emerald-800 dark:text-emerald-300 block">Change Due:</span>
-              <span class="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono">{{
+              <span class="text-[14px] text-green-600 dark:text-green-400 font-mono">{{
                 changeDueKHR.toLocaleString() }} ៛</span>
             </div>
-            <span class="font-mono text-xl font-extrabold text-emerald-700 dark:text-emerald-400">
+            <span class="font-mono text-[16px] font-extrabold text-green-700 dark:text-green-400">
               ${{ changeDue.toFixed(2) }}
             </span>
           </div>
@@ -1222,31 +1275,29 @@ onUnmounted(() => {
         <div class="grid grid-cols-2 gap-2">
           <div class="form-control">
             <label class="label pb-1"><span
-                class="label-text text-[11px] font-bold text-slate-600 dark:text-slate-300">Customer Name</span></label>
+                class="label-text text-[16px] font-bold text-slate-600 dark:text-slate-300">Customer Name</span></label>
             <input v-model="customerName" type="text" placeholder="Walk-in Customer"
-              class="input input-sm input-bordered w-full rounded-xl text-xs bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white" />
+              class="input input-sm input-bordered w-full rounded-md text-[14px] bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white" />
           </div>
           <div class="form-control">
             <label class="label pb-1"><span
-                class="label-text text-[11px] font-bold text-slate-600 dark:text-slate-300">Customer
+                class="label-text text-[16px] font-bold text-slate-600 dark:text-slate-300">Customer
                 Phone</span></label>
             <input v-model="customerPhone" type="text" placeholder="e.g. 012345678"
-              class="input input-sm input-bordered w-full rounded-xl text-xs bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white" />
+              class="input input-sm input-bordered w-full rounded-md text-[14px] bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white" />
           </div>
         </div>
 
         <!-- Confirm Button -->
         <button type="button" @click="confirmPayment()" :disabled="!isPaymentValid"
-          class="btn bg-[#14A44D] hover:bg-[#14A44D]/90 text-white w-full rounded-2xl shadow-lg text-sm gap-2 disabled:opacity-50">
+          class="btn bg-color hover:bg-[#14A44D]/90 text-white w-full rounded-md text-sm gap-2 disabled:opacity-100">
           <CheckCircle2 class="w-4 h-4" />
           <span>Confirm Payment & Print Receipt</span>
         </button>
       </div>
     </div>
 
-    <!-- ============================================================== -->
     <!-- SALES TRANSCRIPT / RECEIPT MODAL (PRINTABLE)                    -->
-    <!-- ============================================================== -->
     <div v-if="isTranscriptModalOpen" class="modal modal-open">
       <div
         class="modal-box max-w-md bg-white dark:bg-[#161a23] dark:border dark:border-white/10 p-6 rounded-3xl relative shadow-2xl space-y-4 text-slate-800 dark:text-slate-100 transition-colors duration-300">
