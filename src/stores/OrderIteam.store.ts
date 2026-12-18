@@ -56,7 +56,7 @@ function normalizeReportProduct(item: any): ReportOrderProduct {
 	// If an older database record has 'PAID' as orderStatus, normalize to 'PROCESSING'
 	const sourceStatus = item.orderStatus || item.order?.orderStatus || item.order?.status || '';
 	const rawStatus = String(sourceStatus).trim().toUpperCase();
-	const orderStatus = rawStatus === 'PAID' ? 'PROCESSING' : (sourceStatus || 'PENDING');
+	const orderStatus = rawStatus === 'PAID' ? 'PROCESSING' : (rawStatus || 'PENDING');
 
 	return {
 		...item,
