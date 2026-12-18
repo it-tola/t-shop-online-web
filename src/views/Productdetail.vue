@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick, reactive } from 'vue'
 import { storeToRefs } from 'pinia'
-import { Send, Truck } from 'lucide-vue-next'
+import { Minus, Plus, Send, Truck } from 'lucide-vue-next'
 import { useRoute, useRouter } from 'vue-router'
 import { Check, ShoppingCart, Store, MessageCircle, Heart } from 'lucide-vue-next'
 
@@ -748,12 +748,12 @@ const emit = defineEmits(['submit'])
 </script>
 
 <template>
-	<section class="product-detail-page mx-auto w-full max-w-7xl px-4 pb-24 pt-4 sm:px-6 lg:px-8 lg:pb-10 lg:pt-8">
-		<div class="product-overview grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-10">
+	<section class="product-detail-page mx-auto w-full max-w-7xl px-4 pb-24 pt-0 sm:px-6 lg:px-8 lg:pb-10 lg:pt-8">
+		<div class="product-overview grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-10">
 			<div>
 				<div class="relative group">
 					<div ref="galleryContainerRef"
-						class="product-gallery no-scrollbar flex overflow-x-auto snap-x snap-mandatory scroll-smooth rounded-lg aspect-square w-full max-h-[72vh] bg-neutral-100"
+						class="product-gallery no-scrollbar flex overflow-x-auto snap-x snap-mandatory scroll-smooth rounded-md aspect-square w-full max-h-[72vh] bg-neutral-100"
 						@scroll="handleGalleryScroll">
 						<div v-for="(image, index) in allImages" :key="image.id ?? index"
 							class="relative w-full h-full shrink-0 snap-center cursor-zoom-in" @click="openFullscreen">
@@ -814,26 +814,26 @@ const emit = defineEmits(['submit'])
 				</div>
 			</div>
 			<div class="product-purchase-panel flex flex-col lg:col-span-5">
-				<div class="order-1 lg:hidden mt-0 rounded-xl overflow-hidden border border-green-600 shadow-sm">
-					<div class="bg-linear-to-r from-green-600 to-green-500 px-3 py-1 flex items-center justify-between">
-						<span class="text-white font-bold text-sm">New User Exclusive</span>
-						<span class="text-white text-xs font-bold">
-							Ends in <span class="font-mono font-bold">{{ countdownDisplay }}</span>
+				<div class="order-1 lg:hidden mt-0 rounded-md overflow-hidden border-green-600">
+					<div class="bg-linear-to-r from-green-600 to-green-500 px-4 py-2 flex items-center justify-between">
+						<span class="text-white text-sm">New User Exclusive</span>
+						<span class="text-white text-[16px]">
+							Ends in <span>{{ countdownDisplay }}</span>
 						</span>
 					</div>
-					<div class="bg-red-50 px-3 py-3 flex items-center gap-2">
+					<div class="bg-gray-100 px-2 border border-slate-300 py-4 flex items-center gap-2">
 						<span class="text-red-600 text-lg font-bold">$</span>
 						<span class="text-red-600 text-sm font-extrabold leading-none">{{ currentProduct?.salePrice
 						}}</span>
 						<span v-if="discountPercent"
-							class="ml-1 text-[11px] font-semibold text-orange-600 bg-orange-100 px-1.5 py-0.5 rounded">
+							class="ml-1 text-[14px] font-semibold text-orange-600 bg-orange-100 px-1.5 py-0.5 rounded">
 							-{{ discountPercent }}%
 						</span>
 					</div>
 				</div>
 				<!-- <p class="order-2 lg:hidden mt-2 text-xs font-medium text-orange-600">$2.8 off over $3</p> -->
 
-				<h1 class="order-3 lg:order-1 mt-4 lg:mt-0 text-2xl font-semibold text-stone-900">{{
+				<h1 class="order-3 lg:order-1 mt-4 lg:mt-0 text-xl font-semibold text-stone-900">{{
 					currentProduct?.name }}</h1>
 				<!-- 
 				<div class="order-4 lg:order-2 flex items-center gap-2 mt-2">
@@ -847,26 +847,26 @@ const emit = defineEmits(['submit'])
 				<p class="hidden lg:block lg:order-3 text-2xl font-medium mt-4 text-stone-900">${{
 					currentProduct?.salePrice }}</p>
 
-				<div class="order-5 lg:hidden mt-4 flex items-center gap-3 text-xs text-stone-500">
+				<!-- <div class="order-5 lg:hidden mt-4 flex items-center gap-3 text-xs text-stone-500">
 					<span>2K+ sold</span>
 					<span class="text-stone-300">|</span>
 					<span>891 Added to cart</span>
 					<span class="text-stone-300">|</span>
 					<span>177 Repurchased</span>
-				</div>
+				</div> -->
 
 				<!-- MOBILE ONLY: shipping banners -->
-				<div
-					class="order-6 lg:hidden mt-3 rounded-md bg-amber-50 border border-amber-200 px-3 py-2 flex items-center gap-2">
+				<!-- <div
+					class="order-6 lg:hidden mt-2 rounded-md bg-gray-50 border border-gray-200 px-2 py-2 flex items-center gap-2">
 					<span class="text-base">
 						<Truck />
 					</span>
-					<span class="text-xs font-medium text-stone-700">Free shipping over $14 | Local returns</span>
-				</div>
+					<span class="text-[16px] text-stone-700">Free shipping over $14 | Local returns</span>
+				</div> -->
 				<div class="order-6 lg:hidden mt-2 space-y-1">
-					<p class="text-xs font-medium text-orange-600">Up to $4 shipping discount for new user</p>
-					<p class="text-xs text-emerald-600">Shipping out today | 10-13 days after seller ships</p>
-					<p class="text-xs text-stone-500">Standard shipping worldwide</p>
+					<!-- <p class="text-xs font-medium text-orange-600">Up to $4 shipping discount for new user</p> -->
+					<p class="text-[16px] text-green-500">Shipping out today | 24 hours after seller ships</p>
+					<!-- <p class="text-xs text-stone-500">Standard shipping worldwide</p> -->
 				</div>
 
 				<!-- Color swatches — same on both breakpoints -->
@@ -887,14 +887,28 @@ const emit = defineEmits(['submit'])
 				</div>
 				<!-- Quantity + inline Add to cart — desktop shows the button, mobile relies on the sticky bar -->
 				<div class="order-8 lg:order-5 flex items-center gap-3 mt-6">
-					<div class="join">
-						<button class="btn btn-sm join-item border-stone-200 bg-white text-stone-800"
-							@click="decrement">-</button>
-						<span class="btn btn-sm join-item btn-disabled w-10 bg-stone-50 text-stone-800 font-semibold">{{
-							quantity }}</span>
-						<button class="btn btn-sm join-item border-stone-200 bg-white text-stone-800"
-							@click="increment">+</button>
+
+					<div class="inline-flex items-center gap-1.5 rounded-md border border-stone-200 bg-white p-1">
+						<!-- Decrease -->
+						<button type="button" aria-label="Decrease quantity" :disabled="quantity <= 1"
+							@click="decrement"
+							class="flex h-9 w-9 items-center justify-center rounded-lg text-stone-500 transition-all duration-200 hover:bg-stone-100 hover:text-stone-900 active:scale-95 disabled:cursor-not-allowed disabled:opacity-30">
+							<Minus :size="15" :stroke-width="2" />
+						</button>
+
+						<!-- Quantity -->
+						<span aria-live="polite"
+							class="flex h-9 min-w-10 items-center justify-center rounded-lg bg-stone-50 px-2 text-sm font-semibold tabular-nums text-stone-900">
+							{{ quantity }}
+						</span>
+
+						<!-- Increase -->
+						<button type="button" aria-label="Increase quantity" @click="increment"
+							class="flex h-9 w-9 items-center justify-center rounded-lg text-stone-500 transition-all duration-200 hover:bg-green-50 hover:text-green-600 active:scale-95">
+							<Plus :size="15" :stroke-width="2" />
+						</button>
 					</div>
+
 					<button
 						class="hidden lg:flex btn bg-blue-800 hover:bg-blue-990 border-none text-white flex-1 font-semibold uppercase text-xs"
 						:class="{ loading: isAdding }" :disabled="isAdding || currentProduct?.availableStock === 0"
@@ -904,19 +918,46 @@ const emit = defineEmits(['submit'])
 				</div>
 
 				<!-- Wishlist / share — same on both breakpoints -->
-				<div class="order-9 lg:order-6 flex gap-3 mt-3">
-					<button class="btn btn-outline btn-sm border-stone-300 hover:bg-stone-50 flex-1 text-xs"
-						@click="toggleWishlist">
-						<svg class="h-4 w-4" :fill="isWishlisted ? 'currentColor' : 'none'" viewBox="0 0 24 24"
-							stroke="currentColor" stroke-width="1.8">
-							<path
+
+				<div class="order-9 lg:order-6 mt-3 flex gap-3">
+
+					<!-- Wishlist -->
+					<button type="button" @click="toggleWishlist" :aria-pressed="isWishlisted" class="group flex h-12 flex-1 items-center justify-center gap-2
+           rounded-md border px-4 text-sm font-semibold
+           transition-all duration-200 active:scale-[0.98]" :class="isWishlisted
+			? 'border-green-200 bg-green-50 text-green-500'
+			: 'border-stone-200 bg-white text-stone-700 hover:border-stone-300 hover:bg-stone-50'">
+						<svg class="h-4.5 w-4.5 transition-transform duration-200 group-hover:scale-110"
+							:fill="isWishlisted ? 'currentColor' : 'none'" viewBox="0 0 24 24" stroke="currentColor"
+							stroke-width="1.8">
+							<path stroke-linecap="round" stroke-linejoin="round"
 								d="M12 21s-7.5-4.9-10-9.2C.4 8.6 1.7 5 5.2 4.2 7.6 3.7 9.8 4.8 12 7c2.2-2.2 4.4-3.3 6.8-2.8 3.5.8 4.8 4.4 3.2 7.6C19.5 16.1 12 21 12 21z" />
 						</svg>
+
 						{{ isWishlisted ? 'Wishlisted' : 'Wishlist' }}
 					</button>
-					<button class="btn btn-outline btn-sm border-stone-300 hover:bg-stone-50 flex-1 text-xs"
-						@click=" openShareDialog(currentProduct)">Share</button>
+
+					<!-- Share -->
+					<button type="button" @click="openShareDialog(currentProduct)" class="group flex h-12 flex-1 items-center justify-center gap-2
+           rounded-md border border-stone-200 bg-white px-4
+           text-sm font-semibold text-stone-700
+           transition-all duration-200
+           hover:border-green-200 hover:bg-green-50
+           hover:text-green-600 active:scale-[0.98]">
+						<svg class="h-4.5 w-4.5 transition-transform duration-200
+             group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+							stroke-linecap="round" stroke-linejoin="round">
+							<circle cx="18" cy="5" r="3" />
+							<circle cx="6" cy="12" r="3" />
+							<circle cx="18" cy="19" r="3" />
+							<path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4" />
+						</svg>
+
+						Share
+					</button>
+
 				</div>
+
 			</div>
 		</div>
 
@@ -930,32 +971,32 @@ const emit = defineEmits(['submit'])
 				</a>
 			</div>
 			<div v-if="activeTab === 'Description'" class="grid grid-cols-1 lg:grid-cols-2 gap-2 mt-0 items-center">
-				<div>
+				<div class="border border-slate-200 rounded-md p-2 bg-gray-50">
 					<p @click="isExpanded = !isExpanded" :class="[
-						'text-sm text-stone-500 leading-relaxed cursor-pointer transition-all duration-300',
+						'text-[16px] text-stone-500 px-2 leading-relaxed cursor-pointer transition-all duration-300',
 						!isExpanded ? 'line-clamp-3' : ''
 					]" :title="isExpanded ? 'Click to collapse' : 'Click to read more'">
 						{{ currentProduct?.description }}
 					</p>
 					<button @click="isExpanded = !isExpanded"
-						class="mt-1 text-xs font-semibold text-stone-700 hover:underline focus:outline-none">
+						class="mt-1 text-[16px] hover:cursor-pointer px-2 font-semibold text-stone-700 hover:underline focus:outline-none">
 						{{ isExpanded ? 'Show less' : 'Read more' }}
 					</button>
 				</div>
 
-				<div class="aspect-square bg-stone-100 rounded-lg overflow-hidden max-h-87.5">
+				<div class="aspect-square bg-stone-100 rounded-md overflow-hidden max-h-87.5">
 					<img loading="lazy" :src="currentProduct?.thumbnail" class="w-full h-full object-cover"
 						:alt="currentProduct?.thumbnail" />
 				</div>
 			</div>
 			<!-- <div v-if="activeTab === 'Description'" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4 items-center">
 				<p class="text-sm text-stone-500 leading-relaxed">{{ currentProduct?.description }}</p>
-				<div class="aspect-square bg-stone-100 rounded-lg overflow-hidden max-h-[350px]">
+				<div class="aspect-square bg-stone-100 rounded-md overflow-hidden max-h-[350px]">
 					<img loading="lazy" :src="currentProduct?.thumbnail" class="w-full h-full object-cover" />
 				</div>
 			</div> -->
 
-			<div v-else class="review-panel py-5 text-sm">
+			<div v-else class="review-panel py-4 text-sm">
 				<div class="review-composer">
 					<div class="flex flex-col gap-1">
 						<h2 class="text-lg font-semibold gc-text-primary">Write a review</h2>
@@ -980,7 +1021,7 @@ const emit = defineEmits(['submit'])
 						<span class="text-xs gc-text-muted">{{ reviewCreateRequest.comment.length }}/2000
 							characters</span>
 						<button type="button"
-							class="bg-color inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-6 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+							class="bg-green-500 inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-6 py-2 text-[16px] font-semibold disabled:cursor-not-allowed disabled:opacity-50"
 							:disabled="!selectedRating || isSubmittingReview" @click="handleCreateMessageReview()">
 							<span v-if="isSubmittingReview" class="loading loading-spinner loading-xs"></span>
 							<Send v-else class="h-4 w-4" /> {{ isSubmittingReview ? 'Submitting…' : authStore.isLoggedIn
@@ -993,13 +1034,13 @@ const emit = defineEmits(['submit'])
 				<div v-if="isLoadingReviewPage && !productReviewPage" role="status"
 					class="py-6 text-center text-sm gc-text-muted">Loading reviews…</div>
 				<div v-if="reviewLoadError" role="alert"
-					class="my-3 flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+					class="my-3 flex items-center justify-between gap-3 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
 					<span>{{ reviewLoadError }}</span><button type="button" class="font-semibold underline"
 						@click="productReviewPage?.hasNext ? loadReviewPage(productReviewPage.number + 1, true) : loadReviewPage(0, false)">Try
 						again</button>
 				</div>
 				<div v-if="reviewSummaryError" role="alert"
-					class="my-3 flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+					class="my-3 flex items-center justify-between gap-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
 					<span>{{ isLoadingReviewSummary ? 'Loading rating summary…' : reviewSummaryError }}</span>
 					<button v-if="!isLoadingReviewSummary" type="button" class="font-semibold underline"
 						@click="loadReviewSummary">Retry summary</button>
@@ -1051,7 +1092,7 @@ const emit = defineEmits(['submit'])
 
 			<div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
 				<article v-for="p in displayRecommendations" :key="p.id" @click=" goToProductDetail(p.id)"
-					class="bg-white rounded-lg shadow-sm p-2 border border-stone-200 text-xs cursor-pointer group flex flex-col justify-between">
+					class="bg-white rounded-md p-2 border border-stone-200 text-[14px] cursor-pointer group flex flex-col justify-between">
 					<div class="flex flex-col h-full justify-between">
 						<div class="space-y-1.5 grow">
 							<div class="relative aspect-4/3 w-full rounded overflow-hidden bg-stone-50">
@@ -1061,12 +1102,12 @@ const emit = defineEmits(['submit'])
 									class="absolute top-1.5 left-1.5 bg-stone-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">Sold
 									out</span>
 								<span v-else
-									class="absolute top-1.5 left-1.5 bg-blue-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">Sale</span>
+									class="absolute top-1.5 left-1.5 bg-blue-800 text-white text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">Sale</span>
 							</div>
-							<p class="text-[10px] font-semibold text-stone-400 uppercase truncate">{{ p.categoryName }}
+							<p class="text-[14px] font-semibold text-stone-400 uppercase truncate">{{ p.categoryName }}
 							</p>
 							<div class="flex items-start justify-between gap-2">
-								<p class="text-xs font-semibold text-stone-900 truncate flex-1">{{ p.name }}</p>
+								<p class="text-[14px] font-semibold text-stone-900 truncate flex-1">{{ p.name }}</p>
 								<span class="font-bold text-blue-800 shrink-0">${{ p.salePrice }}</span>
 							</div>
 						</div>
@@ -1074,7 +1115,7 @@ const emit = defineEmits(['submit'])
 						<div class="mt-2">
 							<button v-if="p.isActive && p.availableStock > 0" type="button"
 								@click.stop=" addToCart(p.id)"
-								class="w-full flex items-center justify-center gap-1 bg-color text-white text-[10px] font-semibold uppercase px-2 py-1.5 rounded hover:bg-emerald-700 transition-colors"
+								class="w-full flex items-center justify-center gap-1 bg-color text-white text-[14px] font-semibold uppercase px-2 py-1.5 rounded hover:bg-green-600 transition-colors"
 								:disabled="addedToCart.has(p.id)">
 								<Check v-if="addedToCart.has(p.id)" :size="12" />
 								<ShoppingCart v-else :size="12" />
@@ -1126,10 +1167,10 @@ const emit = defineEmits(['submit'])
 						addedToCart.size }}</span>
 			</button>
 			<button type="button" @click="toggleWishlist"
-				class="flex-1 bg-green-600 hover:bg-green-700 text-white flex flex-col items-center justify-center gap-0"
+				class="flex-1 bg-green-500 hover:bg-green-600 text-white flex flex-col items-center justify-center gap-0"
 				:disabled="isAdding || currentProduct?.availableStock === 0">
 				<span class="text-sm font-bold">{{ isAdding ? 'Adding…' : `From $${currentProduct?.salePrice}` }}</span>
-				<span class="text-[10px] font-medium opacity-90">New Users Exclusive</span>
+				<span class="text-[14px] font-medium opacity-90">New Users Exclusive</span>
 			</button>
 		</div>
 	</section>
