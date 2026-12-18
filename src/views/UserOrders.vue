@@ -114,9 +114,8 @@ function orderNumberSortKey(orderNumber?: string): number {
 }
 
 /*  Order Selection                                                    */
-/*  The API returns every order row for the user. Pick one by route    */
-/*  param, otherwise the most recent order. Orders with status         */
-/*  "DELIVERED" are considered complete and excluded from active view. */
+/* The API returns one row per product. Group rows by order and select
+ * the requested order, or the most recent order regardless of status. */
 
 const requestedOrderKey = computed(() => {
 	const p = route.params.orderId ?? route.params.orderNumber ?? route.query.orderId ?? route.query.orderNumber
@@ -124,14 +123,6 @@ const requestedOrderKey = computed(() => {
 })
 
 const manualSelectedOrderId = ref<string | null>(null)
-
-// In-progress active orders (excluding DELIVERED and CANCELLED)
-const activeRows = computed(() => {
-	return allRows.value.filter((r) => {
-		const s = (r.orderStatus || '').toUpperCase()
-		return (r.orderStatus || '').toUpperCase() !== 'DELIVERED'
-	})
-})
 
 const ordersById = computed(() => {
 	const map = new Map<string, ReportOrderProduct[]>()
@@ -142,27 +133,7 @@ const ordersById = computed(() => {
 	return map
 })
 
-// Safe timestamps + numeric orderNumber tiebreaker for latest active order
-const mostRecentOrderId = computed(() => {
-	let latest: ReportOrderProduct | undefined
-	for (const row of activeRows.value) {
-		if (!latest) {
-			latest = row
-			continue
-		}
-		const rowTime = safeTime(row.orderDate)
-		const latestTime = safeTime(latest.orderDate)
-		if (
-			rowTime > latestTime ||
-			(rowTime === latestTime && orderNumberSortKey(row.orderNumber) > orderNumberSortKey(latest.orderNumber))
-		) {
-			latest = row
-		}
-	}
-	return latest?.orderId
-})
-
-// Fallback to latest order among all orders (even if delivered/cancelled)
+// Select the latest order regardless of whether it is delivered or cancelled.
 const mostRecentAnyOrderId = computed(() => {
 	let latest: ReportOrderProduct | undefined
 	for (const row of allRows.value) {
@@ -197,17 +168,8 @@ const selectedOrderRows = computed<ReportOrderProduct[]>(() => {
 		if (byNumber.length) return byNumber
 	}
 
-	// Prefer the most recent active order; fallback to most recent of all orders
-	const fallbackId = mostRecentOrderId.value || mostRecentAnyOrderId.value
-	return fallbackId ? ordersById.value.get(fallbackId) ?? [] : []
-})
-
-const activeOrderList = computed(() => {
-	const list: { orderId: string; orderNumber: string; status: OrderStatus }[] = []
-	for (const [orderId, rows] of ordersById.value.entries()) {
-		if ((rows[0]?.orderStatus || '').toUpperCase() === 'DELIVERED') continue
-	}
-	return list
+	const latestId = mostRecentAnyOrderId.value
+	return latestId ? ordersById.value.get(latestId) ?? [] : []
 })
 
 const firstRow = computed(() => selectedOrderRows.value[0])
@@ -233,9 +195,22 @@ const orderDate = computed(() => firstRow.value?.orderDate)
 const orderTotal = computed(() =>
 	selectedOrderRows.value.reduce((sum, r) => sum + (Number(r.totalPrice) || 0), 0)
 )
-const itemCount = computed(() =>
-	selectedOrderRows.value.reduce((sum, r) => sum + (Number(r.quantity) || 0), 0)
-)
+const visibleOrderItems = computed(() => allRows.value
+	.filter((row) => String(row.orderStatus || '').trim().toUpperCase() !== 'DELIVERED')
+	.map((row) => ({
+		item: {
+			productId: row.productId,
+			productName: row.productName,
+			imageUrl: row.imageUrl,
+			totalPrice: row.totalPrice,
+			quantity: row.quantity,
+			initials: getInitials(row.productName || ''),
+			categoryName: row.categoryName || '',
+			brandName: row.brandName || '',
+		},
+		row,
+	})))
+const visibleOrderItemCount = computed(() => visibleOrderItems.value.length)
 
 
 /*  Order Label                                                        */
@@ -388,9 +363,10 @@ interface ProductStatusInfo {
 
 const isProductInfoModalOpen = ref(false)
 const selectedProductInfo = ref<ProductStatusInfo | null>(null)
+const showOrderItems = ref(false)
 
-function openProductInfoModal(item: OrderItem) {
-	const matchingRow = selectedOrderRows.value.find((r) => r.productId === item.productId)
+function openProductInfoModal(item: OrderItem, row?: ReportOrderProduct) {
+	const matchingRow = row || selectedOrderRows.value.find((r) => r.productId === item.productId)
 	selectedProductInfo.value = {
 		productId: item.productId,
 		productName: item.productName,
@@ -488,7 +464,7 @@ const order = computed<OrderView>(() => {
 
 	const details: DetailCard[] = [
 		{ label: 'Total Amount', value: `$${money(orderTotal.value)}`, icon: CreditCard },
-		{ label: 'Items', value: `${itemCount.value} product${itemCount.value !== 1 ? 's' : ''}`, icon: Package },
+		{ label: 'Items', value: `${visibleOrderItemCount.value} product${visibleOrderItemCount.value !== 1 ? 's' : ''}`, icon: Package },
 		{ label: 'Order Status', value: status ?? 'Unknown', icon: ShieldCheck },
 		{ label: 'Order No.', value: orderNumber.value ?? '—', icon: Hash },
 		{ label: 'Order Date', value: formatDate(orderDate.value), icon: Clock },
@@ -657,22 +633,6 @@ const customerAvatarFailed = ref(false)
 		</div>
 	</header>
 
-	<!-- Multiple Active Orders Selector Pill Bar -->
-	<div v-if="activeOrderList.length > 1"
-		class="px-4 py-2 bg-white border-b border-slate-100 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
-		<span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">Orders:</span>
-		<button v-for="ord in activeOrderList" :key="ord.orderId" type="button"
-			@click="manualSelectedOrderId = ord.orderId"
-			class="px-2.5 py-1 rounded-full text-xs font-bold transition shrink-0 cursor-pointer flex items-center gap-1.5"
-			:class="(firstRow?.orderId === ord.orderId) ? 'bg-green-500 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'">
-			<span>#{{ ord.orderNumber }}</span>
-			<span class="text-[9px] px-1.5 py-0.2 rounded font-semibold uppercase"
-				:class="(firstRow?.orderId === ord.orderId) ? 'bg-white/20 text-white' : 'bg-white text-slate-500 border border-slate-200/50'">
-				{{ ord.status }}
-			</span>
-		</button>
-	</div>
-
 	<!-- Loading -->
 	<div v-if="isLoading" class="flex-1 flex flex-col items-center justify-center gap-2 text-slate-400">
 		<Loader2 class="h-6 w-6 animate-spin text-green-600" />
@@ -750,43 +710,6 @@ const customerAvatarFailed = ref(false)
 
 		<!-- Package Details Grid Container Frame Block -->
 		<div class="space-y-3">
-			<!-- Product Cards (Click to view product status & information modal) -->
-			<button v-for="item in order.items" :key="item.productId" type="button" @click="openProductInfoModal(item)"
-				class="w-full bg-white rounded-md border border-slate-100 px-3 py-6 flex items-center gap-3 text-left hover:border-green-600 transition group cursor-pointer active:scale-[0.99]"
-				title="Click to view product status & information">
-				<!-- Thumbnail with fallback placeholder -->
-				<div class="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg">
-					<img fetchpriority="high" :src="item.imageUrl" :alt="item.productName"
-						class="h-12 w-12 rounded-lg object-cover bg-slate-50 border border-slate-100 group-hover:scale-105 transition-transform duration-200"
-						:class="{ hidden: imageFailed[item.productId] }" @error="onThumbnailError(item.productId)" />
-				</div>
-
-				<div class="flex-1 min-w-0">
-					<div class="flex items-center gap-1.5 flex-wrap">
-						<span v-if="item.brandName"
-							class="text-[9px] font-bold tracking-wider text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded uppercase">
-							{{ item.brandName }}
-						</span>
-						<span v-if="item.categoryName"
-							class="text-[9px] font-medium text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
-							{{ item.categoryName }}
-						</span>
-						<span v-if="!item.brandName && !item.categoryName"
-							class="text-[9px] font-bold tracking-wider text-emerald-600 uppercase">Product</span>
-						<span class="text-[10px] text-slate-400 font-medium">• Status & Info</span>
-					</div>
-					<p
-						class="text-xs font-bold text-slate-900 group-hover:text-emerald-700 transition truncate leading-snug mt-1">
-						{{ item.productName }}
-					</p>
-					<p class="text-[11px] text-slate-400 truncate leading-none mt-1">
-						${{ money(item.totalPrice) }} &middot; Qty {{ item.quantity }}
-					</p>
-				</div>
-				<ChevronRight
-					class="h-4 w-4 text-slate-300 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition shrink-0" />
-			</button>
-
 			<!-- Delivery Info Banner (only show values supplied by the order/profile) -->
 			<div v-if="showDeliveryInfo" class="bg-white border border-slate-100 rounded-md p-4 space-y-2">
 				<p class="text-[9px] font-bold tracking-wider text-indigo-600 uppercase">Delivery Info</p>
@@ -802,7 +725,10 @@ const customerAvatarFailed = ref(false)
 
 			<!-- Meta Fields Info Box Grid Matrices -->
 			<div class="grid grid-cols-2 gap-2.5">
-				<div v-for="detail in order.details" :key="detail.label"
+				<button v-for="detail in order.details" :key="detail.label" type="button"
+					@click="detail.label === 'Items' && (showOrderItems = !showOrderItems)"
+					:aria-label="detail.label === 'Items' ? `${showOrderItems ? 'Hide' : 'Select'} products, ${detail.value}` : undefined"
+					:class="detail.label === 'Items' ? 'cursor-pointer hover:border-green-400 hover:bg-green-50/30 transition text-left relative' : 'text-left'"
 					class="bg-white border border-slate-100 rounded-md p-2">
 					<span class="h-7 w-7 rounded-lg bg-green-50/50 flex items-center justify-center">
 						<component :is="detail.icon" class="h-3.5 w-3.5 text-green-600" />
@@ -813,7 +739,31 @@ const customerAvatarFailed = ref(false)
 					<p class="text-xs font-bold text-slate-800 mt-0.5 truncate leading-tight">
 						{{ detail.value }}
 					</p>
-				</div>
+					<ChevronRight v-if="detail.label === 'Items'"
+						class="absolute right-2 bottom-3 h-4 w-4 text-green-600 transition-transform"
+						:class="{ 'rotate-90': showOrderItems }" />
+				</button>
+			</div>
+
+			<!-- Show the selected order's products only after tapping its item count -->
+			<div v-if="showOrderItems" class="space-y-2">
+				<p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">All ordered products ·
+					select
+					one to view its order details</p>
+				<button v-for="({ item, row }, index) in visibleOrderItems"
+					:key="`${row.orderId}-${item.productId}-${index}`" type="button"
+					@click="openProductInfoModal(item, row)"
+					class="w-full bg-white rounded-xl border border-slate-100 px-3 py-3 flex items-center gap-3 text-left hover:border-green-500 transition">
+					<img v-if="item.imageUrl" :src="item.imageUrl" :alt="item.productName"
+						class="h-10 w-10 rounded-lg object-cover bg-slate-50" />
+					<span class="flex-1 min-w-0">
+						<span class="block text-xs font-bold text-slate-800 truncate">{{ item.productName }}</span>
+						<span class="block text-[11px] text-slate-400">Order #{{ row.orderNumber }} · Qty {{
+							item.quantity
+							}} · ${{ money(item.totalPrice) }}</span>
+					</span>
+					<ChevronRight class="h-4 w-4 text-slate-400 shrink-0" />
+				</button>
 			</div>
 		</div>
 	</div>

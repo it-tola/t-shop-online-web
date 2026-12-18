@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { useProductStore } from '../stores/product.store'
 import { useAuthStore } from '../stores/auth.store'
 import { findProductByBarcode } from '../services/barcodeService'
@@ -45,8 +45,12 @@ const productStore = useProductStore()
 const authStore = useAuthStore()
 
 // Tax & Discount constants
-const DISCOUNT_RATE = 0.00;
-const TAX_RATE = 0.00;
+const DISCOUNT_RATE = 0.0
+const TAX_RATE = 0.0
+
+// Labels follow the real rates, so the receipt never shows a wrong percentage
+const discountLabel = `${Math.round(DISCOUNT_RATE * 100)}%`
+const taxLabel = `${Math.round(TAX_RATE * 100)}%`
 
 // Item in the sales report list
 interface ScannedSaleItem {
@@ -501,6 +505,13 @@ const isPaymentValid = computed(() => {
   return true
 })
 
+// Cashier name shown on the receipt (falls back to "Admin POS" when no user)
+const cashierName = computed(() => {
+  const first = authStore.user?.firstName ?? ''
+  const last = authStore.user?.lastName ?? ''
+  return `${first} ${last}`.trim() || 'Admin POS'
+})
+
 function stopQrTimer() {
   if (qrTimer) {
     clearInterval(qrTimer)
@@ -764,10 +775,35 @@ async function confirmPayment(methodOverride?: PaymentMethod | string, tranIdOve
   }
 }
 
-function printReceipt() {
-  setTimeout(() => {
-    window.print()
-  }, 150)
+// ---------- PRINT: fit the receipt on ONE 80 x 80 mm page ----------
+const RECEIPT_SAFE_HEIGHT_MM = 77 // page is 80mm, keep a small safety margin
+const mmToPx = (mm: number) => (mm * 96) / 25.4
+
+// Adds the "thermal" look (80mm width, small fonts) and measures the real
+// height, then sets --receipt-scale so the whole receipt fits one page.
+function fitReceiptForPrint() {
+  const el = document.getElementById('printable-receipt')
+  if (!el) return
+  el.classList.add('thermal')
+  el.style.setProperty('--receipt-scale', '1')
+  const height = el.offsetHeight
+  const target = mmToPx(RECEIPT_SAFE_HEIGHT_MM)
+  const scale = height > target ? target / height : 1
+  el.style.setProperty('--receipt-scale', String(Math.floor(scale * 1000) / 1000))
+}
+
+function resetReceiptAfterPrint() {
+  const el = document.getElementById('printable-receipt')
+  if (!el) return
+  el.classList.remove('thermal')
+  el.style.removeProperty('--receipt-scale')
+}
+
+async function printReceipt() {
+  // Let Vue finish rendering the frozen receipt data before measuring/printing
+  await nextTick()
+  fitReceiptForPrint()
+  window.print()
 }
 
 function startNewSale() {
@@ -785,12 +821,18 @@ function startNewSale() {
 }
 
 onMounted(async () => {
+  // Register first (before any await) so Ctrl+P also prints one page
+  window.addEventListener('beforeprint', fitReceiptForPrint)
+  window.addEventListener('afterprint', resetReceiptAfterPrint)
+
   await productStore.fetchAllProduct()
   // Automatically activate camera for seamless scanning
   await startCamera()
 })
 
 onUnmounted(() => {
+  window.removeEventListener('beforeprint', fitReceiptForPrint)
+  window.removeEventListener('afterprint', resetReceiptAfterPrint)
   stopCamera()
   stopPollingPayment()
   stopQrTimer()
@@ -822,10 +864,6 @@ onUnmounted(() => {
             <h2 class="text-base sm:text-lg font-extrabold text-slate-800 dark:text-slate-100 tracking-tight">
               Barcode POS & Sales Checkout
             </h2>
-            <!-- <span
-              class="badge badge-sm bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/40 font-mono text-[11px] font-semibold">
-              /barCodeScan/find
-            </span> -->
           </div>
           <p class="text-[14px] text-slate-400 dark:text-slate-400">Scan barcodes to create itemized sale report, charge
             payment, and print customer receipt.</p>
@@ -969,11 +1007,11 @@ onUnmounted(() => {
               <div class="min-w-0">
                 <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{{ lastScannedItem.name }}</p>
                 <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Barcode: {{ lastScannedItem.barcode
-                }} · ${{ lastScannedItem.price.toFixed(2) }}</p>
+                  }} · ${{ lastScannedItem.price.toFixed(2) }}</p>
               </div>
             </div>
             <span class="badge badge-sm bg-green-600 text-white font-mono font-bold">x{{ lastScannedItem.quantity
-            }}</span>
+              }}</span>
           </div>
 
         </div>
@@ -988,7 +1026,7 @@ onUnmounted(() => {
             <div class="flex items-center gap-2">
               <ShoppingCart class="w-4 h-4 text-green-500" />
               <h2 class="text-[16px] font-bold text-slate-800 dark:text-slate-100">Scanned Sales List</h2>
-              <span class="badge text-[16px] font-bold"
+              <span class="badge text-[16px] p-2.5"
                 :class="scannedItems.length > 0 ? 'bg-green-500 text-white' : 'badge-ghost bg-slate-100 dark:bg-white/5 text-slate-400 dark:text-slate-500 border-none'">
                 {{ totalUnitsCount }} item(s)
               </span>
@@ -1082,11 +1120,11 @@ onUnmounted(() => {
                 <span class="font-bold text-slate-800 dark:text-slate-100">${{ subtotal.toFixed(2) }}</span>
               </div>
               <div class="flex justify-between text-amber-700 dark:text-amber-400">
-                <span>Store Discount (8%):</span>
+                <span>Store Discount ({{ discountLabel }}):</span>
                 <span>-${{ discount.toFixed(2) }}</span>
               </div>
               <div class="flex justify-between text-slate-500 dark:text-slate-400">
-                <span>Tax (15%):</span>
+                <span>Tax ({{ taxLabel }}):</span>
                 <span>+${{ tax.toFixed(2) }}</span>
               </div>
               <div
@@ -1099,20 +1137,18 @@ onUnmounted(() => {
             <!-- Action Buttons -->
             <div class="flex items-center gap-3 pt-1">
               <button @click="openPaymentModal" :disabled="scannedItems.length === 0"
-                class="btn bg-color hover:bg-green-600 text-white w-full rounded-md hover:shadow-[#14A44D]/25 transition-all text-sm gap-2">
+                class="btn bg-green-500 hover:bg-green-600 text-white w-full rounded-md transition-all text-sm gap-2">
                 <CreditCard class="w-4 h-4" />
                 <span>Continue for Payment (${{ grandTotal.toFixed(2) }})</span>
                 <ArrowRight class="w-4 h-4" />
               </button>
             </div>
           </div>
-
         </div>
-
       </div>
     </div>
 
-    <!-- PAYMENT MODAL (Cash, KHQR, Card, ABA PayWay)                   -->
+    <!-- PAYMENT MODAL (Cash, KHQR, Card, ABA PayWay) -->
     <div v-if="isPaymentModalOpen" class="modal modal-open no-print">
       <div
         class="modal-box max-w-xl bg-white dark:bg-[#161a23] dark:border dark:border-white/10 p-6 rounded-md relative space-y-4 text-slate-800 dark:text-slate-100 transition-colors duration-300">
@@ -1125,14 +1161,14 @@ onUnmounted(() => {
         <!-- Header -->
         <div class="text-center space-y-1">
           <p class="text-xs uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Checkout Payment</p>
-          <h3 class="text-3xl font-extrabold text-slate-900 dark:text-slate-50 font-mono">
+          <h3 class="text-3xl font-extrabold text-slate-900 dark:text-slate-50">
             ${{ grandTotal.toFixed(2) }} <span class="text-xs text-slate-400 dark:text-slate-500 font-sans">USD</span>
           </h3>
-          <p class="text-xs text-emerald-700 dark:text-emerald-400 font-semibold font-mono">
-            ≈ {{ grandTotalKHR.toLocaleString() }} ៛ <span class="text-[10px] text-slate-400 dark:text-slate-500">(Rate:
+          <p class="text-[14px] text-green-500 dark:text-green-400 font-semibold">
+            ≈ {{ grandTotalKHR.toLocaleString() }} ៛ <span class="text-[14px] text-slate-400 dark:text-slate-500">(Rate:
               1$ = 4,100៛)</span>
           </p>
-          <p class="text-xs text-slate-500 dark:text-slate-400">
+          <p class="text-[14px] text-slate-500 dark:text-slate-400">
             {{ totalUnitsCount }} item(s) scanned · Ref: {{ activeOrderId.substring(0, 16) }}
           </p>
         </div>
@@ -1142,7 +1178,7 @@ onUnmounted(() => {
           <button type="button" @click="selectTab('CASH')"
             class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
             :class="selectedPaymentMethod === 'CASH' ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">
-            <Banknote class="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <Banknote class="w-4 h-4 text-green-600 dark:text-green-400" />
             <span>Cash</span>
           </button>
 
@@ -1163,7 +1199,7 @@ onUnmounted(() => {
 
         <!-- CASH METHOD -->
         <div v-if="selectedPaymentMethod === 'CASH'" class="space-y-3.5">
-          <div class="form-control">
+          <!-- <div class="form-control">
             <label class="label pb-1 flex justify-between">
               <span class="label-text text-xs font-bold text-slate-600 dark:text-slate-300">Cash Received ($ USD)</span>
               <span class="text-[11px] text-slate-400 dark:text-slate-500 font-mono">≈ {{ Math.round((cashReceived || 0)
@@ -1171,19 +1207,19 @@ onUnmounted(() => {
             </label>
             <input v-model.number="cashReceived" type="number" step="0.01" placeholder="0.00"
               class="input input-bordered w-full rounded-md font-mono text-[16px] font-bold bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white focus:border-success" />
-          </div>
+          </div> -->
 
           <!-- Quick Cash Chips -->
-          <div class="flex items-center gap-1.5 flex-wrap">
+          <!-- <div class="flex items-center gap-1.5 flex-wrap">
             <button v-for="amt in quickCashSuggestions" :key="amt" type="button" @click="cashReceived = amt"
               class="btn btn-md rounded-md"
-              :class="cashReceived === amt ? 'bg-color text-white' : 'btn-outline border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5'">
+              :class="cashReceived === amt ? 'bg-green-500 text-white' : 'btn-outline border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5'">
               ${{ amt }}
             </button>
-          </div>
+          </div> -->
 
           <!-- Change Due -->
-          <div
+          <!-- <div
             class="p-3 bg-green-100 dark:bg-green-950/40 border border-green-200 dark:border-green-800/40 rounded-md flex items-center justify-between">
             <div>
               <span class="text-xs font-bold text-emerald-800 dark:text-emerald-300 block">Change Due:</span>
@@ -1193,7 +1229,7 @@ onUnmounted(() => {
             <span class="font-mono text-[16px] font-extrabold text-green-700 dark:text-green-400">
               ${{ changeDue.toFixed(2) }}
             </span>
-          </div>
+          </div> -->
         </div>
 
         <!-- BAKONG KHQR METHOD -->
@@ -1260,7 +1296,7 @@ onUnmounted(() => {
             <label class="label pb-1"><span class="label-text text-xs font-bold text-slate-600 dark:text-slate-300">Card
                 Reference / Auth No</span></label>
             <input v-model="cardRefNo" type="text" placeholder="e.g. AUTH-982412"
-              class="input input-bordered input-sm w-full rounded-xl font-mono text-xs bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white" />
+              class="input input-bordered input-md w-full rounded-md text-[16px] ring-green-500 bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white" />
           </div>
 
           <div
@@ -1270,190 +1306,188 @@ onUnmounted(() => {
         </div>
 
         <!-- Customer info -->
-        <div class="grid grid-cols-2 gap-2">
+        <!-- <div class="grid grid-cols-2 gap-2">
           <div class="form-control">
             <label class="label pb-1"><span
                 class="label-text text-[16px] font-bold text-slate-600 dark:text-slate-300">Customer Name</span></label>
             <input v-model="customerName" type="text" placeholder="Walk-in Customer"
-              class="input input-sm input-bordered w-full rounded-md text-[14px] bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white" />
+              class="input input-md input-bordered w-full rounded-md text-[14px] bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white" />
           </div>
           <div class="form-control">
             <label class="label pb-1"><span
                 class="label-text text-[16px] font-bold text-slate-600 dark:text-slate-300">Customer
                 Phone</span></label>
             <input v-model="customerPhone" type="text" placeholder="e.g. 012345678"
-              class="input input-sm input-bordered w-full rounded-md text-[14px] bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white" />
+              class="input input-md input-bordered w-full rounded-md text-[14px] bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white" />
           </div>
-        </div>
+        </div> -->
 
         <!-- Confirm Button -->
         <button type="button" @click="confirmPayment()" :disabled="!isPaymentValid"
-          class="btn bg-color hover:bg-green-600 text-white w-full rounded-md text-sm gap-2 disabled:opacity-100">
+          class="btn bg-green-500 hover:bg-green-600 text-white w-full rounded-md text-[14px] gap-2 disabled:opacity-100">
           <CheckCircle2 class="w-4 h-4" />
           <span>Confirm Payment & Print Receipt</span>
         </button>
       </div>
     </div>
 
-    <!-- SALES TRANSCRIPT / RECEIPT MODAL (PRINTABLE)                    -->
-    <div v-if="isTranscriptModalOpen" class="modal modal-open">
-      <div
-        class="modal-box max-w-md bg-white dark:bg-[#161a23] dark:border dark:border-white/10 p-6 rounded-3xl relative shadow-2xl space-y-4 text-slate-800 dark:text-slate-100 transition-colors duration-300">
+    <!-- SALES TRANSCRIPT / RECEIPT MODAL (PRINTABLE) -->
+    <Teleport to="body">
+      <div v-if="isTranscriptModalOpen" class="modal modal-open receipt-print-root">
+        <div
+          class="modal-box max-w-xl bg-gray-50 dark:bg-[#161a23] dark:border dark:border-white/10 p-1.5 relative shadow-2xl space-y-4 text-slate-800 dark:text-slate-100 transition-colors duration-300">
 
-        <!-- Top Actions Bar (Hidden when printing) -->
-        <div class="no-print flex items-center justify-between border-b border-slate-100 dark:border-white/10 pb-3">
-          <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100 flex items-center gap-2">
-            <Receipt class="w-4 h-4 text-green-500" />
-            <span>Sales Receipt / Transcript</span>
-          </h3>
+          <!-- Top Actions Bar (Hidden when printing) -->
+          <div class="no-print flex items-center justify-between border-b border-slate-100 dark:border-white/10 pb-3">
+            <h3 class="font-bold text-[14px] text-slate-700 dark:text-slate-100 flex items-center gap-2">
+              <Receipt class="w-5 h-5 rounded-md text-green-500" />
+              <span>Sales Receipt / Transcript</span>
+            </h3>
 
-          <div class="flex items-center gap-2">
-            <button @click="printReceipt"
-              class="btn btn-sm bg-green-500 hover:bg-green-600 text-white rounded-xl gap-1.5">
+            <div class="flex items-center gap-2">
+              <button @click="printReceipt"
+                class="btn btn-md bg-green-500 hover:bg-green-600 text-white text-[14px] rounded-md gap-1.5">
+                <Printer class="w-3.5 h-3.5" />
+                <span>Print Receipt</span>
+              </button>
+              <button @click="isTranscriptModalOpen = false"
+                class="btn btn-md btn-circle btn-ghost text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                <X class="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          <!-- CLEAN PRINTABLE RECEIPT (#printable-receipt) -->
+          <div id="printable-receipt"
+            class="receipt-paper text-[16px] text-slate-800 bg-white p-4 rounded-md border border-slate-200/80 space-y-3">
+
+            <!-- Store Header -->
+            <div class="text-center space-y-0.5 border-b border-dashed border-slate-300 pb-3">
+              <h2 class="font-bold uppercase tracking-wider text-slate-700">TSTORE KH</h2>
+              <p class="text-[14px] text-slate-500">Tel: +855 887 991 349 · Phnom Penh</p>
+            </div>
+
+            <!-- Invoice Metadata -->
+            <div class="space-y-1 text-[14px] border-b border-dashed border-slate-300 pb-2.5">
+              <div class="flex justify-between">
+                <span class="text-slate-500">Transcript No:</span>
+                <span class="font-bold">{{ invoiceNumber }}</span>
+              </div>
+              <div v-if="recordedTranId" class="flex justify-between">
+                <span class="text-slate-500">Transaction ID:</span>
+                <span class="font-bold font-mono text-[14px]">{{ recordedTranId }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">Date:</span>
+                <span>{{ transactionTime }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">Cashier:</span>
+                <span>{{ cashierName }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">Customer:</span>
+                <span>{{ customerName || 'Walk-in Customer' }} {{ customerPhone ? '(' + customerPhone + ')' : ''
+                  }}</span>
+              </div>
+            </div>
+
+            <!-- Scanned Products Table -->
+            <div class="border-b border-dashed border-slate-300 pb-2.5">
+              <table class="w-full text-[14px]">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500">
+                    <th class="text-left py-1">Item / Barcode</th>
+                    <th class="text-center py-1">Qty</th>
+                    <th class="text-right py-1">Price</th>
+                    <th class="text-right py-1">Total</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr v-for="item in printableItems" :key="item.id" class="py-1">
+                    <td class="py-1 pr-1">
+                      <div class="font-bold text-slate-900">{{ item.name }}</div>
+                      <div class="text-[12px] text-slate-400">#{{ item.barcode }}</div>
+                    </td>
+                    <td class="text-center py-1">{{ item.quantity }}</td>
+                    <td class="text-right py-1">${{ item.price.toFixed(2) }}</td>
+                    <td class="text-right py-1 font-bold">
+                      ${{ (item.price * item.quantity).toFixed(2) }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Financial Breakdown -->
+            <div class="space-y-1 text-[14px] border-b border-dashed border-slate-300 pb-2.5">
+              <div class="flex justify-between">
+                <span class="text-slate-500">Subtotal:</span>
+                <span>${{ printableTotals.subtotal.toFixed(2) }}</span>
+              </div>
+              <div class="flex justify-between text-amber-700">
+                <span>Discount ({{ discountLabel }}):</span>
+                <span>-${{ printableTotals.discount.toFixed(2) }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">Tax ({{ taxLabel }}):</span>
+                <span>+${{ printableTotals.tax.toFixed(2) }}</span>
+              </div>
+              <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-1 border-t border-slate-200">
+                <span>TOTAL PAID:</span>
+                <span class="text-right">
+                  <div>${{ printableTotals.grandTotal.toFixed(2) }} USD</div>
+                  <div class="text-[12px] text-emerald-700 font-normal">≈ {{ (printableTotals.grandTotal *
+                    KHR_RATE).toLocaleString() }} ៛</div>
+                </span>
+              </div>
+            </div>
+
+            <!-- Payment Details -->
+            <div class="space-y-1 text-[14px] border-b border-dashed border-slate-300 pb-2.5">
+              <div class="flex justify-between">
+                <span class="text-slate-500">Payment Method:</span>
+                <span class="font-bold uppercase">{{ recordedPaymentMethod }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">Amount Received:</span>
+                <span>${{ recordedAmountPaid.toFixed(2) }}</span>
+              </div>
+              <div v-if="recordedPaymentMethod === 'CASH'" class="flex justify-between font-bold text-emerald-700">
+                <span>Change Returned:</span>
+                <span>${{ recordedChange.toFixed(2) }} ({{ (recordedChange * KHR_RATE).toLocaleString() }} ៛)</span>
+              </div>
+            </div>
+
+            <!-- Footer Message -->
+            <div class="text-center space-y-1.5 pt-1">
+              <p class="text-[14px] text-slate-600 font-bold">THANK YOU FOR YOUR PURCHASE!</p>
+              <p class="text-[12px] text-slate-400">Please keep receipt for warranty & returns within 7 days.</p>
+              <div class="font-mono text-[12px] text-slate-400 tracking-widest pt-1">
+                *{{ invoiceNumber }}*
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Bottom Actions (Hidden when printing) -->
+          <div class="no-print flex items-center justify-between pt-2">
+            <button type="button" @click="startNewSale"
+              class="btn btn-outline border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 btn-md rounded-md text-[14px] gap-1.5">
+              <Plus class="w-3.5 h-3.5" />
+              <span>New Sale</span>
+            </button>
+
+            <button type="button" @click="printReceipt"
+              class="btn bg-green-500 hover:bg-green-600 text-white btn-md rounded-md px-4 text-[14px] gap-1.5">
               <Printer class="w-3.5 h-3.5" />
-              <span>Print</span>
-            </button>
-            <button @click="isTranscriptModalOpen = false"
-              class="btn btn-sm btn-circle btn-ghost text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-              <X class="w-4 h-4" />
+              <span>Print Receipt</span>
             </button>
           </div>
-        </div>
-
-        <!-- ============================================================== -->
-        <!-- CLEAN PRINTABLE RECEIPT (#printable-receipt)                   -->
-        <!-- ============================================================== -->
-        <div id="printable-receipt"
-          class="receipt-paper font-mono text-xs text-slate-800 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
-
-          <!-- Store Header -->
-          <div class="text-center space-y-0.5 border-b border-dashed border-slate-300 pb-3">
-            <h2 class="text-base font-extrabold uppercase tracking-wider text-slate-900">
-              LUMIÈRE SKIN CARE
-            </h2>
-            <p class="text-[11px] text-slate-500">Retail & Admin POS Terminal</p>
-            <p class="text-[10px] text-slate-400">Tel: +855 12 345 678 · Phnom Penh</p>
-          </div>
-
-          <!-- Invoice Metadata -->
-          <div class="space-y-1 text-[11px] border-b border-dashed border-slate-300 pb-2.5">
-            <div class="flex justify-between">
-              <span class="text-slate-500">Transcript No:</span>
-              <span class="font-bold">{{ invoiceNumber }}</span>
-            </div>
-            <div v-if="recordedTranId" class="flex justify-between">
-              <span class="text-slate-500">Transaction ID:</span>
-              <span class="font-bold font-mono text-[10px]">{{ recordedTranId }}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-slate-500">Date:</span>
-              <span>{{ transactionTime }}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-slate-500">Cashier:</span>
-              <span>{{ authStore.user?.firstName || 'Admin POS' }}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-slate-500">Customer:</span>
-              <span>{{ customerName || 'Walk-in Customer' }} {{ customerPhone ? '(' + customerPhone + ')' : '' }}</span>
-            </div>
-          </div>
-
-          <!-- Scanned Products Table -->
-          <div class="border-b border-dashed border-slate-300 pb-2.5">
-            <table class="w-full text-[11px]">
-              <thead>
-                <tr class="border-b border-slate-200 text-slate-500">
-                  <th class="text-left py-1">Item / Barcode</th>
-                  <th class="text-center py-1">Qty</th>
-                  <th class="text-right py-1">Price</th>
-                  <th class="text-right py-1">Total</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100">
-                <tr v-for="item in printableItems" :key="item.id" class="py-1">
-                  <td class="py-1 pr-1">
-                    <div class="font-bold text-slate-900">{{ item.name }}</div>
-                    <div class="text-[9px] text-slate-400">#{{ item.barcode }}</div>
-                  </td>
-                  <td class="text-center py-1">{{ item.quantity }}</td>
-                  <td class="text-right py-1">${{ item.price.toFixed(2) }}</td>
-                  <td class="text-right py-1 font-bold">
-                    ${{ (item.price * item.quantity).toFixed(2) }}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <!-- Financial Breakdown -->
-          <div class="space-y-1 text-[11px] border-b border-dashed border-slate-300 pb-2.5">
-            <div class="flex justify-between">
-              <span class="text-slate-500">Subtotal:</span>
-              <span>${{ printableTotals.subtotal.toFixed(2) }}</span>
-            </div>
-            <div class="flex justify-between text-amber-700">
-              <span>Discount (8%):</span>
-              <span>-${{ printableTotals.discount.toFixed(2) }}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-slate-500">Tax (15%):</span>
-              <span>+${{ printableTotals.tax.toFixed(2) }}</span>
-            </div>
-            <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-1 border-t border-slate-200">
-              <span>TOTAL PAID:</span>
-              <span class="text-right">
-                <div>${{ printableTotals.grandTotal.toFixed(2) }} USD</div>
-                <div class="text-[10px] text-emerald-700 font-normal">≈ {{ (printableTotals.grandTotal *
-                  KHR_RATE).toLocaleString() }} ៛</div>
-              </span>
-            </div>
-          </div>
-
-          <!-- Payment Details -->
-          <div class="space-y-1 text-[11px] border-b border-dashed border-slate-300 pb-2.5">
-            <div class="flex justify-between">
-              <span class="text-slate-500">Payment Method:</span>
-              <span class="font-bold uppercase">{{ recordedPaymentMethod }}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-slate-500">Amount Received:</span>
-              <span>${{ recordedAmountPaid.toFixed(2) }}</span>
-            </div>
-            <div v-if="recordedPaymentMethod === 'CASH'" class="flex justify-between font-bold text-emerald-700">
-              <span>Change Returned:</span>
-              <span>${{ recordedChange.toFixed(2) }} ({{ (recordedChange * KHR_RATE).toLocaleString() }} ៛)</span>
-            </div>
-          </div>
-
-          <!-- Footer Message -->
-          <div class="text-center space-y-1.5 pt-1">
-            <p class="text-[10px] text-slate-600 font-bold">THANK YOU FOR YOUR PURCHASE!</p>
-            <p class="text-[9px] text-slate-400">Please keep receipt for warranty & returns within 7 days.</p>
-            <div class="font-mono text-[9px] text-slate-400 tracking-widest pt-1">
-              *{{ invoiceNumber }}*
-            </div>
-          </div>
 
         </div>
-
-        <!-- Bottom Actions (Hidden when printing) -->
-        <div class="no-print flex items-center justify-between pt-2">
-          <button type="button" @click="startNewSale"
-            class="btn btn-outline border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 btn-sm rounded-xl text-xs gap-1.5">
-            <Plus class="w-3.5 h-3.5" />
-            <span>New Sale</span>
-          </button>
-
-          <button type="button" @click="printReceipt"
-            class="btn bg-green-500 hover:bg-green-600 text-white btn-sm rounded-xl px-5 text-xs gap-1.5 shadow-md">
-            <Printer class="w-3.5 h-3.5" />
-            <span>Print Receipt</span>
-          </button>
-        </div>
-
       </div>
-    </div>
+    </Teleport>
 
   </div>
 </template>
@@ -1488,40 +1522,148 @@ onUnmounted(() => {
 .bg-radial-gradient {
   background: radial-gradient(circle at center, transparent 35%, rgba(0, 0, 0, 0.7) 90%);
 }
+</style>
 
-/* ============================================================== */
-/* PRINT MEDIA RULES (Print Only The Clean Thermal Receipt)       */
-/* ============================================================== */
+<!--
+  PRINT STYLES (non-scoped on purpose)
+  The receipt lives inside <Teleport to="body">, so scoped styles and the
+  old @media print block could not reliably reach it or hide the app shell.
+-->
+<style>
+/* Receipt look while printing (class is added by JS just before print) */
+#printable-receipt.thermal {
+  box-sizing: border-box !important;
+  width: 80mm !important;
+  max-width: 80mm !important;
+  margin: 0 auto !important;
+  padding: 3mm !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: #fff !important;
+  color: #000 !important;
+}
+
+#printable-receipt.thermal * {
+  font-size: 9px !important;
+  line-height: 1.3 !important;
+  color: #000 !important;
+  letter-spacing: normal !important;
+}
+
+/* Khmer text needs more line height */
+#printable-receipt.thermal td div {
+  line-height: 1.6 !important;
+}
+
+#printable-receipt.thermal>* {
+  margin: 0 0 1.5mm 0 !important;
+  padding-bottom: 1.5mm !important;
+}
+
+#printable-receipt.thermal>*:last-child {
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+#printable-receipt.thermal [class*="space-y"]>* {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+#printable-receipt.thermal table {
+  width: 100% !important;
+  table-layout: fixed !important;
+  border-collapse: collapse !important;
+}
+
+#printable-receipt.thermal th,
+#printable-receipt.thermal td {
+  padding: 0.3mm 0.5mm !important;
+  overflow-wrap: anywhere !important;
+}
+
+#printable-receipt.thermal th:first-child,
+#printable-receipt.thermal td:first-child {
+  width: 40% !important;
+}
+
+#printable-receipt.thermal th:not(:first-child),
+#printable-receipt.thermal td:not(:first-child) {
+  width: 20% !important;
+}
+
 @media print {
-
-  /* Hide all app UI */
-  body * {
-    visibility: hidden;
+  @page {
+    size: 80mm 80mm;
+    margin: 0;
   }
 
-  .no-print {
+  html,
+  body {
+    width: 80mm !important;
+    height: 79mm !important;
+    /* a bit under 80mm avoids a blank 2nd page */
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: #fff !important;
+  }
+
+  /* Remove the whole app from print layout (display:none frees the space) */
+  body>*:not(.receipt-print-root) {
     display: none !important;
   }
 
-  /* Only receipt is visible */
-  #printable-receipt,
-  #printable-receipt * {
-    visibility: visible;
+  /* Neutralise daisyUI modal (fixed, grid, transform, backdrop) */
+  .receipt-print-root {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    width: 80mm !important;
+    height: 79mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: #fff !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: none !important;
+    translate: none !important;
+    scale: none !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
   }
 
-  #printable-receipt {
-    position: absolute;
-    left: 0;
-    top: 0;
+  .receipt-print-root .modal-box {
+    position: static !important;
+    display: block !important;
     width: 80mm !important;
-    max-width: 100% !important;
-    margin: 0 auto !important;
-    padding: 6mm 4mm !important;
-    background: #ffffff !important;
-    color: #000000 !important;
+    max-width: 80mm !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: transparent !important;
     border: none !important;
+    border-radius: 0 !important;
     box-shadow: none !important;
-    font-size: 11px !important;
+    opacity: 1 !important;
+    transform: none !important;
+    translate: none !important;
+    scale: none !important;
+  }
+
+  .receipt-print-root .no-print {
+    display: none !important;
+  }
+
+  /* Shrink to fit one page, centered */
+  .receipt-print-root #printable-receipt {
+    transform: scale(var(--receipt-scale, 1));
+    transform-origin: top center;
   }
 }
 </style>

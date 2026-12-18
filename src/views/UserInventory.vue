@@ -502,7 +502,7 @@ function goToProductDetail(id: string) {
 
             <div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 pb-8 mt-4 no-scrollbar">
                 <article v-for="p in filteredProducts" :key="p.id"
-                    class="bg-white rounded-md p-2 border border-stone-200 text-xs cursor-pointer group flex flex-col justify-between"
+                    class="bg-gray-50 rounded-md p-2 border border-stone-200 text-[14px] cursor-pointer group flex flex-col justify-between"
                     @click="goToProductDetail(p.id)">
                     <div class="flex flex-col h-full justify-between">
                         <div class="space-y-1.5 grow">
@@ -510,11 +510,11 @@ function goToProductDetail(id: string) {
                                 <img loading="lazy" :src="p.thumbnail" :alt="p.name"
                                     class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105" />
                                 <span v-if="p.availableStock <= 0"
-                                    class="absolute top-1.5 left-1.5 bg-stone-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">
+                                    class="absolute top-1.5 left-1.5 bg-stone-800 text-white text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">
                                     Sold out
                                 </span>
                                 <span v-else
-                                    class="absolute top-1.5 left-1.5 bg-blue-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">
+                                    class="absolute top-1.5 left-1.5 bg-blue-800 text-white text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">
                                     Sale
                                 </span>
 
@@ -527,10 +527,10 @@ function goToProductDetail(id: string) {
                                 </button>
                             </div>
 
-                            <p class="text-[10px] font-semibold tracking-wide text-stone-500 uppercase truncate">{{
+                            <p class="text-[14px] font-semibold tracking-wide text-stone-500 uppercase truncate">{{
                                 p.categoryName }}</p>
                             <div class="flex items-start justify-between gap-2">
-                                <p class="text-xs font-semibold text-stone-900 truncate flex-1">{{ p.name }}</p>
+                                <p class="text-[14px] font-semibold text-stone-900 truncate flex-1">{{ p.name }}</p>
                                 <span class="font-bold text-blue-800 shrink-0">${{ p.salePrice }}</span>
                             </div>
                         </div>
@@ -538,7 +538,7 @@ function goToProductDetail(id: string) {
                         <div class="mt-2">
                             <button v-if="p.isActive && p.availableStock > 0" type="button"
                                 @click.stop="addToCart(p.id)"
-                                class="w-full flex items-center justify-center gap-1 bg-color text-white text-[10px] font-semibold uppercase px-2 py-1.5 rounded hover:bg-green-600 transition-colors disabled:opacity-60"
+                                class="w-full flex items-center justify-center gap-1 bg-color text-white text-[14px] font-semibold uppercase px-2 py-1.5 rounded hover:bg-green-600 hover:cursor-pointer transition-colors disabled:opacity-60"
                                 :disabled="addedToCart.has(p.id)">
                                 <template v-if="addedToCart.has(p.id)">
                                     <Check :size="12" /> Added
