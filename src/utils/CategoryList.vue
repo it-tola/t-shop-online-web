@@ -106,14 +106,14 @@ defineExpose({ openModal, closeModal, isModalOpen })
 </script>
 
 <template>
-  <section class="w-full">
+  <section class="w-full border border-slate-200 rounded-md bg-gray-50">
     <!-- Header -->
     <header class="flex items-center justify-between px-4 pb-4">
       <h2 class="text-[16px] font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
         <!-- Shop by category -->
       </h2>
       <button type="button"
-        class="text-[13px] font-medium text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition-colors"
+        class="text-[14px] font-medium text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition-colors py-2"
         @click="openModal">
         See all
       </button>
@@ -125,15 +125,15 @@ defineExpose({ openModal, closeModal, isModalOpen })
       <button type="button" class="cat" :class="{ 'cat-active': isAll }" :aria-pressed="isAll"
         @click="emit('select', '')">
         <span class="icon">
-          <LayoutGrid :size="28" stroke-width="1.5" class="text-emerald-500" />
+          <LayoutGrid :size="28" stroke-width="1.5" class="text-green-500" />
         </span>
-        <span class="label">All</span>
+        <span class="label font-[16px]">All</span>
       </button>
 
       <!-- Skeletons -->
       <template v-if="isLoading && !displayCategories.length">
         <div v-for="n in 7" :key="n" class="flex flex-col items-center gap-2.5">
-          <div class="h-11 w-11 rounded-lg bg-neutral-100 dark:bg-white/5 animate-pulse" />
+          <div class="h-11 w-11 rounded-md bg-neutral-100 dark:bg-white/5 animate-pulse" />
           <div class="h-3 w-10 rounded bg-neutral-100 dark:bg-white/5 animate-pulse" />
         </div>
       </template>
@@ -144,7 +144,7 @@ defineExpose({ openModal, closeModal, isModalOpen })
         @click="emit('select', cat.id)">
         <span class="icon">
           <img v-if="cat.imageUrl" :src="cat.imageUrl" alt="" loading="lazy" class="h-11 w-11 object-contain" />
-          <span v-else class="flex h-11 w-11 items-center justify-center text-lg font-semibold text-neutral-400">
+          <span v-else class="flex h-11 w-11 items-center justify-center text-[16px] font-semibold text-neutral-400">
             {{ cat.name.charAt(0).toUpperCase() }}
           </span>
         </span>
@@ -158,15 +158,15 @@ defineExpose({ openModal, closeModal, isModalOpen })
         <div v-if="isModalOpen" class="fixed inset-0 z-9999 flex items-end sm:items-center justify-center bg-black/40"
           @click.self="closeModal">
           <div role="dialog" aria-modal="true" aria-label="All categories"
-            class="panel flex max-h-[85dvh] w-full flex-col rounded-t-2xl bg-white text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 sm:max-w-md sm:rounded-2xl sm:border sm:border-neutral-200/70 sm:shadow-xl sm:shadow-black/10 dark:sm:border-white/10">
+            class="panel flex max-h-[85dvh] w-full flex-col rounded-t-2xl bg-gray-50 text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 sm:max-w-md sm:rounded-2xl sm:border sm:border-neutral-200/70 sm:shadow-xl sm:shadow-black/10 dark:sm:border-white/10">
             <div class="px-4 pt-3 pb-3 sm:px-5 sm:pt-5" @touchstart.passive="onTouchStart" @touchend="onTouchEnd">
-              <div class="mx-auto mb-3 h-1 w-9 rounded-full bg-neutral-300 dark:bg-neutral-700 sm:hidden" />
+              <div class="mx-auto mb-3 h-1 w-9 rounded-md bg-neutral-300 dark:bg-neutral-700 sm:hidden" />
               <div class="flex items-center justify-between gap-3">
                 <h3 class="text-lg font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
                   All categories
                 </h3>
                 <button type="button"
-                  class="flex h-8 w-8 items-center justify-center rounded-full text-neutral-500 hover:bg-neutral-100 dark:hover:bg-white/10"
+                  class="flex h-8 w-8 items-center justify-center rounded-md text-neutral-500 hover:bg-neutral-100 dark:hover:bg-white/10"
                   aria-label="Close" @click="closeModal">
                   <X :size="18" stroke-width="2" />
                 </button>
@@ -174,7 +174,7 @@ defineExpose({ openModal, closeModal, isModalOpen })
             </div>
 
             <label
-              class="mx-4 sm:mx-5 flex items-center gap-2.5 rounded-xl border border-neutral-200/80 bg-neutral-50 px-3.5 focus-within:border-neutral-300 focus-within:ring-2 focus-within:ring-neutral-900/5 dark:border-white/10 dark:bg-white/4">
+              class="mx-4 sm:mx-5 flex items-center gap-2.5 rounded-md border border-neutral-200/80 bg-neutral-50 px-3.5 focus-within:border-neutral-300 focus-within:ring-2 focus-within:ring-green-600 dark:border-white/10 dark:bg-white/4">
               <Search :size="16" class="shrink-0 text-neutral-400" stroke-width="2" />
               <input v-model="query" type="search" placeholder="Search categories" aria-label="Search categories"
                 class="h-11 w-full bg-transparent text-[15px] text-neutral-900 outline-none placeholder:text-neutral-400 dark:text-neutral-100 sm:text-sm" />
@@ -185,9 +185,9 @@ defineExpose({ openModal, closeModal, isModalOpen })
                 <button v-if="!query" type="button" class="cat" :class="{ 'cat-active': isAll }"
                   @click="selectFromModal('')">
                   <span class="icon">
-                    <LayoutGrid :size="28" stroke-width="1.5" class="text-emerald-500" />
+                    <LayoutGrid :size="28" stroke-width="1.5" class="text-green-500" />
                   </span>
-                  <span class="label">All</span>
+                  <span class="label text-[16px]">All</span>
                 </button>
 
                 <button v-for="cat in results" :key="cat.id" type="button" class="cat"
@@ -196,7 +196,7 @@ defineExpose({ openModal, closeModal, isModalOpen })
                     <img v-if="cat.imageUrl" :src="cat.imageUrl" alt="" loading="lazy"
                       class="h-11 w-11 object-contain" />
                     <span v-else
-                      class="flex h-11 w-11 items-center justify-center text-lg font-semibold text-neutral-400">
+                      class="flex h-11 w-11 items-center justify-center text-[16px] font-semibold text-neutral-400">
                       {{ cat.name.charAt(0).toUpperCase() }}
                     </span>
                   </span>
@@ -263,7 +263,6 @@ defineExpose({ openModal, closeModal, isModalOpen })
 
 /* Selected: only the text gets a soft accent */
 .cat-active .label {
-  color: rgb(5 150 105);
   font-weight: 600;
 }
 
