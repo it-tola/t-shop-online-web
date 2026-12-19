@@ -35,6 +35,18 @@ export interface BakongCheckPaymentResponse {
   } | null;
 }
 
+export interface CashPaymentResult {
+  paymentId: string;
+  orderId: string;
+  orderNumber: string;
+  total: number;
+  cashReceived: number;
+  changeReturned: number;
+  status: 'PAID';
+  paidDate: string;
+  paymentMethod: 'CASH';
+}
+
 export interface PayWayQrRequest {
   orderId: string;
   amount: number;

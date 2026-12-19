@@ -180,11 +180,11 @@ const dropdownPositionClasses = computed(() => {
       leave-active-class="transition duration-100 ease-in" leave-from-class="opacity-100 scale-100 translate-y-0"
       leave-to-class="opacity-0 scale-95 translate-y-1">
       <div v-if="open"
-        class="absolute z-50 rounded-2xl bg-white dark:bg-[#161a23] shadow-2xl dark:shadow-black/70 border border-slate-100 dark:border-white/10 p-2 overflow-hidden ring-1 ring-black/5 dark:ring-white/5"
+        class="absolute z-50 rounded-md bg-gray-50 dark:bg-[#161a23] dark:shadow-black/70 border border-slate-100 dark:border-white/10 p-2 overflow-hidden ring-1 ring-black/5 dark:ring-white/5"
         :class="dropdownPositionClasses">
         <!-- Header: User Identity Profile -->
         <div
-          class="p-3 rounded-xl bg-slate-50/80 dark:bg-white/5 border border-slate-100 dark:border-white/5 flex items-center gap-3 mb-1.5">
+          class="p-3 rounded-md bg-slate-50/80 dark:bg-white/5 border border-slate-100 dark:border-white/5 flex items-center gap-3 mb-1.5">
           <img :src="avatarSrc" :alt="userName"
             class="w-10 h-10 rounded-full object-cover border border-white dark:border-white/10 bg-white shadow-xs shrink-0"
             @error="(e) => ((e.target as HTMLImageElement).src = LogoStore)" />
@@ -192,14 +192,14 @@ const dropdownPositionClasses = computed(() => {
             <div class="flex items-center gap-1.5">
               <p class="font-bold text-sm text-slate-900 dark:text-slate-100 truncate leading-snug">{{ userName }}</p>
             </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">{{ userEmail }}</p>
+            <p class="text-[14px] text-slate-500 dark:text-slate-400 truncate mt-0.5">{{ userEmail }}</p>
             <div class="flex items-center gap-1.5 mt-1">
               <span
-                class="inline-block px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-400 tracking-wider">
+                class="inline-block px-1.5 py-0.5 rounded-md text-[10px] uppercase bg-green-200 dark:bg-emerald-950/50 text-emerald-800 dark:text-green-400 tracking-wider">
                 {{ userRole }}
               </span>
               <span v-if="isGoogleUser"
-                class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-white dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 shadow-2xs">
+                class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-gray-50 dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 shadow-2xs">
                 <svg class="w-2.5 h-2.5" viewBox="0 0 24 24">
                   <path fill="#4285F4"
                     d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -222,12 +222,12 @@ const dropdownPositionClasses = computed(() => {
           <button type="button" @click="handleNavigation('profile-setting')"
             class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/30 transition-all cursor-pointer group active:scale-[0.98] touch-manipulation">
             <div
-              class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 group-hover:bg-emerald-100 dark:group-hover:bg-emerald-900/50 transition-colors">
+              class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-green-500 dark:text-green-400 flex items-center justify-center shrink-0 group-hover:bg-emerald-100 dark:group-hover:bg-emerald-900/50 transition-colors">
               <User class="w-4 h-4" />
             </div>
             <div class="flex-1 text-left min-w-0">
               <p
-                class="text-xs font-bold leading-snug text-slate-900 dark:text-slate-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400">
+                class="text-xs font-bold leading-snug text-slate-900 dark:text-slate-100 group-hover:text-green-600 dark:group-hover:text-green-400">
                 {{ languageStore.currentLocale === 'km' ? 'ប្រវត្តិរូបគណនី' : 'View Profile' }}
               </p>
               <p class="text-[11px] text-slate-400 dark:text-slate-500 truncate">
@@ -240,9 +240,9 @@ const dropdownPositionClasses = computed(() => {
 
           <!-- 2. Switch Account -->
           <button type="button" @click="handleNavigation('switch')"
-            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:text-sky-700 dark:hover:text-sky-400 hover:bg-sky-50/70 dark:hover:bg-sky-950/30 transition-all cursor-pointer group active:scale-[0.98] touch-manipulation">
+            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:text-green-700 dark:hover:text-green-400 hover:bg-green-50/70 dark:hover:bg-green-950/30 transition-all cursor-pointer group active:scale-[0.98] touch-manipulation">
             <div
-              class="w-8 h-8 rounded-lg bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 group-hover:bg-sky-100 dark:group-hover:bg-sky-900/50 transition-colors">
+              class="w-8 h-8 rounded-lg bg-green-50 dark:bg-green-950/40 text-green-600 dark:text-green-400 flex items-center justify-center shrink-0 group-hover:bg-green-100 dark:group-hover:bg-green-900/50 transition-colors">
               <ArrowLeftRight class="w-4 h-4" />
             </div>
             <div class="flex-1 text-left min-w-0">
