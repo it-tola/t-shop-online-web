@@ -524,7 +524,6 @@ onUnmounted(() => {
 
     <!-- Main Grid: Camera Scanner (Left) & Product / Barcode Queue (Right) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
       <!-- LEFT COLUMN: Sleek Camera Scanner (7 cols) -->
       <div class="lg:col-span-7 space-y-4">
 

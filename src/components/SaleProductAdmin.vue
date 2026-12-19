@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import { useProductStore } from '../stores/product.store'
 import { useAuthStore } from '../stores/auth.store'
 import { findProductByBarcode } from '../services/barcodeService'
@@ -7,8 +7,9 @@ import { getAllProduct } from '../services/productService'
 import { payWayService } from '../services/abaService'
 import type { PayWayPurchaseRequest } from '../types/aba'
 import { createOrder } from '../services/orderItemService'
-import type { ProductResponse } from '../types/Product'
+import { payByCash } from '../services/generateQrService'
 import QRCode from 'qrcode'
+import JsBarcode from 'jsbarcode' // npm i jsbarcode
 import khqrLogo from '../assets/KHQR_Logo.svg.png'
 import {
   Camera,
@@ -465,6 +466,8 @@ const grandTotalKHR = computed(() => Math.round(grandTotal.value * KHR_RATE))
 
 // ABA KHQR State
 const activeOrderId = ref('')
+const activeBackendOrder = ref<Awaited<ReturnType<typeof createOrder>>['data'] | null>(null)
+const isSubmittingPayment = ref(false)
 const activeTranId = ref('')
 const khqrString = ref('')
 const khqrDataUrl = ref('')
@@ -591,7 +594,7 @@ async function generateKhqr() {
       currency: 'USD',
       firstName: firstName,
       lastName: lastName,
-      email: 'pos@skincarestore.com',
+      email: 'tshorekh@skincarestore.com',
       phone: customerPhone.value || '012345678',
       paymentMethod: 'ABA',
       paymentOption: 'abapay_khqr'
@@ -694,7 +697,8 @@ function openPaymentModal() {
     showToast('Cannot accept payment: sale total must be greater than $0.00')
     return
   }
-  cashReceived.value = Math.ceil(grandTotal.value)
+  cashReceived.value = Number(grandTotal.value.toFixed(2))
+  activeBackendOrder.value = null
   activeOrderId.value = `INV-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(
     1000 + Math.random() * 9000
   )}`
@@ -725,31 +729,151 @@ const printableTotals = ref({
   grandTotal: 0
 })
 
+// ---------- REAL (SCANNABLE) RECEIPT BARCODE ----------
+// An SVG always prints, because it is not a CSS background.
+const barcodeSvg = ref<SVGSVGElement | null>(null)
+
+// ---------- VERIFICATION QR (top-left of the receipt) ----------
+// Scanning it opens /verify/:invoice, which shows the receipt details.
+const receiptQrDataUrl = ref('')
+const transactionIso = ref('')
+
+function buildVerifyUrl() {
+  const params = new URLSearchParams({
+    amt: printableTotals.value.grandTotal.toFixed(2),
+    ts: transactionIso.value
+  })
+  return `${window.location.origin}/verify/${encodeURIComponent(invoiceNumber.value)}?${params.toString()}`
+}
+
+async function renderVerifyQr() {
+  if (!invoiceNumber.value) return
+  try {
+    receiptQrDataUrl.value = await QRCode.toDataURL(buildVerifyUrl(), {
+      width: 240,
+      margin: 0,
+      errorCorrectionLevel: 'M',
+      color: { dark: '#000000', light: '#ffffff' }
+    })
+  } catch (e) {
+    console.warn('Verify QR failed:', e)
+    receiptQrDataUrl.value = ''
+  }
+}
+
+function renderReceiptBarcode() {
+  const svg = barcodeSvg.value
+  const value = invoiceNumber.value
+  if (!svg || !value) return
+  try {
+    JsBarcode(svg, value, {
+      format: 'CODE128',
+      width: 2,
+      height: 40,
+      displayValue: false,
+      margin: 0,
+      lineColor: '#000000',
+      background: '#ffffff'
+    })
+    // Make the SVG scale to its container instead of using fixed pixels
+    const w = svg.getAttribute('width')
+    const h = svg.getAttribute('height')
+    if (w && h && !svg.getAttribute('viewBox')) {
+      svg.setAttribute('viewBox', `0 0 ${parseFloat(w)} ${parseFloat(h)}`)
+    }
+    svg.removeAttribute('width')
+    svg.removeAttribute('height')
+    svg.setAttribute('preserveAspectRatio', 'none')
+  } catch (e) {
+    console.warn('Barcode render failed:', e)
+  }
+}
+
+// Render once the receipt modal is in the DOM (it is teleported to body)
+watch([isTranscriptModalOpen, invoiceNumber], async ([open]) => {
+  if (!open) return
+  await renderVerifyQr()
+  await nextTick()
+  renderReceiptBarcode()
+})
+
 async function confirmPayment(methodOverride?: PaymentMethod | string, tranIdOverride?: string) {
-  if (selectedPaymentMethod.value === 'CASH' && !methodOverride && !isPaymentValid.value) {
-    showToast('Please enter sufficient cash received')
+  // The existing non-cash confirmation behavior is left for the QR/card flows.
+  if (methodOverride || selectedPaymentMethod.value !== 'CASH') {
+    await showLocalReceipt(methodOverride, tranIdOverride)
     return
   }
 
+  if (isSubmittingPayment.value) return
+  if (scannedItems.value.length === 0 || !authStore.userId) {
+    showToast(scannedItems.value.length === 0 ? 'Scan at least one product first.' : 'Please sign in again before taking payment.')
+    return
+  }
+
+  isSubmittingPayment.value = true
+  try {
+    let order = activeBackendOrder.value
+    if (!order) {
+      const orderItems = scannedItems.value.map((item) => ({
+        productId: String(item.productId || '').trim(),
+        quantity: Math.floor(Number(item.quantity))
+      }))
+      if (orderItems.some((item) => !item.productId || item.quantity < 1)) {
+        throw new Error('A scanned item is missing its product ID or quantity.')
+      }
+      const created = await createOrder({ userId: authStore.userId, orderItems })
+      order = created?.data
+      if (!order?.id || !Number.isFinite(Number(order.totalAmount)) || Number(order.totalAmount) <= 0) {
+        throw new Error(created?.message || 'The server did not return a valid order and total.')
+      }
+      activeBackendOrder.value = order
+      activeOrderId.value = order.id
+    }
+
+    // The backend owns the payable total. Submit that total as the collected cash.
+    const amountToCollect = Number(Number(order.totalAmount).toFixed(2))
+    const payment = await payByCash(order.id, amountToCollect)
+    if (payment?.status !== 'PAID' || !payment.orderId) {
+      throw new Error('The server did not confirm the cash payment as PAID.')
+    }
+
+    await showLocalReceipt('CASH', payment.paymentId, {
+      orderNumber: payment.orderNumber || order.orderNumber,
+      total: Number(payment.total),
+      received: Number(payment.cashReceived),
+      change: Number(payment.changeReturned),
+      paidDate: payment.paidDate
+    })
+  } catch (e: any) {
+    console.error('Admin POS cash payment failed:', e)
+    showToast(e?.message || 'Cash payment failed. No receipt was created.')
+  } finally {
+    isSubmittingPayment.value = false
+  }
+}
+
+async function showLocalReceipt(methodOverride?: PaymentMethod | string, tranIdOverride?: string, serverPayment?: {
+  orderNumber?: string; total?: number; received?: number; change?: number; paidDate?: string
+}): Promise<void> {
   stopPollingPayment()
   stopQrTimer()
 
   // Freeze state for receipt
-  invoiceNumber.value = activeOrderId.value || `INV-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(
+  invoiceNumber.value = serverPayment?.orderNumber || activeOrderId.value || `INV-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(
     1000 + Math.random() * 9000
   )}`
   transactionTime.value = new Date().toLocaleString()
+  transactionIso.value = new Date().toISOString()
   recordedPaymentMethod.value = (methodOverride || selectedPaymentMethod.value) as any
   recordedTranId.value = tranIdOverride || activeTranId.value || cardRefNo.value || ''
-  recordedAmountPaid.value =
-    selectedPaymentMethod.value === 'CASH' && !methodOverride ? cashReceived.value : grandTotal.value
-  recordedChange.value = changeDue.value
+  recordedAmountPaid.value = serverPayment?.received ?? (selectedPaymentMethod.value === 'CASH' && !methodOverride ? cashReceived.value : grandTotal.value)
+  recordedChange.value = serverPayment?.change ?? changeDue.value
   printableItems.value = JSON.parse(JSON.stringify(scannedItems.value))
   printableTotals.value = {
     subtotal: subtotal.value,
     discount: discount.value,
     tax: tax.value,
-    grandTotal: grandTotal.value
+    grandTotal: serverPayment?.total ?? grandTotal.value
   }
 
   isPaymentModalOpen.value = false
@@ -758,8 +882,9 @@ async function confirmPayment(methodOverride?: PaymentMethod | string, tranIdOve
   triggerHaptic()
   showToast('Payment successful! Receipt generated.')
 
-  // Persist sale order to backend
-  if (authStore.user?.id && printableItems.value.length > 0) {
+  // The cash path already created the order before posting payment. Keep the
+  // existing order persistence for the other legacy payment paths only.
+  if (recordedPaymentMethod.value !== 'CASH' && authStore.user?.id && printableItems.value.length > 0) {
     try {
       const orderItems = printableItems.value.map((it) => ({
         productId: it.productId || it.id,
@@ -840,366 +965,360 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="h-screen overflow-hidden bg-slate-50 dark:bg-[#0d1017] flex flex-col transition-colors duration-300">
+  <!-- <div class="h-screen overflow-hidden bg-gray-50 dark:bg-[#0d1017] flex flex-col transition-colors duration-300"> -->
 
-    <!-- Toast Notification -->
-    <div v-if="toastMessage" class="toast toast-top toast-end z-50">
-      <div
-        class="alert alert-info bg-slate-900 text-white shadow-xl text-sm py-2 px-4 rounded-xl flex items-center gap-2">
-        <Check class="w-4 h-4 text-emerald-400" />
-        <span>{{ toastMessage }}</span>
+  <!-- Toast Notification -->
+  <div v-if="toastMessage" class="toast toast-top toast-end z-50">
+    <div class="alert alert-info bg-slate-900 text-white text-sm py-2 px-4 rounded-md flex items-center gap-2">
+      <Check class="w-4 h-4 text-green-500" />
+      <span>{{ toastMessage }}</span>
+    </div>
+  </div>
+
+  <!-- TOP HEADER -->
+  <header
+    class="no-print dark:bg-[#111318] border-slate-200 dark:border-white/5 px-4 py-2 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0 transition-colors duration-300">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-md bg-green-500/10 text-green-500 flex items-center justify-center font-bold">
+        <Scan class="w-5 h-5" />
+      </div>
+      <div>
+        <div class="flex items-center gap-2.5">
+          <h2 class="text-base sm:text-lg text-slate-800 dark:text-slate-100 tracking-tight">
+            Barcode POS & Sales Checkout
+          </h2>
+        </div>
+        <p class="text-[14px] text-slate-400 dark:text-slate-400">Scan barcodes to create itemized sale report, charge
+          payment, and print customer receipt.</p>
       </div>
     </div>
 
-    <!-- TOP HEADER -->
-    <header
-      class="no-print bg-white dark:bg-[#111318] border-b border-slate-200 dark:border-white/5 px-4 py-3 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0 shadow-xs transition-colors duration-300">
-      <div class="flex items-center gap-3">
-        <div
-          class="w-10 h-10 rounded-2xl bg-green-500/10 text-green-500 flex items-center justify-center font-bold shadow-xs">
-          <Scan class="w-5 h-5" />
-        </div>
-        <div>
-          <div class="flex items-center gap-2.5">
-            <h2 class="text-base sm:text-lg font-extrabold text-slate-800 dark:text-slate-100 tracking-tight">
-              Barcode POS & Sales Checkout
-            </h2>
-          </div>
-          <p class="text-[14px] text-slate-400 dark:text-slate-400">Scan barcodes to create itemized sale report, charge
-            payment, and print customer receipt.</p>
-        </div>
-      </div>
+    <!-- Quick Action Controls -->
+    <div class="flex items-center gap-2.5">
+      <button v-if="!isCameraRunning" @click="startCamera"
+        class="btn bg-green-500 hover:bg-green-600 text-white btn-sm gap-2 rounded-md p-4">
+        <Camera class="w-4 h-4" />
+        <span>Start Camera</span>
+      </button>
+      <button v-else @click="stopCamera" class="btn btn-error btn-outline btn-sm gap-2 rounded-md">
+        <CameraOff class="w-4 h-4" />
+        <span>Pause Camera</span>
+      </button>
 
-      <!-- Quick Action Controls -->
-      <div class="flex items-center gap-2.5">
-        <button v-if="!isCameraRunning" @click="startCamera"
-          class="btn bg-green-500 hover:bg-green-600 text-white btn-sm gap-2 rounded-md p-4">
-          <Camera class="w-4 h-4" />
-          <span>Start Camera</span>
-        </button>
-        <button v-else @click="stopCamera" class="btn btn-error btn-outline btn-sm gap-2 rounded-md">
-          <CameraOff class="w-4 h-4" />
-          <span>Pause Camera</span>
-        </button>
+      <button @click="openPaymentModal" :disabled="scannedItems.length === 0"
+        class="btn bg-green-500 hover:bg-green-600 text-white btn-sm gap-2 rounded-md disabled:opacity-40">
+        <CreditCard class="w-4 h-4" />
+        <span>Payment (${{ grandTotal.toFixed(2) }})</span>
+      </button>
+    </div>
+  </header>
 
-        <button @click="openPaymentModal" :disabled="scannedItems.length === 0"
-          class="btn bg-green-500 hover:bg-green-600 text-white btn-sm gap-2 rounded-md disabled:opacity-40">
-          <CreditCard class="w-4 h-4" />
-          <span>Payment (${{ grandTotal.toFixed(2) }})</span>
-        </button>
-      </div>
-    </header>
+  <!-- MAIN BODY: Two-Column Scanning & Scanned Report Workstation -->
+  <div class="no-print flex-1 overflow-hidden p-3 sm:p-4">
+    <div class="flex flex-col lg:flex-row h-full w-full gap-4">
+      <div class="lg:w-5/12 flex flex-col gap-4 overflow-y-auto no-scrollbar">
+        <div class="card bg-slate-950 border border-slate-300 rounded-md overflow-hidden relative shrink-0">
+          <div class="relative w-full h-70 sm:h-80 bg-black flex items-center justify-center overflow-hidden">
+            <video ref="videoEl" v-show="isCameraRunning" class="absolute inset-0 w-full h-full object-cover" autoplay
+              muted playsinline />
 
-    <!-- MAIN BODY: Two-Column Scanning & Scanned Report Workstation -->
-    <div class="no-print flex-1 overflow-hidden p-4 sm:p-6">
-      <div class="mx-auto flex flex-col lg:flex-row h-full max-w-7xl gap-6">
+            <!-- Overlay Vignette -->
+            <div class="absolute inset-0 pointer-events-none bg-radial-gradient"></div>
 
-        <!-- LEFT COLUMN: Clean Camera Scanner & Barcode Input (5 cols) -->
-        <div class="lg:w-5/12 flex flex-col gap-4 overflow-y-auto no-scrollbar">
+            <!-- Reticle Scanner Box -->
+            <div v-if="isCameraRunning"
+              class="relative w-60 sm:w-72 h-40 sm:h-48 rounded-md border transition-all duration-200 z-10 pointer-events-none flex items-center justify-center"
+              :class="scanFlash ? 'border-green-500 bg-green-500/15' : 'border-white/35'">
+              <!-- Reticle Corners -->
+              <span class="absolute -top-1 -left-1 w-6 h-6 border-t-4 border-l-4 rounded-tl-xl border-green-500"></span>
+              <span
+                class="absolute -top-1 -right-1 w-6 h-6 border-t-4 border-r-4 rounded-tr-xl border-green-500"></span>
+              <span
+                class="absolute -bottom-1 -left-1 w-6 h-6 border-b-4 border-l-4 rounded-bl-xl border-green-500"></span>
+              <span
+                class="absolute -bottom-1 -right-1 w-6 h-6 border-b-4 border-r-4 rounded-br-xl border-green-500"></span>
 
-          <!-- 1. HIGH-TECH CAMERA VIEWPORT -->
-          <div
-            class="card bg-slate-950 border border-slate-800 shadow-xl rounded-3xl overflow-hidden relative shrink-0">
-            <div class="relative w-full h-70 sm:h-80 bg-black flex items-center justify-center overflow-hidden">
-              <video ref="videoEl" v-show="isCameraRunning" class="absolute inset-0 w-full h-full object-cover" autoplay
-                muted playsinline />
-
-              <!-- Overlay Vignette -->
-              <div class="absolute inset-0 pointer-events-none bg-radial-gradient"></div>
-
-              <!-- Reticle Scanner Box -->
-              <div v-if="isCameraRunning"
-                class="relative w-60 sm:w-72 h-40 sm:h-48 rounded-2xl border transition-all duration-200 z-10 pointer-events-none flex items-center justify-center"
-                :class="scanFlash ? 'border-emerald-400 shadow-[0_0_35px_rgba(52,211,153,0.7)] bg-emerald-500/15' : 'border-white/35'">
-                <!-- Reticle Corners -->
-                <span
-                  class="absolute -top-1 -left-1 w-6 h-6 border-t-4 border-l-4 rounded-tl-xl border-emerald-400"></span>
-                <span
-                  class="absolute -top-1 -right-1 w-6 h-6 border-t-4 border-r-4 rounded-tr-xl border-emerald-400"></span>
-                <span
-                  class="absolute -bottom-1 -left-1 w-6 h-6 border-b-4 border-l-4 rounded-bl-xl border-emerald-400"></span>
-                <span
-                  class="absolute -bottom-1 -right-1 w-6 h-6 border-b-4 border-r-4 rounded-br-xl border-emerald-400"></span>
-
-                <!-- Animated Laser Scan Line -->
-                <div
-                  class="absolute left-2 right-2 h-0.5 bg-linear-to-r from-transparent via-green-500 to-transparent laser-line shadow-[0_0_8px_#34d399]">
-                </div>
-              </div>
-
-              <!-- Inactive or Error State -->
-              <div v-if="!isCameraRunning" class="text-center p-6 space-y-2 z-10 text-slate-400">
-                <Camera class="w-10 h-10 mx-auto text-slate-500" />
-                <p class="text-xs text-white font-bold">Camera is paused</p>
-                <p class="text-[11px] text-slate-400">{{ cameraError || 'Tap "Start Camera" above to resume real-time scanning' }}</p>
-                <button @click="startCamera" class="btn btn-md bg-green-500 text-white rounded-md mt-2 px-4">
-                  Activate
-                </button>
-              </div>
-
-              <!-- Top Bar Overlay inside Camera -->
-              <div class="absolute top-3 inset-x-3 flex items-center justify-between z-20 pointer-events-auto">
-                <div
-                  class="flex items-center gap-2 bg-slate-900/80 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10 text-[11px] text-white">
-                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                  <span>Scanning Live</span>
-                </div>
-
-                <div class="flex items-center gap-1.5">
-                  <button v-if="hasTorch" @click="toggleTorch"
-                    class="btn btn-circle btn-xs bg-slate-900/80 backdrop-blur-md border border-white/10 text-white hover:bg-slate-800"
-                    :class="{ 'text-yellow-400': isTorchOn }" title="Torch">
-                    <Flashlight v-if="!isTorchOn" class="w-3.5 h-3.5" />
-                    <FlashlightOff v-else class="w-3.5 h-3.5" />
-                  </button>
-
-                  <button @click="toggleFacingMode"
-                    class="btn btn-circle btn-xs bg-slate-900/80 backdrop-blur-md border border-white/10 text-white hover:bg-slate-800"
-                    title="Switch Camera">
-                    <RefreshCw class="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 2. MANUAL BARCODE SEARCH (GUN OR KEYBOARD) -->
-          <div
-            class="card bg-white dark:bg-[#111318] border border-slate-200/80 dark:border-white/5 p-4 rounded-md space-y-3 shrink-0 transition-colors duration-300">
-            <div class="flex items-center justify-between">
+              <!-- Animated Laser Scan Line -->
               <div
-                class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">
-                <QrCode class="w-4 h-4 text-green-500" />
-                <span>Barcode Gun / Manual Search</span>
+                class="absolute left-2 right-2 h-0.5 bg-linear-to-r from-transparent via-green-500 to-transparent laser-line ">
               </div>
-              <span class="text-[11px] text-slate-400 dark:text-slate-500">Press Enter</span>
             </div>
 
-            <div class="flex items-center gap-2">
-              <div class="relative flex-1">
-                <span
-                  class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 dark:text-slate-500 pointer-events-none">
-                  <Scan class="w-4 h-4" />
-                </span>
-                <input v-model="barcodeInput" @keyup.enter="submitManualBarcode" type="text"
-                  placeholder="e.g. 8935430162627"
-                  class="input input-sm input-bordered w-full pl-9 rounded-md font-mono text-xs bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:border-success focus:ring-1 focus:ring-success"
-                  :disabled="isSearching" />
-              </div>
-
-              <button @click="submitManualBarcode" :disabled="isSearching || !barcodeInput.trim()"
-                class="btn btn-sm bg-green-500 hover:bg-green-600 text-white rounded-md px-4 gap-1 disabled:opacity-40">
-                <RefreshCw v-if="isSearching" class="w-3.5 h-3.5 animate-spin" />
-                <Plus v-else class="w-3.5 h-3.5" />
-                <span>Find</span>
+            <!-- Inactive or Error State -->
+            <div v-if="!isCameraRunning" class="text-center p-6 space-y-2 z-10 text-slate-400">
+              <Camera class="w-10 h-10 mx-auto text-slate-500" />
+              <p class="text-xs text-white font-bold">Camera is paused</p>
+              <p class="text-[11px] text-slate-400">
+                {{ cameraError || 'Tap "Start Camera" above to resume real-time scanning' }}
+              </p>
+              <button @click="startCamera" class="btn border-none btn-md bg-green-500 text-white rounded-md mt-2 px-6">
+                Activate
               </button>
             </div>
-          </div>
 
-          <!-- 3. LAST SCANNED PREVIEW CARD -->
-          <div v-if="lastScannedItem"
-            class="card bg-green-50/70 dark:bg-green-950/30 border border-green-200 dark:border-green-800/40 p-3.5 rounded-md flex items-center justify-between gap-3 shrink-0 transition-colors">
-            <div class="flex items-center gap-3 min-w-0">
+            <!-- Top Bar Overlay inside Camera -->
+            <div class="absolute top-3 inset-x-3 flex items-center justify-between z-20 pointer-events-auto">
               <div
-                class="w-9 h-9 rounded-md bg-white dark:bg-white/10 border border-green-200 dark:border-green-800/40 flex items-center justify-center font-bold text-green-700 dark:text-green-400 shrink-0">
-                <Check class="w-5 h-5" />
+                class="flex items-center gap-2 bg-slate-900/80 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10 text-[11px] text-white">
+                <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                <span>Scanning Live</span>
               </div>
-              <div class="min-w-0">
-                <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{{ lastScannedItem.name }}</p>
-                <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Barcode: {{ lastScannedItem.barcode
-                  }} · ${{ lastScannedItem.price.toFixed(2) }}</p>
+
+              <div class="flex items-center gap-1.5">
+                <button v-if="hasTorch" @click="toggleTorch"
+                  class="btn btn-circle btn-xs bg-slate-900/80 backdrop-blur-md border border-white/10 text-white hover:bg-slate-800"
+                  :class="{ 'text-yellow-400': isTorchOn }" title="Torch">
+                  <Flashlight v-if="!isTorchOn" class="w-3.5 h-3.5" />
+                  <FlashlightOff v-else class="w-3.5 h-3.5" />
+                </button>
+
+                <button @click="toggleFacingMode"
+                  class="btn btn-circle btn-xs bg-slate-900/80 backdrop-blur-md border border-white/10 text-white hover:bg-slate-800"
+                  title="Switch Camera">
+                  <RefreshCw class="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
-            <span class="badge badge-sm bg-green-600 text-white font-mono font-bold">x{{ lastScannedItem.quantity
-              }}</span>
           </div>
-
         </div>
 
-        <!-- RIGHT COLUMN: Clean Scanned Report List & Checkout Summary (7 cols) -->
+        <!-- 2. MANUAL BARCODE SEARCH (GUN OR KEYBOARD) -->
         <div
-          class="lg:w-7/12 flex flex-col h-full bg-white dark:bg-[#111318] border border-slate-200/80 dark:border-white/5 rounded-md overflow-hidden transition-colors duration-300">
+          class="card bg-white dark:bg-[#111318] border border-slate-200/80 dark:border-white/5 p-4 rounded-md space-y-3 shrink-0 transition-colors duration-300">
+          <div class="flex items-center justify-between">
+            <div
+              class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">
+              <QrCode class="w-4 h-4 text-green-500" />
+              <span>Barcode Gun / Manual Search</span>
+            </div>
+            <span class="text-[11px] text-slate-400 dark:text-slate-500">Press Enter</span>
+          </div>
 
-          <!-- List Header -->
-          <div
-            class="px-5 py-3.5 border-b border-slate-100 dark:border-white/5 flex items-center justify-between shrink-0">
-            <div class="flex items-center gap-2">
-              <ShoppingCart class="w-4 h-4 text-green-500" />
-              <h2 class="text-[16px] font-bold text-slate-800 dark:text-slate-100">Scanned Sales List</h2>
-              <span class="badge text-[16px] p-2.5"
-                :class="scannedItems.length > 0 ? 'bg-green-500 text-white' : 'badge-ghost bg-slate-100 dark:bg-white/5 text-slate-400 dark:text-slate-500 border-none'">
-                {{ totalUnitsCount }} item(s)
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1">
+              <span
+                class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 dark:text-slate-500 pointer-events-none">
+                <Scan class="w-4 h-4" />
               </span>
+              <input v-model="barcodeInput" @keyup.enter="submitManualBarcode" type="text"
+                placeholder="e.g. 8935430162627"
+                class="input input-md w-full pl-8 rounded-md text-[14px] bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:border-green-500 focus:outline-2 focus:outline-offset-0 focus:outline-green-500 focus-within:outline-green-500"
+                :disabled="isSearching" />
             </div>
 
-            <button v-if="scannedItems.length > 0" @click="clearAllScanned"
-              class="btn btn-ghost btn-xs text-slate-400 hover:text-error hover:bg-rose-50 dark:hover:bg-rose-950/30 gap-1">
-              <Trash2 class="w-3.5 h-3.5" />
-              <span>Clear List</span>
+            <button @click="submitManualBarcode" :disabled="isSearching || !barcodeInput.trim()"
+              class="btn btn-sm bg-green-500 hover:bg-green-600 text-white rounded-md px-4 gap-1 disabled:opacity-40">
+              <RefreshCw v-if="isSearching" class="w-3.5 h-3.5 animate-spin" />
+              <Plus v-else class="w-3.5 h-3.5" />
+              <span>Find</span>
             </button>
           </div>
+        </div>
 
-          <!-- Scanned Items Table / Scrollable Area -->
-          <div class="flex-1 overflow-y-auto p-4 space-y-2.5">
-
-            <!-- Empty State -->
-            <div v-if="scannedItems.length === 0"
-              class="h-full min-h-65 flex flex-col items-center justify-center text-center p-6 border-2 border-dashed border-slate-100 dark:border-white/5 bg-slate-50/40 dark:bg-white/1 rounded-md text-slate-400 space-y-2">
-              <div
-                class="w-12 h-12 rounded-md bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 flex items-center justify-center text-slate-400 dark:text-slate-500">
-                <Scan class="w-6 h-6" />
-              </div>
-              <p class="text-[16px] font-bold text-slate-700 dark:text-slate-200">No products scanned yet</p>
-              <p class="text-[14px] text-slate-400 dark:text-slate-500 max-w-xs">
-                Hold product barcode in front of the camera or enter barcode number to look up and add items.
-              </p>
+        <!-- 3. LAST SCANNED PREVIEW CARD -->
+        <div v-if="lastScannedItem"
+          class="card bg-green-50/70 dark:bg-green-950/30 border border-green-200 dark:border-green-800/40 p-3.5 rounded-md flex items-center justify-between gap-3 shrink-0 transition-colors">
+          <div class="flex items-center gap-3 min-w-0">
+            <div
+              class="w-9 h-9 rounded-md bg-white dark:bg-white/10 border border-green-200 dark:border-green-800/40 flex items-center justify-center font-bold text-green-700 dark:text-green-400 shrink-0">
+              <Check class="w-5 h-5" />
             </div>
-
-            <!-- Scanned Item Rows -->
-            <div v-else v-for="(item, idx) in scannedItems" :key="item.id + idx"
-              class="p-4 bg-slate-50/70 dark:bg-white/3 border border-slate-200/60 dark:border-white/5 rounded-md hover:border-slate-300 dark:hover:border-white/15 hover:bg-slate-100/70 dark:hover:bg-white/6 transition-colors flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3 min-w-0 flex-1">
-                <span
-                  class="w-6 h-6 rounded-md bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 font-mono text-xs flex items-center justify-center font-bold shrink-0">
-                  {{ idx + 1 }}
-                </span>
-
-                <div class="min-w-0 flex-1">
-                  <p class="text-[16px] font-bold text-slate-800 dark:text-slate-100 truncate">{{ item.name }}</p>
-                  <div class="flex items-center gap-2 mt-0.5">
-                    <span
-                      class="badge bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400">
-                      #{{ item.barcode }}
-                    </span>
-                    <span class="text-[16px] text-slate-400 dark:text-slate-500">
-                      @ ${{ item.price.toFixed(2) }}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Quantity Controls & Line Total -->
-              <div class="flex items-center gap-3 shrink-0">
-                <!-- Stepper -->
-                <div
-                  class="flex items-center bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-1 py-0.5 shadow-2xs">
-                  <button type="button" @click="updateItemQuantity(idx, -1)"
-                    class="w-6 h-6 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors">
-                    <Minus class="w-3 h-3" />
-                  </button>
-                  <span class="w-7 text-center font-mono font-bold text-xs text-slate-800 dark:text-slate-100">{{
-                    item.quantity }}</span>
-                  <button type="button" @click="updateItemQuantity(idx, 1)"
-                    class="w-6 h-6 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors">
-                    <Plus class="w-3 h-3" />
-                  </button>
-                </div>
-
-                <!-- Total -->
-                <span class="w-16 text-right font-mono text-xs font-bold text-slate-900 dark:text-slate-100">
-                  ${{ (item.price * item.quantity).toFixed(2) }}
-                </span>
-
-                <!-- Remove -->
-                <button type="button" @click="removeItem(idx)"
-                  class="btn btn-ghost btn-circle btn-xs text-slate-400 hover:text-error hover:bg-error/10">
-                  <Trash2 class="w-3.5 h-3.5" />
-                </button>
-              </div>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{{ lastScannedItem.name }}</p>
+              <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Barcode: {{ lastScannedItem.barcode
+              }} · ${{ lastScannedItem.price.toFixed(2) }}</p>
             </div>
+          </div>
+          <span class="badge badge-sm bg-green-600 text-white font-mono font-bold">x{{ lastScannedItem.quantity
+          }}</span>
+        </div>
 
+      </div>
+
+      <!-- RIGHT COLUMN: Clean Scanned Report List & Checkout Summary (7 cols) -->
+      <div
+        class="lg:w-7/12 flex flex-col h-full bg-white dark:bg-[#111318] border border-slate-200/80 dark:border-white/5 rounded-md overflow-hidden transition-colors duration-300">
+
+        <!-- List Header -->
+        <div
+          class="px-5 py-3.5 border-b border-slate-100 dark:border-white/5 flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2">
+            <ShoppingCart class="w-4 h-4 text-green-500" />
+            <h2 class="text-[16px] font-bold text-slate-800 dark:text-slate-100">Scanned Sales List</h2>
+            <span class="badge text-[16px] p-2.5"
+              :class="scannedItems.length > 0 ? 'bg-green-500 text-white' : 'badge-ghost bg-slate-100 dark:bg-white/5 text-slate-400 dark:text-slate-500 border-none'">
+              {{ totalUnitsCount }} item(s)
+            </span>
           </div>
 
-          <!-- SUMMARY & CHECKOUT FOOTER -->
-          <div
-            class="p-5 border-t border-slate-100 dark:border-white/5 bg-slate-50/50 dark:bg-black/20 shrink-0 space-y-3">
-            <!-- Calculation Breakdown -->
-            <div class="space-y-1.5 text-[16px] text-slate-600 dark:text-slate-300 font-mono">
-              <div class="flex justify-between">
-                <span>Subtotal ({{ totalUnitsCount }} units):</span>
-                <span class="font-bold text-slate-800 dark:text-slate-100">${{ subtotal.toFixed(2) }}</span>
-              </div>
-              <div class="flex justify-between text-amber-700 dark:text-amber-400">
-                <span>Store Discount ({{ discountLabel }}):</span>
-                <span>-${{ discount.toFixed(2) }}</span>
-              </div>
-              <div class="flex justify-between text-slate-500 dark:text-slate-400">
-                <span>Tax ({{ taxLabel }}):</span>
-                <span>+${{ tax.toFixed(2) }}</span>
-              </div>
-              <div
-                class="flex justify-between text-base font-extrabold text-slate-900 dark:text-slate-100 pt-2 border-t border-slate-200 dark:border-white/10">
-                <span class="font-sans">Grand Total:</span>
-                <span>${{ grandTotal.toFixed(2) }}</span>
+          <button v-if="scannedItems.length > 0" @click="clearAllScanned"
+            class="btn btn-ghost btn-xs text-slate-400 hover:text-error hover:bg-rose-50 dark:hover:bg-rose-950/30 gap-1">
+            <Trash2 class="w-3.5 h-3.5" />
+            <span>Clear List</span>
+          </button>
+        </div>
+
+        <!-- Scanned Items Table / Scrollable Area -->
+        <div class="flex-1 overflow-y-auto p-4 space-y-2.5">
+
+          <!-- Empty State -->
+          <div v-if="scannedItems.length === 0"
+            class="h-full min-h-65 flex flex-col items-center justify-center text-center p-6 border-2 border-dashed border-slate-100 dark:border-white/5 bg-slate-50/40 dark:bg-white/1 rounded-md text-slate-400 space-y-2">
+            <div
+              class="w-12 h-12 rounded-md bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 flex items-center justify-center text-slate-400 dark:text-slate-500">
+              <Scan class="w-6 h-6" />
+            </div>
+            <p class="text-[16px] font-bold text-slate-700 dark:text-slate-200">No products scanned yet</p>
+            <p class="text-[14px] text-slate-400 dark:text-slate-500 max-w-xs">
+              Hold product barcode in front of the camera or enter barcode number to look up and add items.
+            </p>
+          </div>
+
+          <!-- Scanned Item Rows -->
+          <div v-else v-for="(item, idx) in scannedItems" :key="item.id + idx"
+            class="p-4 bg-slate-50/70 dark:bg-white/3 border border-slate-200/60 dark:border-white/5 rounded-md hover:border-slate-300 dark:hover:border-white/15 hover:bg-slate-100/70 dark:hover:bg-white/6 transition-colors flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <span
+                class="w-6 h-6 rounded-md bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 font-mono text-xs flex items-center justify-center font-bold shrink-0">
+                {{ idx + 1 }}
+              </span>
+
+              <div class="min-w-0 flex-1">
+                <p class="text-[16px] font-bold text-slate-800 dark:text-slate-100 truncate">{{ item.name }}</p>
+                <div class="flex items-center gap-2 mt-0.5">
+                  <span
+                    class="badge bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400">
+                    #{{ item.barcode }}
+                  </span>
+                  <span class="text-[16px] text-slate-400 dark:text-slate-500">
+                    @ ${{ item.price.toFixed(2) }}
+                  </span>
+                </div>
               </div>
             </div>
 
-            <!-- Action Buttons -->
-            <div class="flex items-center gap-3 pt-1">
-              <button @click="openPaymentModal" :disabled="scannedItems.length === 0"
-                class="btn bg-green-500 hover:bg-green-600 text-white w-full rounded-md transition-all text-sm gap-2">
-                <CreditCard class="w-4 h-4" />
-                <span>Continue for Payment (${{ grandTotal.toFixed(2) }})</span>
-                <ArrowRight class="w-4 h-4" />
+            <!-- Quantity Controls & Line Total -->
+            <div class="flex items-center gap-3 shrink-0">
+              <!-- Stepper -->
+              <div
+                class="flex items-center bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-1 py-0.5">
+                <button type="button" @click="updateItemQuantity(idx, -1)"
+                  class="w-6 h-6 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors">
+                  <Minus class="w-3 h-3" />
+                </button>
+                <span class="w-7 text-center font-mono font-bold text-xs text-slate-800 dark:text-slate-100">{{
+                  item.quantity }}</span>
+                <button type="button" @click="updateItemQuantity(idx, 1)"
+                  class="w-6 h-6 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors">
+                  <Plus class="w-3 h-3" />
+                </button>
+              </div>
+
+              <!-- Total -->
+              <span class="w-16 text-right font-mono text-xs font-bold text-slate-900 dark:text-slate-100">
+                ${{ (item.price * item.quantity).toFixed(2) }}
+              </span>
+
+              <!-- Remove -->
+              <button type="button" @click="removeItem(idx)"
+                class="btn btn-ghost btn-circle btn-xs text-slate-400 hover:text-error hover:bg-error/10">
+                <Trash2 class="w-3.5 h-3.5" />
               </button>
             </div>
+          </div>
+
+        </div>
+
+        <!-- SUMMARY & CHECKOUT FOOTER -->
+        <div
+          class="p-5 border-t border-slate-100 dark:border-white/5 bg-slate-50/50 dark:bg-black/20 shrink-0 space-y-3">
+          <!-- Calculation Breakdown -->
+          <div class="space-y-1.5 text-[16px] text-slate-600 dark:text-slate-300 font-mono">
+            <div class="flex justify-between">
+              <span>Subtotal ({{ totalUnitsCount }} units):</span>
+              <span class="font-bold text-slate-800 dark:text-slate-100">${{ subtotal.toFixed(2) }}</span>
+            </div>
+            <div class="flex justify-between text-amber-700 dark:text-amber-400">
+              <span>Store Discount ({{ discountLabel }}):</span>
+              <span>-${{ discount.toFixed(2) }}</span>
+            </div>
+            <div class="flex justify-between text-slate-500 dark:text-slate-400">
+              <span>Tax ({{ taxLabel }}):</span>
+              <span>+${{ tax.toFixed(2) }}</span>
+            </div>
+            <div
+              class="flex justify-between text-base font-extrabold text-slate-900 dark:text-slate-100 pt-2 border-t border-slate-200 dark:border-white/10">
+              <span class="font-sans">Grand Total:</span>
+              <span>${{ grandTotal.toFixed(2) }}</span>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex items-center gap-3 pt-1">
+            <button @click="openPaymentModal" :disabled="scannedItems.length === 0"
+              class="btn bg-green-500 hover:bg-green-600 text-white w-full rounded-md transition-all text-sm gap-2">
+              <CreditCard class="w-4 h-4" />
+              <span>Continue for Payment (${{ grandTotal.toFixed(2) }})</span>
+              <ArrowRight class="w-4 h-4" />
+            </button>
           </div>
         </div>
       </div>
     </div>
+  </div>
 
-    <!-- PAYMENT MODAL (Cash, KHQR, Card, ABA PayWay) -->
-    <div v-if="isPaymentModalOpen" class="modal modal-open no-print">
-      <div
-        class="modal-box max-w-xl bg-white dark:bg-[#161a23] dark:border dark:border-white/10 p-6 rounded-md relative space-y-4 text-slate-800 dark:text-slate-100 transition-colors duration-300">
-        <button @click="closePaymentModal"
-          class="btn btn-sm btn-circle btn-ghost absolute right-4 top-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-          aria-label="Close">
-          <X class="w-5 h-5" />
+  <!-- PAYMENT MODAL (Cash, KHQR, Card, ABA PayWay) -->
+  <div v-if="isPaymentModalOpen" class="modal modal-open no-print">
+    <div
+      class="modal-box max-w-xl bg-white dark:bg-[#161a23] dark:border dark:border-white/10 p-6 rounded-md relative space-y-4 text-slate-800 dark:text-slate-100 transition-colors duration-300">
+      <button @click="closePaymentModal"
+        class="btn btn-sm btn-circle btn-ghost absolute right-4 top-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+        aria-label="Close">
+        <X class="w-5 h-5" />
+      </button>
+
+      <!-- Header -->
+      <div class="text-center space-y-1">
+        <p class="text-xs uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Checkout Payment</p>
+        <h3 class="text-3xl font-extrabold text-slate-900 dark:text-slate-50">
+          ${{ grandTotal.toFixed(2) }} <span class="text-xs text-slate-400 dark:text-slate-500 font-sans">USD</span>
+        </h3>
+        <p class="text-[14px] text-green-500 dark:text-green-400 font-semibold">
+          ≈ {{ grandTotalKHR.toLocaleString() }} ៛ <span class="text-[14px] text-slate-400 dark:text-slate-500">(Rate:
+            1$ = 4,100៛)</span>
+        </p>
+        <p class="text-[14px] text-slate-500 dark:text-slate-400">
+          {{ totalUnitsCount }} item(s) scanned · Ref: {{ activeOrderId.substring(0, 16) }}
+        </p>
+      </div>
+
+      <!-- Payment Method Tabs -->
+      <div class="grid grid-cols-3 gap-2 bg-slate-100 dark:bg-white/5 p-1 rounded-md">
+        <button type="button" @click="selectTab('CASH')"
+          class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
+          :class="selectedPaymentMethod === 'CASH' ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">
+          <Banknote class="w-4 h-4 text-green-600 dark:text-green-400" />
+          <span>Cash</span>
         </button>
 
-        <!-- Header -->
-        <div class="text-center space-y-1">
-          <p class="text-xs uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Checkout Payment</p>
-          <h3 class="text-3xl font-extrabold text-slate-900 dark:text-slate-50">
-            ${{ grandTotal.toFixed(2) }} <span class="text-xs text-slate-400 dark:text-slate-500 font-sans">USD</span>
-          </h3>
-          <p class="text-[14px] text-green-500 dark:text-green-400 font-semibold">
-            ≈ {{ grandTotalKHR.toLocaleString() }} ៛ <span class="text-[14px] text-slate-400 dark:text-slate-500">(Rate:
-              1$ = 4,100៛)</span>
-          </p>
-          <p class="text-[14px] text-slate-500 dark:text-slate-400">
-            {{ totalUnitsCount }} item(s) scanned · Ref: {{ activeOrderId.substring(0, 16) }}
-          </p>
-        </div>
+        <button type="button" @click="selectTab('KHQR')"
+          class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
+          :class="selectedPaymentMethod === 'KHQR' ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">
+          <QrCode class="w-4 h-4 text-red-600 dark:text-red-400" />
+          <span>ABA KHQR</span>
+        </button>
 
-        <!-- Payment Method Tabs -->
-        <div class="grid grid-cols-3 gap-2 bg-slate-100 dark:bg-white/5 p-1 rounded-md">
-          <button type="button" @click="selectTab('CASH')"
-            class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
-            :class="selectedPaymentMethod === 'CASH' ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">
-            <Banknote class="w-4 h-4 text-green-600 dark:text-green-400" />
-            <span>Cash</span>
-          </button>
+        <button type="button" @click="selectTab('CARD')"
+          class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
+          :class="selectedPaymentMethod === 'CARD' ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">
+          <CreditCard class="w-4 h-4 text-blue-600 dark:text-blue-400" />
+          <span>Card</span>
+        </button>
+      </div>
 
-          <button type="button" @click="selectTab('KHQR')"
-            class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
-            :class="selectedPaymentMethod === 'KHQR' ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">
-            <QrCode class="w-4 h-4 text-red-600 dark:text-red-400" />
-            <span>ABA KHQR</span>
-          </button>
-
-          <button type="button" @click="selectTab('CARD')"
-            class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
-            :class="selectedPaymentMethod === 'CARD' ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">
-            <CreditCard class="w-4 h-4 text-blue-600 dark:text-blue-400" />
-            <span>Card</span>
-          </button>
-        </div>
-
-        <!-- CASH METHOD -->
-        <div v-if="selectedPaymentMethod === 'CASH'" class="space-y-3.5">
-          <!-- <div class="form-control">
+      <!-- CASH METHOD -->
+      <div v-if="selectedPaymentMethod === 'CASH'" class="space-y-3.5">
+        <!-- <div class="form-control">
             <label class="label pb-1 flex justify-between">
               <span class="label-text text-xs font-bold text-slate-600 dark:text-slate-300">Cash Received ($ USD)</span>
               <span class="text-[11px] text-slate-400 dark:text-slate-500 font-mono">≈ {{ Math.round((cashReceived || 0)
@@ -1209,8 +1328,8 @@ onUnmounted(() => {
               class="input input-bordered w-full rounded-md font-mono text-[16px] font-bold bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white focus:border-success" />
           </div> -->
 
-          <!-- Quick Cash Chips -->
-          <!-- <div class="flex items-center gap-1.5 flex-wrap">
+        <!-- Quick Cash Chips -->
+        <!-- <div class="flex items-center gap-1.5 flex-wrap">
             <button v-for="amt in quickCashSuggestions" :key="amt" type="button" @click="cashReceived = amt"
               class="btn btn-md rounded-md"
               :class="cashReceived === amt ? 'bg-green-500 text-white' : 'btn-outline border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5'">
@@ -1218,8 +1337,8 @@ onUnmounted(() => {
             </button>
           </div> -->
 
-          <!-- Change Due -->
-          <!-- <div
+        <!-- Change Due -->
+        <!-- <div
             class="p-3 bg-green-100 dark:bg-green-950/40 border border-green-200 dark:border-green-800/40 rounded-md flex items-center justify-between">
             <div>
               <span class="text-xs font-bold text-emerald-800 dark:text-emerald-300 block">Change Due:</span>
@@ -1230,83 +1349,83 @@ onUnmounted(() => {
               ${{ changeDue.toFixed(2) }}
             </span>
           </div> -->
-        </div>
+      </div>
 
-        <!-- BAKONG KHQR METHOD -->
-        <div v-else-if="selectedPaymentMethod === 'KHQR'" class="text-center space-y-3">
+      <!-- BAKONG KHQR METHOD -->
+      <div v-else-if="selectedPaymentMethod === 'KHQR'" class="text-center space-y-3">
+        <div
+          class="bg-white dark:bg-white/4 rounded-md border border-slate-200 dark:border-white/10 flex flex-col items-center justify-center relative overflow-hidden">
+          <!-- Official Red KHQR Header -->
           <div
-            class="bg-white dark:bg-white/4 rounded-md border border-slate-200 dark:border-white/10 flex flex-col items-center justify-center relative overflow-hidden shadow-sm">
-            <!-- Official Red KHQR Header -->
-            <div
-              class="w-full py-2.5 px-4 bg-[#E1251B] text-white flex items-center justify-between text-base font-bold relative">
-              <div class="flex items-center gap-2">
-                <img :src="khqrLogo" alt="KHQR Logo" class="h-5 object-contain filter brightness-0 invert" />
-                <span>Bakong KHQR</span>
-              </div>
-              <div class="flex items-center gap-1.5 text-base font-mono">
-                <Clock class="w-4 h-4" />
-                <span>{{ formattedQrTime }}</span>
-              </div>
+            class="w-full py-2.5 px-4 bg-[#E1251B] text-white flex items-center justify-between text-base font-bold relative">
+            <div class="flex items-center gap-2">
+              <img :src="khqrLogo" alt="KHQR Logo" class="h-5 object-contain filter brightness-0 invert" />
+              <span>Bakong KHQR</span>
             </div>
-
-            <!-- Merchant & Amount above Dashed Divider -->
-            <div class="w-full px-4 py-3 border-b-2 border-dashed border-slate-200 dark:border-white/10 text-left">
-              <p class="text-base font-semibold text-slate-600 dark:text-slate-300">Tola Retail POS</p>
-              <p class="text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">
-                ${{ grandTotal.toFixed(2) }}
-                <span class="text-base font-medium text-slate-500 dark:text-slate-400">({{
-                  grandTotalKHR.toLocaleString() }} ៛)</span>
-              </p>
+            <div class="flex items-center gap-1.5 text-base font-mono">
+              <Clock class="w-4 h-4" />
+              <span>{{ formattedQrTime }}</span>
             </div>
+          </div>
 
-            <!-- QR Code -->
-            <div class="p-4 flex flex-col items-center">
-              <div v-if="isGeneratingQr" class="w-48 h-48 flex flex-col items-center justify-center gap-2">
-                <RefreshCw class="w-8 h-8 text-green-600 animate-spin" />
-                <span class="text-base text-slate-500 dark:text-slate-400 font-medium">Generating Bakong KHQR...</span>
-              </div>
-              <div v-else class="relative w-48 h-48 rounded-xl border border-slate-100 bg-white p-2">
-                <img v-if="khqrDataUrl" :src="khqrDataUrl" alt="KHQR Code" class="w-full h-full object-contain" />
-                <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-                  <div
-                    class="w-9 h-9 rounded-full bg-slate-900 border-2 border-white text-white font-extrabold text-base flex items-center justify-center shadow-xs">
-                    $
-                  </div>
+          <!-- Merchant & Amount above Dashed Divider -->
+          <div class="w-full px-4 py-3 border-b-2 border-dashed border-slate-200 dark:border-white/10 text-left">
+            <p class="text-base font-semibold text-slate-600 dark:text-slate-300">Tola Retail POS</p>
+            <p class="text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">
+              ${{ grandTotal.toFixed(2) }}
+              <span class="text-base font-medium text-slate-500 dark:text-slate-400">({{
+                grandTotalKHR.toLocaleString() }} ៛)</span>
+            </p>
+          </div>
+
+          <!-- QR Code -->
+          <div class="p-4 flex flex-col items-center">
+            <div v-if="isGeneratingQr" class="w-48 h-48 flex flex-col items-center justify-center gap-2">
+              <RefreshCw class="w-8 h-8 text-green-600 animate-spin" />
+              <span class="text-base text-slate-500 dark:text-slate-400 font-medium">Generating Bakong KHQR...</span>
+            </div>
+            <div v-else class="relative w-48 h-48 rounded-xl border border-slate-100 bg-white p-2">
+              <img v-if="khqrDataUrl" :src="khqrDataUrl" alt="KHQR Code" class="w-full h-full object-contain" />
+              <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div
+                  class="w-9 h-9 rounded-full bg-slate-900 border-2 border-white text-white font-extrabold text-base flex items-center justify-center">
+                  $
                 </div>
               </div>
-
-              <p class="mt-2.5 text-base font-medium text-green-600">
-                {{ isCheckingPayment ? 'Verifying with Bakong...' : 'Scan with Bakong or any KHQR app' }}
-              </p>
             </div>
-          </div>
 
-          <div class="mt-2">
-            <button type="button" @click="manualCheckPayment" :disabled="isCheckingPayment"
-              class="w-full py-3 px-4 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-base flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-60">
-              <RefreshCw :class="['w-4 h-4', isCheckingPayment ? 'animate-spin' : '']" />
-              <span>{{ isCheckingPayment ? 'Checking Bakong Status...' : 'Check Bakong Payment' }}</span>
-            </button>
+            <p class="mt-2.5 text-base font-medium text-green-600">
+              {{ isCheckingPayment ? 'Verifying with Bakong...' : 'Scan with Bakong or any KHQR app' }}
+            </p>
           </div>
         </div>
 
-        <!-- CARD METHOD -->
-        <div v-else class="space-y-3">
-          <div class="form-control">
-            <label class="label pb-1"><span class="label-text text-xs font-bold text-slate-600 dark:text-slate-300">Card
-                Reference / Auth No</span></label>
-            <input v-model="cardRefNo" type="text" placeholder="e.g. AUTH-982412"
-              class="input input-bordered input-md w-full rounded-md text-[16px] ring-green-500 bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white" />
-          </div>
+        <div class="mt-2">
+          <button type="button" @click="manualCheckPayment" :disabled="isCheckingPayment"
+            class="w-full py-3 px-4 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-base flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-60">
+            <RefreshCw :class="['w-4 h-4', isCheckingPayment ? 'animate-spin' : '']" />
+            <span>{{ isCheckingPayment ? 'Checking Bakong Status...' : 'Check Bakong Payment' }}</span>
+          </button>
+        </div>
+      </div>
 
-          <div
-            class="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/40 rounded-2xl text-xs text-blue-700 dark:text-blue-300">
-            <p>Swipe or insert customer card into physical POS terminal to complete payment.</p>
-          </div>
+      <!-- CARD METHOD -->
+      <div v-else class="space-y-3">
+        <div class="form-control">
+          <label class="label pb-1"><span class="label-text text-xs font-bold text-slate-600 dark:text-slate-300">Card
+              Reference / Auth No</span></label>
+          <input v-model="cardRefNo" type="text" placeholder="e.g. AUTH-982412"
+            class="input input-bordered input-md w-full rounded-md text-[16px] ring-green-500 bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white" />
         </div>
 
-        <!-- Customer info -->
-        <!-- <div class="grid grid-cols-2 gap-2">
+        <div
+          class="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/40 rounded-2xl text-xs text-blue-700 dark:text-blue-300">
+          <p>Swipe or insert customer card into physical POS terminal to complete payment.</p>
+        </div>
+      </div>
+
+      <!-- Customer info -->
+      <!-- <div class="grid grid-cols-2 gap-2">
           <div class="form-control">
             <label class="label pb-1"><span
                 class="label-text text-[16px] font-bold text-slate-600 dark:text-slate-300">Customer Name</span></label>
@@ -1322,174 +1441,199 @@ onUnmounted(() => {
           </div>
         </div> -->
 
-        <!-- Confirm Button -->
-        <button type="button" @click="confirmPayment()" :disabled="!isPaymentValid"
-          class="btn bg-green-500 hover:bg-green-600 text-white w-full rounded-md text-[14px] gap-2 disabled:opacity-100">
-          <CheckCircle2 class="w-4 h-4" />
-          <span>Confirm Payment & Print Receipt</span>
-        </button>
-      </div>
+      <!-- Confirm Button -->
+      <button type="button" @click="confirmPayment()" :disabled="!isPaymentValid || isSubmittingPayment"
+        class="btn bg-green-500 hover:bg-green-600 text-white w-full rounded-md text-[14px] gap-2 disabled:opacity-100">
+        <CheckCircle2 class="w-4 h-4" />
+        <span>{{ isSubmittingPayment ? 'Recording cash payment…' : 'Confirm Payment & Print Receipt' }}</span>
+      </button>
     </div>
+  </div>
 
-    <!-- SALES TRANSCRIPT / RECEIPT MODAL (PRINTABLE) -->
-    <Teleport to="body">
-      <div v-if="isTranscriptModalOpen" class="modal modal-open receipt-print-root">
-        <div
-          class="modal-box max-w-xl bg-gray-50 dark:bg-[#161a23] dark:border dark:border-white/10 p-1.5 relative shadow-2xl space-y-4 text-slate-800 dark:text-slate-100 transition-colors duration-300">
+  <!-- SALES TRANSCRIPT / RECEIPT MODAL (PRINTABLE) -->
+  <Teleport to="body">
+    <div v-if="isTranscriptModalOpen" class="modal modal-open receipt-print-root">
+      <div
+        class="modal-box max-w-xl bg-gray-50 dark:bg-[#161a23] dark:border dark:border-white/10 p-1.5 relative space-y-4 text-slate-800 dark:text-slate-100 transition-colors duration-300">
 
-          <!-- Top Actions Bar (Hidden when printing) -->
-          <div class="no-print flex items-center justify-between border-b border-slate-100 dark:border-white/10 pb-3">
-            <h3 class="font-bold text-[14px] text-slate-700 dark:text-slate-100 flex items-center gap-2">
-              <Receipt class="w-5 h-5 rounded-md text-green-500" />
-              <span>Sales Receipt / Transcript</span>
-            </h3>
+        <!-- Top Actions Bar (Hidden when printing) -->
+        <div class="no-print flex items-center justify-between border-b border-slate-100 dark:border-white/10 pb-3">
+          <h3 class="font-bold text-[14px] text-slate-700 dark:text-slate-100 flex items-center gap-2">
+            <Receipt class="w-5 h-5 rounded-md text-green-500" />
+            <span>Sales Receipt / Transcript</span>
+          </h3>
 
-            <div class="flex items-center gap-2">
-              <button @click="printReceipt"
-                class="btn btn-md bg-green-500 hover:bg-green-600 text-white text-[14px] rounded-md gap-1.5">
-                <Printer class="w-3.5 h-3.5" />
-                <span>Print Receipt</span>
-              </button>
-              <button @click="isTranscriptModalOpen = false"
-                class="btn btn-md btn-circle btn-ghost text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-                <X class="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-
-          <!-- CLEAN PRINTABLE RECEIPT (#printable-receipt) -->
-          <div id="printable-receipt"
-            class="receipt-paper text-[16px] text-slate-800 bg-white p-4 rounded-md border border-slate-200/80 space-y-3">
-
-            <!-- Store Header -->
-            <div class="text-center space-y-0.5 border-b border-dashed border-slate-300 pb-3">
-              <h2 class="font-bold uppercase tracking-wider text-slate-700">TSTORE KH</h2>
-              <p class="text-[14px] text-slate-500">Tel: +855 887 991 349 · Phnom Penh</p>
-            </div>
-
-            <!-- Invoice Metadata -->
-            <div class="space-y-1 text-[14px] border-b border-dashed border-slate-300 pb-2.5">
-              <div class="flex justify-between">
-                <span class="text-slate-500">Transcript No:</span>
-                <span class="font-bold">{{ invoiceNumber }}</span>
-              </div>
-              <div v-if="recordedTranId" class="flex justify-between">
-                <span class="text-slate-500">Transaction ID:</span>
-                <span class="font-bold font-mono text-[14px]">{{ recordedTranId }}</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-slate-500">Date:</span>
-                <span>{{ transactionTime }}</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-slate-500">Cashier:</span>
-                <span>{{ cashierName }}</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-slate-500">Customer:</span>
-                <span>{{ customerName || 'Walk-in Customer' }} {{ customerPhone ? '(' + customerPhone + ')' : ''
-                  }}</span>
-              </div>
-            </div>
-
-            <!-- Scanned Products Table -->
-            <div class="border-b border-dashed border-slate-300 pb-2.5">
-              <table class="w-full text-[14px]">
-                <thead>
-                  <tr class="border-b border-slate-200 text-slate-500">
-                    <th class="text-left py-1">Item / Barcode</th>
-                    <th class="text-center py-1">Qty</th>
-                    <th class="text-right py-1">Price</th>
-                    <th class="text-right py-1">Total</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                  <tr v-for="item in printableItems" :key="item.id" class="py-1">
-                    <td class="py-1 pr-1">
-                      <div class="font-bold text-slate-900">{{ item.name }}</div>
-                      <div class="text-[12px] text-slate-400">#{{ item.barcode }}</div>
-                    </td>
-                    <td class="text-center py-1">{{ item.quantity }}</td>
-                    <td class="text-right py-1">${{ item.price.toFixed(2) }}</td>
-                    <td class="text-right py-1 font-bold">
-                      ${{ (item.price * item.quantity).toFixed(2) }}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <!-- Financial Breakdown -->
-            <div class="space-y-1 text-[14px] border-b border-dashed border-slate-300 pb-2.5">
-              <div class="flex justify-between">
-                <span class="text-slate-500">Subtotal:</span>
-                <span>${{ printableTotals.subtotal.toFixed(2) }}</span>
-              </div>
-              <div class="flex justify-between text-amber-700">
-                <span>Discount ({{ discountLabel }}):</span>
-                <span>-${{ printableTotals.discount.toFixed(2) }}</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-slate-500">Tax ({{ taxLabel }}):</span>
-                <span>+${{ printableTotals.tax.toFixed(2) }}</span>
-              </div>
-              <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-1 border-t border-slate-200">
-                <span>TOTAL PAID:</span>
-                <span class="text-right">
-                  <div>${{ printableTotals.grandTotal.toFixed(2) }} USD</div>
-                  <div class="text-[12px] text-emerald-700 font-normal">≈ {{ (printableTotals.grandTotal *
-                    KHR_RATE).toLocaleString() }} ៛</div>
-                </span>
-              </div>
-            </div>
-
-            <!-- Payment Details -->
-            <div class="space-y-1 text-[14px] border-b border-dashed border-slate-300 pb-2.5">
-              <div class="flex justify-between">
-                <span class="text-slate-500">Payment Method:</span>
-                <span class="font-bold uppercase">{{ recordedPaymentMethod }}</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-slate-500">Amount Received:</span>
-                <span>${{ recordedAmountPaid.toFixed(2) }}</span>
-              </div>
-              <div v-if="recordedPaymentMethod === 'CASH'" class="flex justify-between font-bold text-emerald-700">
-                <span>Change Returned:</span>
-                <span>${{ recordedChange.toFixed(2) }} ({{ (recordedChange * KHR_RATE).toLocaleString() }} ៛)</span>
-              </div>
-            </div>
-
-            <!-- Footer Message -->
-            <div class="text-center space-y-1.5 pt-1">
-              <p class="text-[14px] text-slate-600 font-bold">THANK YOU FOR YOUR PURCHASE!</p>
-              <p class="text-[12px] text-slate-400">Please keep receipt for warranty & returns within 7 days.</p>
-              <div class="font-mono text-[12px] text-slate-400 tracking-widest pt-1">
-                *{{ invoiceNumber }}*
-              </div>
-            </div>
-
-          </div>
-
-          <!-- Bottom Actions (Hidden when printing) -->
-          <div class="no-print flex items-center justify-between pt-2">
-            <button type="button" @click="startNewSale"
-              class="btn btn-outline border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 btn-md rounded-md text-[14px] gap-1.5">
-              <Plus class="w-3.5 h-3.5" />
-              <span>New Sale</span>
-            </button>
-
-            <button type="button" @click="printReceipt"
-              class="btn bg-green-500 hover:bg-green-600 text-white btn-md rounded-md px-4 text-[14px] gap-1.5">
+          <div class="flex items-center gap-2">
+            <button @click="printReceipt"
+              class="btn btn-md bg-green-500 hover:bg-green-600 text-white text-[14px] rounded-md gap-1.5">
               <Printer class="w-3.5 h-3.5" />
               <span>Print Receipt</span>
             </button>
+            <button @click="isTranscriptModalOpen = false"
+              class="btn btn-md btn-circle btn-ghost text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+              <X class="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        <!-- CLEAN PRINTABLE RECEIPT (#printable-receipt) -->
+        <div id="printable-receipt"
+          class="receipt-paper text-[16px] text-slate-800 bg-white p-4 rounded-md border border-slate-200/80 space-y-3">
+
+          <!-- Store Header -->
+          <div class="receipt-header flex items-center gap-3 border-b border-dashed border-slate-300 pb-3">
+            <!-- Verification QR (top-left): scan to view this receipt -->
+            <div class="shrink-0 flex flex-col items-center">
+              <img v-if="receiptQrDataUrl" :src="receiptQrDataUrl" alt="Scan to verify receipt" class="receipt-qr" />
+              <!-- <span class="text-[10px] text-slate-500 leading-tight pt-0.5">Scan to verify</span> -->
+            </div>
+            <div class="flex-1 text-center space-y-0.5">
+              <h2 class="font-bold uppercase tracking-wider text-slate-700">TSTORE KH</h2>
+              <p class="text-[14px] text-slate-500">Tel: +855 887 991 349 · Phnom Penh</p>
+            </div>
+          </div>
+
+          <!-- Invoice Metadata -->
+          <div class="space-y-1 text-[14px] border-b border-dashed border-slate-300 pb-2.5">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Transcript No:</span>
+              <span class="font-bold">{{ invoiceNumber }}</span>
+            </div>
+            <div v-if="recordedTranId" class="flex justify-between">
+              <span class="text-slate-500">Transaction ID:</span>
+              <span class="font-bold font-mono text-[14px]">{{ recordedTranId }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Date:</span>
+              <span>{{ transactionTime }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Cashier:</span>
+              <span>{{ cashierName }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Customer:</span>
+              <span>{{ customerName || 'Walk-in Customer' }} {{ customerPhone ? '(' + customerPhone + ')' : ''
+              }}</span>
+            </div>
+          </div>
+
+          <!-- Scanned Products Table -->
+          <div class="border-b border-dashed border-slate-300 pb-2.5">
+            <table class="w-full text-[14px]">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="text-left py-1">Item / Barcode</th>
+                  <th class="text-center py-1">Qty</th>
+                  <th class="text-right py-1">Price</th>
+                  <th class="text-right py-1">Total</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr v-for="item in printableItems" :key="item.id" class="py-1">
+                  <td class="py-1 pr-1">
+                    <div class="font-bold text-slate-900">{{ item.name }}</div>
+                    <div class="text-[12px] text-slate-400">#{{ item.barcode }}</div>
+                  </td>
+                  <td class="text-center py-1">{{ item.quantity }}</td>
+                  <td class="text-right py-1">${{ item.price.toFixed(2) }}</td>
+                  <td class="text-right py-1 font-bold">
+                    ${{ (item.price * item.quantity).toFixed(2) }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Financial Breakdown -->
+          <div class="space-y-1 text-[14px] border-b border-dashed border-slate-300 pb-2.5">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Subtotal:</span>
+              <span>${{ printableTotals.subtotal.toFixed(2) }}</span>
+            </div>
+            <div class="flex justify-between text-amber-700">
+              <span>Discount ({{ discountLabel }}):</span>
+              <span>-${{ printableTotals.discount.toFixed(2) }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Tax ({{ taxLabel }}):</span>
+              <span>+${{ printableTotals.tax.toFixed(2) }}</span>
+            </div>
+            <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-1 border-t border-slate-200">
+              <span>TOTAL PAID:</span>
+              <span class="text-right">
+                <div>${{ printableTotals.grandTotal.toFixed(2) }} USD</div>
+                <div class="text-[12px] text-green-500 font-normal">≈ {{ (printableTotals.grandTotal *
+                  KHR_RATE).toLocaleString() }} ៛</div>
+              </span>
+            </div>
+          </div>
+
+          <!-- Payment Details -->
+          <!-- <div class="space-y-1 text-[14px] border-b border-dashed border-slate-300 pb-2.5">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Payment Method:</span>
+              <span class="font-bold uppercase">{{ recordedPaymentMethod }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Amount Received:</span>
+              <span>${{ recordedAmountPaid.toFixed(2) }}</span>
+            </div>
+            <div v-if="recordedPaymentMethod === 'CASH'" class="flex justify-between font-bold text-green-500">
+              <span>Change Returned:</span>
+              <span>${{ recordedChange.toFixed(2) }} ({{ (recordedChange * KHR_RATE).toLocaleString() }} ៛)</span>
+            </div>
+          </div> -->
+
+          <!-- Footer -->
+          <div
+            class="flex flex-col items-center text-center space-y-2 pt-4 pb-4 px-6 bg-white font-sans text-slate-800 max-w-md mx-auto">
+            <!-- Thank You Message -->
+            <p class="text-[14px] text-slate-700 font-bold tracking-wide uppercase">
+              THANK YOU FOR YOUR PURCHASE!
+            </p>
+
+            <!-- Return Policy -->
+            <p class="text-[11px] text-slate-500 font-medium">
+              Please keep receipt for warranty & returns within 7 days.
+            </p>
+
+            <!-- Real CODE128 barcode (SVG prints reliably and can be scanned) -->
+            <div class="w-full flex flex-col items-center pt-2 pb-1">
+              <svg ref="barcodeSvg" class="receipt-barcode" role="img" aria-label="Receipt Barcode"></svg>
+
+              <!-- Invoice Number -->
+              <div class="font-mono text-[11px] text-slate-500 tracking-widest pt-1.5 font-semibold">
+                {{ invoiceNumber }}
+              </div>
+            </div>
+
+            <!-- Perforated Divider -->
+            <div class="w-full border-t border-dashed border-slate-300 pt-2 my-1"></div>
           </div>
 
         </div>
-      </div>
-    </Teleport>
 
-  </div>
+        <!-- Bottom Actions (Hidden when printing) -->
+        <div class="no-print flex items-center justify-between pt-2">
+          <button type="button" @click="startNewSale"
+            class="btn btn-outline border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 btn-md rounded-md text-[14px] gap-1.5">
+            <Plus class="w-3.5 h-3.5" />
+            <span>New Sale</span>
+          </button>
+
+          <button type="button" @click="printReceipt"
+            class="btn bg-green-500 hover:bg-green-600 text-white btn-md rounded-md px-4 text-[14px] gap-1.5">
+            <Printer class="w-3.5 h-3.5" />
+            <span>Print Receipt</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </Teleport>
+
+  <!-- </div> -->
 </template>
 
 <style scoped>
@@ -1522,14 +1666,33 @@ onUnmounted(() => {
 .bg-radial-gradient {
   background: radial-gradient(circle at center, transparent 35%, rgba(0, 0, 0, 0.7) 90%);
 }
+
+.input:focus,
+.input:focus-within {
+  --input-color: var(--color-green-500);
+}
 </style>
 
-<!--
-  PRINT STYLES (non-scoped on purpose)
-  The receipt lives inside <Teleport to="body">, so scoped styles and the
-  old @media print block could not reliably reach it or hide the app shell.
--->
+<!-- Non-scoped: the receipt is teleported to <body>, so scoped CSS can't reach it -->
 <style>
+/* Verification QR (on screen) */
+#printable-receipt .receipt-qr {
+  display: block;
+  width: 72px;
+  height: 72px;
+  image-rendering: pixelated;
+  background: #fff;
+}
+
+/* Receipt barcode (on screen) */
+#printable-receipt .receipt-barcode {
+  display: block;
+  width: 85%;
+  max-width: 260px;
+  height: 48px;
+  background: #fff;
+}
+
 /* Receipt look while printing (class is added by JS just before print) */
 #printable-receipt.thermal {
   box-sizing: border-box !important;
@@ -1593,10 +1756,46 @@ onUnmounted(() => {
   width: 20% !important;
 }
 
+/* Verification QR on the thermal paper (18mm keeps it scannable) */
+#printable-receipt.thermal .receipt-qr {
+  width: 18mm !important;
+  height: 18mm !important;
+}
+
+#printable-receipt.thermal .receipt-header {
+  display: flex !important;
+  align-items: center !important;
+  gap: 2mm !important;
+}
+
+/* Barcode on the thermal paper: fixed size, black bars, not affected by the "*" rules */
+#printable-receipt.thermal .receipt-barcode {
+  width: 60mm !important;
+  max-width: 60mm !important;
+  height: 9mm !important;
+  margin: 0 auto !important;
+}
+
+#printable-receipt.thermal .receipt-barcode * {
+  fill: #000 !important;
+  stroke: none !important;
+}
+
+#printable-receipt.thermal .receipt-barcode rect:first-child {
+  fill: #fff !important;
+}
+
 @media print {
   @page {
     size: 80mm 80mm;
     margin: 0;
+  }
+
+  /* Make the browser print colors/backgrounds (needed for any bar/background) */
+  .receipt-print-root,
+  .receipt-print-root * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
   html,
