@@ -85,7 +85,7 @@ function getInitials(name: string): string {
 
     <!-- Filter Pills for Admin -->
     <div class="flex gap-1 px-3 py-2 border-b border-slate-100 bg-slate-50/50 text-[11px]">
-      <button
+      <button aria-label="view all"
         type="button"
         @click="filterTab = 'all'"
         class="px-2.5 py-1 rounded-md font-medium transition-colors"
@@ -93,7 +93,7 @@ function getInitials(name: string): string {
       >
         ទាំងអស់ (All)
       </button>
-      <button
+      <button aria-label="open"
         type="button"
         @click="filterTab = 'open'"
         class="px-2.5 py-1 rounded-md font-medium transition-colors"
@@ -101,7 +101,7 @@ function getInitials(name: string): string {
       >
         បើក (Open)
       </button>
-      <button
+      <button aria-label="close"
         type="button"
         @click="filterTab = 'closed'"
         class="px-2.5 py-1 rounded-md font-medium transition-colors"

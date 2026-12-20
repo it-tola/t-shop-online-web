@@ -42,7 +42,7 @@ const showBottomNav = computed(() => {
     <nav v-if="showBottomNav"
         class="bg-white/95 flex py-2.5 fixed bottom-0 right-0 left-0 z-50 justify-around items-end select-none"
         style="padding-bottom: max(env(safe-area-inset-bottom), 8px);">
-        <button v-for="nav in navItems" :key="nav.id" type="button" @click="navigateTo(nav.path)" :class="[
+        <button aria-label="navbar" v-for="nav in navItems" :key="nav.id" type="button" @click="navigateTo(nav.path)" :class="[
             'flex-1 flex flex-col items-center justify-center transition-all duration-300 cursor-pointer group relative touch-manipulation',
             nav.isCenter ? '-translate-y-5' : 'gap-1.5 py-1'
         ]">

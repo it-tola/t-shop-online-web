@@ -548,7 +548,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
     <header
       class="md:hidden flex items-center justify-between px-4 py-3 bg-white/80 backdrop-blur-md border-b border-slate-200/60 shrink-0 sticky top-0 z-30">
       <span class="font-semibold text-slate-800 text-sm tracking-tight">Assistant</span>
-      <button class="btn btn-ghost btn-sm btn-square text-slate-600 hover:bg-slate-100"
+      <button type="button" class="btn btn-ghost btn-sm btn-square text-slate-600 hover:bg-slate-100"
         aria-label="Toggle navigation menu" @click="isMobileMenuOpen = !isMobileMenuOpen">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -563,14 +563,14 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
     ]">
       <!-- Top Nav -->
       <nav class="flex flex-col items-center gap-2" aria-label="Primary navigation">
-        <button v-for="item in topNavItems" :key="item.id" :class="[
+        <button type="button" v-for="item in topNavItems" :key="item.id" :class="[
           'relative p-2.5 rounded-xl transition-all duration-200 group flex items-center justify-center',
           activeNav === item.id
             ? 'text-purple-600 bg-purple-50/80 font-medium'
             : 'text-slate-400 hover:text-slate-600 hover:bg-slate-100/70',
         ]" :title="item.label" :aria-current="activeNav === item.id ? 'page' : undefined"
           @click="item.id === 'chat' ? startNewChat() : item.id === 'history' ? openHistory() : activeNav = item.id">
-          <component :is="item.icon" class="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
+          <component :is="item.icon" class="w-5 h-5 transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
           <span v-if="activeNav === item.id"
             class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-purple-600 rounded-r-full" />
           <span
@@ -582,13 +582,13 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
 
       <!-- Bottom Nav -->
       <nav class="flex flex-col items-center gap-2 pt-4 border-t border-slate-100" aria-label="Secondary navigation">
-        <button v-for="item in bottomNavItems" :key="item.id" :class="[
+        <button type="button" aria-label="nav" v-for="item in bottomNavItems" :key="item.id" :class="[
           'relative p-2.5 rounded-xl transition-all duration-200 group flex items-center justify-center',
           activeNav === item.id
             ? 'text-purple-600 bg-purple-50/80'
             : 'text-slate-400 hover:text-slate-600 hover:bg-slate-100/70',
         ]" :title="item.label" @click="activeNav = item.id">
-          <component :is="item.icon" class="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
+          <component :is="item.icon" class="w-5 h-5 transition-transform duration-200 group-hover:scale-110" aria-hidden="true"/>
           <span
             class="absolute left-14 bg-slate-800 text-white text-[10px] font-medium px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50 hidden md:block">
             {{ item.label }}
@@ -613,13 +613,13 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
               <h1 class="text-xl font-semibold text-slate-900">Chat history</h1>
               <p class="text-sm text-slate-500 mt-1">Your recent conversations</p>
             </div>
-            <button class="btn btn-sm rounded-lg bg-purple-600 text-white border-0 hover:bg-purple-700"
+            <button type="button" aria-label="startNewchart" class="btn btn-sm rounded-lg bg-purple-600 text-white border-0 hover:bg-purple-700"
               @click="startNewChat">New chat</button>
           </div>
           <div v-if="aiChatStore.historyLoading" class="py-12 text-center text-sm text-slate-500" role="status">Loading
             conversations…</div>
           <div v-else-if="aiChatStore.sessions.length" class="space-y-2">
-            <button v-for="session in aiChatStore.sessions" :key="session.id"
+            <button type="button" aria-label="session" v-for="session in aiChatStore.sessions" :key="session.id"
               class="w-full text-left p-4 rounded-xl bg-white border border-slate-200 hover:border-purple-300 hover:bg-purple-50/40 transition-colors"
               @click="selectHistorySession(session)">
               <span class="block font-medium text-sm text-slate-800 truncate">{{ session.title || 'New conversation'
@@ -630,11 +630,11 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
           </div>
           <div v-else class="py-12 text-center text-sm text-slate-500">No conversations yet.</div>
           <div v-if="aiChatStore.historyTotalPages > 1" class="flex justify-between items-center mt-5">
-            <button class="btn btn-sm" :disabled="aiChatStore.historyPage <= 0 || aiChatStore.historyLoading"
+            <button type="button" aria-label="prevoius" class="btn btn-sm" :disabled="aiChatStore.historyPage <= 0 || aiChatStore.historyLoading"
               @click="loadHistoryPage(aiChatStore.historyPage - 1)">Previous</button>
             <span class="text-xs text-slate-500">Page {{ aiChatStore.historyPage + 1 }} of {{
               aiChatStore.historyTotalPages }}</span>
-            <button class="btn btn-sm"
+            <button class="btn btn-sm" type="button" aria-label="next"
               :disabled="aiChatStore.historyPage + 1 >= aiChatStore.historyTotalPages || aiChatStore.historyLoading"
               @click="loadHistoryPage(aiChatStore.historyPage + 1)">Next</button>
           </div>
@@ -740,7 +740,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
           </p>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button v-for="(prompt, index) in EXAMPLE_PROMPTS" :key="index"
+            <button type="button" aria-label="prmotion" v-for="(prompt, index) in EXAMPLE_PROMPTS" :key="index"
               class="bg-white hover:bg-purple-50/40 border border-slate-200/70 hover:border-purple-200 rounded-xl p-4 flex flex-col justify-between h-28 cursor-pointer transition-all duration-200 shadow-xs hover:shadow-md hover:-translate-y-0.5 group text-left"
               @click="selectExample(prompt)">
               <p
@@ -776,7 +776,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
             class="max-w-4xl mx-auto mb-3 bg-red-50 border border-red-200 text-red-700 text-xs px-4 py-2.5 rounded-xl flex items-center justify-between"
             role="alert">
             <span class="font-medium">{{ errorMessage }}</span>
-            <button class="text-red-500 hover:text-red-700" aria-label="Dismiss error" @click="clearError">
+            <button type="button" class="text-red-500 hover:text-red-700" aria-label="Dismiss error" @click="clearError">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M18 6 6 18" />
                 <path d="m6 6 12 12" />
@@ -814,7 +814,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
                   d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
               </svg>
               <span class="font-medium truncate max-w-30">{{ file.name }}</span>
-              <button class="hover:text-purple-900 transition-colors" aria-label="Remove file" @click="removeFile(idx)">
+              <button type="button" class="hover:text-purple-900 transition-colors" aria-label="Remove file" @click="removeFile(idx)">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M18 6 6 18" />
                   <path d="m6 6 12 12" />
@@ -831,7 +831,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
               <input ref="fileInput" type="file" multiple class="hidden" @change="handleFileSelect" />
 
               <!-- Attach -->
-              <button
+              <button type="button" aria-label="fileInput"
                 class="btn btn-sm min-h-0 h-8 shrink-0 bg-slate-50 hover:bg-slate-100 border-slate-200 rounded-full font-medium text-slate-600 text-xs px-3 transition-colors"
                 @click="fileInput?.click()">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-500 mr-1.5" viewBox="0 0 24 24"
@@ -888,15 +888,15 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
                 </span>
 
                 <input v-model="citationEnabled" type="checkbox"
-                  class="toggle toggle-xs border-green-600 bg-green-600 checked:bg-green-600 checked:border-green-600" />
+                  class="toggle toggle-xs border-green-500 bg-green-500 checked:bg-green-600 checked:border-green-600" />
               </label>
 
               <!-- Send -->
-              <button :disabled="isSendDisabled" :aria-label="isProcessing ? 'AI is responding' : 'Send message'"
+              <button type="button" :disabled="isSendDisabled" :aria-label="isProcessing ? 'AI is responding' : 'Send message'"
                 :class="[
                   'btn btn-sm btn-square rounded-xl transition-all duration-200 border-none shadow-sm shrink-0',
                   !isSendDisabled
-                    ? 'bg-green-600 hover:bg-green-700 text-white shadow-green-500/20 hover:scale-105 active:scale-95'
+                    ? 'bg-green-500 hover:bg-green-600 text-white shadow-green-500/20 hover:scale-105 active:scale-95'
                     : 'bg-slate-100 text-slate-300 cursor-not-allowed',
                 ]" @click="handleSubmit">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"

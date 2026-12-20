@@ -5,6 +5,7 @@ import { useAuthStore } from "./auth.store"
 import { decryptResponse } from "../utils/decryptData"
 
 const CART_CACHE_KEY = "shopkh_cart_cache"
+const cartFetches = new Map<string, Promise<void>>()
 
 function getCachedCart(): AddToCartResponse[] {
 	try {
@@ -163,6 +164,8 @@ export const useCartStore = defineStore( "cart", {
 			if ( !targetUserId ) {
 				return
 			}
+			const existing = cartFetches.get(targetUserId)
+			if (existing) return existing
 
 			// Preload from cache if items currently empty
 			if (this.items.length === 0) {
@@ -174,6 +177,7 @@ export const useCartStore = defineStore( "cart", {
 			}
 
 			this.isLoading = true
+			const fetchPromise = (async () => {
 			try
 			{
 				// Calls GET /addToCart/{userId}
@@ -203,6 +207,9 @@ export const useCartStore = defineStore( "cart", {
 			} finally {
 				this.isLoading = false
 			}
+			})()
+			cartFetches.set(targetUserId, fetchPromise)
+			try { await fetchPromise } finally { cartFetches.delete(targetUserId) }
 		},
 
 		async addToCart ( productId: string, quantity = 1, userId?: string )

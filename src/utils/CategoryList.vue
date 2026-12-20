@@ -109,9 +109,7 @@ defineExpose({ openModal, closeModal, isModalOpen })
   <section class="w-full border border-slate-200 rounded-md bg-gray-50">
     <!-- Header -->
     <header class="flex items-center justify-between px-4 pb-4">
-      <h2 class="text-[16px] font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
-        <!-- Shop by category -->
-      </h2>
+      <h2 v-if="props.categories?.length || apiCategories.length" class="text-[16px] font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">Shop by category</h2>
       <button type="button"
         class="text-[14px] font-medium text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition-colors py-2"
         @click="openModal">
@@ -143,7 +141,7 @@ defineExpose({ openModal, closeModal, isModalOpen })
         :class="{ 'cat-active': selectedId === cat.id }" :aria-pressed="selectedId === cat.id" :title="cat.name"
         @click="emit('select', cat.id)">
         <span class="icon">
-          <img v-if="cat.imageUrl" :src="cat.imageUrl" alt="" loading="lazy" class="h-11 w-11 object-contain" />
+          <img v-if="cat.imageUrl" :src="cat.imageUrl" alt="" loading="lazy" width="96" height="96" class="h-11 w-11 object-contain" />
           <span v-else class="flex h-11 w-11 items-center justify-center text-[16px] font-semibold text-neutral-400">
             {{ cat.name.charAt(0).toUpperCase() }}
           </span>

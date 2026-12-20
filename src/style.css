@@ -1,12 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap');
+/* Fonts are now loaded from index.html with <link preconnect> (not @import). */
 
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
-
-@variant dark (&:where(.dark, .dark *));
+/* One dark variant only (includes the .dark element itself). */
+@custom-variant dark (&:where(.dark, .dark *));
 
 @plugin "daisyui" {
   themes: light --default, dark, cupcake;
@@ -75,7 +73,7 @@ body {
 
 .gc-btn-primary {
   background-color: var(--app-color);
-  color: #00210a;
+  color: #fff; /* was #00210a: too dark on the darker green */
   transition: background-color 160ms ease, color 160ms ease, opacity 160ms ease;
 }
 
@@ -293,6 +291,11 @@ optgroup {
   --text-mono-sm: 12px;
   --text-mono-sm--line-height: 16px;
 
+  /* Accessible green scale (merged here; hover still gets darker) */
+  --color-green-500: #15803d; /* green-700, 5.0:1 on white */
+  --color-green-600: #166534; /* green-800 */
+  --color-green-700: #14532d; /* green-900 */
+
   --color-stamp-teal: #0f766e;
   --color-stamp-amber: #b45309;
 
@@ -356,15 +359,15 @@ optgroup {
   --bg: white;
   --text: black;
 
-  /* Global Brand & Text Colour Variables (green-600) */
-  --app-color: #16a34a;
-  --app-color-hover: #15803d;
-  --app-color-light: rgba(22, 163, 74, 0.1);
-  --app-color-border: rgba(22, 163, 74, 0.3);
-  --app-color-text: #16a34a;
+  /* Global Brand & Text Colour Variables (green-700, passes 4.5:1 with white) */
+  --app-color: #15803d;
+  --app-color-hover: #166534;
+  --app-color-light: rgba(21, 128, 61, 0.1);
+  --app-color-border: rgba(21, 128, 61, 0.3);
+  --app-color-text: #15803d;
   --app-text-primary: #1e293b;
   --app-text-secondary: #475569;
-  --app-text-muted: #94a3b8;
+  --app-text-muted: #64748b; /* was #94a3b8 (2.5:1), now 4.8:1 */
 
   /* Global Font Size Variables */
   --font-size-2xs: 0.625rem;
@@ -492,7 +495,7 @@ html[lang="en"],
   --app-color-text: #34d399;
   --app-text-primary: #f1f5f9;
   --app-text-secondary: #cbd5e1;
-  --app-text-muted: #64748b;
+  --app-text-muted: #94a3b8; /* was #64748b (3.9:1), now 6.9:1 on dark */
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
@@ -775,9 +778,9 @@ dialog[open]>div {
 
 .select.select-bordered:focus,
 .select.select-bordered:focus-visible {
-    border-color: #22c55e !important;
-    outline: none !important;
-    box-shadow: 0 0 0 1px #22c55e !important;
+  border-color: #22c55e !important;
+  outline: none !important;
+  box-shadow: 0 0 0 1px #22c55e !important;
 }
 
 /* Badges & pills in dark admin */
@@ -825,7 +828,7 @@ dialog[open]>div {
 
 .admin-layout.dark .text-slate-500,
 .admin-layout.dark .text-gray-500 {
-  color: #64748b !important;
+  color: #94a3b8 !important; /* was #64748b (3.9:1) */
 }
 
 .admin-layout.dark .border-slate-100,
@@ -873,7 +876,7 @@ dialog[open]>div {
 
 .admin-layout.dark input::placeholder,
 .admin-layout.dark textarea::placeholder {
-  color: #475569 !important;
+  color: #94a3b8 !important; /* was #475569 (2.2:1) */
 }
 
 /* Modals & Dialogs in dark admin */

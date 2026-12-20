@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, ref, computed, onMounted, onActivated, onBeforeUnmount, nextTick, watch } from 'vue'
+import { shallowRef, ref, computed, onMounted, onActivated, onBeforeUnmount, nextTick, watch } from 'vue'
 import { ShoppingCart, Check, Heart, X, LayoutGrid, LogIn } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import type { ProductResponse } from '../types/Product'
@@ -8,14 +8,11 @@ import HeroBanner from '../utils/HeroBanner.vue'
 import { useCartStore } from '../stores/cartStore'
 import { useAuthStore } from '../stores/auth.store'
 import { retrievedProduct } from '../services/productService'
-import type { AddToCartRequest } from '../types/addToCart'
 import type { AddFavouriteRequest } from '@/types/AddFavourite'
-import * as AddToCartService from '../services/addToCartService'
 import * as AddFavouriteService from '../services/addFavouriteService'
 import type { CategoryResponse } from '../types/category'
 import * as CategoryService from '../services/categoryService'
 import type { Category } from '../types/types'
-import Swal from 'sweetalert2'
 import LoadingPage from '../utils/LoadingPage.vue'
 
 const props = defineProps<{ categories?: Category[] }>()
@@ -28,7 +25,7 @@ const authStore = useAuthStore()
 // --- state -----------------------------------------------------------
 const addedToCart = ref<Set<string>>(new Set())
 const wishlisted = ref<Set<string>>(new Set())
-const productResponse = reactive<ProductResponse[]>([])
+const productResponse = shallowRef<ProductResponse[]>([])
 const categoryResponse = ref<CategoryResponse[]>([])
 const userId = ref<string>('')
 const isLoading = ref(true)
@@ -59,7 +56,7 @@ const colorPalette = [
 const selectedColor = ref<string | null>(null)
 
 // Auto-hide category rail on scroll down, show on scroll up
-const categoryListRef = ref<any>(null)
+const categoryListRef = ref<InstanceType<typeof CategoryList> | null>(null)
 const inventoryWrapperRef = ref<HTMLElement | null>(null)
 const isCategoryHidden = ref(false)
 let lastScrollTop = 0
@@ -101,7 +98,8 @@ function openCategoryModal() {
     categoryListRef.value?.openModal()
 }
 
-function notify(icon: 'success' | 'error', title: string) {
+async function notify(icon: 'success' | 'error', title: string) {
+    const { default: Swal } = await import('sweetalert2')
     Swal.fire({
         toast: true,
         position: 'top-end',
@@ -118,7 +116,7 @@ async function getCategory() {
         categoryResponse.value = response.data
     } catch (err: any) {
         if (err?.status === 401) {
-            if (!authStore.isLoggedIn && productResponse.length === 0) {
+            if (!authStore.isLoggedIn && productResponse.value.length === 0) {
                 requiresSignIn.value = true
             }
             return
@@ -130,7 +128,7 @@ async function getCategory() {
 async function loadProducts(reset = false) {
     if (reset) {
         currentPage.value = 0
-        productResponse.splice(0, productResponse.length)
+        productResponse.value = []
         hasNextPage.value = true
         isFetching = false
     }
@@ -163,10 +161,10 @@ async function loadProducts(reset = false) {
         }
 
         // De-duplicate products by id before appending
-        const existingIds = new Set(productResponse.map((p) => p.id))
+        const existingIds = new Set(productResponse.value.map((p) => p.id))
         const newItems = content.filter((p) => !existingIds.has(p.id))
         if (newItems.length > 0) {
-            productResponse.push(...newItems)
+            productResponse.value = [...productResponse.value, ...newItems]
         } else if (content.length > 0) {
             // Received items were all already present -> stop pagination to prevent infinite loops
             hasNextPage.value = false
@@ -242,7 +240,6 @@ async function loadAll() {
     const resolvedUserId = authStore.userId || authStore.user?.id || (authStore.user as any)?.userId || ''
     if (authStore.isLoggedIn && resolvedUserId) {
         userId.value = resolvedUserId
-        await cartStore.fetchCart(resolvedUserId)
     } else {
         userId.value = ''
     }
@@ -259,9 +256,8 @@ watch(
             const resolvedUserId = authStore.userId || authStore.user?.id || (authStore.user as any)?.userId || ''
             if (resolvedUserId) {
                 userId.value = resolvedUserId
-                await cartStore.fetchCart(resolvedUserId)
             }
-            if (productResponse.length === 0 || requiresSignIn.value) {
+            if (productResponse.value.length === 0 || requiresSignIn.value) {
                 loadAll()
             }
         } else {
@@ -276,7 +272,7 @@ onMounted(() => {
 })
 
 onActivated(() => {
-    if (productResponse.length === 0) {
+    if (productResponse.value.length === 0) {
         loadAll()
     }
 })
@@ -289,16 +285,16 @@ onBeforeUnmount(() => {
     window.removeEventListener('scroll', onGlobalScroll)
 })
 
-const saleProducts = computed(() => productResponse.filter((p) => p.salePrice != null))
-
-const filteredProducts = computed(() =>
-    saleProducts.value.filter((p) => {
-        const matchesCategory =
-            selectedCategories.value.length === 0 || selectedCategories.value.includes(p.categoryId)
-        const matchesPrice = (p.salePrice ?? 0) <= priceMax.value
-        return matchesCategory && matchesPrice
-    }),
-)
+const firstProductId = computed<string | null>(() => productResponse.value[0]?.id ?? null)
+const filteredProducts = computed<ProductResponse[]>(() => {
+    const categories = new Set(selectedCategories.value)
+    const maxPrice = priceMax.value
+    return productResponse.value.filter((product) =>
+        product.salePrice != null &&
+        (categories.size === 0 || categories.has(product.categoryId)) &&
+        (product.salePrice ?? 0) <= maxPrice
+    )
+})
 
 function toggleCategory(id: string) {
     const idx = selectedCategories.value.indexOf(id)
@@ -380,7 +376,7 @@ function goToProductDetail(id: string) {
                     <h2 class="text-sm font-bold uppercase tracking-widest text-stone-800">Filters</h2>
                     <button type="button" aria-label="Close filters" @click="filtersOpen = false"
                         class="p-1 rounded-full hover:bg-stone-100">
-                        <X :size="20" />
+                        <X :size="20" aria-hidden="true" />
                     </button>
                 </div>
 
@@ -421,7 +417,7 @@ function goToProductDetail(id: string) {
             </div>
 
             <div class="space-y-3 pt-6 lg:pt-0">
-                <button type="button" @click="clearFilters"
+                <button type="button" @click="clearFilters" aria-label="clear filter"
                     class="w-full border border-stone-300 text-sm font-medium py-2.5 rounded-md hover:bg-stone-50 transition">
                     Clear filters
                 </button>
@@ -449,7 +445,7 @@ function goToProductDetail(id: string) {
 
                     <div class="flex-1 min-w-0">
                         <p class="text-sm font-medium text-red-800 leading-snug">{{ loadError }}</p>
-                        <button type="button" class="mt-1 text-sm font-semibold text-red-700 active:text-red-900"
+                        <button type="button" aria-label="load all" class="mt-1 text-sm font-semibold text-red-700 active:text-red-900"
                             @click="loadAll">
                             Tap to retry
                         </button>
@@ -483,12 +479,12 @@ function goToProductDetail(id: string) {
                     Sign in to view live skincare products, categories, prices, and your shopping cart.
                 </p>
                 <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-                    <button type="button" @click="router.push({ name: 'register', query: { redirect: '/inventory' } })"
-                        class="inline-flex items-center gap-2 rounded-xl bg-green-600 px-5 py-2.5 text-base font-semibold text-white hover:bg-green-700 transition cursor-pointer">
-                        <LogIn :size="18" />
+                    <button type="button" aria-label="loogin" @click="router.push({ name: 'register', query: { redirect: '/inventory' } })"
+                        class="inline-flex items-center gap-2 rounded-xl bg-green-500 px-5 py-2.5 text-base font-semibold text-white hover:bg-green-600 transition cursor-pointer">
+                        <LogIn :size="18" aria-hidden="true" />
                         Sign In
                     </button>
-                    <button type="button" @click="loadAll"
+                    <button type="button" @click="loadAll" aria-label="refresh"
                         class="rounded-xl border border-stone-300 px-4 py-2.5 text-base font-medium text-stone-700 hover:bg-stone-50 transition cursor-pointer">
                         Refresh
                     </button>
@@ -496,7 +492,7 @@ function goToProductDetail(id: string) {
             </div>
 
             <p v-else-if="filteredProducts.length === 0" class="py-16 text-center text-sm text-stone-500">
-                No products match your filters. <button type="button" class="underline text-blue-700"
+                No products match your filters. <button type="button" class="underline text-blue-700" aria-label="clear flter"
                     @click="clearFilters">Clear filters</button>
             </p>
 
@@ -507,7 +503,9 @@ function goToProductDetail(id: string) {
                     <div class="flex flex-col h-full justify-between">
                         <div class="space-y-1.5 grow">
                             <div class="relative aspect-4/3 w-full rounded overflow-hidden bg-stone-100 no-scrollbar">
-                                <img loading="lazy" :src="p.thumbnail" :alt="p.name"
+                                <img :loading="p.id === firstProductId ? 'eager' : 'lazy'" :src="p.thumbnail" :alt="p.name"
+                                    :fetchpriority="p.id === firstProductId ? 'high' : 'auto'"
+                                    :decoding="p.id === firstProductId ? 'sync' : 'async'" width="360" height="270"
                                     class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105" />
                                 <span v-if="p.availableStock <= 0"
                                     class="absolute top-1.5 left-1.5 bg-stone-800 text-white text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">
@@ -522,7 +520,7 @@ function goToProductDetail(id: string) {
                                     :aria-label="wishlisted.has(p.id) ? 'Remove from wishlist' : 'Add to wishlist'"
                                     :aria-pressed="wishlisted.has(p.id)"
                                     class="absolute top-1.5 right-1.5 h-6 w-6 rounded-full bg-white/90 flex items-center justify-center shadow-sm hover:bg-white transition z-10">
-                                    <Heart :size="12" :fill="wishlisted.has(p.id) ? 'currentColor' : 'none'"
+                                    <Heart :size="12" aria-hidden="true" :fill="wishlisted.has(p.id) ? 'currentColor' : 'none'"
                                         class="text-stone-900" />
                                 </button>
                             </div>
@@ -536,15 +534,15 @@ function goToProductDetail(id: string) {
                         </div>
 
                         <div class="mt-2">
-                            <button v-if="p.isActive && p.availableStock > 0" type="button"
+                            <button aria-label="add to cart" v-if="p.isActive && p.availableStock > 0" type="button"
                                 @click.stop="addToCart(p.id)"
-                                class="w-full flex items-center justify-center gap-1 bg-color text-white text-[14px] font-semibold uppercase px-2 py-1.5 rounded hover:bg-green-600 hover:cursor-pointer transition-colors disabled:opacity-60"
+                                class="w-full flex items-center justify-center gap-1 bg-green-500 text-white text-[14px] font-semibold uppercase px-2 py-1.5 rounded hover:bg-green-700 hover:cursor-pointer transition-colors disabled:opacity-60"
                                 :disabled="addedToCart.has(p.id)">
                                 <template v-if="addedToCart.has(p.id)">
-                                    <Check :size="12" /> Added
+                                    <Check :size="12" aria-hidden="true" /> Added
                                 </template>
                                 <template v-else>
-                                    <ShoppingCart :size="12" /> Add to cart
+                                    <ShoppingCart :size="12" aria-hidden="true"/> Add to cart
                                 </template>
                             </button>
                             <button v-else type="button" disabled aria-label="sold out"
@@ -568,7 +566,7 @@ function goToProductDetail(id: string) {
                 </div>
             </div>
             <div v-else-if="!hasNextPage && filteredProducts.length > 0"
-                class="text-xs text-stone-400 py-6 text-center font-medium">
+                class="text-xs text-stone-600 py-6 text-center font-medium">
                 <span> You've reached the end of the collection</span>
                 <!-- <LoadingPage/> -->
 
@@ -577,10 +575,10 @@ function goToProductDetail(id: string) {
 
         <!-- Floating Categories Pill (Shows when category bar is hidden on scroll down) -->
         <Transition name="floating-cat-btn">
-            <button v-if="isCategoryHidden" type="button" @click="openCategoryModal"
+            <button v-if="isCategoryHidden" type="button" @click="openCategoryModal" aria-label="Open categories"
                 class="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-4 py-2.5 rounded-full bg-color hover:bg-green-600 text-white font-bold text-xs shadow-xl shadow-black/20 backdrop-blur-md transition-all active:scale-95 cursor-pointer border border-white/20"
                 title="Open categories">
-                <LayoutGrid :size="15" />
+                <LayoutGrid :size="15" aria-hidden="true"/>
                 <span>Categories</span>
                 <span v-if="selectedCategories.length > 0"
                     class="badge badge-xs bg-white text-green-500 font-extrabold px-1.5">

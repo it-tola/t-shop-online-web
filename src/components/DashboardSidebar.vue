@@ -269,17 +269,17 @@ computed(() => {
       <!-- Bottom Section -->
       <div class="shrink-0 px-3 pb-3 pt-3 border-t border-slate-100 dark:border-white/5">
         <!-- Dark Mode Toggle -->
-        <button @click="toggleTheme"
+        <button @click="toggleTheme" type="button" aria-label="toggle-theme"
           class="w-full flex items-center gap-2.5 px-2.5 py-1.75 rounded-[8px] cursor-pointer transition-all duration-150 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-800 dark:hover:text-slate-200 mb-1">
           <component :is="isDark ? Sun : Moon" class="w-4 h-4 shrink-0 text-slate-400 dark:text-slate-500"
-            :stroke-width="1.5" />
+            :stroke-width="1.5" aria-hidden="true"/>
           <span class="text-[13px] font-medium">{{ isDark ? 'Light Mode' : 'Dark Mode' }}</span>
         </button>
 
         <!-- Sidebar Toggle (collapse) -->
-        <button @click="emit('toggle')"
+        <button @click="emit('toggle')" type="button" aria-label="toogle"
           class="w-full flex items-center gap-2.5 px-2.5 py-1.75 rounded-[8px] cursor-pointer transition-all duration-150 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-800 dark:hover:text-slate-200">
-          <PanelLeftClose class="w-4 h-4 shrink-0 text-slate-400 dark:text-slate-500" :stroke-width="1.5" />
+          <PanelLeftClose aria-hidden="true" class="w-4 h-4 shrink-0 text-slate-400 dark:text-slate-500" :stroke-width="1.5" />
           <span class="text-[13px] font-medium">Collapse</span>
         </button>
       </div>
@@ -307,9 +307,9 @@ computed(() => {
                 class="hidden sm:inline-flex items-center justify-center h-5 px-1.5 ml-2 text-[10px] font-mono text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-md cursor-pointer hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
                 ESC
               </kbd>
-              <button type="button" @click="isSearchOpen = false"
+              <button type="button" @click="isSearchOpen = false" aria-label="search"
                 class="ml-3 p-1 rounded-md text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
-                <X class="w-4.5 h-4.5" :stroke-width="1.5" />
+                <X class="w-4.5 h-4.5" :stroke-width="1.5" aria-hidden="true" />
               </button>
             </div>
           </form>

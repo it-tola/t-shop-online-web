@@ -70,7 +70,7 @@
           </article>
         </section>
 
-        <button v-if="isAuthenticated" type="button" class="reply-trigger"
+        <button aria-label="reply" v-if="isAuthenticated" type="button" class="reply-trigger"
           :aria-expanded="replyComposerId === review.id" @click="toggleReplyComposer(review.id)">
           {{ replyComposerId === review.id ? 'Cancel reply' : 'Reply' }}
         </button>
@@ -80,12 +80,12 @@
             :disabled="submittingReplyId === review.id" @input="$emit('reply-draft', review.id, ($event.target as HTMLTextAreaElement).value)" />
           <div class="reply-composer__actions">
             <span>{{ (replyDrafts[review.id] || '').length }}/2000</span>
-            <button type="button" :disabled="!(replyDrafts[review.id] || '').trim() || submittingReplyId === review.id"
+            <button type="button" aria-label="submit" :disabled="!(replyDrafts[review.id] || '').trim() || submittingReplyId === review.id"
               @click="$emit('submit-reply', review.id)">{{ submittingReplyId === review.id ? 'Sending…' : 'Send reply' }}</button>
           </div>
           <p v-if="replyErrors[review.id]" class="reply-error" role="alert">{{ replyErrors[review.id] }}</p>
         </div>
-        <button v-else type="button" class="reply-signin" @click="$emit('sign-in')">Sign in to reply</button>
+        <button v-else type="button" aria-label="singin" class="reply-signin" @click="$emit('sign-in')">Sign in to reply</button>
 
         <div class="review-card__footer">
           <span v-if="review.helpfulCount > 0" class="review-card__helpful-count">
@@ -109,7 +109,7 @@
       </li>
     </TransitionGroup>
 
-    <button
+    <button aria-label="loadmore"
       v-if="hasReviews && hasNext"
       type="button"
       class="load-more"

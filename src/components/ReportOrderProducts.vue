@@ -34,10 +34,10 @@
 				</select>
 
 				<!-- Refresh Button -->
-				<button @click="refreshOrders" :disabled="isLoading"
+				<button type="button" aria-label="refresh" @click="refreshOrders" :disabled="isLoading"
 					class="btn btn-sm btn-ghost rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5"
 					title="Refresh orders">
-					<RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': isLoading }" />
+					<RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': isLoading }" aria-hidden="true" />
 				</button>
 			</div>
 
@@ -148,15 +148,15 @@
 
 									<!-- Delivery Address snippet -->
 									<div v-if="od.address" class="flex items-start gap-1 mt-1 group">
-										<MapPin class="w-3.5 h-3.5 text-indigo-500 shrink-0 mt-0.5" />
+										<MapPin class="w-3.5 h-3.5 text-indigo-500 shrink-0 mt-0.5"aria-hidden="true" />
 										<p class="text-[14px] text-slate-600 dark:text-slate-400 truncate max-w-50"
 											:title="od.address">
 											{{ od.address }}
 										</p>
-										<button @click="copyToClipboard(od.address, 'Address')" type="button"
+										<button aria-label="copy" @click="copyToClipboard(od.address, 'Address')" type="button"
 											class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 transition cursor-pointer"
 											title="Copy address">
-											<Copy class="w-3 h-3" />
+											<Copy class="w-3 h-3" aria-hidden="true" />
 										</button>
 									</div>
 									<div v-else class="text-[11px] text-slate-400 dark:text-slate-500 italic mt-0.5">
@@ -211,10 +211,10 @@
 
 							<!-- Actions (Eye button for details drawer) -->
 							<td class="text-right whitespace-nowrap">
-								<button @click="openOrderDetails(od)"
+								<button @click="openOrderDetails(od)" type="button" aria-label="detail"
 									class="btn btn-xs btn-ghost text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 rounded-lg"
 									title="View Order Details & Shipping Slip">
-									<Eye class="w-3.5 h-3.5" />
+									<Eye class="w-3.5 h-3.5" aria-hidden="true" />
 									<span>Details</span>
 								</button>
 							</td>
@@ -231,16 +231,16 @@
 					}} of {{ totalElements }}
 				</span>
 				<div class="flex items-center gap-1">
-					<button class="btn btn-xs rounded-lg" :disabled="currentPage === 1"
+					<button type="button" aria-label="prev" class="btn btn-xs rounded-lg" :disabled="currentPage === 1"
 						@click="goToPage(currentPage - 1)">
 						Prev
 					</button>
-					<button v-for="p in displayedPages" :key="p" class="btn btn-xs rounded-lg min-w-7"
+					<button type="button" aria-label="continue" v-for="p in displayedPages" :key="p" class="btn btn-xs rounded-lg min-w-7"
 						:class="p === currentPage ? 'btn-active bg-green-500 text-white' : ''" :disabled="p === '…'"
 						@click="typeof p === 'number' && goToPage(p)">
 						{{ p }}
 					</button>
-					<button class="btn btn-xs rounded-lg" :disabled="currentPage === totalPages"
+					<button type="button" aria-label="next" class="btn btn-xs rounded-lg" :disabled="currentPage === totalPages"
 						@click="goToPage(currentPage + 1)">
 						Next
 					</button>
@@ -349,10 +349,10 @@
 								</p>
 							</div>
 						</div>
-						<button @click="copyToClipboard(item.address, 'Address')"
+						<button type="button" aria-label="copy adress" @click="copyToClipboard(item.address, 'Address')"
 							class="text-indigo-600 dark:text-indigo-400 p-1 hover:bg-white dark:hover:bg-white/10 rounded-md shrink-0 cursor-pointer"
 							title="Copy Address">
-							<Copy class="w-3.5 h-3.5" />
+							<Copy class="w-3.5 h-3.5" aria-hidden="true"/>
 						</button>
 					</div>
 
@@ -384,14 +384,14 @@
 
 				<!-- Mobile Pagination -->
 				<div v-if="totalPages > 1" class="flex justify-center items-center gap-2 pt-2 pb-4">
-					<button class="btn btn-xs rounded-lg" :disabled="currentPage === 1"
+					<button type="button" aria-label="prev" class="btn btn-xs rounded-lg" :disabled="currentPage === 1"
 						@click="goToPage(currentPage - 1)">
 						Prev
 					</button>
 					<span class="text-xs text-slate-500 font-medium">
 						{{ currentPage }} / {{ totalPages }}
 					</span>
-					<button class="btn btn-xs rounded-lg" :disabled="currentPage === totalPages"
+					<button type="button" aria-label="next" class="btn btn-xs rounded-lg" :disabled="currentPage === totalPages"
 						@click="goToPage(currentPage + 1)">
 						Next
 					</button>

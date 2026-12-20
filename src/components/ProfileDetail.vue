@@ -129,10 +129,10 @@ onMounted(loadProfile)
                     <p class="mt-1 text-sm text-on-surface-variant">Manage personal identity, account information,
                         security and order activity.</p>
                 </div>
-                <button
+                <button type="button" aria-label="refresh"
                     class="inline-flex items-center gap-2 rounded border border-outline-variant bg-white px-4 py-2.5 text-sm font-semibold hover:border-brand-green"
                     :disabled="loading" @click="loadProfile">
-                    <RefreshCw class="h-4 w-4" :class="loading && 'animate-spin'" /> Refresh
+                    <RefreshCw class="h-4 w-4" :class="loading && 'animate-spin'" aria-hidden="true" /> Refresh
                 </button>
             </header>
             <div v-if="pageError" role="alert"
@@ -170,10 +170,10 @@ onMounted(loadProfile)
                             <p v-if="profile.phoneNumber" class="flex items-center gap-2.5">
                                 <Phone class="h-4 w-4 shrink-0 text-brand-green" />{{ profile.phoneNumber }}
                             </p>
-                        </div><button
+                        </div><button type="button" aria-label="address"
                             class="inline-flex w-full items-center justify-center gap-2 rounded bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-green"
                             @click="openAddress">
-                            <Pencil class="h-4 w-4" />Edit delivery details
+                            <Pencil class="h-4 w-4"  aria-hidden="true"/>Edit delivery details
                         </button>
                     </section>
                     <section class="rounded-lg border border-outline-variant bg-white p-5 shadow-none">

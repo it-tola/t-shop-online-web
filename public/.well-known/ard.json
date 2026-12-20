@@ -1,7 +1,22 @@
+
 {
   "specVersion": "1.1.0",
   "host": {
-    "displayName": "tstorekh"
+    "displayName": "TOLE Retail",
+    "identifier": "did:web:tolaretail.vercel.app"
   },
-  "entries": []
+  "entries": [
+    {
+      "identifier": "urn:ard:tstorekh:website",
+      "displayName": "TOLE Retail Website",
+      "type": "an IANA media type",
+      "url": "https://tolaretail.vercel.app/"
+    },
+    {
+      "identifier": "urn:ard:tstorekh:inventory",
+      "displayName": "Public Product Catalog",
+      "type": "an IANA media type",
+      "url": "https://tolaretail.vercel.app/inventory"
+    }
+  ]
 }

@@ -142,14 +142,14 @@ function handleMenuClick(item: ProfileMenuItem) {
 		<div class="relative">
 			<!-- Top Floating Navigation (Back / Admin Dashboard) -->
 			<div class="absolute top-4 left-4 z-20 flex items-center gap-2 pointer-events-auto">
-				<button type="button" @click="router.back()"
+				<button type="button" @click="router.back()" aria-label="back"
 					class="flex items-center gap-1.5 px-4 py-2 rounded-md bg-black/60 hover:bg-black/80 text-white backdrop-blur-md transition-all text-xs font-semibold shadow-lg active:scale-95 cursor-pointer">
-					<ArrowLeft class="w-4 h-4" />
+					<ArrowLeft class="w-4 h-4" aria-hidden="true" />
 					<span>{{ t('Back') || t('common.back') }}</span>
 				</button>
-				<button v-if="hasAdminAccess" type="button" @click="router.push('/dashboard')"
+				<button v-if="hasAdminAccess" type="button" @click="router.push('/dashboard')" aria-label="has admin"
 					class="flex items-center gap-1.5 px-2 py-4 rounded-md bg-green-500 hover:bg-green-600 text-white transition-all text-xs font-semibold shadow-lg active:scale-95 cursor-pointer">
-					<LayoutDashboard class="w-4 h-4" />
+					<LayoutDashboard class="w-4 h-4" aria-hidden="true" />
 					<span>Admin Dashboard</span>
 				</button>
 			</div>
@@ -262,9 +262,9 @@ function handleMenuClick(item: ProfileMenuItem) {
 			</div>
 
 			<!-- Logout Button Control element -->
-			<button @click="handleLogout" aria-label="logout"
+			<button type="submit" @click="handleLogout" aria-label="logout"
 				class="mt-4 w-full bg-white rounded-md px-6 py-4 flex items-center gap-3.5 text-rose-600 font-semibold text-sm hover:bg-rose-50 transition-colors">
-				<LogOut class="w-4.5 h-4.5" />
+				<LogOut class="w-4.5 h-4.5" aria-hidden="true" />
 				{{ t('profile.logout') }}
 			</button>
 

@@ -4,9 +4,9 @@
 		<!-- Header -->
 		<div class="mb-6 flex flex-col sm:flex-row gap-2 justify-between items-start sm:items-center">
 			<h1 class="font-semibold text-xl text-base-content">All Colours</h1>
-			<button class="btn bg-brand-green text-white btn-sm gap-2 hover:bg-brand-green/90 cursor-pointer"
+			<button type="button" class="btn bg-brand-green text-white btn-sm gap-2 hover:bg-brand-green/90 cursor-pointer"
 				aria-label="Add colour" @click="toggleForm">
-				<Plus :size="16" /> Add Colour
+				<Plus :size="16" aria-hidden="true" /> Add Colour
 			</button>
 		</div>
 
@@ -54,7 +54,7 @@
 						<button type="submit" aria-label="Save colour" :disabled="isSaving"
 							class="btn bg-brand-green text-white btn-sm gap-2 hover:bg-brand-green/90 cursor-pointer">
 							<span v-if="isSaving" class="loading loading-spinner loading-xs"></span>
-							<CloudUpload v-else :size="14" />
+							<CloudUpload v-else :size="14" aria-hidden="true" />
 							{{ isEditing ? 'Update Colour' : 'Save Colour' }}
 						</button>
 					</div>
@@ -96,13 +96,13 @@
 								<td>{{ colour.updatedAt }}</td>
 								<td class="whitespace-nowrap">
 									<div class="flex items-center gap-2">
-										<button aria-label="Edit" title="កែប្រែ" @click="startEdit(colour)"
+										<button type="button" aria-label="Edit" title="កែប្រែ" @click="startEdit(colour)"
 											class="bg-warning text-white w-8 h-8 shrink-0 rounded hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer">
-											<SquarePen :size="14" />
+											<SquarePen :size="14" aria-hidden="true" />
 										</button>
-										<button aria-label="Delete" title="លុប" @click="handleDelete(colour)"
+										<button type="button" aria-label="Delete" title="លុប" @click="handleDelete(colour)"
 											class="bg-red-500 text-white w-8 h-8 shrink-0 rounded hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer">
-											<Trash :size="14" />
+											<Trash :size="14" aria-hidden="true" />
 										</button>
 										<input aria-label="Toggle active" type="checkbox"
 											class="toggle toggle-primary toggle-sm shrink-0" :checked="colour.isActive"
@@ -140,15 +140,15 @@
 								<div class="text-gray-500">{{ item.updatedAt }}</div>
 							</div>
 							<div class="flex items-center gap-2 mt-2">
-								<button aria-label="Edit" title="កែប្រែ" @click="startEdit(item)"
+								<button type="button" aria-label="Edit" title="កែប្រែ" @click="startEdit(item)"
 									class="bg-warning text-white h-7 flex-1 min-w-0 rounded hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer">
-									<SquarePen :size="13" />
+									<SquarePen :size="13" aria-hidden="true" />
 								</button>
-								<button aria-label="Delete" title="លុប" @click="handleDelete(item)"
+								<button type="button" aria-label="Delete" title="លុប" @click="handleDelete(item)"
 									class="bg-red-500 text-white h-7 flex-1 min-w-0 rounded hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer">
-									<Trash :size="13" />
+									<Trash :size="13" aria-hidden="true" />
 								</button>
-								<input aria-label="Toggle active" type="checkbox"
+								<input type="checkbox" aria-label="Toggle active"
 									class="toggle toggle-primary toggle-xs shrink-0" :checked="item.isActive"
 									@change="handleToggle(item)" />
 							</div>

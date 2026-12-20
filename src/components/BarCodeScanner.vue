@@ -490,9 +490,9 @@ onUnmounted(() => {
     <!-- Header Section -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div class="flex items-center gap-3">
-        <button @click="router.back()"
+        <button @click="router.back()" aria-label="Back to previous page"
           class="btn btn-ghost btn-circle btn-sm text-slate-500 hover:text-slate-800 hover:bg-slate-100" title="Back">
-          <ArrowLeft class="w-5 h-5" />
+          <ArrowLeft class="w-5 h-5" aria-hidden="true" />
         </button>
         <div>
           <div class="flex items-center gap-2.5">
@@ -510,13 +510,13 @@ onUnmounted(() => {
       </div>
 
       <div class="flex items-center gap-2">
-        <button v-if="!isRunning" @click="startCamera"
+        <button v-if="!isRunning" @click="startCamera" aria-label="Start Camera"
           class="btn bg-green-500 hover:bg-green-600 text-white btn-sm sm:btn-md gap-2 rounded-md">
-          <Camera class="w-4 h-4" />
+          <Camera class="w-4 h-4" aria-hidden="true" />
           <span>Start Camera</span>
         </button>
-        <button v-else @click="stopCamera" class="btn btn-error btn-outline btn-sm sm:btn-md gap-2 rounded-md">
-          <CameraOff class="w-4 h-4" />
+        <button v-else @click="stopCamera" aria-label="Stop Camera" class="btn btn-error btn-outline btn-sm sm:btn-md gap-2 rounded-md">
+          <CameraOff class="w-4 h-4" aria-hidden="true" />
           <span>Stop Camera</span>
         </button>
       </div>
@@ -543,7 +543,7 @@ onUnmounted(() => {
               class="flex flex-col items-center justify-center text-slate-400 p-6 text-center space-y-3 z-10">
               <div
                 class="w-16 h-16 rounded-3xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-300 shadow-inner">
-                <Camera class="w-8 h-8" />
+                <Camera class="w-8 h-8" aria-hidden="true" />
               </div>
               <div>
                 <p class="text-base font-bold text-white">Camera is currently paused</p>
@@ -552,8 +552,8 @@ onUnmounted(() => {
                 </p>
               </div>
               <button @click="startCamera"
-                class="btn btn-md bg-green-500 hover:bg-green-600 text-white rounded-md gap-2 mt-2 px-4">
-                <Camera class="w-4 h-4" />
+                class="btn btn-md bg-green-500 hover:bg-green-600 text-white rounded-md gap-2 mt-2 px-4" aria-label="Start Camera">
+                <Camera class="w-4 h-4" aria-hidden="true" />
                 <span>Activate Camera</span>
               </button>
             </div>
@@ -602,18 +602,18 @@ onUnmounted(() => {
 
                 <div class="flex items-center gap-2">
                   <!-- Flashlight Toggle -->
-                  <button v-if="hasTorch" @click="toggleTorch"
+                  <button v-if="hasTorch" @click="toggleTorch" type="button" aria-label="Toggle Flashlight"
                     class="btn btn-circle btn-sm bg-slate-900/80 backdrop-blur-md border border-white/10 text-white hover:bg-slate-800"
                     :class="{ 'text-yellow-400 border-yellow-400/50': isTorchOn }" title="Toggle Flashlight">
-                    <Flashlight v-if="!isTorchOn" class="w-4 h-4" />
-                    <FlashlightOff v-else class="w-4 h-4" />
+                    <Flashlight v-if="!isTorchOn" class="w-4 h-4" aria-hidden="true" />
+                    <FlashlightOff v-else class="w-4 h-4"  aria-hidden="true"/>
                   </button>
 
                   <!-- Flip Camera (Front/Rear) -->
-                  <button @click="toggleFacingMode"
+                  <button @click="toggleFacingMode" aria-label="Switch Camera" type="button"
                     class="btn btn-circle btn-sm bg-slate-900/80 backdrop-blur-md border border-white/10 text-white hover:bg-slate-800"
                     title="Switch Camera">
-                    <RefreshCw class="w-4 h-4" />
+                    <RefreshCw class="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -653,9 +653,9 @@ onUnmounted(() => {
             <input v-model="manualBarcodeInput" @keyup.enter="handleManualAdd" type="text"
               placeholder="e.g. CA-001 or AC-002"
               class="input input-sm sm:input-md input-bordered w-full rounded-md text-[14px] focus:border-success focus:ring-1 focus:ring-success" />
-            <button @click="handleManualAdd"
+            <button @click="handleManualAdd" type="button" aria-label="Add Barcode"
               class="btn btn-md sm:btn-md bg-green-500 hover:bg-green-600 text-white rounded-md gap-1.5 px-4">
-              <Plus class="w-4 h-4" />
+              <Plus class="w-4 h-4" aria-hidden="true" />
               <span>Add</span>
             </button>
           </div>
@@ -740,7 +740,7 @@ onUnmounted(() => {
           <div class="pt-1 hidden">
             <div class="flex items-center justify-between text-[14px] text-slate-400 mb-1">
               <span>Product ID (UUID):</span>
-              <button v-if="selectedProductId" @click="selectedProductId = ''" class="text-primary hover:underline">
+              <button type="button" aria-label="Clear Product ID" v-if="selectedProductId" @click="selectedProductId = ''" class="text-primary hover:underline">
                 Clear
               </button>
             </div>
@@ -760,9 +760,9 @@ onUnmounted(() => {
               </span>
             </div>
 
-            <button v-if="barcodeList.length > 0" @click="clearAllBarcodes"
+            <button v-if="barcodeList.length > 0" @click="clearAllBarcodes" type="button" aria-label="Clear All Barcodes"
               class="btn btn-ghost btn-xs text-slate-400 hover:text-error gap-1">
-              <Trash2 class="w-3.5 h-3.5" />
+              <Trash2 class="w-3.5 h-3.5" aria-hidden="true" />
               <span>Clear</span>
             </button>
           </div>
@@ -789,20 +789,19 @@ onUnmounted(() => {
                 <span class="font-mono text-xs font-bold text-slate-800 truncate">{{ code }}</span>
               </div>
 
-              <button @click="removeBarcode(idx)"
-                class="btn btn-circle btn-ghost btn-xs text-slate-400 hover:text-error hover:bg-error/10"
-                title="Remove barcode">
-                <X class="w-3.5 h-3.5" />
+              <button @click="removeBarcode(idx)" type="button" aria-label="Remove barcode"
+                class="btn btn-circle btn-ghost btn-xs text-slate-400 hover:text-error hover:bg-error/10">
+                <X class="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </div>
           </div>
 
           <!-- SUBMIT ACTION BUTTON -->
           <div class="pt-2">
-            <button @click="handleSubmit" :disabled="isSubmitting || !selectedProductId || barcodeList.length === 0"
+            <button @click="handleSubmit" type="submit" aria-label="Handle submit" :disabled="isSubmitting || !selectedProductId || barcodeList.length === 0"
               class="btn bg-green-500 hover:bg-green-600 text-white w-full rounded-md hover:shadow-green-500/25 transition-all text-sm gap-2">
               <RefreshCw v-if="isSubmitting" class="w-4 h-4 animate-spin" />
-              <Send v-else class="w-4 h-4" />
+              <Send v-else class="w-4 h-4" aria-hidden="true" />
               <span>
                 {{ isSubmitting ? 'Submitting to /barCodeScan...' : `Assign ${barcodeList.length} Barcode(s)` }}
               </span>
@@ -841,7 +840,7 @@ onUnmounted(() => {
       <div class="modal-box max-w-sm bg-white p-6 rounded-3xl text-center space-y-4 shadow-2xl">
         <div
           class="w-16 h-16 rounded-full bg-green-400 text-green-500 flex items-center justify-center mx-auto shadow-inner">
-          <CheckCircle2 class="w-8 h-8" />
+          <CheckCircle2 class="w-8 h-8" aria-hidden="true" />
         </div>
 
         <div>
@@ -861,7 +860,7 @@ onUnmounted(() => {
         </div>
 
         <div class="flex items-center justify-center gap-3 pt-2">
-          <button @click="handleDoneSuccess"
+          <button @click="handleDoneSuccess" type="button" aria-label="Continue Scanning"
             class="btn bg-green-500 hover:bg-green-600 text-white btn-sm rounded-md px-6">
             Continue Scanning
           </button>

@@ -317,16 +317,16 @@ function formatCurrency(val: number | string | undefined | null): string {
       </div>
 
       <div class="flex items-center gap-2 w-full sm:w-auto">
-        <button @click="loadData" :disabled="deliverySettingStore.isLoading"
+        <button @click="loadData" aria-label="refresh" type="button" :disabled="deliverySettingStore.isLoading"
           class="btn btn-outline btn-sm sm:btn-md gap-1.5 border-slate-200 text-slate-700 hover:bg-slate-100 text-xs sm:text-sm flex-1 sm:flex-none"
           title="Refresh Data">
-          <RefreshCw class="w-3.5 h-3.5 sm:w-4 sm:h-4" :class="{ 'animate-spin': deliverySettingStore.isLoading }" />
+          <RefreshCw class="w-3.5 h-3.5 sm:w-4 sm:h-4" :class="{ 'animate-spin': deliverySettingStore.isLoading }" aria-hidden="true"/>
           <span>Refresh</span>
         </button>
 
-        <button @click="openCreateModal"
+        <button @click="openCreateModal" type="button" aria-label="add method"
           class="btn bg-green-500 hover:bg-green-600 text-white btn-sm sm:btn-md gap-1.5 shadow-xs transition-all border-0 text-xs sm:text-sm flex-1 sm:flex-none cursor-pointer">
-          <Plus class="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          <Plus class="w-3.5 h-3.5 sm:w-4 sm:h-4"aria-hidden="true" />
           <span>Add Method</span>
         </button>
       </div>
@@ -388,7 +388,7 @@ function formatCurrency(val: number | string | undefined | null): string {
         <button v-if="searchQuery" type="button" @click="clearSearch"
           class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
           aria-label="Clear search">
-          <X class="w-3.5 h-3.5" />
+          <X class="w-3.5 h-3.5" aria-hidden="true"/>
         </button>
       </div>
 
@@ -442,11 +442,11 @@ function formatCurrency(val: number | string | undefined | null): string {
         <p class="text-xs text-slate-400 max-w-xs mx-auto mb-4">
           {{ searchQuery ? 'No methods match your search filter.' : 'Add your first delivery method with fee and shipping rules.' }}
         </p>
-        <button v-if="searchQuery || statusFilter !== 'all'" @click="clearSearch(); statusFilter = 'all'"
+        <button type="button" aria-label="reset filter" v-if="searchQuery || statusFilter !== 'all'" @click="clearSearch(); statusFilter = 'all'"
           class="btn btn-xs btn-ghost text-xs">
           Reset Filters
         </button>
-        <button v-else @click="openCreateModal" class="btn btn-xs bg-green-500 text-white border-0">
+        <button type="button" aria-label="plus" v-else @click="openCreateModal" class="btn btn-xs bg-green-500 text-white border-0">
           <Plus class="w-3.5 h-3.5" /> Add Delivery Method
         </button>
       </div>
@@ -511,17 +511,17 @@ function formatCurrency(val: number | string | undefined | null): string {
 
           <!-- Edit & Delete Buttons -->
           <div class="flex items-center gap-1.5">
-            <button @click="openEditModal(item)"
+            <button type="button" aria-label="edit method" @click="openEditModal(item)"
               class="btn btn-ghost btn-xs rounded-lg text-slate-600 hover:text-green-500 hover:bg-green-50 px-2.5 gap-1"
               title="Edit Method">
-              <SquarePen class="w-3.5 h-3.5 text-amber-500" />
+              <SquarePen class="w-3.5 h-3.5 text-amber-500" aria-hidden="true" />
               <span class="text-[11px]">Edit</span>
             </button>
 
-            <button @click="handleDelete(item)"
+            <button @click="handleDelete(item)" type="button" aria-label="trash"
               class="btn btn-ghost btn-xs rounded-lg text-slate-400 hover:text-error hover:bg-error/10 px-2"
               title="Delete Method">
-              <Trash2 class="w-3.5 h-3.5" />
+              <Trash2 class="w-3.5 h-3.5" aria-hidden="true"/>
             </button>
           </div>
         </div>
@@ -536,31 +536,31 @@ function formatCurrency(val: number | string | undefined | null): string {
           <thead>
             <tr class="bg-slate-50 border-b border-slate-100 text-xs text-slate-500 font-bold uppercase tracking-wider">
               <th class="py-3 px-4">
-                <button type="button" class="flex items-center gap-1.5 hover:text-slate-800"
+                <button type="button" aria-label="method name" class="flex items-center gap-1.5 hover:text-slate-800"
                   @click="handleSort('settingKey')">
                   <span>Method Name</span>
                 </button>
               </th>
               <th class="py-3 px-4">
-                <button type="button" class="flex items-center gap-1.5 hover:text-slate-800"
+                <button type="button" aria-label="shipping free" class="flex items-center gap-1.5 hover:text-slate-800"
                   @click="handleSort('settingValue')">
                   <span>Shipping Fee</span>
                 </button>
               </th>
               <th class="py-3 px-4">
-                <button type="button" class="flex items-center gap-1.5 hover:text-slate-800"
+                <button type="button" aria-label="status" class="flex items-center gap-1.5 hover:text-slate-800"
                   @click="handleSort('isActive')">
                   <span>Status</span>
                 </button>
               </th>
               <th class="py-3 px-4">
-                <button type="button" class="flex items-center gap-1.5 hover:text-slate-800"
+                <button type="button" aria-label="createdAt" class="flex items-center gap-1.5 hover:text-slate-800"
                   @click="handleSort('createdAt')">
                   <span>Created At</span>
                 </button>
               </th>
               <th class="py-3 px-4">
-                <button type="button" class="flex items-center gap-1.5 hover:text-slate-800"
+                <button type="button" aria-label="updatedAt" class="flex items-center gap-1.5 hover:text-slate-800"
                   @click="handleSort('updatedAt')">
                   <span>Updated At</span>
                 </button>
@@ -619,7 +619,7 @@ function formatCurrency(val: number | string | undefined | null): string {
               <td class="py-3.5 px-4">
                 <span v-if="Number(row.settingValue) === 0"
                   class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-purple-50 text-purple-700 border border-purple-200 text-xs font-extrabold">
-                  <Sparkles class="w-3 h-3 text-purple-500" />
+                  <Sparkles class="w-3 h-3 text-purple-500" aria-hidden="true"/>
                   FREE ($0.00)
                 </span>
                 <span v-else class="inline-flex items-center gap-0.5 font-bold text-slate-800 text-sm">
@@ -655,17 +655,17 @@ function formatCurrency(val: number | string | undefined | null): string {
                   </label>
 
                   <!-- Edit Button -->
-                  <button @click="openEditModal(row)"
+                  <button @click="openEditModal(row)" type="button" aria-label="edit method"
                     class="btn btn-ghost btn-circle btn-sm text-slate-500 hover:text-amber-600 hover:bg-amber-50"
                     title="Edit Method">
-                    <SquarePen class="w-4 h-4" />
+                    <SquarePen class="w-4 h-4" aria-hidden="true" />
                   </button>
 
                   <!-- Delete Button -->
-                  <button @click="handleDelete(row)"
+                  <button @click="handleDelete(row)" aria-label="delete method"
                     class="btn btn-ghost btn-circle btn-sm text-slate-400 hover:text-error hover:bg-error/10"
                     title="Delete Method">
-                    <Trash2 class="w-4 h-4" />
+                    <Trash2 class="w-4 h-4" aria-hidden="true"/>
                   </button>
                 </div>
               </td>
@@ -682,8 +682,8 @@ function formatCurrency(val: number | string | undefined | null): string {
                   <p class="text-slate-400 text-xs">
                     {{ searchQuery ? 'Try adjusting your search criteria.' : 'Create your first delivery method to get started.' }}
                   </p>
-                  <button @click="openCreateModal" class="btn btn-xs bg-green-500 text-white border-0 mt-2">
-                    <Plus class="w-3.5 h-3.5" /> Add Delivery Method
+                  <button @click="openCreateModal" type="button" aria-label="opencreatedAt" class="btn btn-xs bg-green-500 text-white border-0 mt-2">
+                    <Plus class="w-3.5 h-3.5" aria-hidden="true" /> Add Delivery Method
                   </button>
                 </div>
               </td>
@@ -709,7 +709,7 @@ function formatCurrency(val: number | string | undefined | null): string {
           </span>
 
           <div class="flex items-center gap-1">
-            <button aria-label="Previous page"
+            <button aria-label="Previous page" type="button"
               class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               :disabled="currentPage === 1" @click="goToPage(currentPage - 1)">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -719,7 +719,7 @@ function formatCurrency(val: number | string | undefined | null): string {
 
             <!-- Numbered buttons: hidden on mobile, visible on sm+ -->
             <div class="hidden sm:flex items-center gap-1">
-              <button v-for="p in totalPages" :key="p" @click="goToPage(p)" :class="[
+              <button type="button" aria-label="next" v-for="p in totalPages" :key="p" @click="goToPage(p)" :class="[
                 'w-8 h-8 rounded-lg text-sm font-medium transition-colors cursor-pointer',
                 currentPage === p
                   ? 'bg-green-500 text-white shadow-xs'
@@ -748,10 +748,10 @@ function formatCurrency(val: number | string | undefined | null): string {
         <!-- Mobile drag handle indicator -->
         <div class="sm:hidden w-12 h-1 bg-slate-300 rounded-full mx-auto mb-3"></div>
 
-        <button @click="isModalOpen = false"
+        <button @click="isModalOpen = false" type="button"
           class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3 text-slate-400 hover:text-slate-600"
           aria-label="Close modal">
-          <X class="w-4 h-4" />
+          <X class="w-4 h-4" aria-hidden="true"/>
         </button>
 
         <!-- Modal Header -->
@@ -831,9 +831,9 @@ function formatCurrency(val: number | string | undefined | null): string {
             <button type="button" @click="isModalOpen = false" class="btn btn-ghost btn-sm rounded-xl text-xs">
               Cancel
             </button>
-            <button type="submit" :disabled="isSubmitting"
+            <button type="submit" :disabled="isSubmitting" aria-label="submitting"
               class="btn bg-green-500 hover:bg-green-600 text-white btn-sm rounded-xl px-4 text-xs border-0 shadow-xs cursor-pointer">
-              <RefreshCw v-if="isSubmitting" class="w-3.5 h-3.5 animate-spin" />
+              <RefreshCw v-if="isSubmitting" class="w-3.5 h-3.5 animate-spin"aria-hidden="true" />
               <span>{{ isSubmitting ? 'Saving...' : (isEditMode ? 'Update Method' : 'Create Method') }}</span>
             </button>
           </div>

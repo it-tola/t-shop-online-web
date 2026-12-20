@@ -30,7 +30,7 @@
 				<button type="button"
 					class="btn bg-brand-green hover:bg-brand-green/90 transition-all text-white btn-sm sm:btn-md gap-2 rounded-md text-[16px] sm:text-sm font-semibold flex-1 sm:flex-none active:scale-95 touch-manipulation cursor-pointer border-0"
 					aria-label="New Import Record" @click="ModelForm">
-					<Plus :size="16" />
+					<Plus :size="16" aria-hidden="true" />
 					<span>{{ isActiveForm ? 'Close Form' : 'Import Product' }}</span>
 				</button>
 			</div>
@@ -61,7 +61,7 @@
 						<button type="button"
 							class="btn btn-sm btn-circle btn-ghost text-base-content/60 hover:text-base-content touch-manipulation"
 							aria-label="Close form" @click="isActiveForm = false">
-							<X :size="18" />
+							<X :size="18" aria-hidden="true" />
 						</button>
 					</div>
 
@@ -183,14 +183,14 @@
 
 						<!-- Action Buttons -->
 						<div class="flex items-center justify-end gap-2.5 pt-3 border-t border-base-200">
-							<button type="button"
+							<button type="button" aria-label="cancle"
 								class="btn btn-ghost btn-sm sm:btn-md rounded-xl text-xs font-semibold text-base-content/70 hover:bg-base-200 touch-manipulation cursor-pointer"
 								@click="resetForm(); isActiveForm = false">
 								Cancel
 							</button>
-							<button type="submit" :disabled="isSubmitting"
+							<button type="submit" :disabled="isSubmitting" aria-label="upload"
 								class="btn bg-green-500 hover:bg-green-500/90 text-white btn-sm sm:btn-md rounded-xl text-xs sm:text-sm font-semibold gap-2 active:scale-95 touch-manipulation cursor-pointer border-0 disabled:opacity-60">
-								<CloudUpload :size="16" />
+								<CloudUpload :size="16" aria-hidden="true" />
 								<span>{{ isSubmitting ? 'Saving...' : (editingId ? 'Update Record' : 'Save Import')
 								}}</span>
 							</button>
@@ -219,7 +219,7 @@
 			<!-- Status Filter Chips -->
 			<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
 				<button type="button" v-for="filter in filterOptions" :key="filter.value"
-					@click="statusFilter = filter.value"
+					@click="statusFilter = filter.value" aria-label="flitter"
 					class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer touch-manipulation active:scale-95"
 					:class="statusFilter === filter.value
 						? 'bg-brand-green-500 text-white shadow-2xs'
@@ -229,9 +229,8 @@
 			</div>
 		</div>
 
-		<!-- ======================================================== -->
 		<!-- MOBILE VIEW: Clean Single-Column Cards (Hidden on sm+)    -->
-		<!-- ======================================================== -->
+
 		<div class="sm:hidden space-y-3">
 			<!-- Loading Skeleton -->
 			<div v-if="isLoading" class="space-y-3">
@@ -261,13 +260,13 @@
 				<p class="text-xs text-base-content/60 max-w-xs mx-auto mb-4">
 					{{ searchQuery ? 'No records match your search keyword. Try clearing the filter.' : 'Get started by creating your first product import record.' }}
 				</p>
-				<button v-if="searchQuery || statusFilter !== 'all'" @click="searchQuery = ''; statusFilter = 'all'"
+				<button type="button" aria-label="reset" v-if="searchQuery || statusFilter !== 'all'" @click="searchQuery = ''; statusFilter = 'all'"
 					class="btn btn-sm btn-ghost text-xs">
 					Reset Filters
 				</button>
-				<button v-else @click="ModelForm"
+				<button v-else @click="ModelForm" type="button" aria-label="import"
 					class="btn bg-green-500 hover:bg-green-600 text-white btn-sm gap-2 rounded-md border-0">
-					<Plus :size="16" /> Import Product
+					<Plus :size="16" aria-hidden="true"  /> Import Product
 				</button>
 			</div>
 
@@ -381,14 +380,14 @@
 					<div class="flex items-center gap-1.5">
 						<button type="button" @click="editItem(item)" aria-label="Edit record"
 							class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-warning text-white hover:bg-warning/80 transition-colors cursor-pointer active:scale-95 touch-manipulation shadow-2xs">
-							<SquarePen :size="13" />
+							<SquarePen :size="13" aria-hidden="true" />
 							<span>Edit</span>
 						</button>
 
 						<button type="button" @click="removeItem(item.id)" aria-label="Delete record"
 							class="p-1.5 rounded-xl text-white bg-red-500 hover:bg-red-600 transition-colors cursor-pointer active:scale-95 touch-manipulation shadow-2xs"
 							title="Delete record">
-							<Trash :size="14" />
+							<Trash :size="14" aria-hidden="true" />
 						</button>
 					</div>
 				</div>
@@ -460,7 +459,7 @@
 									<button type="button" aria-label="Delete record"
 										class="p-1.5 rounded-lg text-white bg-red-500 hover:bg-red-600 transition-colors cursor-pointer"
 										title="Delete" @click="removeItem(item.id)">
-										<Trash :size="14" />
+										<Trash :size="14" aria-hidden="true"/>
 									</button>
 									<input aria-label="Toggle Active" type="checkbox" :checked="item.isActive"
 										@change="toggleActive(item.id)"
@@ -488,7 +487,7 @@
 				<button type="button" aria-label="Previous Page"
 					class="btn btn-sm btn-ghost rounded-xl text-base-content/70 hover:bg-base-200 px-2 sm:px-3 gap-1 touch-manipulation disabled:opacity-40"
 					:disabled="currentPage === 1 || isLoading" @click="goToPage(currentPage - 1)">
-					<ChevronLeft :size="16" />
+					<ChevronLeft :size="16"aria-hidden="true" />
 					<span class="hidden sm:inline text-xs font-semibold">Prev</span>
 				</button>
 
@@ -499,7 +498,7 @@
 
 				<!-- Desktop Page Numbers -->
 				<div class="hidden sm:flex items-center gap-1">
-					<button type="button" v-for="page in displayedPages" :key="page"
+					<button type="button" aria-label="loading" v-for="page in displayedPages" :key="page"
 						@click="typeof page === 'number' && goToPage(page)"
 						:disabled="isLoading || typeof page !== 'number'"
 						class="w-8 h-8 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center"
@@ -514,7 +513,7 @@
 					class="btn btn-sm btn-ghost rounded-xl text-base-content/70 hover:bg-base-200 px-2 sm:px-3 gap-1 touch-manipulation disabled:opacity-40"
 					:disabled="currentPage === totalPages || isLoading" @click="goToPage(currentPage + 1)">
 					<span class="hidden sm:inline text-xs font-semibold">Next</span>
-					<ChevronRight :size="16" />
+					<ChevronRight :size="16"aria-hidden="true" />
 				</button>
 			</div>
 		</div>
