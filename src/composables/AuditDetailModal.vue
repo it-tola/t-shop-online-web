@@ -325,7 +325,7 @@ function actionTextColor(action: string | undefined): string {
           <!-- Close Button -->
           <button type="button" aria-label="Close modal" @click="emit('close')"
             class="btn btn-sm btn-circle btn-ghost text-base-content/60 hover:text-base-content touch-manipulation cursor-pointer">
-            <X :size="18" />
+            <X :size="18" aria-hidden="true"/>
           </button>
         </div>
 
@@ -364,9 +364,9 @@ function actionTextColor(action: string | undefined): string {
                   Entity ID
                 </span>
                 <button v-if="log.entityId" type="button" @click="copyText(log.entityId, 'entityId')"
-                  class="text-base-content/40 hover:text-emerald-600 p-0.5 transition" title="Copy ID">
-                  <Check v-if="copiedField === 'entityId'" :size="11" class="text-emerald-600" />
-                  <Copy v-else :size="11" />
+                  class="text-base-content/40 hover:text-green-600 p-0.5 transition" title="Copy ID">
+                  <Check v-if="copiedField === 'entityId'" :size="11" class="text-green-500" aria-hidden="true" />
+                  <Copy v-else :size="11"aria-hidden="true" />
                 </button>
               </div>
               <span class="text-xs font-mono font-bold text-base-content mt-0.5 truncate"
@@ -378,7 +378,7 @@ function actionTextColor(action: string | undefined): string {
             <!-- IP Address -->
             <div class="p-2.5 bg-base-200/40 rounded-xl border border-base-200/60 flex flex-col min-w-0">
               <span class="text-[10px] sm:text-[11px] font-medium text-base-content/50 flex items-center gap-1">
-                <Globe :size="11" class="text-base-content/40" />
+                <Globe :size="11" class="text-base-content/40" aria-hidden="true" />
                 IP Address
               </span>
               <span class="text-xs font-mono font-semibold text-base-content mt-0.5 truncate">
@@ -400,8 +400,6 @@ function actionTextColor(action: string | undefined): string {
               </p>
             </div>
           </div>
-
-          <!-- DESIGNED DATA VIEWER: NO RAW JSON BRACKETS               -->
 
           <!-- SCENARIO A: UPDATE (Old Data vs New Data) -->
           <div v-if="parsedOldData && parsedNewData" class="space-y-3">

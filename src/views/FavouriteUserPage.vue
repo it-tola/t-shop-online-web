@@ -173,16 +173,16 @@ function goToProductDetail(product: AddFavouriteResponse) {
 						</div>
 
 						<div class="mt-1">
-							<button v-if="!p.isActive" @click.stop="addToCart(p.id)"
+							<button type="button" v-if="!p.isActive" @click.stop="addToCart(p.id)"
 								class="w-full flex items-center justify-center gap-1 bg-color text-white text-[10px] font-semibold uppercase px-1 py-1 rounded hover:bg-emerald-700 transition-colors">
 								<template v-if="addedToCart.has(p.id)">
-									<Check :size="12" /> Added
+									<Check :size="12" aria-hidden="true"/> Added
 								</template>
 								<template v-else>
-									<ShoppingCart :size="12" /> Add to cart
+									<ShoppingCart :size="12" aria-hidden="true" /> Add to cart
 								</template>
 							</button>
-							<button v-else disabled
+							<button type="button" aria-label="sold out" v-else disabled
 								class="w-full flex items-center justify-center gap-1 bg-stone-200 text-stone-400 text-[10px] font-semibold uppercase px-1 py-1 rounded cursor-not-allowed">
 								Sold out
 							</button>

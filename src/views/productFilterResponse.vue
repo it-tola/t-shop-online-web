@@ -60,9 +60,9 @@ const goBack = () => {
 <template>
   <div class="max-w-5xl mx-auto px-4 md:px-0">
     <div class="flex items-center gap-3 mb-6">
-      <button @click="goBack"
+      <button @click="goBack" type="button" aria-label="back"
         class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-lg transition-colors">
-        <ArrowLeft class="w-5 h-5" />
+        <ArrowLeft class="w-5 h-5"aria-hidden="true" />
       </button>
       <div>
         <h1 class="text-lg font-semibold text-slate-800">

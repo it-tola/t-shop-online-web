@@ -546,14 +546,14 @@ const productColumns: SkeletonColumn[] = [
 				<p class="text-xs text-slate-400">View, create, update, and manage inventory and pricing</p>
 			</div>
 			<div class="flex items-center gap-2">
-				<button v-if="isEditing && isActiveForm" type="button"
+				<button v-if="isEditing && isActiveForm" type="button" aria-label="edit"
 					class="btn btn-outline btn-warning btn-sm gap-1.5 cursor-pointer shadow-xs"
 					@click="resetForm(); isActiveForm = false">
-					<X :size="14" /> Cancel Edit
+					<X :size="14" aria-hidden="true" /> Cancel Edit
 				</button>
-				<button class="btn bg-green-500 text-white btn-sm gap-2 hover:bg-green-600 cursor-pointer shadow-xs"
+				<button type="button" aria-label="add product" class="btn bg-green-500 text-white btn-sm gap-2 hover:bg-green-600 cursor-pointer shadow-xs"
 					@click="ModelForm">
-					<Plus :size="16" /> Add Products
+					<Plus :size="16"aria-hidden="true" /> Add Products
 				</button>
 			</div>
 		</div>
@@ -583,9 +583,9 @@ const productColumns: SkeletonColumn[] = [
 							</p>
 						</div>
 					</div>
-					<button v-if="isEditing" type="button" @click="resetForm(); isActiveForm = false"
+					<button v-if="isEditing" type="button" aria-label="close" @click="resetForm(); isActiveForm = false"
 						class="btn btn-ghost btn-xs btn-circle text-slate-400 hover:text-slate-700" title="Cancel edit">
-						<X :size="16" />
+						<X :size="16"aria-hidden="true" />
 					</button>
 				</div>
 
@@ -761,8 +761,8 @@ const productColumns: SkeletonColumn[] = [
 						<button aria-label="save" type="submit"
 							class="btn text-white btn-sm gap-2 transition-colors cursor-pointer shadow-xs"
 							:class="isEditing ? 'bg-amber-600 hover:bg-amber-700' : 'bg-green-500 hover:bg-green-600'">
-							<SquarePen v-if="isEditing" :size="14" />
-							<CloudUpload v-else :size="14" />
+							<SquarePen v-if="isEditing" :size="14" aria-hidden="true" />
+							<CloudUpload v-else :size="14" aria-hidden="true" />
 							{{ isEditing ? 'Update product' : 'Save product' }}
 						</button>
 					</div>
@@ -865,20 +865,20 @@ const productColumns: SkeletonColumn[] = [
 							<td class="text-sm">{{ item.updatedAt || "NA" }}</td>
 							<td>
 								<div class="flex items-center gap-2 mt-2">
-									<button aria-label="set sale price"
+									<button aria-label="set sale price" type="button"
 										class="bg-green-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-green-600 transition-colors flex items-center justify-center cursor-pointer"
 										title="Set Sale Price" @click="editProduct(item)">
-										<BadgeDollarSign :size="13" />
+										<BadgeDollarSign :size="13"aria-hidden="true" />
 									</button>
-									<button aria-label="edit"
+									<button aria-label="edit" type="submit"
 										class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
 										title="កែប្រែ (Edit)" @click="editProduct(item)">
-										<SquarePen :size="13" />
+										<SquarePen :size="13"aria-hidden="true" />
 									</button>
-									<button aria-label="delete"
+									<button aria-label="delete" type="button"
 										class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
 										title="លុប">
-										<Trash :size="13" />
+										<Trash :size="13"aria-hidden="true" />
 									</button>
 									<input aria-label="Toggle Active" type="checkbox" :checked="item.isActive"
 										@change="toggleActive(item.id, $event)" class="toggle toggle-primary toggle-sm"
@@ -969,12 +969,12 @@ const productColumns: SkeletonColumn[] = [
 							</button>
 
 							<div class="flex items-center gap-2">
-								<button v-if="p.availableStock <= 10" type="button"
+								<button v-if="p.availableStock <= 10" type="button" aria-label="insect product"
 									class="px-2 py-1 rounded-lg bg-green-500 text-white text-xs font-bold shadow-xs hover:bg-green-600 transition-colors cursor-pointer"
 									@click="inspectProduct(p)">
 									Restock
 								</button>
-								<button type="button"
+								<button type="button" aria-label="edit product"
 									class="px-2 py-1 rounded-lg bg-white border border-slate-200/70 text-slate-700 text-xs font-semibold shadow-xs hover:text-green-500 transition-colors cursor-pointer"
 									@click="editProduct(p)">
 									Edit
@@ -1014,10 +1014,10 @@ const productColumns: SkeletonColumn[] = [
 									{{ selectedProduct.name }}
 								</h2>
 							</div>
-							<button type="button"
+							<button type="button" aria-label="close insect"
 								class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-900 transition-colors"
 								@click="closeInspect">
-								<X :size="16" />
+								<X :size="16"aria-hidden="true" />
 							</button>
 						</div>
 
@@ -1076,18 +1076,18 @@ const productColumns: SkeletonColumn[] = [
 						</div>
 
 						<div class="flex items-center gap-2 pt-2">
-							<button type="button"
+							<button type="button" aria-label="close inspect"
 								class="flex-1 py-2.5 rounded-xl bg-slate-100 font-bold text-xs text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer"
 								@click="closeInspect">
 								Close
 							</button>
-							<button type="button"
+							<button type="button" aria-label="edit"
 								class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
 								@click="closeInspect(); editProduct(selectedProduct)">
-								<SquarePen :size="14" />
+								<SquarePen :size="14" aria-hidden="true"/>
 								Edit
 							</button>
-							<button type="button"
+							<button type="button" aria-label="toogle"
 								class="flex-1 py-2.5 rounded-xl text-white font-bold text-xs shadow-sm transition-colors cursor-pointer"
 								:class="selectedProduct.isActive ? 'bg-rose-600 hover:bg-rose-700' : 'bg-green-500 hover:bg-green-600'"
 								@click="toggleActive(selectedProduct.id)">

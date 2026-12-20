@@ -13,9 +13,9 @@
       </div>
 
       <button
-        type="button"
+        type="button" aria-label="modal barkong"
         @click="showFigmaModal = true"
-        class="px-4 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-base font-bold transition shadow-xs cursor-pointer"
+        class="px-4 py-2.5 rounded-xl bg-green-500 hover:bg-green-600 text-white text-base font-bold transition cursor-pointer"
       >
         Open Bakong Modal
       </button>
@@ -85,13 +85,13 @@
           </div>
         </div>
 
-        <button
+        <button aria-label="ckeckout"
           type="button"
           id="checkout_button"
           @click="handleAbaPluginCheckout"
           class="w-full py-4 px-5 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-base shadow-lg shadow-green-600/20 transition flex items-center justify-center gap-2 cursor-pointer"
         >
-          <CreditCard class="w-5 h-5" />
+          <CreditCard class="w-5 h-5" aria-hidden="true" />
           <span>Pay with Bakong KHQR</span>
         </button>
 
@@ -100,7 +100,7 @@
           class="mt-4 p-3.5 bg-green-50 border border-green-200 rounded-xl flex items-center justify-between text-base text-green-700"
         >
           <span>Waiting for Bakong payment confirmation...</span>
-          <button type="button" @click="verifyPaymentNow" class="font-bold underline text-green-600 cursor-pointer">
+          <button type="button" aria-label="check now" @click="verifyPaymentNow" class="font-bold underline text-green-500 cursor-pointer">
             Check Now
           </button>
         </div>

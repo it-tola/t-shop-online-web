@@ -995,19 +995,19 @@ onUnmounted(() => {
 
     <!-- Quick Action Controls -->
     <div class="flex items-center gap-2.5">
-      <button v-if="!isCameraRunning" @click="startCamera"
+      <button type="button" aria-label="camera" v-if="!isCameraRunning" @click="startCamera"
         class="btn bg-green-500 hover:bg-green-600 text-white btn-sm gap-2 rounded-md p-4">
-        <Camera class="w-4 h-4" />
+        <Camera class="w-4 h-4" aria-hidden="true"/>
         <span>Start Camera</span>
       </button>
-      <button v-else @click="stopCamera" class="btn btn-error btn-outline btn-sm gap-2 rounded-md">
-        <CameraOff class="w-4 h-4" />
+      <button type="button" aria-label="off camera" @click="stopCamera" class="btn btn-error btn-outline btn-sm gap-2 rounded-md">
+        <CameraOff class="w-4 h-4" aria-hidden="true"/>
         <span>Pause Camera</span>
       </button>
 
-      <button @click="openPaymentModal" :disabled="scannedItems.length === 0"
+      <button type="button" aria-label="credit card" @click="openPaymentModal" :disabled="scannedItems.length === 0"
         class="btn bg-green-500 hover:bg-green-600 text-white btn-sm gap-2 rounded-md disabled:opacity-40">
-        <CreditCard class="w-4 h-4" />
+        <CreditCard class="w-4 h-4" aria-hidden="true"/>
         <span>Payment (${{ grandTotal.toFixed(2) }})</span>
       </button>
     </div>
@@ -1051,7 +1051,7 @@ onUnmounted(() => {
               <p class="text-[11px] text-slate-400">
                 {{ cameraError || 'Tap "Start Camera" above to resume real-time scanning' }}
               </p>
-              <button @click="startCamera" class="btn border-none btn-md bg-green-500 text-white rounded-md mt-2 px-6">
+              <button type="button" aria-label="activate" @click="startCamera" class="btn border-none btn-md bg-green-500 text-white rounded-md mt-2 px-6">
                 Activate
               </button>
             </div>
@@ -1065,17 +1065,17 @@ onUnmounted(() => {
               </div>
 
               <div class="flex items-center gap-1.5">
-                <button v-if="hasTorch" @click="toggleTorch"
+                <button type="button" aria-label="has torch" v-if="hasTorch" @click="toggleTorch"
                   class="btn btn-circle btn-xs bg-slate-900/80 backdrop-blur-md border border-white/10 text-white hover:bg-slate-800"
                   :class="{ 'text-yellow-400': isTorchOn }" title="Torch">
-                  <Flashlight v-if="!isTorchOn" class="w-3.5 h-3.5" />
-                  <FlashlightOff v-else class="w-3.5 h-3.5" />
+                  <Flashlight v-if="!isTorchOn" class="w-3.5 h-3.5" aria-hidden="true" />
+                  <FlashlightOff v-else class="w-3.5 h-3.5"aria-hidden="true" />
                 </button>
 
-                <button @click="toggleFacingMode"
+                <button @click="toggleFacingMode" type="button" aria-label="switch camera"
                   class="btn btn-circle btn-xs bg-slate-900/80 backdrop-blur-md border border-white/10 text-white hover:bg-slate-800"
                   title="Switch Camera">
-                  <RefreshCw class="w-3.5 h-3.5" />
+                  <RefreshCw class="w-3.5 h-3.5" aria-hidden="true"/>
                 </button>
               </div>
             </div>
@@ -1106,10 +1106,10 @@ onUnmounted(() => {
                 :disabled="isSearching" />
             </div>
 
-            <button @click="submitManualBarcode" :disabled="isSearching || !barcodeInput.trim()"
+            <button type="button" aria-label="find" @click="submitManualBarcode" :disabled="isSearching || !barcodeInput.trim()"
               class="btn btn-sm bg-green-500 hover:bg-green-600 text-white rounded-md px-4 gap-1 disabled:opacity-40">
-              <RefreshCw v-if="isSearching" class="w-3.5 h-3.5 animate-spin" />
-              <Plus v-else class="w-3.5 h-3.5" />
+              <RefreshCw v-if="isSearching" class="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+              <Plus v-else class="w-3.5 h-3.5" aria-hidden="true"/>
               <span>Find</span>
             </button>
           </div>
@@ -1151,9 +1151,9 @@ onUnmounted(() => {
             </span>
           </div>
 
-          <button v-if="scannedItems.length > 0" @click="clearAllScanned"
+          <button type="button" aria-label="clear lsit" v-if="scannedItems.length > 0" @click="clearAllScanned"
             class="btn btn-ghost btn-xs text-slate-400 hover:text-error hover:bg-rose-50 dark:hover:bg-rose-950/30 gap-1">
-            <Trash2 class="w-3.5 h-3.5" />
+            <Trash2 class="w-3.5 h-3.5"aria-hidden="true" />
             <span>Clear List</span>
           </button>
         </div>
@@ -1202,15 +1202,15 @@ onUnmounted(() => {
               <!-- Stepper -->
               <div
                 class="flex items-center bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-1 py-0.5">
-                <button type="button" @click="updateItemQuantity(idx, -1)"
+                <button type="button" aria-label="minus" @click="updateItemQuantity(idx, -1)"
                   class="w-6 h-6 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors">
-                  <Minus class="w-3 h-3" />
+                  <Minus class="w-3 h-3" aria-hidden="true"/>
                 </button>
                 <span class="w-7 text-center font-mono font-bold text-xs text-slate-800 dark:text-slate-100">{{
                   item.quantity }}</span>
-                <button type="button" @click="updateItemQuantity(idx, 1)"
+                <button type="button" aria-label="plus" @click="updateItemQuantity(idx, 1)"
                   class="w-6 h-6 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors">
-                  <Plus class="w-3 h-3" />
+                  <Plus class="w-3 h-3"aria-hidden="true" />
                 </button>
               </div>
 
@@ -1220,9 +1220,9 @@ onUnmounted(() => {
               </span>
 
               <!-- Remove -->
-              <button type="button" @click="removeItem(idx)"
+              <button type="button" aria-label="trash" @click="removeItem(idx)"
                 class="btn btn-ghost btn-circle btn-xs text-slate-400 hover:text-error hover:bg-error/10">
-                <Trash2 class="w-3.5 h-3.5" />
+                <Trash2 class="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -1255,11 +1255,11 @@ onUnmounted(() => {
 
           <!-- Action Buttons -->
           <div class="flex items-center gap-3 pt-1">
-            <button @click="openPaymentModal" :disabled="scannedItems.length === 0"
+            <button type="button" aria-label="credit card" @click="openPaymentModal" :disabled="scannedItems.length === 0"
               class="btn bg-green-500 hover:bg-green-600 text-white w-full rounded-md transition-all text-sm gap-2">
-              <CreditCard class="w-4 h-4" />
+              <CreditCard class="w-4 h-4" aria-hidden="true" />
               <span>Continue for Payment (${{ grandTotal.toFixed(2) }})</span>
-              <ArrowRight class="w-4 h-4" />
+              <ArrowRight class="w-4 h-4"aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -1271,10 +1271,10 @@ onUnmounted(() => {
   <div v-if="isPaymentModalOpen" class="modal modal-open no-print">
     <div
       class="modal-box max-w-xl bg-white dark:bg-[#161a23] dark:border dark:border-white/10 p-6 rounded-md relative space-y-4 text-slate-800 dark:text-slate-100 transition-colors duration-300">
-      <button @click="closePaymentModal"
+      <button @click="closePaymentModal" type="button"
         class="btn btn-sm btn-circle btn-ghost absolute right-4 top-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
         aria-label="Close">
-        <X class="w-5 h-5" />
+        <X class="w-5 h-5" aria-hidden="true" />
       </button>
 
       <!-- Header -->
@@ -1294,24 +1294,24 @@ onUnmounted(() => {
 
       <!-- Payment Method Tabs -->
       <div class="grid grid-cols-3 gap-2 bg-slate-100 dark:bg-white/5 p-1 rounded-md">
-        <button type="button" @click="selectTab('CASH')"
+        <button type="button" @click="selectTab('CASH')" aria-label="cash"
           class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
           :class="selectedPaymentMethod === 'CASH' ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">
-          <Banknote class="w-4 h-4 text-green-600 dark:text-green-400" />
+          <Banknote class="w-4 h-4 text-green-500 dark:text-green-400"  aria-hidden="true"/>
           <span>Cash</span>
         </button>
 
-        <button type="button" @click="selectTab('KHQR')"
+        <button type="button" @click="selectTab('KHQR')" aria-label="kkhqr"
           class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
           :class="selectedPaymentMethod === 'KHQR' ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">
-          <QrCode class="w-4 h-4 text-red-600 dark:text-red-400" />
+          <QrCode class="w-4 h-4 text-red-600 dark:text-red-400" aria-hidden="true" />
           <span>ABA KHQR</span>
         </button>
 
-        <button type="button" @click="selectTab('CARD')"
+        <button type="button" @click="selectTab('CARD')" aria-label="cash"
           class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
           :class="selectedPaymentMethod === 'CARD' ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">
-          <CreditCard class="w-4 h-4 text-blue-600 dark:text-blue-400" />
+          <CreditCard class="w-4 h-4 text-blue-600 dark:text-blue-400"aria-hidden="true" />
           <span>Card</span>
         </button>
       </div>
@@ -1363,7 +1363,7 @@ onUnmounted(() => {
               <span>Bakong KHQR</span>
             </div>
             <div class="flex items-center gap-1.5 text-base font-mono">
-              <Clock class="w-4 h-4" />
+              <Clock class="w-4 h-4" aria-hidden="true"/>
               <span>{{ formattedQrTime }}</span>
             </div>
           </div>
@@ -1381,7 +1381,7 @@ onUnmounted(() => {
           <!-- QR Code -->
           <div class="p-4 flex flex-col items-center">
             <div v-if="isGeneratingQr" class="w-48 h-48 flex flex-col items-center justify-center gap-2">
-              <RefreshCw class="w-8 h-8 text-green-600 animate-spin" />
+              <RefreshCw class="w-8 h-8 text-green-500 animate-spin"aria-hidden="true" />
               <span class="text-base text-slate-500 dark:text-slate-400 font-medium">Generating Bakong KHQR...</span>
             </div>
             <div v-else class="relative w-48 h-48 rounded-xl border border-slate-100 bg-white p-2">
@@ -1401,9 +1401,9 @@ onUnmounted(() => {
         </div>
 
         <div class="mt-2">
-          <button type="button" @click="manualCheckPayment" :disabled="isCheckingPayment"
-            class="w-full py-3 px-4 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-base flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-60">
-            <RefreshCw :class="['w-4 h-4', isCheckingPayment ? 'animate-spin' : '']" />
+          <button type="button" aria-label="refresh" @click="manualCheckPayment" :disabled="isCheckingPayment"
+            class="w-full py-3 px-4 rounded-xl bg-green-500 hover:bg-green-600 text-white font-bold text-base flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-60">
+            <RefreshCw :class="['w-4 h-4', isCheckingPayment ? 'animate-spin' : '']" aria-hidden="true" />
             <span>{{ isCheckingPayment ? 'Checking Bakong Status...' : 'Check Bakong Payment' }}</span>
           </button>
         </div>
@@ -1442,9 +1442,9 @@ onUnmounted(() => {
         </div> -->
 
       <!-- Confirm Button -->
-      <button type="button" @click="confirmPayment()" :disabled="!isPaymentValid || isSubmittingPayment"
+      <button type="button" aria-label="payment" @click="confirmPayment()" :disabled="!isPaymentValid || isSubmittingPayment"
         class="btn bg-green-500 hover:bg-green-600 text-white w-full rounded-md text-[14px] gap-2 disabled:opacity-100">
-        <CheckCircle2 class="w-4 h-4" />
+        <CheckCircle2 class="w-4 h-4" aria-hidden="true"/>
         <span>{{ isSubmittingPayment ? 'Recording cash payment…' : 'Confirm Payment & Print Receipt' }}</span>
       </button>
     </div>
@@ -1464,14 +1464,14 @@ onUnmounted(() => {
           </h3>
 
           <div class="flex items-center gap-2">
-            <button @click="printReceipt"
+            <button @click="printReceipt" aria-label="recipt" type="button"
               class="btn btn-md bg-green-500 hover:bg-green-600 text-white text-[14px] rounded-md gap-1.5">
-              <Printer class="w-3.5 h-3.5" />
+              <Printer class="w-3.5 h-3.5"aria-hidden="true" />
               <span>Print Receipt</span>
             </button>
-            <button @click="isTranscriptModalOpen = false"
+            <button @click="isTranscriptModalOpen = false" type="button" aria-label="close"
               class="btn btn-md btn-circle btn-ghost text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-              <X class="w-4 h-4" />
+              <X class="w-4 h-4" aria-hidden="true"/>
             </button>
           </div>
         </div>
@@ -1622,9 +1622,9 @@ onUnmounted(() => {
             <span>New Sale</span>
           </button>
 
-          <button type="button" @click="printReceipt"
+          <button type="button" aria-label="printer" @click="printReceipt"
             class="btn bg-green-500 hover:bg-green-600 text-white btn-md rounded-md px-4 text-[14px] gap-1.5">
-            <Printer class="w-3.5 h-3.5" />
+            <Printer class="w-3.5 h-3.5" aria-hidden="true"/>
             <span>Print Receipt</span>
           </button>
         </div>

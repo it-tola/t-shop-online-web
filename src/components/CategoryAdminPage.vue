@@ -13,17 +13,17 @@
       </div>
 
       <div class="flex items-center gap-2 w-full sm:w-auto">
-        <button @click="loadCategories" :disabled="isLoading"
+        <button @click="loadCategories" :disabled="isLoading" type="button" aria-label="Refresh Categories"
           class="btn btn-outline btn-sm sm:btn-md gap-1.5 border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 text-xs sm:text-sm flex-1 sm:flex-none"
           title="Refresh Categories">
-          <RefreshCw class="w-3.5 h-3.5 sm:w-4 sm:h-4" :class="{ 'animate-spin': isLoading }" />
+          <RefreshCw class="w-3.5 h-3.5 sm:w-4 sm:h-4" :class="{ 'animate-spin': isLoading }" aria-hidden="true"/>
           <span>Refresh</span>
         </button>
 
-        <button aria-label="Add Category"
+        <button aria-label="Add Category" type="button" 
           class="btn bg-green-500 hover:bg-green-600 text-white btn-sm sm:btn-md gap-1.5 transition-all border-0 text-xs sm:text-sm flex-1 sm:flex-none cursor-pointer"
           @click="toggleForm">
-          <Plus :size="16" />
+          <Plus :size="16" aria-hidden="true"/>
           <span>{{ isActiveForm ? 'Close Form' : 'Add Category' }}</span>
         </button>
       </div>
@@ -38,7 +38,7 @@
           <div class="flex items-center gap-2.5">
             <div
               class="w-9 h-9 rounded-xl bg-green-50 dark:bg-green-950/40 text-green-600 dark:text-green-00 flex items-center justify-center">
-              <Info :size="18" />5
+              <Info :size="18" aria-hidden="true" />5
             </div>
             <div>
               <p class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
@@ -50,10 +50,10 @@
             </div>
           </div>
 
-          <button type="button" @click="resetForm"
+          <button type="button" @click="resetForm" aria-label="cancel"
             class="btn btn-ghost btn-circle btn-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
             title="Cancel">
-            <X :size="16" />
+            <X :size="16" aria-hidden="true" />
           </button>
         </div>
 
@@ -146,14 +146,14 @@
               </div>
 
               <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" @click="triggerFileInput"
+                <button type="button" @click="triggerFileInput" aria-label="Change File"
                   class="btn btn-outline btn-xs rounded-lg text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10">
                   Change
                 </button>
-                <button type="button" @click="removeSelectedFile"
+                <button type="button" @click="removeSelectedFile" aria-label="Remove File"
                   class="btn btn-ghost btn-xs text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg"
                   title="Remove file">
-                  <Trash2 :size="14" />
+                  <Trash2 :size="14" aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -179,9 +179,9 @@
                 </div>
               </div>
 
-              <button type="button" @click="triggerFileInput"
+              <button type="button" @click="triggerFileInput" aria-label="Replace File"
                 class="btn btn-outline btn-xs rounded-md text-green-500 border-green-500 hover:bg-green-600 dark:hover:bg-emerald-950/40 gap-1 shrink-0">
-                <UploadCloud :size="13" />
+                <UploadCloud :size="13" aria-hidden="true" />
                 <span>Replace File</span>
               </button>
             </div>
@@ -217,7 +217,7 @@
             <button type="submit" aria-label="Save" :disabled="isSubmitting"
               class="btn bg-green-500 hover:bg-green-600 text-white btn-sm rounded-md px-4 text-xs border-0 gap-1.5 cursor-pointer disabled:opacity-60">
               <template v-if="!isSubmitting">
-                <CloudUpload :size="14" />
+                <CloudUpload :size="14" aria-hidden="true" />
                 <span>{{ isEditing ? 'Update Category' : 'Save Category' }}</span>
               </template>
               <template v-else>
@@ -252,7 +252,7 @@
         <button v-if="searchQuery" type="button" @click="searchQuery = ''"
           class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
           aria-label="Clear search">
-          <X class="w-3.5 h-3.5" />
+          <X class="w-3.5 h-3.5" aria-hidden="true" />
         </button>
       </div>
 
@@ -369,16 +369,16 @@
               <!-- Actions -->
               <td class="py-3 px-4 text-right">
                 <div class="flex items-center justify-end gap-1.5">
-                  <button @click="editCategory(category)"
+                  <button @click="editCategory(category)" type="button" aria-label="Edit Category"
                     class="btn btn-ghost btn-circle btn-sm text-slate-400 dark:text-slate-300 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/30"
                     title="Edit Category">
-                    <SquarePen :size="15" />
+                    <SquarePen :size="15" aria-hidden="true" />
                   </button>
 
-                  <button @click="handleDelete(category)"
+                  <button @click="handleDelete(category)" type="button" aria-label="Delete Category"
                     class="btn btn-ghost btn-circle btn-sm text-slate-400 hover:text-error hover:bg-error/10"
                     title="Delete Category">
-                    <Trash2 :size="15" />
+                    <Trash2 :size="15" aria-hidden="true"/>
                   </button>
 
                   <input aria-label="Toggle Active" type="checkbox" :checked="category.isActive"
@@ -451,15 +451,16 @@
           </span>
 
           <div class="flex items-center gap-1.5">
-            <button @click="editCategory(item)"
+            <button @click="editCategory(item)" type="button" aria-label="Edit Category"
               class="btn btn-ghost btn-xs text-slate-500 dark:text-slate-300 hover:text-yellow-500 px-2" title="Edit">
-              <SquarePen :size="14" />
+              <SquarePen :size="14" aria-hidden="true"/>
               <span class="text-[14px]">Edit</span>
             </button>
 
-            <button @click="handleDelete(item)" class="btn btn-ghost btn-xs text-slate-400 hover:text-red-600 px-2"
+            <button @click="handleDelete(item)" type="button" aria-label="Delete Category"
+              class="btn btn-ghost btn-xs text-slate-400 hover:text-red-600 px-2"
               title="Delete">
-              <Trash2 :size="14" />
+              <Trash2 :size="14" aria-hidden="true" />
             </button>
 
             <input aria-label="Toggle Active" type="checkbox" :checked="item.isActive"
@@ -473,10 +474,10 @@
     <div v-if="zoomImageUrl" class="modal modal-open z-50">
       <div
         class="modal-box p-4 max-w-md bg-white dark:bg-[#111318] rounded-2xl relative border border-slate-100 dark:border-white/10 text-center">
-        <button @click="zoomImageUrl = null"
+        <button @click="zoomImageUrl = null" type="button"
           class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
           aria-label="Close modal">
-          <X :size="16" />
+          <X :size="16" aria-hidden="true"/>
         </button>
 
         <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100 mb-3 text-left">
@@ -489,7 +490,7 @@
         </div>
 
         <div class="mt-3 flex items-center justify-end">
-          <button @click="zoomImageUrl = null"
+          <button @click="zoomImageUrl = null" type="button" aria-label="Close modal"
             class="btn bg-green-500 hover:bg-green-600 text-white btn-sm rounded-xl px-4 text-xs border-0">
             Close
           </button>

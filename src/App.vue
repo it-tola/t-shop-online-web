@@ -22,7 +22,6 @@ import type { Product, ProductFilterResponse } from './types/ProductFilter.ts'
 import type { NavItem } from './types/types.ts'
 import { useProductStore } from './stores/product.store.ts'
 import NavSkeleton from './utils/NavSkeleton.vue'
-import { orderNotificationService } from './services/orderNotificationService'
 import { hasAnyRole } from './utils/security'
 import { registerPush } from './composables/usePushNotifications'
 import DashboardSidebar from './components/DashboardSidebar.vue'
@@ -61,12 +60,35 @@ const openAdminSearch = () => {
   adminSearchModal.value?.showModal()
 }
 
+function scheduleAuthenticatedNotifications() {
+  const start = () => {
+    if (!authSession.isAuthenticated || !authSession.isAdmin || !(route.path === '/dashboard' || route.path.startsWith('/dashboard/'))) return
+    void initAdminNotifications()
+  }
+  const idleWindow = window as Window & { requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number }
+  if (idleWindow.requestIdleCallback) idleWindow.requestIdleCallback(start, { timeout: 5000 })
+  else setTimeout(start, 1500)
+}
+
 onMounted(() => {
-  orderNotificationService.init()
-  registerPush(router).catch((e) => {
-    console.warn('Push registration error caught:', e)
-  })
+  scheduleAuthenticatedNotifications()
   setTimeout(() => { navReady.value = true }, 500)
+})
+
+let notificationService: typeof import('./services/orderNotificationService').orderNotificationService | null = null
+let pushRegistered = false
+async function initAdminNotifications() {
+  if (!authSession.isAdmin) return
+  const [{ orderNotificationService }] = await Promise.all([import('./services/orderNotificationService')])
+  notificationService = orderNotificationService
+  notificationService.init()
+  if (!pushRegistered) {
+    pushRegistered = true
+    registerPush(router).catch((e) => console.warn('Push registration error caught:', e))
+  }
+}
+watch(() => [authSession.isAdmin, route.path] as const, ([isAdmin, path]) => {
+  if (isAdmin && (path === '/dashboard' || path.startsWith('/dashboard/'))) scheduleAuthenticatedNotifications()
 })
 
 const isNavLoading = computed(() => !authSession.user || !navReady.value)
@@ -139,27 +161,12 @@ onMounted(() => {
   }
 })
 
-onMounted(async () => {
-  const userId = authSession.userId || authSession.user?.id || (authSession.user as any)?.userId
-  if (!userId) {
-    console.warn("No userId yet — skipping cart fetch")
-    return
-  }
-  await cartStore.fetchCart(userId)
+watch(() => authSession.userId, async (newId) => {
+  if (!newId) return
+  await cartStore.fetchCart(newId)
   addToCartResponse.value = cartStore.items
   count.value = cartStore.items.length
-});
-
-watch(
-  () => authSession.userId || authSession.user?.id || (authSession.user as any)?.userId,
-  async (newId) => {
-    if (newId) {
-      await cartStore.fetchCart(newId)
-      addToCartResponse.value = cartStore.items
-      count.value = cartStore.items.length
-    }
-  }
-)
+}, { immediate: true })
 
 let lastBackPress = 0
 let listener: any
@@ -248,7 +255,7 @@ const filteredNavItems = computed(() => {
 })
 
 watch(() => authSession.canUseSupportChat, (enabled) => {
-  orderNotificationService.syncSupportChatSubscriptions()
+  notificationService?.syncSupportChatSubscriptions()
   if (!enabled && route.path === '/chart') router.replace('/dashboard')
 })
 
@@ -314,14 +321,14 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
       <header
         class="bg-white/95 dark:bg-[#111318]/95 backdrop-blur-md px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 shrink-0 border-b border-slate-100 dark:border-white/5 z-30 transition-colors duration-300">
         <!-- Mobile hamburger drawer toggle -->
-        <button @click="isSidebarOpen = true" aria-label="Toggle Sidebar"
-          class="md:hidden p-2 -ml-1 text-slate-600 dark:text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition-all active:scale-95 touch-manipulation cursor-pointer">
-          <Menu class="w-5 h-5" />
+        <button @click="isSidebarOpen = true" aria-label="Toggle Sidebar" type="button"
+          class="md:hidden p-2 -ml-1 text-slate-600 dark:text-slate-400 hover:text-green-600 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition-all active:scale-95 touch-manipulation cursor-pointer">
+          <Menu class="w-5 h-5" aria-hidden="true" />
         </button>
         <!-- Desktop: show expand button when sidebar is collapsed -->
-        <button v-if="isDesktopCollapsed" @click="toggleDesktopCollapse" aria-label="Expand Sidebar"
+        <button v-if="isDesktopCollapsed" @click="toggleDesktopCollapse" type="button" aria-label="Expand Sidebar"
           class="hidden md:flex p-2 text-slate-500 dark:text-slate-400 hover:text-green-600 dark:hover:text-green-400 hover:bg-slate-100 dark:hover:bg-white/5 rounded-md transition-all cursor-pointer">
-          <PanelLeftOpen class="w-5 h-5" />
+          <PanelLeftOpen class="w-5 h-5" aria-hidden="true"  />
         </button>
 
         <!-- Desktop Search Bar -->
@@ -333,7 +340,7 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
               class="w-full pl-9 pr-8 py-2 text-[16px] font-medium dark:bg-white/5 dark:hover:bg-white/8 focus:bg-white dark:focus:bg-white/10 border border-slate-200/90 dark:border-white/10 rounded-md text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all" />
             <button type="submit" aria-label="Submit search"
               class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-green-600 transition-colors">
-              <Search class="w-3.5 h-3.5" />
+              <Search class="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </form>
         </div>
@@ -341,32 +348,32 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
         <!-- Right Action Items (Search on mobile, Chat, Notifications, Language, Dark Mode, Profile) -->
         <div class="flex items-center gap-1 sm:gap-2 ml-auto">
           <!-- Mobile Search Trigger -->
-          <button
+          <button type="button"
             class="md:hidden text-slate-500 dark:text-slate-400 hover:text-green-600 p-2 rounded-md hover:bg-slate-100 dark:hover:bg-white/5 transition active:scale-95 touch-manipulation"
             aria-label="Search" @click="openAdminSearch">
-            <Search class="w-5 h-5" />
+            <Search class="w-5 h-5" aria-hidden="true" />
           </button>
 
           <!-- Chat -->
-          <button v-if="authSession.canUseSupportChat" @click="router.push('/chart')" aria-label="Live Chat"
+          <button type="button" v-if="authSession.canUseSupportChat" @click="router.push('/chart')" aria-label="Live Chat"
             :title="t('admin.header.chat')"
             class="p-2 text-slate-500 dark:text-slate-400 hover:text-green-600 hover:bg-slate-100 dark:hover:bg-white/5 rounded-md transition active:scale-95 cursor-pointer touch-manipulation">
-            <MessageSquare class="w-5 h-5" />
+            <MessageSquare class="w-5 h-5" aria-hidden="true" />
           </button>
 
           <!-- Notifications -->
-          <button @click="router.push('/reports')" aria-label="Reports & Notifications"
+          <button type="button" @click="router.push('/reports')" aria-label="Reports & Notifications"
             :title="t('admin.header.notifications')"
             class="relative p-2 text-slate-500 dark:text-slate-400 hover:text-green-600 hover:bg-slate-100 dark:hover:bg-white/5 rounded-md transition active:scale-95 cursor-pointer touch-manipulation">
-            <Bell class="w-5 h-5" />
+            <Bell class="w-5 h-5" aria-hidden="true" />
             <span
               class="absolute top-1.5 right-1.5 w-2 h-2 bg-green-500 rounded-full ring-2 ring-white dark:ring-[#111318]"></span>
           </button>
 
           <!-- Dark Mode Toggle -->
-          <button @click="toggleTheme" aria-label="Toggle dark mode"
+          <button @click="toggleTheme" aria-label="Toggle dark mode" type="button" :aria-pressed="isDark"
             class="p-2 text-slate-500 dark:text-slate-400 hover:text-green-600 dark:hover:text-green-400 hover:bg-slate-100 dark:hover:bg-white/5 rounded-md transition active:scale-95 cursor-pointer">
-            <component :is="isDark ? Sun : Moon" class="w-5 h-5" />
+            <component :is="isDark ? Sun : Moon" class="w-5 h-5" aria-hidden="true" />
           </button>
 
           <!-- Language Switcher Toggle Pill (Khmer <-> English) -->
@@ -374,7 +381,7 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
             class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border-none dark:border-white/10 dark:bg-white/5 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 hover:border-emerald-400 text-xs text-slate-700 dark:text-slate-300 transition-all cursor-pointer shadow-xs active:scale-95 touch-manipulation"
             :title="languageStore.currentLocale === 'km' ? 'ប្ដូរទៅជាភាសា English' : 'Switch to Khmer (ភាសាខ្មែរ)'"
             aria-label="Toggle language">
-            <Globe class="w-3.5 h-3.5 text-green-600 dark:text-green-400" />
+            <Globe class="w-3.5 h-3.5 text-green-500 dark:text-green-400" aria-hidden="true" />
             <span class="font-bold tracking-tight text-slate-800 dark:text-slate-200 text-[11px]">
               {{ languageStore.currentLocale === 'km' ? 'ខ្មែរ' : 'EN' }}
             </span>
@@ -423,7 +430,7 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
             @input="onSearchInput" />
           <button type="submit" aria-label="Search" aria-describedby="search-button"
             class="btn btn-sm btn-circle btn-ghost absolute right-10 top-1/2 -translate-y-1/2">
-            <Search class="w-4 h-4" />
+            <Search class="w-4 h-4" aria-hidden="true" />
           </button>
           <button type="button" aria-label="Close"
             class="btn btn-sm btn-circle btn-ghost absolute right-0 top-1/2 -translate-y-1/2"

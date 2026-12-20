@@ -130,7 +130,7 @@ onBeforeUnmount(() => {
         <button type="button" @click="emit('back')"
           class="lg:hidden p-1.5 -ml-1 text-slate-500 hover:text-slate-800 rounded-md hover:bg-slate-100 transition-colors"
           aria-label="Back to conversations">
-          <ArrowLeft class="w-5 h-5" />
+          <ArrowLeft class="w-5 h-5" aria-hidden="true"/>
         </button>
 
         <div class="relative shrink-0">
@@ -167,7 +167,7 @@ onBeforeUnmount(() => {
           :title="props.isRightOpen ? 'Hide Details' : 'Show Details'"
           class="btn btn-sm btn-ghost gap-1.5 text-xs text-slate-600 rounded-lg hover:bg-slate-100 transition-colors"
           :class="props.isRightOpen ? 'bg-slate-100 text-green-500' : ''">
-          <User class="w-4 h-4 text-green-500" />
+          <User class="w-4 h-4 text-green-500" aria-hidden="true"/>
           <span class="hidden sm:inline">{{ authStore.isAdmin ? 'ព័ត៌មានអតិថិជន' : 'ព័ត៌មានជំនួយ' }}</span>
         </button>
       </div>
@@ -218,7 +218,7 @@ onBeforeUnmount(() => {
       <button type="submit"
         class="btn btn-circle btn-sm border-none bg-green-500 hover:bg-green-600 text-white h-11 w-11 shrink-0 shadow-sm transition-transform active:scale-95"
         :disabled="!draft.trim() || chatStore.loading" aria-label="Send message">
-        <Send class="w-4 h-4 ml-0.5" />
+        <Send class="w-4 h-4 ml-0.5" aria-hidden="true"/>
       </button>
     </form>
   </section>

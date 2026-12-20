@@ -338,8 +338,8 @@ async function handleCreate() {
                   <span class="text-[10px] font-mono text-base-content/50 truncate">{{ asset.imageId }}</span>
                   <button aria-label="Copy image ID" type="button" class="btn btn-ghost btn-xs btn-circle"
                     :class="copiedId === asset.imageId && 'text-success'" @click="copyId(asset.imageId!)">
-                    <CheckIcon v-if="copiedId === asset.imageId" class="w-3 h-3" />
-                    <CopyIcon v-else class="w-3 h-3" />
+                    <CheckIcon v-if="copiedId === asset.imageId" class="w-3 h-3" aria-hidden="true" />
+                    <CopyIcon v-else class="w-3 h-3" aria-hidden="true" />
                   </button>
                 </div>
                 <input v-model="asset.label" type="text" placeholder="Add alt text / label…"
@@ -355,7 +355,7 @@ async function handleCreate() {
       <button type="button" class="btn btn-ghost btn-sm" @click="handleCancel">
         Cancel Changes
       </button>
-      <button type="button" class="btn btn-primary btn-sm" :disabled="isCreating" @click="handleCreate">
+      <button type="button" aria-label="saving" class="btn btn-primary btn-sm" :disabled="isCreating" @click="handleCreate">
         {{ isCreating ? 'Saving…' : 'Update Product' }}
       </button>
     </div>

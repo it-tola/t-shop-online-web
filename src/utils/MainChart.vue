@@ -92,7 +92,7 @@ onMounted(async () => {
   <div class="flex flex-col h-full w-full min-h-0 overflow-hidden bg-white flex-1">
     <!-- Mobile Tab Switcher (Visible only on screens < lg) -->
     <div class="flex border-b border-slate-200 bg-white lg:hidden shrink-0">
-      <button v-for="tab in (['list', 'chat', 'info'] as const)" :key="tab"
+      <button type="button" aria-label="user" v-for="tab in (['list', 'chat', 'info'] as const)" :key="tab"
         class="flex-1 py-2.5 text-xs font-bold uppercase tracking-wider transition-colors border-b-2"
         :class="mobilePane === tab ? 'border-green-500 text-green-500' : 'border-transparent text-slate-400 hover:text-slate-600'"
         @click="mobilePane = tab">
@@ -106,7 +106,7 @@ onMounted(async () => {
       <!-- 1. Left Sidebar: Conversations List -->
       <div class="w-full lg:w-[320px] shrink-0 h-full flex flex-col min-h-0"
         :class="mobilePane === 'list' ? 'flex' : 'hidden lg:flex'">
-        <ChatSidebar :conversations="mappedConversations" :active-id="activeId" @select="selectConversation" />
+        <ChatSidebar :conversations="mappedConversations" :active-id="activeId" @select="selectConversation" aria-hidden="true" />
       </div>
 
       <!-- 2. Middle: Live Messaging Column Window -->

@@ -19,9 +19,9 @@
         </button>
 
         <!-- Toggle Map Button -->
-        <button type="button" @click="isMapVisible = !isMapVisible"
+        <button type="button" @click="isMapVisible = !isMapVisible" aria-label="show map"
           class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-lg border border-indigo-200 dark:border-indigo-500/20 bg-indigo-50/80 hover:bg-indigo-100 dark:bg-indigo-500/10 dark:hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 transition cursor-pointer">
-          <Map class="w-3 h-3" />
+          <Map class="w-3 h-3" aria-hidden="true"/>
           <span>{{ isMapVisible ? 'Hide Map' : 'Show Map' }}</span>
         </button>
       </div>
@@ -37,7 +37,7 @@
           <input v-model="searchQuery" @keydown.enter.prevent="handleSearch" type="text"
             placeholder="Search area in Cambodia (e.g. BKK1, Toul Kork, Street 2004)..."
             class="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50/80 dark:bg-white/5 pl-8.5 pr-16 py-1.5 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 outline-none transition focus:border-indigo-400 focus:bg-white dark:focus:bg-white/10 focus:ring-1 focus:ring-indigo-100" />
-          <button type="button" @click="handleSearch" :disabled="isSearching || !searchQuery.trim()"
+          <button type="button" aria-label="find" @click="handleSearch" :disabled="isSearching || !searchQuery.trim()"
             class="absolute right-1 px-2.5 py-1 text-[11px] font-semibold rounded-md bg-indigo-600 text-white hover:bg-indigo-700 transition disabled:opacity-40 cursor-pointer">
             {{ isSearching ? '...' : 'Find' }}
           </button>
@@ -101,7 +101,7 @@
             <Check class="w-3 h-3" />
             Pinned
           </span>
-          <button v-if="!isMapVisible" type="button" @click="isMapVisible = true"
+          <button aria-label="pin map" v-if="!isMapVisible" type="button" @click="isMapVisible = true"
             class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 px-1.5 py-0.5 cursor-pointer">
             Pin on Map
           </button>

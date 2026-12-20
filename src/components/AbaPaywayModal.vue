@@ -262,12 +262,12 @@ onUnmounted(() => {
         <button type="button" @click="handleBack"
           class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-green-50 text-slate-700 transition cursor-pointer"
           aria-label="Back">
-          <ChevronLeft class="w-5 h-5" />
+          <ChevronLeft class="w-5 h-5" aria-hidden="true" />
         </button>
 
         <div class="flex items-center gap-2">
           <div class="w-8 h-8 rounded-full bg-green-50 flex items-center justify-center text-green-600">
-            <ShoppingBag class="w-4 h-4" />
+            <ShoppingBag class="w-4 h-4" aria-hidden="true" />
           </div>
           <span class="font-bold text-slate-900 text-base">{{ storeName }}</span>
         </div>
@@ -275,7 +275,7 @@ onUnmounted(() => {
         <button type="button" @click="handleClose"
           class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-500 transition cursor-pointer"
           aria-label="Close">
-          <X class="w-5 h-5" />
+          <X class="w-5 h-5" aria-hidden="true" />
         </button>
       </header>
 
@@ -336,7 +336,7 @@ onUnmounted(() => {
             </button>
 
             <!-- OPTION 3: Credit / Debit Card -->
-            <button type="button" @click="handleSelectMethod('cards')" :disabled="abaStore.loading"
+            <button type="button" @click="handleSelectMethod('cards')" :disabled="abaStore.loading" aria-label="Pay with Credit or Debit Card"
               class="w-full flex items-center justify-between p-4 rounded-md border border-slate-200 hover:border-green-600 hover:bg-green-50/40 bg-white transition-all group text-left cursor-pointer">
               <div class="flex items-center gap-3.5">
                 <div class="w-12 h-12 rounded-xl bg-slate-900 flex items-center justify-center text-white shrink-0">
@@ -424,24 +424,24 @@ onUnmounted(() => {
               <li>Click "Verify Payment Status" below to run server-side NBC Bakong API settlement verification.</li>
             </ol>
 
-            <button type="button" @click="abaStore.verifyNow" :disabled="abaStore.verifying"
+            <button type="button" @click="abaStore.verifyNow" :disabled="abaStore.verifying" aria-label="Verify Payment Status"
               class="mt-5 w-full py-3.5 px-5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-base font-bold flex items-center justify-center gap-2 shadow-sm transition cursor-pointer disabled:opacity-60">
-              <RefreshCw :class="['w-5 h-5', abaStore.verifying ? 'animate-spin' : '']" />
+              <RefreshCw :class="['w-5 h-5', abaStore.verifying ? 'animate-spin' : '']" aria-hidden="true" />
               <span>{{ abaStore.verifying ? 'Verifying Payment...' : 'Verify Payment Status' }}</span>
             </button>
 
             <div class="mt-3.5 flex flex-wrap items-center justify-between gap-3 text-base">
-              <button type="button" @click="handleClose"
+              <button type="button" @click="handleClose" aria-label="Close"
                 class="text-red-600 hover:text-red-700 font-semibold transition cursor-pointer">
                 Cancel Payment
               </button>
 
               <div class="flex items-center gap-4">
-                <button type="button" @click="downloadQr"
+                <button type="button" @click="downloadQr" aria-label="Download QR Code"
                   class="underline text-slate-700 hover:text-green-600 font-medium transition cursor-pointer">
                   Save QR
                 </button>
-                <button type="button" @click="router.push('/orders'); handleClose()"
+                <button type="button" @click="router.push('/orders'); handleClose()" aria-label="View Order Tracking"
                   class="underline text-slate-700 hover:text-green-600 font-medium transition cursor-pointer">
                   Order Tracking Timeline
                 </button>
@@ -522,9 +522,9 @@ onUnmounted(() => {
         </div>
 
         <div class="mt-6 pt-3 border-t border-slate-100">
-          <button type="button" @click="abaStore.submitCardPayment" :disabled="abaStore.loading"
+          <button type="button" @click="abaStore.submitCardPayment" :disabled="abaStore.loading" aria-label="Pay with Credit or Debit Card"
             class="w-full py-3.5 px-4 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-base flex items-center justify-center gap-2 shadow-lg shadow-green-600/20 transition cursor-pointer">
-            <Lock class="w-5 h-5" />
+            <Lock class="w-5 h-5" aria-hidden="true" />
             <span>Pay ${{ Number(abaStore.form.amount).toFixed(2) }} {{ currency }}</span>
           </button>
         </div>
@@ -582,13 +582,13 @@ onUnmounted(() => {
         </div>
 
         <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button type="button" @click="downloadReceipt" :disabled="isDownloading"
+          <button type="button" @click="downloadReceipt" :disabled="isDownloading" aria-label="Save Receipt"
             class="w-full py-3.5 px-4 rounded-xl border border-green-600/30 bg-white hover:bg-green-50 text-green-600 font-bold text-base flex items-center justify-center gap-2 transition cursor-pointer">
-            <Download class="w-5 h-5" />
+            <Download class="w-5 h-5" aria-hidden="true" />
             <span>{{ isDownloading ? 'Saving...' : 'Save Receipt' }}</span>
           </button>
 
-          <button type="button" @click="handleContinueShopping"
+          <button type="button" @click="handleContinueShopping" aria-label="Continue Shopping"
             class="w-full py-3.5 px-4 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-base flex items-center justify-center gap-2 shadow-md shadow-green-600/20 transition cursor-pointer">
             <span>Done</span>
           </button>

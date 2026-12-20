@@ -78,9 +78,9 @@ async function checkSite() {
       <form class="search-card" @submit.prevent="checkSite">
         <Globe2 :size="19" class="globe" />
         <input v-model="url" aria-label="Website URL" placeholder="https://example.com" type="url" />
-        <button type="submit" :disabled="loading">
-          <LoaderCircle v-if="loading" :size="17" class="spin" />
-          <Search v-else :size="17" /> {{ loading ? 'Checking…' : 'Check website' }}
+        <button type="submit" :disabled="loading" aria-label="loading">
+          <LoaderCircle v-if="loading" :size="17" class="spin" aria-hidden="true"/>
+          <Search v-else :size="17" aria-hidden="true" /> {{ loading ? 'Checking…' : 'Check website' }}
         </button>
       </form>
       <p v-if="error" class="error-message">
@@ -112,13 +112,13 @@ async function checkSite() {
           <span class="audit-number">{{ String(i + 1).padStart(2, '0') }}</span>
           <span :class="['audit-icon', audit.status]">
             <Check v-if="audit.status === 'good'" :size="16" />
-            <CircleAlert v-else :size="16" />
+            <CircleAlert v-else :size="16" aria-hidden="true" />
           </span>
           <div class="audit-text">
             <h3>{{ audit.title }}</h3>
             <p>{{ audit.detail }}</p>
           </div>
-          <ChevronRight :size="16" class="audit-arrow" />
+          <ChevronRight :size="16" class="audit-arrow" aria-hidden="true" />
         </article>
       </div>
       <p class="report-footnote">This lightweight audit checks the HTML returned to your browser. It doesn’t measure

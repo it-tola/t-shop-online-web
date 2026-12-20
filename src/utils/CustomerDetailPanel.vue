@@ -145,9 +145,9 @@ function getStatusBadgeClass(status: string | undefined) {
           {{ isAdmin ? 'ព័ត៌មានអតិថិជន (Customer)' : 'ផ្នែកជំនួយ (Support)' }}
         </h2>
       </div>
-      <button type="button" @click="emit('close')" title="Close panel"
+      <button type="button" aria-label="close" @click="emit('close')" title="Close panel"
         class="lg:hidden p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors">
-        <X class="w-4 h-4" />
+        <X class="w-4 h-4" aria-hidden="true"/>
       </button>
     </div>
 
@@ -171,10 +171,10 @@ function getStatusBadgeClass(status: string | undefined) {
         <div
           class="mt-1 flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-xs text-slate-500 font-mono">
           <span class="truncate max-w-35">ID: {{ conversation.requesterId?.slice(0, 10) }}...</span>
-          <button type="button" @click="copyCustomerId"
+          <button type="button" aria-label="copy" @click="copyCustomerId"
             class="text-slate-400 hover:text-green-500 transition-colors p-0.5" title="Copy ID">
-            <Check v-if="copied" class="w-3.5 h-3.5 text-green-600" />
-            <Copy v-else class="w-3.5 h-3.5" />
+            <Check v-if="copied" class="w-3.5 h-3.5 text-green-500"aria-hidden="true" />
+            <Copy v-else class="w-3.5 h-3.5" aria-hidden="true"/>
           </button>
         </div>
       </div>
@@ -268,7 +268,7 @@ function getStatusBadgeClass(status: string | undefined) {
       <p class="text-xs">សូមជ្រើសរើសការជជែកដើម្បីមើលព័ត៌មានអតិថិជន</p>
     </div>
 
-    <!-- ==================== CUSTOMER VIEW: STORE SUPPORT INFO ==================== -->
+    <!--  CUSTOMER VIEW: STORE SUPPORT INFO  -->
     <div v-else class="flex-1 overflow-y-auto p-4 space-y-4">
       <div class="flex flex-col items-center p-4 rounded-xl bg-slate-50 border border-slate-100 text-center">
         <img fetchpriority="high" :src="Logo" alt="Store Logo"

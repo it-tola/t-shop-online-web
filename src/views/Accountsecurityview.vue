@@ -19,7 +19,7 @@
     </div>
 
     <!-- Security Overview Card -->
-    <section class="rounded-md bg-green-600 text-white p-6">
+    <section class="rounded-md bg-green-500 text-white p-6">
       <div class="flex items-start justify-between gap-4">
         <div class="flex items-center gap-3.5">
           <div
@@ -43,7 +43,7 @@
             App Wallet: <strong class="text-white">${{ walletStore.formattedBalance }}</strong>
           </span>
         </div>
-        <button type="button" @click="router.push('/TopUpWallet')"
+        <button type="button" aria-label="topUp" @click="router.push('/TopUpWallet')"
           class="px-4 py-2 rounded-md bg-white hover:bg-green-50 text-green-600 text-base font-bold transition cursor-pointer">
           Top Up &amp; Bakong
         </button>
@@ -59,7 +59,7 @@
       <!-- Account credentials card -->
       <div class="w-full bg-white rounded-md border border-slate-200 overflow-hidden flex flex-col">
         <!-- My Profile -->
-        <button type="button" @click="router.push('/profile')"
+        <button type="button" aria-label="badge" @click="router.push('/profile')"
           class="row group w-full px-4 py-4 flex items-center justify-between text-left hover:bg-green-50/40 transition-colors min-h-16 cursor-pointer">
           <div class="flex items-center gap-3.5 min-w-0">
             <span
@@ -92,7 +92,7 @@
         </div>
 
         <!-- Phone / email / social / password -->
-        <button v-for="row in credentialRows" :key="row.id" type="button" @click="handleRowClick(row.id)"
+        <button aria-label="credentialRow" v-for="row in credentialRows" :key="row.id" type="button" @click="handleRowClick(row.id)"
           class="row group w-full px-4 py-4 flex items-center justify-between gap-3 text-left hover:bg-green-50/40 transition-colors min-h-16 cursor-pointer">
           <div class="flex items-center gap-3.5 min-w-0">
             <span
@@ -110,8 +110,8 @@
               {{ row.value }}
             </span>
             <span v-if="row.verified"
-              class="bg-green-50 text-green-600 border border-green-200 text-base font-bold px-3 py-1 rounded-full flex items-center gap-1">
-              <CheckCircle2 class="w-4 h-4 text-green-600" />
+              class="bg-green-50 text-green-500 border border-green-200 text-base font-bold px-3 py-1 rounded-full flex items-center gap-1">
+              <CheckCircle2 class="w-4 h-4 text-green-500" />
               Verified
             </span>
             <ChevronRight class="w-5 h-5 text-slate-400 group-hover:text-green-600" />

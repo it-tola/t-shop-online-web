@@ -68,14 +68,14 @@ onMounted(refresh)
                 <p class="mt-1 max-w-2xl text-body-md text-on-surface-variant">Review payment status and settlements
                     from the order report.</p>
             </div>
-            <div class="flex items-center gap-2"><button
+            <div class="flex items-center gap-2"><button type="button" aria-label="refresh"
                     class="inline-flex items-center gap-2 rounded border border-outline-variant bg-white px-3 py-2.5 text-sm font-semibold hover:border-brand-green"
                     :disabled="loading" @click="refresh">
-                    <RefreshCw class="h-4 w-4" :class="loading && 'animate-spin'" />Refresh
-                </button><button
+                    <RefreshCw class="h-4 w-4" :class="loading && 'animate-spin'" aria-hidden="true" />Refresh
+                </button><button type="button" aria-label="export"
                     class="inline-flex items-center gap-2 rounded bg-primary px-3 py-2.5 text-sm font-semibold text-white hover:bg-brand-green"
                     :disabled="!filtered.length" @click="exportCsv">
-                    <Download class="h-4 w-4" />Export CSV
+                    <Download class="h-4 w-4" aria-hidden="true" />Export CSV
                 </button></div>
         </header>
         <div class="grid grid-cols-4 gap-2 md:gap-4">
@@ -171,8 +171,8 @@ onMounted(refresh)
             </div>
             <div v-if="error" role="alert"
                 class="m-4 flex flex-wrap items-center justify-between gap-3 rounded border border-error bg-error-container p-4 text-sm text-error">
-                {{ error }}<button class="rounded bg-error px-3 py-2 font-semibold text-white"
-                    @click="refresh">Retry</button></div>
+                {{ error }}<button type="button" aria-label="refresh"
+                    class="rounded bg-error px-3 py-2 font-semibold text-white" @click="refresh">Retry</button></div>
             <div class="overflow-x-auto">
                 <table class="w-full min-w-225 border-collapse text-left">
                     <thead class="border-b border-outline-variant bg-surface-container-low">

@@ -390,7 +390,7 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 
 						<button type="button" @click="closeModal" aria-label="Close Bakong payment dialog"
 							class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition cursor-pointer">
-							<X class="w-5 h-5" />
+							<X class="w-5 h-5" aria-hidden="true" />
 						</button>
 					</div>
 				</header>
@@ -450,7 +450,7 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 								<Download class="w-5 h-5" />
 								<span>Save Receipt</span>
 							</button>
-							<button type="button" @click="closeModal"
+							<button type="button" aria-label="closemodal" @click="closeModal"
 								class="w-full py-3 px-4 rounded-xl bg-green-600 hover:bg-green-700 text-white text-base font-bold flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
 								<span>Done</span>
 							</button>
@@ -514,9 +514,9 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 							</ol>
 
 							<div v-if="deeplink" class="mt-4">
-								<button type="button" @click="openAbaApp"
-									class="w-full py-3 px-4 rounded-xl border border-green-600 text-green-600 hover:bg-green-50 font-bold text-base flex items-center justify-center gap-2 transition cursor-pointer">
-									<Smartphone class="w-5 h-5" />
+								<button type="button" aria-label="smart phone" @click="openAbaApp"
+									class="w-full py-3 px-4 rounded-xl border border-green-500 text-green-500 hover:bg-green-50 font-bold text-base flex items-center justify-center gap-2 transition cursor-pointer">
+									<Smartphone class="w-5 h-5" aria-hidden="true"/>
 									<span>Open Banking App</span>
 								</button>
 							</div>
@@ -536,25 +536,25 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 							</div>
 
 							<!-- Primary Verify Payment Status CTA -->
-							<button type="button" @click="checkPaymentStatus" :disabled="isChecking || paymentExpired"
+							<button type="button" aria-label="refresh" @click="checkPaymentStatus" :disabled="isChecking || paymentExpired"
 								class="mt-5 w-full py-3.5 px-5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-base font-bold flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.99] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
-								<RefreshCw :class="['w-5 h-5', isChecking ? 'animate-spin' : '']" />
+								<RefreshCw :class="['w-5 h-5', isChecking ? 'animate-spin' : '']" aria-hidden="true" />
 								<span>{{ isChecking ? 'Verifying Payment...' : 'Verify Payment Status' }}</span>
 							</button>
 
 							<!-- Secondary Action Row -->
 							<div class="mt-3.5 flex flex-wrap items-center justify-between gap-3 text-base">
-								<button type="button" @click="closeModal"
+								<button type="button" aria-label="cancel payments"  @click="closeModal"
 									class="text-red-600 hover:text-red-700 font-semibold transition cursor-pointer">
 									Cancel Payment
 								</button>
 
 								<div class="flex items-center gap-4">
-									<button type="button" @click="downloadQr" :disabled="!qrImage"
+									<button type="button" @click="downloadQr" aria-label="downloadQr" :disabled="!qrImage"
 										class="underline text-slate-700 hover:text-green-600 font-medium transition cursor-pointer disabled:opacity-40">
 										Save QR
 									</button>
-									<button type="button" @click="goToOrderTracking"
+									<button type="button" aria-label="tracking" @click="goToOrderTracking"
 										class="underline text-slate-700 hover:text-green-600 font-medium transition cursor-pointer">
 										Order Tracking Timeline
 									</button>

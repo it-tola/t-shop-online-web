@@ -429,22 +429,22 @@ onBeforeUnmount(() => {
 						<h2 class="mb-4 text-lg font-bold text-slate-900">Payment details</h2>
 
 						<div class="mb-4 grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1.5">
-							<button type="button" @click="paymentTab = 'card'"
+							<button aria-label="card credit" type="button" @click="paymentTab = 'card'"
 								class="flex items-center justify-center gap-2 rounded-lg py-2.5 text-base font-semibold transition cursor-pointer"
 								:class="paymentTab === 'card'
 									? 'bg-green-600 text-white shadow-sm'
 									: 'text-slate-600 hover:text-slate-900'
 									">
-								<CreditCard class="h-4 w-4" />
+								<CreditCard class="h-4 w-4" aria-hidden="true"/>
 								Card
 							</button>
-							<button type="button" @click="paymentTab = 'wallet'"
+							<button type="button" aria-label="wallet" @click="paymentTab = 'wallet'"
 								class="flex items-center justify-center gap-2 rounded-lg py-2.5 text-base font-semibold transition cursor-pointer"
 								:class="paymentTab === 'wallet'
 									? 'bg-green-600 text-white shadow-sm'
 									: 'text-slate-600 hover:text-slate-900'
 									">
-								<Wallet class="h-4 w-4" />
+								<Wallet class="h-4 w-4" aria-hidden="true"/>
 								Bakong / Wallet
 							</button>
 						</div>
@@ -489,7 +489,7 @@ onBeforeUnmount(() => {
 						<div v-else
 							class="rounded-2xl border border-dashed border-green-200 bg-green-50/30 p-4 text-center text-base text-slate-600">
 							<div class="space-y-3">
-								<button v-for="option in walletOptions" :key="option.id" type="button"
+								<button aria-label="select wallet" v-for="option in walletOptions" :key="option.id" type="button"
 									@click="selectedWallet = option.id"
 									class="flex w-full items-center justify-between rounded-2xl border-2 px-4 py-3.5 transition cursor-pointer"
 									:class="selectedWallet === option.id
@@ -527,9 +527,9 @@ onBeforeUnmount(() => {
 							</div>
 						</div>
 
-						<button type="button" :disabled="isPlacingOrder" @click="openModal"
+						<button type="button" aria-label="modal" :disabled="isPlacingOrder" @click="openModal"
 							class="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 py-3.5 text-base font-bold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer">
-							<Lock class="h-5 w-5" />
+							<Lock class="h-5 w-5" aria-hidden="true" />
 							{{ isPlacingOrder ? 'Processing...' : 'Place order' }}
 						</button>
 

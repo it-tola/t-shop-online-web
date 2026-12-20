@@ -777,11 +777,11 @@ const emit = defineEmits(['submit'])
 						{{ activeImage + 1 }}/{{ allImages.length }}
 					</span>
 
-					<button v-if="allImages.length > 1 && activeImage > 0" type="button" @click="goPrevImage"
+					<button aria-label="back" v-if="allImages.length > 1 && activeImage > 0" type="button" @click="goPrevImage"
 						class="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-white/85 hover:bg-white items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition z-10">
 						‹
 					</button>
-					<button v-if="allImages.length > 1 && activeImage < allImages.length - 1" type="button"
+					<button v-if="allImages.length > 1 && activeImage < allImages.length - 1" type="button" aria-label="continue"
 						@click="goNextImage"
 						class="hidden sm:flex absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-white/85 hover:bg-white items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition z-10">
 						›
@@ -1256,7 +1256,7 @@ const emit = defineEmits(['submit'])
 	background-color: var(--app-color, #15803d);
 }
 
-.product-detail-page :deep(.hover\\:bg-green-700:hover) {
+.product-detail-page :deep(.hover\:bg-green-700:hover) {
 	background-color: var(--app-color-hover, #166534);
 }
 
