@@ -2,7 +2,7 @@
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import QRCode from 'qrcode';
-import khqrLogo from '../assets/KHQR_Logo.svg.png';
+import khqrLogo from '../assets/KHQR_Logo.svg.webp';
 import {
   ChevronLeft,
   X,
@@ -307,7 +307,7 @@ onUnmounted(() => {
               class="w-full flex items-center justify-between p-4 rounded-md border border-slate-200 hover:border-green-600 hover:bg-green-50/40 bg-white shadow-xs transition-all group text-left cursor-pointer">
               <div class="flex items-center gap-3.5">
                 <div class="w-12 h-12 rounded-xl bg-[#E1251B] flex items-center justify-center p-2 shadow-xs shrink-0">
-                  <img :src="khqrLogo" alt="KHQR" class="w-full h-full object-contain filter brightness-0 invert" />
+                  <img :src="khqrLogo" alt="KHQR" fetchpriority="high" class="w-full h-full object-contain filter brightness-0 invert" />
                 </div>
                 <div>
                   <h3 class="font-bold text-slate-900 text-base group-hover:text-green-600 transition-colors">Bakong
@@ -392,7 +392,7 @@ onUnmounted(() => {
 
             <div
               class="w-54 h-54 rounded-md border border-slate-200 p-2.5 bg-white shadow-2xs flex items-center justify-center">
-              <img v-if="qrImage" :src="qrImage" alt="Official Bakong KHQR Code" class="w-full h-full object-contain" />
+              <img v-if="qrImage" :src="qrImage" fetchpriority="high" alt="Official Bakong KHQR Code" class="w-full h-full object-contain" />
               <div v-else class="flex flex-col items-center justify-center gap-2">
                 <RefreshCw class="w-8 h-8 text-green-600 animate-spin" />
                 <span class="text-base text-slate-500">Generating KHQR...</span>

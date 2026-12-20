@@ -11,7 +11,7 @@ import {
   type Ref,
 } from 'vue'
 import { useRoute } from 'vue-router'
-import logo from '../assets/tola-store.png'
+import logo from '../assets/tola-store.webp'
 import { useAuthStore } from '../stores/auth.store'
 import { useAiChatStore } from '../stores/aiChat.store'
 import { streamAiChatMessage } from '../services/AiChat'

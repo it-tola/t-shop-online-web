@@ -1,10 +1,10 @@
 <template>
-  <div class="p-3 sm:p-5 md:p-6 space-y-4 sm:space-y-6 animate-fade-in animation-delay-1700">
+  <div class="p-4 sm:p-5 md:p-6 space-y-4 sm:space-y-6 animate-fade-in animation-delay-1700">
 
     <!-- Header Section -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
-        <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+        <h1 class="text-xl sm:text-2xl md:text-3xl text-slate-900 dark:text-slate-100 tracking-tight">
           Category Management
         </h1>
         <p class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm mt-0.5">
@@ -21,7 +21,7 @@
         </button>
 
         <button aria-label="Add Category"
-          class="btn bg-green-500 hover:bg-green-600 text-white btn-sm sm:btn-md gap-1.5 shadow-xs transition-all border-0 text-xs sm:text-sm flex-1 sm:flex-none cursor-pointer"
+          class="btn bg-green-500 hover:bg-green-600 text-white btn-sm sm:btn-md gap-1.5 transition-all border-0 text-xs sm:text-sm flex-1 sm:flex-none cursor-pointer"
           @click="toggleForm">
           <Plus :size="16" />
           <span>{{ isActiveForm ? 'Close Form' : 'Add Category' }}</span>
@@ -31,7 +31,7 @@
 
     <!-- Form Card (Add / Edit Category with File Upload) -->
     <div v-show="isActiveForm"
-      class="card bg-white dark:bg-[#111318] border border-slate-100 dark:border-white/5 rounded-md overflow-hidden transition-all">
+      class="card bg-gray-50 dark:bg-[#111318] border border-slate-100 dark:border-white/5 rounded-md overflow-hidden transition-all">
       <div class="card-body p-4 sm:p-6">
 
         <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 dark:border-white/5">
@@ -126,8 +126,8 @@
               class="bg-slate-50 dark:bg-white/5 p-3 rounded-2xl border border-slate-200 dark:border-white/10 flex items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
                 <div
-                  class="relative w-16 h-16 rounded-xl overflow-hidden bg-white dark:bg-[#161a23] border border-slate-200 dark:border-white/10 shrink-0 shadow-2xs">
-                  <img :src="previewUrl" alt="Selected Preview" class="w-full h-full object-cover" />
+                  class="relative w-16 h-16 rounded-xl overflow-hidden bg-white dark:bg-[#161a23] border border-slate-200 dark:border-white/10 shrink-0">
+                  <img :src="previewUrl" fetchpriority="high" alt="Selected Preview" class="w-full h-full object-cover" />
                 </div>
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
@@ -135,7 +135,7 @@
                       {{ fileInfo?.name || 'Selected Image' }}
                     </span>
                     <span
-                      class="badge badge-xs bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-0 font-semibold shrink-0">
+                      class="badge badge-xs bg-green-100 dark:bg-green-950/60 text-green-600 dark:text-green-300 border-0 font-semibold shrink-0">
                       {{ isEditing && form.imageUrl ? 'New File' : 'Ready to Upload' }}
                     </span>
                   </div>
@@ -163,8 +163,8 @@
               class="bg-slate-50 dark:bg-white/5 p-3 rounded-2xl border border-slate-200 dark:border-white/10 flex items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
                 <div
-                  class="relative w-16 h-16 rounded-xl overflow-hidden bg-white dark:bg-[#161a23] border border-slate-200 dark:border-white/10 shrink-0 shadow-2xs">
-                  <img :src="form.imageUrl" alt="Current Image" class="w-full h-full object-cover" />
+                  class="relative w-16 h-16 rounded-xl overflow-hidden bg-white dark:bg-[#161a23] border border-slate-200 dark:border-white/10 shrink-0">
+                  <img :src="form.imageUrl" fetchpriority="high" alt="Current Image" class="w-full h-full object-cover" />
                 </div>
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
@@ -190,7 +190,7 @@
             <div v-else @click="triggerFileInput" @dragover.prevent @drop.prevent="handleFileDrop"
               class="border-2 border-dashed border-slate-200 dark:border-white/10 hover:border-green-600 dark:hover:border-green-600 rounded-2xl p-6 text-center cursor-pointer transition-colors bg-slate-50/50 dark:bg-white/2 flex flex-col items-center justify-center gap-2 group">
               <div
-                class="w-12 h-12 rounded-2xl bg-green-50 dark:bg-green-950/40 text-green-600 dark:text-green-500 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
+                class="w-12 h-12 rounded-2xl bg-green-50 dark:bg-green-950/40 text-green-600 dark:text-green-500 flex items-center justify-center group-hover:scale-105 transition-transform">
                 <UploadCloud :size="24" />
               </div>
               <div>
@@ -238,7 +238,7 @@
 
     <!-- Filters & Search Bar -->
     <div
-      class="card bg-white dark:bg-[#111318] border border-slate-100 dark:border-white/5 p-6 sm:p-4 rounded-md flex flex-col sm:flex-row sm:items-center justify-between gap-6 sm:gap-4 transition-colors">
+      class="bg-gray-50 dark:bg-[#111318] border border-slate-100 dark:border-white/5 p-6 sm:p-4 rounded-md flex flex-col sm:flex-row sm:items-center justify-between gap-6 sm:gap-4 transition-colors">
       <!-- Search Input -->
       <div class="relative flex-1 min-w-0">
         <span
@@ -247,7 +247,7 @@
         </span>
 
         <input v-model="searchQuery" type="text" placeholder="Search by category name, slug, or description..."
-          class="input input-sm sm:input-md w-full pl-9 pr-8 rounded-md text-[16px] sm:text-sm bg-slate-50/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 dark:text-slate-100 focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-600" />
+          class="input input-sm sm:input-md w-full pl-9 pr-8 rounded-md text-[16px] sm:text-sm bg-gray-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 dark:text-slate-100 focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-600" />
 
         <button v-if="searchQuery" type="button" @click="searchQuery = ''"
           class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
@@ -258,7 +258,7 @@
 
       <!-- Status Filter Select -->
       <div
-        class="flex items-center gap-1.5 bg-slate-50 dark:bg-white/5 rounded-md px-2.5 py-1 sm:py-0 border border-slate-200 dark:border-white/10 shrink-0">
+        class="flex items-center gap-1.5 bg-gray-50 dark:bg-white/5 rounded-md px-2.5 py-1 sm:py-0 border border-slate-200 dark:border-white/10 shrink-0">
         <Filter class="w-3.5 h-3.5 text-slate-400 shrink-0 hidden sm:block" />
         <!-- <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">Status:</span> -->
         <select v-model="selectedStatus"
@@ -318,7 +318,7 @@
                 <div
                   class="relative w-11 h-11 rounded-xl overflow-hidden bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shrink-0 cursor-pointer hover:opacity-85 transition group"
                   @click="openImageZoom(category)">
-                  <img v-if="category.imageUrl" :src="category.imageUrl" :alt="category.name"
+                  <img v-if="category.imageUrl" :src="category.imageUrl" :alt="category.name" fetchpriority="high"
                     class="w-full h-full object-cover" loading="lazy" />
                   <div v-else
                     class="w-full h-full flex items-center justify-center text-slate-300 dark:text-slate-600 bg-slate-50 dark:bg-white/5">
@@ -399,7 +399,7 @@
       </div>
 
       <div v-else-if="filteredCategories.length === 0"
-        class="text-center py-12 px-4 bg-white dark:bg-[#111318] rounded-2xl border border-slate-100 dark:border-white/5 shadow-xs">
+        class="text-center py-12 px-4 bg-white dark:bg-[#111318] rounded-2xl border border-slate-100 dark:border-white/5">
         <div class="w-12 h-12 rounded-2xl bg-green-100 text-green-700 flex items-center justify-center mx-auto mb-3">
           <Layers :size="24" />
         </div>
@@ -416,7 +416,7 @@
           <div
             class="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shrink-0"
             @click="openImageZoom(item)">
-            <img v-if="item.imageUrl" :src="item.imageUrl" :alt="item.name" class="w-full h-full object-cover"
+            <img v-if="item.imageUrl" :src="item.imageUrl" :alt="item.name" class="w-full h-full object-cover" fetchpriority="high"
               loading="lazy" />
             <div v-else class="w-full h-full flex items-center justify-center text-slate-300 dark:text-slate-600">
               <ImageIcon :size="20" />
@@ -472,7 +472,7 @@
     <!-- Image Zoom Modal -->
     <div v-if="zoomImageUrl" class="modal modal-open z-50">
       <div
-        class="modal-box p-4 max-w-md bg-white dark:bg-[#111318] rounded-2xl relative shadow-2xl border border-slate-100 dark:border-white/10 text-center">
+        class="modal-box p-4 max-w-md bg-white dark:bg-[#111318] rounded-2xl relative border border-slate-100 dark:border-white/10 text-center">
         <button @click="zoomImageUrl = null"
           class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
           aria-label="Close modal">
@@ -485,7 +485,7 @@
 
         <div
           class="w-full max-h-80 rounded-xl overflow-hidden bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 flex items-center justify-center">
-          <img :src="zoomImageUrl" :alt="zoomCategoryName" class="w-full h-full object-contain max-h-80 rounded-xl" />
+          <img :src="zoomImageUrl" fetchpriority="high" :alt="zoomCategoryName" class="w-full h-full object-contain max-h-80 rounded-xl" />
         </div>
 
         <div class="mt-3 flex items-center justify-end">

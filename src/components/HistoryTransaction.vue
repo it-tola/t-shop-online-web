@@ -97,10 +97,10 @@ onMounted(refresh)
                 <div class="min-w-0">
                     <p class="font-label text-[11px] md:text-label-md text-on-surface-variant">Paid</p>
                     <p class="mt-1 font-headline text-headline-lg font-bold">{{ paid.length }}</p>
-                    <p class="hidden md:block text-body-sm text-success">{{ money(paidTotal) }} collected</p>
+                    <p class="hidden md:block text-body-sm text-green-500">{{ money(paidTotal) }} collected</p>
                 </div>
                 <span
-                    class="hidden md:flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-success-container text-success">
+                    class="hidden md:flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-success-container text-green-500">
                     <CircleCheck class="h-5 w-5" />
                 </span>
             </section>

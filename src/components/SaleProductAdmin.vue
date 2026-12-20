@@ -10,7 +10,7 @@ import { createOrder } from '../services/orderItemService'
 import { payByCash } from '../services/generateQrService'
 import QRCode from 'qrcode'
 import JsBarcode from 'jsbarcode' // npm i jsbarcode
-import khqrLogo from '../assets/KHQR_Logo.svg.png'
+import khqrLogo from '../assets/KHQR_Logo.svg.webp'
 import {
   Camera,
   CameraOff,

@@ -719,7 +719,7 @@ onUnmounted(() => {
                   <div
                     class="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
                     <img v-if="p.thumbnail || (p.productImages && p.productImages[0]?.url)"
-                      :src="p.thumbnail || p.productImages[0]?.url" class="w-full h-full object-cover" />
+                      :src="p.thumbnail || p.productImages[0]?.url" fetchpriority="high" class="w-full h-full object-cover" />
                     <Package v-else class="w-4 h-4 text-slate-400" />
                   </div>
                   <div class="min-w-0 flex-1">

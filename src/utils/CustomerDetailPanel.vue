@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import type { SupportConversationResponse } from '../types/chat'
 import type { ReportOrderProduct } from '../types/orderProduct'
 import { getReportOrderByUserId } from '../services/orderItemService'
-import Logo from '../assets/tola-store.png'
+import Logo from '../assets/tola-store.webp'
 import {
   User,
   ShoppingBag,
@@ -151,19 +151,19 @@ function getStatusBadgeClass(status: string | undefined) {
       </button>
     </div>
 
-    <!-- ==================== ADMIN VIEW: CUSTOMER DETAILS ==================== -->
+    <!--  ADMIN VIEW: CUSTOMER DETAILS  -->
     <div v-if="isAdmin && conversation" class="flex-1 overflow-y-auto p-4 space-y-4">
       <!-- Profile Header Card -->
       <div class="flex flex-col items-center p-4 rounded-xl bg-slate-50 border border-slate-100 text-center">
         <div class="relative">
           <div
-            class="h-16 w-16 rounded-full flex items-center justify-center text-lg font-bold text-white shadow-sm bg-linear-to-tr from-green-500 to-teal-600 ring-2 ring-white">
+            class="h-16 w-16 rounded-full flex items-center justify-center text-lg font-bold text-white shadow-sm bg-linear-to-tr from-green-500 to-green-700 ring-2 ring-white">
             {{ initials }}
           </div>
-          <span class="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+          <span class="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full bg-green-500 ring-2 ring-white"></span>
         </div>
 
-        <h3 class="mt-2.5 text-sm font-bold text-slate-800">
+        <h3 class="mt-2.5 text-[14px] text-slate-700">
           {{ conversation.requesterName || 'អតិថិជន (Customer)' }}
         </h3>
 
