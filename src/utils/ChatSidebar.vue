@@ -97,7 +97,7 @@ function getInitials(name: string): string {
         type="button"
         @click="filterTab = 'open'"
         class="px-2.5 py-1 rounded-md font-medium transition-colors"
-        :class="filterTab === 'open' ? 'bg-amber-100 text-amber-800 font-bold' : 'text-slate-500 hover:text-slate-700'"
+        :class="filterTab === 'open' ? 'bg-amber-100 text-amber-500 font-bold' : 'text-slate-500 hover:text-slate-700'"
       >
         បើក (Open)
       </button>
@@ -105,7 +105,7 @@ function getInitials(name: string): string {
         type="button"
         @click="filterTab = 'closed'"
         class="px-2.5 py-1 rounded-md font-medium transition-colors"
-        :class="filterTab === 'closed' ? 'bg-emerald-100 text-emerald-800 font-bold' : 'text-slate-500 hover:text-slate-700'"
+        :class="filterTab === 'closed' ? 'bg-emerald-100 text-green-500 font-bold' : 'text-slate-500 hover:text-slate-700'"
       >
         បានដោះស្រាយ (Closed)
       </button>

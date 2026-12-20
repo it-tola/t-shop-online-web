@@ -5,7 +5,7 @@ import type { SupportMessageResponse } from '../types/chat'
 import { useChatStore } from '../stores/chat.store'
 import { useAuthStore } from '../stores/auth.store'
 import { orderNotificationService } from '../services/orderNotificationService'
-import Logo from '../assets/tola-store.png'
+import Logo from '../assets/tola-store.webp'
 import { ArrowLeft, User, Send, X, CornerUpLeft } from 'lucide-vue-next'
 
 const chatStore = useChatStore()
@@ -135,17 +135,17 @@ onBeforeUnmount(() => {
 
         <div class="relative shrink-0">
           <div v-if="authStore.isAdmin"
-            class="h-10 w-10 rounded-full flex items-center justify-center text-xs font-bold text-white bg-linear-to-tr from-[#14A44D] to-teal-600 shadow-xs">
+            class="h-10 w-10 rounded-full flex items-center justify-center text-[14px] text-white bg-linear-to-tr from-green-500 to-green-700 shadow-xs">
             {{ initials }}
           </div>
           <img v-else :src="Logo" alt="Store Logo"
             class="h-10 w-10 rounded-full object-cover ring-1 ring-slate-200 shadow-xs" />
-          <span class="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+          <span class="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-green-500 ring-2 ring-white"></span>
         </div>
 
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <p class="truncate font-bold text-sm text-slate-800">
+            <p class="truncate text-[14px] text-slate-800">
               {{ authStore.isAdmin ? (currentConvo?.requesterName || 'អតិថិជន (Customer)') : 'ផ្នែកសេវាកម្មអតិថិជន (TLK Support)' }}
             </p>
             <span v-if="authStore.isAdmin && currentConvo?.status"

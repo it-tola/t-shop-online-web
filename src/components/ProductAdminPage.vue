@@ -597,9 +597,8 @@ const productColumns: SkeletonColumn[] = [
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Product name <span
 										class="text-error">*</span></span></label>
 							<input aria-label="Product Name" v-model="form.name" type="text"
-								placeholder="e.g. Ceramide Cream"
-								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
-								:class="{ 'input-error': errors.name }" />
+								placeholder="e.g. Ceramide Cream" class="input input-bordered input-sm focus:input-green-500 w-full rounded-md  focus:outline-none focus:border-green-500
+           focus:ring-1 focus:ring-green-500" :class="{ 'input-error': errors.name }" />
 							<label v-if="errors.name" class="label pt-1">
 								<span class="label-text-alt text-error">{{ errors.name }}</span>
 							</label>
@@ -609,9 +608,8 @@ const productColumns: SkeletonColumn[] = [
 						<div class="form-control">
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Brand <span
 										class="text-error">*</span></span></label>
-							<select v-model="form.brandId"
-								class="select select-bordered select-sm focus:select-success w-full rounded-2xl"
-								:class="{ 'select-error': errors.brandId }">
+							<select v-model="form.brandId" class="select select-bordered select-sm  focus:outline-none focus:border-green-500
+           focus:ring-1 focus:ring-green-500 w-full rounded-md" :class="{ 'select-error': errors.brandId }">
 								<option value="" disabled>Select brand</option>
 								<option v-for="b in brandResponse" :key="b.id" :value="b.id">{{ b.name }}</option>
 							</select>
@@ -624,9 +622,8 @@ const productColumns: SkeletonColumn[] = [
 						<div class="form-control">
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Category <span
 										class="text-error">*</span></span></label>
-							<select v-model="form.categoryId"
-								class="select select-bordered select-sm focus:select-success w-full rounded-2xl"
-								:class="{ 'select-error': errors.categoryId }">
+							<select v-model="form.categoryId" class="select select-bordered select-sm  focus:outline-none focus:border-green-500
+           focus:ring-1 focus:ring-green-500 w-full rounded-md" :class="{ 'select-error': errors.categoryId }">
 								<option value="" disabled>Select category</option>
 								<option v-for="c in categoryResponse" :key="c.id" :value="c.id">{{ c.name }}</option>
 							</select>
@@ -640,8 +637,8 @@ const productColumns: SkeletonColumn[] = [
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Available
 									Stock</span></label>
 							<input aria-label="Available Stock" v-model.number="form.availableStock" type="number"
-								min="0" step="1" placeholder="e.g. 50"
-								class="input input-bordered input-sm focus:input-success w-full rounded-2xl" />
+								min="0" step="1" placeholder="e.g. 50" class="input input-bordered input-sm  focus:outline-none focus:border-green-500
+           focus:ring-1 focus:ring-green-500 w-full rounded-md" />
 						</div>
 
 						<!-- Sale Price -->
@@ -649,8 +646,8 @@ const productColumns: SkeletonColumn[] = [
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Sale Price
 									($)</span></label>
 							<input aria-label="Sale Price" v-model.number="form.salePrice" type="number" min="0"
-								step="0.01" placeholder="e.g. 25.00"
-								class="input input-bordered input-sm focus:input-success w-full rounded-2xl" />
+								step="0.01" placeholder="e.g. 25.00" class="input input-bordered input-sm  focus:outline-none focus:border-green-500
+           focus:ring-1 focus:ring-green-500 w-full rounded-md" />
 						</div>
 
 						<!-- Discount Price -->
@@ -658,8 +655,8 @@ const productColumns: SkeletonColumn[] = [
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Discount Price
 									($)</span></label>
 							<input aria-label="Discount Price" v-model.number="form.discountPrice" type="number" min="0"
-								step="0.01" placeholder="e.g. 20.00 (optional)"
-								class="input input-bordered input-sm focus:input-success w-full rounded-2xl" />
+								step="0.01" placeholder="e.g. 20.00 (optional)" class="input input-bordered input-sm  focus:outline-none focus:border-green-500
+           focus:ring-1 focus:ring-green-500 w-full rounded-md" />
 						</div>
 
 						<!-- Description -->
@@ -667,9 +664,8 @@ const productColumns: SkeletonColumn[] = [
 							<label class="label pb-1"><span
 									class="label-text text-sm font-medium">Description</span></label>
 							<input aria-label="Product Description" v-model="form.description" type="text"
-								placeholder="Short description"
-								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
-								:class="{ 'input-error': errors.description }" />
+								placeholder="Short description" class="input input-bordered input-sm  focus:outline-none focus:border-green-500
+           focus:ring-1 focus:ring-green-500 w-full rounded-md" :class="{ 'input-error': errors.description }" />
 							<label v-if="errors.description" class="label pt-1">
 								<span class="label-text-alt text-error">{{ errors.description }}</span>
 							</label>
@@ -681,8 +677,8 @@ const productColumns: SkeletonColumn[] = [
 								<span class="label-text text-sm font-medium">Thumbnail URL</span>
 							</label>
 							<input aria-label="Thumbnail URL" v-model="form.thumbnail" type="text"
-								placeholder="https://res.cloudinary.com/..."
-								class="input input-bordered input-sm focus:input-success w-full rounded-2xl" />
+								placeholder="https://res.cloudinary.com/..." class="input input-bordered input-sm  focus:outline-none focus:border-green-500
+           focus:ring-1 focus:ring-green-500 w-full rounded-md" />
 						</div>
 
 						<!-- Upload Image File -->
@@ -693,9 +689,8 @@ const productColumns: SkeletonColumn[] = [
 								</span>
 							</label>
 							<input aria-label="Product Thumbnail File" type="file" accept="image/*"
-								@change="handleImageChange"
-								class="input input-bordered input-sm focus:input-success w-full rounded-2xl"
-								:class="{ 'input-error': errors.image }" />
+								@change="handleImageChange" class="input input-bordered input-sm  focus:outline-none focus:border-green-500
+           focus:ring-1 focus:ring-green-500 w-full rounded-md" :class="{ 'input-error': errors.image }" />
 							<label v-if="errors.image" class="label pt-1">
 								<span class="label-text-alt text-error">{{ errors.image }}</span>
 							</label>
@@ -710,7 +705,7 @@ const productColumns: SkeletonColumn[] = [
 								<input aria-label="Toggle Product Active Status" type="checkbox" v-model="form.isActive"
 									class="toggle toggle-primary toggle-sm cursor-pointer" />
 								<span class="text-xs font-bold"
-									:class="form.isActive ? 'text-emerald-700' : 'text-slate-400'">
+									:class="form.isActive ? 'text-green-500' : 'text-slate-400'">
 									{{ form.isActive ? 'Open (Active)' : 'Freeze (Inactive)' }}
 								</span>
 							</div>
@@ -720,7 +715,7 @@ const productColumns: SkeletonColumn[] = [
 						<div v-if="form.thumbnail"
 							class="col-span-1 sm:col-span-2 lg:col-span-4 bg-slate-50 p-2.5 rounded-xl border border-slate-100 flex items-center justify-between gap-3">
 							<div class="flex items-center gap-2.5 min-w-0">
-								<img :src="form.thumbnail"
+								<img :src="form.thumbnail" fetchpriority="high"
 									class="w-10 h-10 rounded-lg object-cover border border-slate-200 shrink-0"
 									alt="Thumbnail Preview" />
 								<div class="min-w-0">
@@ -728,7 +723,9 @@ const productColumns: SkeletonColumn[] = [
 									<p class="text-[11px] text-slate-400 truncate max-w-sm">{{ form.thumbnail }}</p>
 								</div>
 							</div>
-							<button type="button" @click="form.thumbnail = ''"
+							<button type="button"
+							aria-label="clear"
+							 @click="form.thumbnail = ''"
 								class="btn btn-ghost btn-xs text-rose-500 hover:bg-rose-50">
 								Clear
 							</button>
@@ -742,7 +739,7 @@ const productColumns: SkeletonColumn[] = [
 						<div class="flex flex-wrap gap-3">
 							<label v-for="colour in colourResponse" :key="colour.id"
 								class="flex items-center gap-2 px-3 py-1.5 border rounded-full cursor-pointer transition"
-								:class="form.colourIds.includes(colour.id) ? 'border-success bg-success/10' : 'border-base-300'">
+								:class="form.colourIds.includes(colour.id) ? 'border-green-500 bg-green-500/10' : 'border-base-300'">
 								<input aria-label="Select Colour" type="checkbox" class="checkbox checkbox-xs"
 									:value="colour.id" v-model="form.colourIds" />
 								<span class="w-3 h-3 rounded-full border"
@@ -779,15 +776,19 @@ const productColumns: SkeletonColumn[] = [
 				<div class="flex flex-wrap items-center gap-2.5 flex-1 max-w-2xl">
 					<div class="relative flex-1 min-w-50">
 						<input v-model="searchQuery" type="search" placeholder="Search product name, category, brand..."
-							class="input input-bordered input-sm w-full rounded-md pl-9" />
+							class="input input-bordered input-sm w-full rounded-md pl-9
+           focus:outline-none focus:border-green-500
+           focus:ring-1 focus:ring-green-500" />
 						<Search
 							class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
 					</div>
-					<select v-model="filterCategory" class="select select-bordered select-sm rounded-md text-[14px]">
+					<select v-model="filterCategory" class="select select-bordered focus:border-green-500
+           focus:ring-1 focus:ring-green-500 select-sm rounded-md text-[14px]">
 						<option value="">All Categories</option>
 						<option v-for="c in categoryResponse" :key="c.id" :value="c.id">{{ c.name }}</option>
 					</select>
-					<select v-model="filterBrand" class="select select-bordered select-sm rounded-md text-[14px]">
+					<select v-model="filterBrand" class="select select-bordered focus:border-green-500
+           focus:ring-1 focus:ring-green-500 select-sm rounded-md text-[14px]">
 						<option value="">All Brands</option>
 						<option v-for="b in brandResponse" :key="b.id" :value="b.id">{{ b.name }}</option>
 					</select>
@@ -830,7 +831,7 @@ const productColumns: SkeletonColumn[] = [
 						<tr v-else v-for="(item, index) in paginatedProducts" :key="item.id">
 							<td>{{ (currentPage - 1) * pageSize + index + 1 }}</td>
 							<td class="truncate max-w-25">{{ item.name }}</td>
-							<td><img loading="lazy" class="w-12 h-12 object-cover" :src="item.thumbnail"
+							<td><img loading="lazy" class="w-12 h-12 object-cover" fetchpriority="high" :src="item.thumbnail"
 									:alt="item.name"></td>
 							<td>{{ item.categoryName }}</td>
 							<td>{{ item.brandName }}</td>
@@ -903,7 +904,7 @@ const productColumns: SkeletonColumn[] = [
 							<!-- Thumbnail & Stock Badge -->
 							<div class="relative w-20 h-20 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-100"
 								:class="{ 'opacity-75': p.availableStock === 0 }">
-								<img v-if="p.thumbnail" class="w-full h-full object-cover" :src="p.thumbnail"
+								<img v-if="p.thumbnail" class="w-full h-full object-cover" fetchpriority="high" :src="p.thumbnail"
 									:alt="p.name" loading="lazy" />
 								<div v-else
 									class="w-full h-full flex items-center justify-center bg-slate-100 text-slate-400 font-bold text-xs uppercase">

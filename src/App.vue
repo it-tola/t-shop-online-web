@@ -9,7 +9,7 @@ import {
 import type { AddToCartResponse } from './types/addToCart.ts'
 import { useCartStore } from './stores/cartStore'
 import { useRouter, useRoute } from 'vue-router'
-import Logo from "../src/assets/tola-store.png"
+import Logo from "../src/assets/tola-store.webp"
 import SplashScreen from './utils/SplashScreen.vue'
 import { Menu, X, ChartColumnIncreasing, Logs, Tag, LayoutGrid, Package, DollarSign, TrendingUp, Bell, Settings, User, Users, Search, ScanBarcode, RefreshCw, BadgePercent, ChevronsLeft, ChevronsRight, MessageSquare, Globe, PanelLeftOpen, Moon, Sun } from 'lucide-vue-next'
 import UserDropdown from "./composables/UserDropDown.vue"
@@ -302,6 +302,8 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
       isSidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
     ]">
       <DashboardSidebar :nav-groups="sidebarNavGroups" :workspace-name="'TLK Beauty Store'"
+        :user-name="[authSession.user?.firstName, authSession.user?.lastName].filter(Boolean).join(' ') || authSession.user?.email || ''"
+        :user-avatar="authSession.userAvatar || authSession.user?.avatar || null"
         :workspace-plan="authSession.role ?? 'Admin'" :is-open="isDesktopCollapsed ? false : true"
         @toggle="toggleDesktopCollapse" @close="isSidebarOpen = false" />
     </div>

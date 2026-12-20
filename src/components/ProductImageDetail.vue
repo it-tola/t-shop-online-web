@@ -252,7 +252,7 @@ async function handleCreate() {
 
               <!-- Existing images already on this product -->
               <div v-if="productDetail.productImages.length" class="flex gap-1.5 mt-2 flex-wrap">
-                <img v-for="img in productDetail.productImages" :key="img.id" :src="img.url"
+                <img v-for="img in productDetail.productImages" fetchpriority="high" :key="img.id" :src="img.url"
                   class="w-8 h-8 rounded object-cover border border-base-300" :alt="productDetail.name" />
               </div>
               <p v-else class="text-xs text-base-content/40 mt-2">No images yet for this product.</p>
@@ -304,7 +304,7 @@ async function handleCreate() {
               <div class="flex items-center gap-2">
                 <div
                   class="w-8 h-8 rounded-md overflow-hidden bg-base-200 shrink-0 flex items-center justify-center">
-                  <img loading="lazy" v-if="asset.previewUrl" :src="asset.previewUrl" :alt="asset.label || asset.name"
+                  <img loading="lazy" v-if="asset.previewUrl" fetchpriority="high" :src="asset.previewUrl" :alt="asset.label || asset.name"
                     class="w-full h-full object-cover" />
                   <ImageIcon v-else class="w-4 h-4 text-base-content/40" />
                 </div>

@@ -141,7 +141,7 @@ const stats = computed(() => [
         <button
           aria-label="exportLogs"
           @click="exportLogs"
-          class="inline-flex items-center gap-2 rounded-md border border-emerald-600 bg-white px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-emerald-700 transition-colors hover:bg-emerald-50 cursor-pointer"
+          class="inline-flex items-center gap-2 rounded-md border border-green-600 bg-white px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-green-500 transition-colors hover:bg-emerald-50 cursor-pointer"
         >
           Export
         </button>
@@ -149,7 +149,7 @@ const stats = computed(() => [
           aria-label="refresh"
           @click="refresh"
           :disabled="auditStore.loading"
-          class="inline-flex items-center gap-2 rounded-md bg-emerald-700 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-white shadow-sm transition-colors hover:bg-emerald-800 disabled:opacity-50 cursor-pointer"
+          class="inline-flex items-center gap-2 rounded-md bg-green-500 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-white shadow-sm transition-colors hover:bg-green-600 disabled:opacity-50 cursor-pointer"
         >
           Refresh
         </button>

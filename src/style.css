@@ -770,14 +770,21 @@ dialog[open]>div {
 }
 
 .admin-layout.dark [class*="text-[#14A44D]"] {
-  color: #34d399 !important;
+  color: #22c55e !important;
+}
+
+.select.select-bordered:focus,
+.select.select-bordered:focus-visible {
+    border-color: #22c55e !important;
+    outline: none !important;
+    box-shadow: 0 0 0 1px #22c55e !important;
 }
 
 /* Badges & pills in dark admin */
 .admin-layout.dark [class*="bg-emerald-50"]:not(:has(> svg)),
 .admin-layout.dark [class*="bg-green-100"] {
   background-color: rgba(16, 185, 129, 0.12) !important;
-  color: #34d399 !important;
+  color: #22c55e !important;
 }
 
 .admin-layout.dark [class*="bg-rose-50"],

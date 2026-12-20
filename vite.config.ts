@@ -119,6 +119,19 @@ export default defineConfig(({ mode }) => {
         },
       },
     },
+
+    preview: {
+      port: 4173,
+      proxy: {
+        '/api': {
+          target: backendTarget,
+          changeOrigin: true,
+          secure: backendTarget.startsWith('https:'),
+          cookieDomainRewrite: { '*': '' },
+          cookiePathRewrite: { '*': '/' },
+        },
+      },
+    },
   }
 })
 

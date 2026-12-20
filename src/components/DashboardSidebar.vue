@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import {
   ChevronDown,
@@ -43,12 +43,16 @@ interface Props {
   navGroups: NavGroup[]
   workspaceName?: string
   workspacePlan?: string
+  userName?: string
+  userAvatar?: string | null
   isOpen?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   workspaceName: 'TLK Beauty Store',
   workspacePlan: 'Admin',
+  userName: '',
+  userAvatar: null,
   isOpen: true,
 })
 
@@ -66,6 +70,8 @@ const expandedMenus = ref<Set<string>>(new Set())
 const isSearchOpen = ref(false)
 const searchQuery = ref('')
 const workspaceDropdownOpen = ref(false)
+const avatarFailed = ref(false)
+watch(() => props.userAvatar, () => { avatarFailed.value = false })
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function isActive(itemRoute?: string): boolean {
@@ -138,23 +144,25 @@ computed(() => {
   <aside :class="[
     'flex flex-col h-full transition-all duration-300 ease-in-out shrink-0 overflow-hidden',
     'bg-white dark:bg-[#111318] border-r border-slate-100 dark:border-white/5',
-    isOpen ? 'w-[260px] opacity-100' : 'w-0 opacity-0 border-none'
+    isOpen ? 'w-65 opacity-100' : 'w-0 opacity-0 border-none'
   ]">
-    <div class="flex flex-col h-full w-[260px]">
+    <div class="flex flex-col h-full w-65">
 
       <!-- Workspace Switcher -->
       <div class="relative px-3 pt-3">
         <div @click="workspaceDropdownOpen = !workspaceDropdownOpen"
           class="flex items-center justify-between px-2 py-2 mb-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer transition-colors select-none group">
           <div class="flex items-center gap-3">
-            <div
-              class="w-8 h-8 rounded-[6px] bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shadow-sm shrink-0">
-              {{ currentWorkspace.charAt(0) }}
+            <img v-if="userAvatar && !avatarFailed" :src="userAvatar" :alt="userName || 'User profile'"
+              class="w-8 h-8 rounded-full object-cover shrink-0" @error="avatarFailed = true" />
+            <div v-else
+              class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shadow-sm shrink-0" aria-hidden="true">
+              {{ userName ? userName.split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase() : currentWorkspace.charAt(0) }}
             </div>
             <div class="flex flex-col overflow-hidden">
               <span
-                class="text-[13px] font-semibold leading-none mb-1 text-slate-800 dark:text-slate-100 truncate max-w-[130px]">
-                {{ currentWorkspace }}
+                class="text-[13px] font-semibold leading-none mb-1 text-slate-800 dark:text-slate-100 truncate max-w-32.5">
+                {{ userName || currentWorkspace }}
               </span>
               <span class="text-[11px] text-slate-400 dark:text-slate-500 leading-none">{{ workspacePlan }}</span>
             </div>
@@ -169,11 +177,11 @@ computed(() => {
           enter-to-class="opacity-100 scale-100" leave-active-class="transition duration-75 ease-in"
           leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
           <div v-if="workspaceDropdownOpen"
-            class="absolute top-[70px] left-3 right-3 bg-white dark:bg-[#1a1f2e] border border-slate-100 dark:border-white/5 rounded-lg shadow-xl z-50 py-1 flex flex-col gap-0.5">
+            class="absolute top-17.5 left-3 right-3 bg-white dark:bg-[#1a1f2e] border border-slate-100 dark:border-white/5 rounded-lg shadow-xl z-50 py-1 flex flex-col gap-0.5">
             <div v-for="ws in workspaces" :key="ws" @click="selectWorkspace(ws)" :class="[
               'px-3 py-2 mx-1 text-[13px] rounded-md cursor-pointer transition-colors',
               currentWorkspace === ws
-                ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 font-medium'
+                ? 'bg-green-50 dark:bg-green-900/20 text-green-500 dark:text-green-400 font-medium'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5'
             ]">
               {{ ws }}
@@ -203,16 +211,16 @@ computed(() => {
           <div v-for="item in group.items" :key="item.id" class="flex flex-col w-full">
             <!-- Item Row -->
             <div @click="handleItemClick(item)" :class="[
-              'group flex items-center justify-between px-2.5 py-[7px] rounded-[8px] cursor-pointer transition-all duration-150 select-none',
+              'group flex items-center justify-between px-2.5 py-1.75 rounded-[8px] cursor-pointer transition-all duration-150 select-none',
               (isActive(item.route) || isChildActive(item.children))
-                ? 'bg-emerald-50 dark:bg-emerald-900/15 text-emerald-700 dark:text-emerald-400'
+                ? 'bg-green-50 dark:bg-green-900/15 text-green-500 dark:text-green-400'
                 : 'text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-800 dark:hover:text-slate-200'
             ]">
               <div class="flex items-center gap-2.5">
                 <component :is="item.icon" :class="[
                   'w-4 h-4 shrink-0 transition-colors',
                   (isActive(item.route) || isChildActive(item.children))
-                    ? 'text-emerald-600 dark:text-emerald-400'
+                    ? 'text-green-500 dark:text-green-400'
                     : 'text-slate-400 dark:text-slate-500 group-hover:text-slate-600 dark:group-hover:text-slate-300'
                 ]" :stroke-width="1.5" />
                 <span class="text-[14px] font-medium truncate">{{ item.label }}</span>
@@ -221,12 +229,12 @@ computed(() => {
               <div class="flex items-center gap-1.5">
                 <!-- Shortcut badge -->
                 <kbd v-if="item.shortcut"
-                  class="hidden group-hover:inline-flex items-center justify-center h-5 px-1.5 text-[10px] font-mono text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-[4px]">
+                  class="hidden group-hover:inline-flex items-center justify-center h-5 px-1.5 text-[10px] font-mono text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-md">
                   {{ item.shortcut }}
                 </kbd>
                 <!-- Badge count -->
                 <span v-if="item.badge"
-                  class="flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[10px] font-semibold rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400">
+                  class="flex items-center justify-center min-w-5 h-5 px-1.5 text-[10px] font-semibold rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400">
                   {{ item.badge }}
                 </span>
                 <!-- Chevron for children -->
@@ -245,9 +253,9 @@ computed(() => {
               <div
                 class="overflow-hidden min-h-0 relative flex flex-col gap-0.5 mt-0.5 ml-6 pl-3 border-l border-slate-100 dark:border-white/5">
                 <div v-for="child in item.children" :key="child.route" @click="handleChildClick(child)" :class="[
-                  'flex items-center gap-2 px-2 py-[6px] rounded-[6px] cursor-pointer transition-all text-[12.5px] font-medium select-none',
+                  'flex items-center gap-2 px-2 py-1.5 rounded-[6px] cursor-pointer transition-all text-[12.5px] font-medium select-none',
                   isActive(child.route)
-                    ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/15'
+                    ? 'text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/15'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5'
                 ]">
                   {{ child.label }}
@@ -262,7 +270,7 @@ computed(() => {
       <div class="shrink-0 px-3 pb-3 pt-3 border-t border-slate-100 dark:border-white/5">
         <!-- Dark Mode Toggle -->
         <button @click="toggleTheme"
-          class="w-full flex items-center gap-2.5 px-2.5 py-[7px] rounded-[8px] cursor-pointer transition-all duration-150 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-800 dark:hover:text-slate-200 mb-1">
+          class="w-full flex items-center gap-2.5 px-2.5 py-1.75 rounded-[8px] cursor-pointer transition-all duration-150 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-800 dark:hover:text-slate-200 mb-1">
           <component :is="isDark ? Sun : Moon" class="w-4 h-4 shrink-0 text-slate-400 dark:text-slate-500"
             :stroke-width="1.5" />
           <span class="text-[13px] font-medium">{{ isDark ? 'Light Mode' : 'Dark Mode' }}</span>
@@ -270,7 +278,7 @@ computed(() => {
 
         <!-- Sidebar Toggle (collapse) -->
         <button @click="emit('toggle')"
-          class="w-full flex items-center gap-2.5 px-2.5 py-[7px] rounded-[8px] cursor-pointer transition-all duration-150 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-800 dark:hover:text-slate-200">
+          class="w-full flex items-center gap-2.5 px-2.5 py-1.75 rounded-[8px] cursor-pointer transition-all duration-150 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-800 dark:hover:text-slate-200">
           <PanelLeftClose class="w-4 h-4 shrink-0 text-slate-400 dark:text-slate-500" :stroke-width="1.5" />
           <span class="text-[13px] font-medium">Collapse</span>
         </button>
@@ -283,7 +291,7 @@ computed(() => {
     enter-to-class="opacity-100" leave-active-class="transition duration-150 ease-in" leave-from-class="opacity-100"
     leave-to-class="opacity-0">
     <div v-if="isSearchOpen"
-      class="fixed inset-0 z-[200] flex items-start justify-center pt-[15vh] bg-black/20 dark:bg-black/40 backdrop-blur-sm px-4">
+      class="fixed inset-0 z-200 flex items-start justify-center pt-[15vh] bg-black/20 dark:bg-black/40 backdrop-blur-sm px-4">
       <div class="absolute inset-0" @click="isSearchOpen = false" />
       <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 scale-95"
         enter-to-class="opacity-100 scale-100">
@@ -291,17 +299,17 @@ computed(() => {
           class="relative w-full max-w-xl bg-white dark:bg-[#1a1f2e] border border-slate-100 dark:border-white/5 rounded-xl shadow-2xl overflow-hidden">
           <form @submit.prevent="handleSearchSubmit">
             <div class="flex items-center px-4 border-b border-slate-100 dark:border-white/5">
-              <Search class="w-[18px] h-[18px] text-slate-400 mr-3 shrink-0" :stroke-width="1.5" />
+              <Search class="w-4.5 h-4.5 text-slate-400 mr-3 shrink-0" :stroke-width="1.5" />
               <input v-model="searchQuery" autofocus
                 class="flex-1 bg-transparent py-4 outline-none text-[14px] text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600"
                 placeholder="Search products, pages, or actions..." />
               <kbd @click="isSearchOpen = false"
-                class="hidden sm:inline-flex items-center justify-center h-5 px-1.5 ml-2 text-[10px] font-mono text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-[4px] cursor-pointer hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
+                class="hidden sm:inline-flex items-center justify-center h-5 px-1.5 ml-2 text-[10px] font-mono text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-md cursor-pointer hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
                 ESC
               </kbd>
               <button type="button" @click="isSearchOpen = false"
                 class="ml-3 p-1 rounded-md text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
-                <X class="w-[18px] h-[18px]" :stroke-width="1.5" />
+                <X class="w-4.5 h-4.5" :stroke-width="1.5" />
               </button>
             </div>
           </form>
