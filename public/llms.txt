@@ -1,0 +1,29 @@
+# TOLE-STORE
+
+> TOLE-STORE is an online shopping platform in Cambodia offering skincare, beauty, and lifestyle products.
+
+## About
+
+- Website: tstorekh
+- Market: Cambodia
+- Languages: Khmer and English
+- Business: E-commerce and online retail
+
+## Main Pages
+
+- [Home](/): Browse featured products and promotions.
+- [Products](/products): Browse available products.
+- [Categories](/categories): Browse products by category.
+- [Brands](/brands): Discover available brands.
+- [Contact](/contact): Contact customer support.
+
+## Important Information
+
+- Product prices and availability may change.
+- Product descriptions should be checked on their individual product pages.
+- Customers should use the official website for current promotions and purchasing.
+
+## Optional
+
+- [Robots.txt](/robots.txt): Crawler access instructions.
+- [Sitemap](/sitemap.xml): Website URL index.

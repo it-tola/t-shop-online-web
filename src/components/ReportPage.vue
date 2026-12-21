@@ -7,7 +7,7 @@ import {
 	Ellipsis
 } from 'lucide-vue-next'
 
-// ── Types ──────────────────────────────────────────────────────────────────
+// ── Types 
 type StatusType = 'All Statuses' | 'Delivered' | 'Returned' | 'In Transit' | 'Pending'
 type RangeType = 'This Month' | 'This Year'
 
@@ -21,7 +21,7 @@ interface Transaction {
 	method: string
 }
 
-// ── State ──────────────────────────────────────────────────────────────────
+// ── State 
 const search = ref('')
 const status = ref<StatusType>('All Statuses')
 const statusOpen = ref(false)
@@ -81,7 +81,7 @@ const pages = computed(() => {
 
 		<nav class="flex items-center gap-1.5 text-xs font-medium text-slate-400 mb-3">
 			<span class="hover:text-slate-700 cursor-pointer transition-colors">Reports</span>
-			<ChevronRight class="w-3.5 h-3.5 text-slate-300" />
+			<ChevronRight class="w-3.5 h-3.5 text-slate-300" aria-hidden="true" />
 			<span class="text-slate-800 font-semibold">Order Reports</span>
 		</nav>
 
@@ -93,12 +93,12 @@ const pages = computed(() => {
 			<div class="flex items-center gap-2">
 				<button aria-label="Export PDF"
 					class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-all shadow-xs cursor-pointer">
-					<Download class="w-3.5 h-3.5 text-slate-400" />
+					<Download class="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
 					Export PDF
 				</button>
-				<button aria-label="Export CSV"
+				<button aria-label="Export CSV" type="button"
 					class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 border border-emerald-700 rounded-xl hover:bg-emerald-700 transition-all shadow-xs cursor-pointer">
-					<FileText class="w-3.5 h-3.5 text-emerald-200" />
+					<FileText class="w-3.5 h-3.5 text-emerald-200" aria-hidden="true"/>
 					Export CSV
 				</button>
 			</div>
@@ -110,8 +110,8 @@ const pages = computed(() => {
 					<label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Search
 						Registry</label>
 					<div class="relative">
-						<Search class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-						<input v-model="search" type="text"
+						<Search aria-hidden="true" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+						<input aria-label="Filter reports" v-model="search" type="text"
 							placeholder="Filter by client name, email alias, or explicit order token..."
 							class="w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all placeholder:text-slate-400 text-slate-800" />
 					</div>
@@ -120,24 +120,25 @@ const pages = computed(() => {
 				<div class="md:col-span-4 lg:col-span-3 relative">
 					<label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">State
 						Resolution</label>
-					<button aria-label="Select Status"
+					<button aria-label="Select Status" type="button"
+						:aria-expanded="statusOpen" aria-controls="report-status-options"
 						class="w-full flex items-center justify-between gap-2 px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100/60 transition-all text-left cursor-pointer"
 						@click="statusOpen = !statusOpen">
 						<span :class="status !== 'All Statuses' ? 'text-slate-800 font-semibold' : 'text-slate-400'">{{
 							status }}</span>
 						<ChevronDown class="w-4 h-4 text-slate-400 transition-transform duration-200"
-							:class="statusOpen ? 'rotate-180' : ''" />
+							:class="statusOpen ? 'rotate-180' : ''" aria-hidden="true" />
 					</button>
 
 					<Transition enter-active-class="transition duration-100 ease-out"
 						enter-from-class="opacity-0 scale-95" enter-to-class="opacity-100 scale-100"
 						leave-active-class="transition duration-75 ease-in" leave-from-class="opacity-100 scale-100"
 						leave-to-class="opacity-0 scale-95">
-						<div v-if="statusOpen"
+						<div v-if="statusOpen" id="report-status-options"
 							class="absolute z-20 right-0 mt-1.5 w-full bg-white border border-slate-100 rounded-xl shadow-xl overflow-hidden py-1">
-							<button v-for="s in statuses" :key="s" aria-label="Select status"
+							<button type="button" v-for="s in statuses" :key="s"
 								class="w-full text-left px-4 py-2 text-xs sm:text-sm transition-colors cursor-pointer"
-								:class="status === s ? 'text-emerald-700 font-semibold bg-emerald-50/60' : 'text-slate-700 hover:bg-slate-50'"
+								:class="status === s ? 'text-grren-500 font-semibold bg-emerald-50/60' : 'text-slate-700 hover:bg-slate-50'"
 								@click="status = s; statusOpen = false">
 								{{ s }}
 							</button>
@@ -150,7 +151,7 @@ const pages = computed(() => {
 				<div class="flex items-center gap-2.5">
 					<span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Date Bound</span>
 					<div class="flex items-center bg-slate-100/80 rounded-lg p-0.5">
-						<button v-for="r in ['This Month', 'This Year'] as const" :key="r"
+						<button type="button" v-for="r in ['This Month', 'This Year'] as const" :key="r"
 							aria-label="Select date range"
 							class="px-2.5 py-1 text-[11px] font-semibold rounded-md transition-all cursor-pointer"
 							:class="dateRange === r ? 'bg-white text-slate-800 shadow-xs' : 'text-slate-400 hover:text-slate-700'"
@@ -167,7 +168,7 @@ const pages = computed(() => {
 
 		<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
 			<div v-for="(m, i) in metrics" :key="m.label"
-				class="bg-white rounded-2xl border border-slate-100 shadow-xs p-5 flex flex-col justify-between relative overflow-hidden group hover:border-slate-200/80 transition-colors">
+				class="bg-gray-50 rounded-2xl border border-slate-100 shadow-xs p-5 flex flex-col justify-between relative overflow-hidden group hover:border-slate-200/80 transition-colors">
 				<div>
 					<div class="flex items-center justify-between mb-3.5">
 						<div
@@ -175,9 +176,9 @@ const pages = computed(() => {
 							<component :is="m.icon" class="w-4 h-4 text-slate-400" />
 						</div>
 						<span class="flex items-center gap-0.5 text-[11px] font-bold px-2 py-0.5 rounded-full"
-							:class="m.positive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'">
-							<TrendingUp v-if="m.positive" class="w-3 h-3 shrink-0" />
-							<TrendingDown v-else class="w-3 h-3 shrink-0" />
+							:class="m.positive ? 'bggreen-50 text-green-500' : 'bg-rose-50 text-rose-600'">
+							<TrendingUp v-if="m.positive" class="w-3 h-3 shrink-0" aria-hidden="true" />
+							<TrendingDown v-else class="w-3 h-3 shrink-0" aria-hidden="true"/>
 							{{ m.change }}
 						</span>
 					</div>
@@ -212,8 +213,8 @@ const pages = computed(() => {
 					class="flex-1 flex flex-col items-center gap-2 group h-full justify-end min-w-5">
 					<div class="w-full relative rounded-t-md overflow-hidden transition-all duration-300"
 						:style="{ height: d.h + '%' }">
-						<div class="absolute bottom-0 w-full h-full bg-slate-100 group-hover:bg-emerald-100 transition-colors"
-							:class="[d.month === 'AUG' ? 'bg-emerald-600' : 'bg-slate-200/70']" />
+						<div class="absolute bottom-0 w-full h-full bg-slate-100 group-hover:bg-green-100 transition-colors"
+							:class="[d.month === 'AUG' ? 'bg-green-500' : 'bg-slate-200/70']" />
 					</div>
 					<span class="text-[9px] font-bold text-slate-400 tracking-wider">{{ d.month }}</span>
 				</div>
@@ -227,10 +228,10 @@ const pages = computed(() => {
 					<h2 class="text-sm sm:text-base font-bold text-slate-900">Recent Transaction History</h2>
 					<p class="text-xs text-slate-400 mt-0.5">Overview of latest incoming purchases</p>
 				</div>
-				<button aria-label="View All Records"
-					class="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 hover:text-emerald-700 transition-colors cursor-pointer w-fit">
+				<button aria-label="View All Records" type="button"
+					class="inline-flex items-center gap-1 text-xs font-bold text-green-500 hover:text-green-600 transition-colors cursor-pointer w-fit">
 					View All Records
-					<ArrowRight class="w-3.5 h-3.5" />
+					<ArrowRight class="w-3.5 h-3.5" aria-hidden="true"/>
 				</button>
 			</div>
 
@@ -297,9 +298,9 @@ const pages = computed(() => {
 									tx.method }}</span>
 							</td>
 							<td class="pl-4 pr-6 py-3.5 text-right">
-								<button aria-label="View Details"
+								<button aria-label="View Details" type="button"
 									class="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity p-1 rounded-lg hover:bg-slate-100 cursor-pointer">
-									<MoreHorizontal class="w-4 h-4 text-slate-400" />
+									<MoreHorizontal class="w-4 h-4 text-slate-400" aria-hidden="true" />
 								</button>
 							</td>
 						</tr>
@@ -311,25 +312,25 @@ const pages = computed(() => {
 				class="flex flex-col sm:flex-row items-center justify-between px-6 py-4 gap-3 border-t border-slate-100 bg-slate-50/40">
 				<p class="text-xs font-semibold text-slate-400 order-2 sm:order-1">Showing 1 to 4 of 1,284 entries</p>
 				<div class="flex items-center gap-1 order-1 sm:order-2">
-					<button aria-label="Previous Page"
+					<button aria-label="Previous Page" type="button"
 						class="w-7.5 h-7.5 flex items-center justify-center rounded-lg text-slate-400 hover:bg-white hover:border-slate-200 border border-transparent disabled:opacity-25 transition-all cursor-pointer"
 						:disabled="currentPage === 1" @click="currentPage > 1 && currentPage--">
-						<ChevronLeft class="w-4 h-4" />
+						<ChevronLeft class="w-4 h-4" aria-hidden="true"/>
 					</button>
 					<template v-for="(p, i) in pages" :key="i">
-						<button v-if="p !== '…'"
+						<button type="button" v-if="p !== '…'"
 							class="w-7.5 h-7.5 flex items-center justify-center rounded-lg text-xs font-bold transition-all cursor-pointer"
 							:class="currentPage === p ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-400 hover:bg-white hover:border-slate-200 border border-transparent'"
 							@click="currentPage = p as number">{{ p }}</button>
 						<span v-else
 							class="w-7.5 h-7.5 flex items-center justify-center text-slate-300 text-xs font-bold">
-							<Ellipsis />
+							<Ellipsis aria-hidden="true" />
 						</span>
 					</template>
-					<button
+					<button type="button" aria-label="Next page"
 						class="w-7.5 h-7.5 flex items-center justify-center rounded-lg text-slate-400 hover:bg-white hover:border-slate-200 border border-transparent disabled:opacity-25 transition-all cursor-pointer"
 						:disabled="currentPage === totalPages" @click="currentPage < totalPages && currentPage++">
-						<ChevronRight class="w-4 h-4" />
+						<ChevronRight class="w-4 h-4"aria-hidden="true" />
 					</button>
 				</div>
 			</div>

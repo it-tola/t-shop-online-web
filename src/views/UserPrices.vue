@@ -302,10 +302,10 @@ watch(selectedMode, (newMode) => {
 			:class="{ 'opacity-90': showResultSheet }" />
 
 		<header class="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-5 pt-safe-top pb-4 mt-2">
-			<button
+			<button type="button"
 				class="w-10 h-10 rounded-full bg-emerald-950/40 backdrop-blur-md border border-emerald-500/20 flex items-center justify-center hover:bg-emerald-900/40 active:scale-95 transition-all duration-200"
 				aria-label="Go Back">
-				<svg class="w-5 h-5 text-emerald-100" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+				<svg aria-hidden="true" class="w-5 h-5 text-emerald-100" fill="none" viewBox="0 0 24 24" stroke="currentColor"
 					stroke-width="2.5">
 					<path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
 				</svg>
@@ -319,10 +319,10 @@ watch(selectedMode, (newMode) => {
 				</p>
 			</div>
 
-			<button
+			<button type="button"
 				class="w-10 h-10 rounded-full bg-emerald-950/40 backdrop-blur-md border border-emerald-500/20 flex items-center justify-center hover:bg-emerald-900/40 active:scale-95 transition-all duration-200"
 				aria-label="Settings">
-				<svg class="w-5 h-5 text-emerald-100" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+				<svg aria-hidden="true" class="w-5 h-5 text-emerald-100" fill="none" viewBox="0 0 24 24" stroke="currentColor"
 					stroke-width="2">
 					<path stroke-linecap="round" stroke-linejoin="round"
 						d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -345,12 +345,12 @@ watch(selectedMode, (newMode) => {
 			</div>
 			<p class="text-slate-200 text-sm font-medium mb-4">{{ cameraError }}</p>
 			<div class="flex gap-3">
-				<button @click="startCamera" aria-label="retry-camera"
+				<button @click="startCamera" aria-label="retry-camera" type="button"
 					class="px-5 py-2.5 rounded-full bg-slate-800 text-slate-200 border border-slate-700 text-xs font-bold hover:bg-slate-700 active:scale-95 transition-all">
 					Retry Camera
 				</button>
-				<button @click="triggerFileInput" aria-label="upload-image"
-					class="px-5 py-2.5 rounded-full bg-emerald-500 text-slate-950 text-xs font-bold hover:bg-emerald-400 active:scale-95 transition-all shadow-[0_0_15px_rgba(16,185,129,0.3)]">
+				<button @click="triggerFileInput" type="button" aria-label="upload-image"
+					class="px-5 py-2.5 rounded-full bg-gren-500 text-slate-950 text-xs font-bold hover:bg-emerald-400 active:scale-95 transition-all shadow-[0_0_15px_rgba(16,185,129,0.3)]">
 					Upload Image
 				</button>
 			</div>
@@ -393,16 +393,16 @@ watch(selectedMode, (newMode) => {
 		</div>
 
 		<div v-if="!showResultSheet" class="absolute right-4 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-3">
-			<button @click="toggleTorch"
+			<button @click="toggleTorch" type="button"
 				class="w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200 active:scale-90"
-				:class="isTorchOn ? 'bg-emerald-500 text-slate-950 shadow-[0_0_15px_rgba(16,185,129,0.6)]' : 'bg-emerald-950/40 backdrop-blur-md border border-emerald-500/20 text-white hover:bg-emerald-900/40'"
+				:class="isTorchOn ? 'bg-green-500 text-slate-950 shadow-[0_0_15px_rgba(16,185,129,0.6)]' : 'bg-emerald-950/40 backdrop-blur-md border border-emerald-500/20 text-white hover:bg-emerald-900/40'"
 				aria-label="Toggle Flash">
-				<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+				<svg aria-hidden="true" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
 					<path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
 				</svg>
 			</button>
 
-			<button @click="zoomLevel = zoomLevel === 1 ? 2 : zoomLevel === 2 ? 0.5 : 1"
+			<button type="button" @click="zoomLevel = zoomLevel === 1 ? 2 : zoomLevel === 2 ? 0.5 : 1"
 				class="w-11 h-11 rounded-full bg-emerald-950/40 backdrop-blur-md border border-green-500/20 text-emerald-100 flex items-center justify-center hover:bg-emerald-900/40 active:scale-90 transition-all duration-200"
 				aria-label="Zoom">
 				<span class="text-xs font-bold">{{ zoomLevel }}x</span>
@@ -416,31 +416,31 @@ watch(selectedMode, (newMode) => {
 			<div class="flex justify-center mb-5">
 				<div
 					class="flex items-center gap-1 p-1 rounded-full bg-slate-900/80 backdrop-blur-xl border border-green-500/20 shadow-lg">
-					<button @click="selectedMode = 'scan'" aria-label="scan"
+					<button type="button" @click="selectedMode = 'scan'" aria-label="scan"
 						class="px-5 py-2 rounded-full text-xs font-bold transition-all duration-300"
-						:class="selectedMode === 'scan' ? 'bg-emerald-500 text-slate-950 shadow-[0_0_12px_rgba(16,185,129,0.5)]' : 'text-slate-300 hover:text-white'">
+						:class="selectedMode === 'scan' ? 'bg-green-500 text-slate-950 shadow-[0_0_12px_rgba(16,185,129,0.5)]' : 'text-slate-300 hover:text-white'">
 						Scan
 					</button>
-					<button @click="selectedMode = 'video'" aria-label="video"
+					<button type="button" @click="selectedMode = 'video'" aria-label="video"
 						class="px-5 py-2 rounded-full text-xs font-bold transition-all duration-300"
-						:class="selectedMode === 'video' ? 'bg-emerald-500 text-slate-950 shadow-[0_0_12px_rgba(16,185,129,0.5)]' : 'text-slate-300 hover:text-white'">
+						:class="selectedMode === 'video' ? 'bg-green-500 text-slate-950 shadow-[0_0_12px_rgba(16,185,129,0.5)]' : 'text-slate-300 hover:text-white'">
 						Video
 					</button>
-					<button @click="selectedMode = 'gallery'" aria-label="gallery"
+					<button type="button" @click="selectedMode = 'gallery'" aria-label="gallery"
 						class="px-5 py-2 rounded-full text-xs font-bold transition-all duration-300"
-						:class="selectedMode === 'gallery' ? 'bg-emerald-500 text-slate-950 shadow-[0_0_12px_rgba(16,185,129,0.5)]' : 'text-slate-300 hover:text-white'">
+						:class="selectedMode === 'gallery' ? 'bg-green-500 text-slate-950 shadow-[0_0_12px_rgba(16,185,129,0.5)]' : 'text-slate-300 hover:text-white'">
 						Gallery
 					</button>
 				</div>
 			</div>
 
 			<div class="flex items-center justify-between max-w-xs mx-auto mb-2">
-				<button @click="triggerFileInput" class="flex flex-col items-center gap-1 group">
+				<button type="button" aria-label="trigger file input" @click="triggerFileInput" class="flex flex-col items-center gap-1 group">
 					<div
 						class="w-12 h-12 rounded-2xl bg-emerald-950/40 backdrop-blur-md border border-emerald-500/20 flex items-center justify-center group-hover:bg-emerald-900/40 active:scale-90 transition-all duration-200 overflow-hidden shadow-sm">
 						<img fetchpriority="high" v-if="scanHistory[0]" :src="scanHistory[0].image"
 							class="w-full h-full object-cover" alt="Recent scan" />
-						<svg v-else class="w-5 h-5 text-emerald-200" fill="none" viewBox="0 0 24 24"
+						<svg aria-hidden="true" v-else class="w-5 h-5 text-emerald-200" fill="none" viewBox="0 0 24 24"
 							stroke="currentColor" stroke-width="2">
 							<path stroke-linecap="round" stroke-linejoin="round"
 								d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -450,24 +450,24 @@ watch(selectedMode, (newMode) => {
 				</button>
 
 				<!-- Shutter Button -->
-				<button @click="triggerScan"
+				<button @click="triggerScan" type="button"
 					class="relative w-18 h-18 rounded-full flex items-center justify-center active:scale-90 transition-all duration-150"
 					:class="isScanning ? 'scale-90' : ''" aria-label="Scan">
 					<div class="absolute inset-0 rounded-full border-[3px] transition-all duration-300"
-						:class="isScanning ? 'border-emerald-400 scale-110 shadow-[0_0_15px_#34d399]' : 'border-emerald-500/80'" />
+						:class="isScanning ? 'border-green-400 scale-110 shadow-[0_0_15px_#34d399]' : 'border-emerald-500/80'" />
 					<div class="w-14.5 h-14.5 rounded-full transition-all duration-300 flex items-center justify-center"
-						:class="isScanning ? 'bg-emerald-400 scale-75 shadow-inner' : 'bg-linear-to-tr from-emerald-600 to-emerald-400 shadow-lg shadow-emerald-950/50'">
-						<div class="w-10 h-10 rounded-full bg-emerald-500 border border-white/20"></div>
+						:class="isScanning ? 'bg-green-400 scale-75 shadow-inner' : 'bg-linear-to-tr from-emerald-600 to-emerald-400 shadow-lg shadow-emerald-950/50'">
+						<div class="w-10 h-10 rounded-full bg-green-500 border border-white/20"></div>
 					</div>
 					<div v-if="isScanning"
-						class="absolute inset-0 rounded-full border-2 border-emerald-400 animate-ping opacity-40" />
+						class="absolute inset-0 rounded-full border-2 border-green-400 animate-ping opacity-40" />
 				</button>
 
 				<!-- Reset Button -->
-				<button @click="resetCamera" class="flex flex-col items-center gap-1 group">
+				<button @click="resetCamera" type="button" aria-label="reset camera" class="flex flex-col items-center gap-1 group">
 					<div
 						class="w-12 h-12 rounded-2xl bg-emerald-950/40 backdrop-blur-md border border-emerald-500/20 flex items-center justify-center group-hover:bg-emerald-900/40 active:scale-90 transition-all duration-200 shadow-sm">
-						<svg class="w-5 h-5 text-emerald-200" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+						<svg aria-hidden="true" class="w-5 h-5 text-emerald-200" fill="none" viewBox="0 0 24 24" stroke="currentColor"
 							stroke-width="2">
 							<path stroke-linecap="round" stroke-linejoin="round"
 								d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -541,12 +541,12 @@ watch(selectedMode, (newMode) => {
 
 					<!-- Action Buttons -->
 					<div class="flex gap-3">
-						<button @click="dismissResult" aria-label="scan-again"
+						<button type="button" @click="dismissResult" aria-label="scan-again"
 							class="flex-1 py-3 rounded-2xl bg-slate-800 text-slate-200 text-sm font-semibold hover:bg-slate-700 active:scale-[0.98] transition-all border border-slate-700">
 							Scan Again
 						</button>
-						<button aria-label="view-details"
-							class="flex-1 py-3 rounded-2xl bg-emerald-500 text-slate-950 text-sm font-bold hover:bg-emerald-400 active:scale-[0.98] transition-all shadow-[0_0_20px_rgba(16,185,129,0.4)]">
+						<button type="button" aria-label="view-details"
+							class="flex-1 py-3 rounded-2xl bg-green-500 text-slate-950 text-sm font-bold hover:bg-emerald-400 active:scale-[0.98] transition-all shadow-[0_0_20px_rgba(16,185,129,0.4)]">
 							View Details
 						</button>
 					</div>

@@ -22,7 +22,7 @@ const statusBadgeClass: Record<Order['status'], string> = {
   <div>
     <!-- Tabs -->
     <div role="tablist" class="flex gap-8 border-b border-base-300">
-      <button v-for="tab in tabs" :key="tab" role="tab" :aria-selected="activeTab === tab"
+      <button type="button" aria-label="tap" v-for="tab in tabs" :key="tab" role="tab" :aria-selected="activeTab === tab"
         class="-mb-px border-b-2 px-1 pb-3 text-sm font-medium transition-colors" :class="activeTab === tab
             ? 'border-primary text-primary'
             : 'border-transparent text-base-content/50 hover:text-base-content'
@@ -61,8 +61,8 @@ const statusBadgeClass: Record<Order['status'], string> = {
               </td>
               <td class="text-right font-mono text-sm text-base-content">{{ formatCurrency(order.total) }}</td>
               <td class="text-right">
-                <button class="btn btn-ghost btn-xs btn-circle" aria-label="Order actions">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                <button type="button" class="btn btn-ghost btn-xs btn-circle" aria-label="Order actions">
+                  <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
                     <path
                       d="M12 6a2 2 0 110-4 2 2 0 010 4zm0 8a2 2 0 110-4 2 2 0 010 4zm0 8a2 2 0 110-4 2 2 0 010 4z" />
                   </svg>

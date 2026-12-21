@@ -602,11 +602,11 @@ const customerAvatarFailed = ref(false)
 		<div class="absolute top-0 inset-x-0 z-20 flex items-center justify-between px-4 py-2">
 			<button type="button" @click="navigate('/inventory')" aria-label="Go back"
 				class="h-9 w-9 rounded-full bg-white/90 backdrop-blur flex items-center justify-center hover:shadow-md active:scale-95 transition">
-				<ChevronLeft class="h-5 w-5 text-slate-700" />
+				<ChevronLeft aria-hidden="true" class="h-5 w-5 text-slate-700" />
 			</button>
 			<button type="button" aria-label="Help"
 				class="h-9 w-9 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm hover:shadow-md transition">
-				<HelpCircle class="h-5 w-5 text-slate-700" />
+				<HelpCircle aria-hidden="true" class="h-5 w-5 text-slate-700" />
 			</button>
 		</div>
 
@@ -627,7 +627,7 @@ const customerAvatarFailed = ref(false)
 
 				<button type="button" @click="navigate('/chart')" aria-label="Open chat"
 					class="h-8 w-8 rounded-full bg-green-600 flex items-center justify-center shrink-0 hover:bg-green-700 transition">
-					<MessageSquare class="h-3.5 w-3.5 text-white" />
+					<MessageSquare aria-hidden="true" class="h-3.5 w-3.5 text-white" />
 				</button>
 			</div>
 		</div>
@@ -635,7 +635,7 @@ const customerAvatarFailed = ref(false)
 
 	<!-- Loading -->
 	<div v-if="isLoading" class="flex-1 flex flex-col items-center justify-center gap-2 text-slate-400">
-		<Loader2 class="h-6 w-6 animate-spin text-green-600" />
+		<Loader2 aria-hidden="true" class="h-6 w-6 animate-spin text-green-600" />
 		<p class="text-xs font-medium">Loading order…</p>
 	</div>
 
@@ -643,7 +643,7 @@ const customerAvatarFailed = ref(false)
 	<div v-else-if="!selectedOrderRows.length"
 		class="flex-1 flex flex-col items-center justify-center gap-3 text-slate-400 px-6 text-center py-16">
 		<div class="w-14 h-14 rounded-2xl bg-emerald-50 text-green-500 flex items-center justify-center shadow-xs">
-			<Package class="h-7 w-7 text-green-500" />
+			<Package aria-hidden="true" class="h-7 w-7 text-green-500" />
 		</div>
 		<div class="space-y-1 max-w-xs">
 			<p class="text-sm font-bold text-slate-800">
@@ -688,7 +688,7 @@ const customerAvatarFailed = ref(false)
 					<span
 						class="absolute left-0 top-0.5 h-4.5 w-4.5 rounded-md flex items-center justify-center border-2 border-white"
 						:class="stepDotClass(step)">
-						<Check v-if="step.done" class="h-2.5 w-2.5 text-white" />
+						<Check aria-hidden="true" v-if="step.done" class="h-2.5 w-2.5 text-white" />
 						<span v-else class="h-1.5 w-1.5 rounded-md bg-white" />
 					</span>
 
@@ -714,11 +714,11 @@ const customerAvatarFailed = ref(false)
 			<div v-if="showDeliveryInfo" class="bg-white border border-slate-100 rounded-md p-4 space-y-2">
 				<p class="text-[9px] font-bold tracking-wider text-indigo-600 uppercase">Delivery Info</p>
 				<div v-if="deliveryAddress" class="flex items-center gap-2">
-					<MapPin class="h-3.5 w-3.5 text-slate-400 shrink-0" />
+					<MapPin aria-hidden="true" class="h-3.5 w-3.5 text-slate-400 shrink-0" />
 					<p class="text-xs text-slate-700">{{ deliveryAddress }}</p>
 				</div>
 				<div v-if="firstRow?.courierPhone" class="flex items-center gap-2">
-					<Phone class="h-3.5 w-3.5 text-slate-400 shrink-0" />
+					<Phone aria-hidden="true" class="h-3.5 w-3.5 text-slate-400 shrink-0" />
 					<p class="text-xs text-slate-700">{{ firstRow.courierPhone }}</p>
 				</div>
 			</div>
@@ -727,11 +727,13 @@ const customerAvatarFailed = ref(false)
 			<div class="grid grid-cols-2 gap-2.5">
 				<button v-for="detail in order.details" :key="detail.label" type="button"
 					@click="detail.label === 'Items' && (showOrderItems = !showOrderItems)"
+					:aria-expanded="detail.label === 'Items' ? showOrderItems : undefined"
+					:aria-controls="detail.label === 'Items' ? 'order-items-panel' : undefined"
 					:aria-label="detail.label === 'Items' ? `${showOrderItems ? 'Hide' : 'Select'} products, ${detail.value}` : undefined"
 					:class="detail.label === 'Items' ? 'cursor-pointer hover:border-green-400 hover:bg-green-50/30 transition text-left relative' : 'text-left'"
 					class="bg-white border border-slate-100 rounded-md p-2">
 					<span class="h-7 w-7 rounded-lg bg-green-50/50 flex items-center justify-center">
-						<component :is="detail.icon" class="h-3.5 w-3.5 text-green-600" />
+						<component :is="detail.icon" class="h-3.5 w-3.5 text-green-600" aria-hidden="true" />
 					</span>
 					<p class="text-[10px] text-slate-400 mt-2 leading-tight uppercase font-medium tracking-wide">
 						{{ detail.label }}
@@ -739,14 +741,14 @@ const customerAvatarFailed = ref(false)
 					<p class="text-xs font-bold text-slate-800 mt-0.5 truncate leading-tight">
 						{{ detail.value }}
 					</p>
-					<ChevronRight v-if="detail.label === 'Items'"
+					<ChevronRight aria-hidden="true" v-if="detail.label === 'Items'"
 						class="absolute right-2 bottom-3 h-4 w-4 text-green-600 transition-transform"
 						:class="{ 'rotate-90': showOrderItems }" />
 				</button>
 			</div>
 
 			<!-- Show the selected order's products only after tapping its item count -->
-			<div v-if="showOrderItems" class="space-y-2">
+			<div v-if="showOrderItems" id="order-items-panel" class="space-y-2">
 				<p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">All ordered products ·
 					select
 					one to view its order details</p>
@@ -762,7 +764,7 @@ const customerAvatarFailed = ref(false)
 							item.quantity
 							}} · ${{ money(item.totalPrice) }}</span>
 					</span>
-					<ChevronRight class="h-4 w-4 text-slate-400 shrink-0" />
+					<ChevronRight aria-hidden="true" class="h-4 w-4 text-slate-400 shrink-0" />
 				</button>
 			</div>
 		</div>

@@ -27,7 +27,7 @@
 				<div class="relative z-10">
 					<div class="flex items-center gap-2 mb-8">
 						<div class="w-9 h-9 rounded-lg bg-green-500 flex items-center justify-center">
-							<Leaf :size="20" class="text-white" />
+							<Leaf aria-hidden="true" :size="20" class="text-white" />
 						</div>
 						<span class="font-bold text-lg tracking-wide">SkinCare Admin</span>
 					</div>
@@ -61,7 +61,7 @@
 				<!-- Logo + Title -->
 				<div class="mb-5 text-center">
 					<div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-emerald-50 mb-3">
-						<Leaf :size="24" class="text-green-500" />
+						<Leaf aria-hidden="true" :size="24" class="text-green-500" />
 					</div>
 					<h1 class="text-2xl font-bold text-gray-800">
 						{{ isSignUp ? 'Create Account' : 'Welcome Back' }}
@@ -79,7 +79,7 @@
 					<div class="flex flex-col gap-1">
 						<div :class="loginErrors.phoneNumber ? 'ring-2 ring-red-500 bg-red-50' : 'bg-gray-100 focus-within:ring-2 focus-within:ring-green-600'"
 							class="flex items-center gap-2 rounded-md px-4 h-12 transition-all focus-within:bg-gray-50">
-							<Phone :size="18" class="text-gray-400 shrink-0" />
+							<Phone aria-hidden="true" :size="18" class="text-gray-400 shrink-0" />
 							<input aria-label="Phone Number or Email" v-model="loginForm.phoneNumber" type="text"
 								placeholder="Phone Number or Email" @input="loginErrors.phoneNumber = ''"
 								class="bg-transparent outline-none border-none text-sm text-gray-700 w-full placeholder:text-gray-400" />
@@ -93,15 +93,16 @@
 					<div class="flex flex-col gap-1">
 						<div :class="loginErrors.password ? 'ring-2 ring-red-500 bg-red-50' : 'bg-gray-100 focus-within:ring-2 focus-within:ring-green-600'"
 							class="flex items-center gap-2 rounded-md px-4 h-12 transition-all focus-within:bg-gray-50">
-							<Lock :size="18" class="text-gray-400 shrink-0" />
+							<Lock aria-hidden="true" :size="18" class="text-gray-400 shrink-0" />
 							<input aria-label="Password" v-model="loginForm.password"
 								:type="showLoginPassword ? 'text' : 'password'" placeholder="Password"
 								@input="loginErrors.password = ''"
 								class="bg-transparent outline-none border-none text-sm text-gray-700 w-full placeholder:text-gray-400" />
 							<button type="button" @click="showLoginPassword = !showLoginPassword"
 								aria-label="toggle password visibility"
+								:aria-pressed="showLoginPassword"
 								class="shrink-0 text-gray-400 hover:text-green-500 transition-colors">
-								<component :is="showLoginPassword ? EyeOff : Eye" :size="18" />
+								<component :is="showLoginPassword ? EyeOff : Eye" :size="18" aria-hidden="true" />
 							</button>
 						</div>
 						<p v-if="loginErrors.password" class="text-xs text-red-500 pl-4 leading-tight">
@@ -151,7 +152,7 @@
 					<div class="flex flex-col gap-1">
 						<div :class="registerErrors.firstName ? 'ring-2 ring-red-500 bg-red-50' : 'bg-gray-100 focus-within:ring-2 focus-within:ring-green-600'"
 							class="flex items-center gap-2 rounded-md px-4 h-11 transition-all focus-within:bg-white">
-							<User :size="17" class="text-gray-400 shrink-0" />
+							<User aria-hidden="true" :size="17" class="text-gray-400 shrink-0" />
 							<input aria-label="First Name" type="text" v-model="registerForm.firstName"
 								placeholder="First name" @input="registerErrors.firstName = ''"
 								class="bg-transparent outline-none border-none text-[16px] text-gray-700 w-full placeholder:text-gray-400" />
@@ -164,14 +165,14 @@
 					<!-- Last Name (optional) -->
 					<div
 						class="flex items-center gap-2 bg-gray-100 rounded-md px-4 h-11 transition-colors focus-within:bg-white focus-within:ring-2 focus-within:ring-green-600">
-						<User :size="17" class="text-gray-400 shrink-0" />
+						<User aria-hidden="true" :size="17" class="text-gray-400 shrink-0" />
 						<input aria-label="Last Name" type="text" v-model="registerForm.lastName"
 							placeholder="Last name (optional)"
 							class="bg-transparent outline-none border-none text-[16px] text-gray-700 w-full placeholder:text-gray-400" />
 					</div>
 
 					<!-- Gender -->
-					<select id="gender" v-model="registerForm.gender"
+					<select id="gender" aria-label="Gender" v-model="registerForm.gender"
 						class="w-full h-11 px-4 text-[16px] rounded-md bg-gray-100 border border-transparent focus:outline-none focus:ring-2 focus:ring-green-600 focus:bg-white transition text-gray-700">
 						<option value="MALE">Male</option>
 						<option value="FEMALE">Female</option>
@@ -181,7 +182,7 @@
 					<div class="flex flex-col gap-1">
 						<div :class="registerErrors.phoneNumber ? 'ring-2 ring-red-500 bg-red-50' : 'bg-gray-100 focus-within:ring-2 focus-within:ring-green-600'"
 							class="flex items-center gap-2 rounded-md px-4 h-11 transition-all focus-within:bg-white">
-							<Phone :size="17" class="text-gray-400 shrink-0" />
+							<Phone aria-hidden="true" :size="17" class="text-gray-400 shrink-0" />
 							<input aria-label="Phone Number" type="text" v-model="registerForm.phoneNumber"
 								placeholder="Phone Number" @input="registerErrors.phoneNumber = ''"
 								class="bg-transparent outline-none border-none text-[16px] text-gray-700 w-full placeholder:text-gray-400" />
@@ -195,7 +196,7 @@
 					<div class="flex flex-col gap-1">
 						<div :class="registerErrors.email ? 'ring-2 ring-red-500 bg-red-50' : 'bg-gray-100 focus-within:ring-2 focus-within:ring-green-600'"
 							class="flex items-center gap-2 rounded-md px-4 h-11 transition-all focus-within:bg-white">
-							<Mail :size="17" class="text-gray-400 shrink-0" />
+							<Mail aria-hidden="true" :size="17" class="text-gray-400 shrink-0" />
 							<input aria-label="Email Address" type="email" v-model="registerForm.email"
 								placeholder="Email" @input="registerErrors.email = ''"
 								class="bg-transparent outline-none border-none text-[16px] text-gray-700 w-full placeholder:text-gray-400" />
@@ -214,15 +215,16 @@
 					<div class="flex flex-col gap-1">
 						<div :class="registerErrors.password ? 'ring-2 ring-red-500 bg-red-50' : 'bg-gray-100 focus-within:ring-2 focus-within:ring-green-600'"
 							class="flex items-center gap-2 rounded-md px-4 h-11 transition-all focus-within:bg-white">
-							<Lock :size="17" class="text-gray-400 shrink-0" />
+							<Lock aria-hidden="true" :size="17" class="text-gray-400 shrink-0" />
 							<input aria-label="Password" :type="showRegisterPassword ? 'text' : 'password'"
 								v-model="registerForm.password" placeholder="Password (≥8 chars, A-z, 0-9, symbol)"
 								@input="registerErrors.password = ''"
 								class="bg-transparent outline-none border-none text-[16px] text-gray-700 w-full placeholder:text-gray-400" />
 							<button type="button" @click="showRegisterPassword = !showRegisterPassword"
 								aria-label="toggle password visibility"
+								:aria-pressed="showRegisterPassword"
 								class="shrink-0 text-gray-400 hover:text-green-600 transition-colors">
-								<component :is="showRegisterPassword ? EyeOff : Eye" :size="17" />
+								<component :is="showRegisterPassword ? EyeOff : Eye" :size="17" aria-hidden="true" />
 							</button>
 						</div>
 						<!-- Password strength meter -->
@@ -297,7 +299,7 @@
 
 				<!-- 6-digit OTP Input -->
 				<div class="w-full mb-6">
-					<input type="text" maxlength="6" inputmode="numeric" placeholder="••••••" v-model="mfaCode"
+					<input aria-label="Verification code" type="text" maxlength="6" inputmode="numeric" placeholder="••••••" v-model="mfaCode"
 						@keyup.enter="handleMfaVerify"
 						class="w-full text-center text-2xl tracking-[0.5em] font-bold py-3 px-4 rounded-md border border-slate-300 bg-slate-50 focus:bg-white focus:border-green-500 focus:ring-2 focus:ring-green-600 outline-none transition"
 						autofocus />

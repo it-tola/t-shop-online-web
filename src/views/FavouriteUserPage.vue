@@ -122,7 +122,7 @@ function goToProductDetail(product: AddFavouriteResponse) {
 	<div class="mx-auto max-w-7xl lg:flex lg:gap-12">
 		<main class="flex-1 mt-2 lg:mt-0 ">
 			<div v-if="addFavouriteresponse.length === 0" class="rounded-lg p-10 text-center text-sm text-slate-500">
-				<CircleOff /> Your Favourite product is empty !!
+				<CircleOff aria-hidden="true" /> Your Favourite product is empty !!
 			</div>
 			<div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
 				<article v-for="p in addFavouriteresponse" :key="p.id"
@@ -147,12 +147,12 @@ function goToProductDetail(product: AddFavouriteResponse) {
 								<button @click.stop="toggleWishlist(p.id)"
 									:aria-label="wishlisted.has(p.id) ? 'Remove from wishlist' : 'Add to wishlist'"
 									class="absolute top-1.5 right-1.5 h-6 w-6 rounded-full bg-white/90 flex items-center justify-center shadow-sm hover:bg-white transition z-10">
-									<svg v-if="wishlisted.has(p.id)" class="h-3 w-3 text-stone-900" viewBox="0 0 24 24"
+									<svg aria-hidden="true" v-if="wishlisted.has(p.id)" class="h-3 w-3 text-stone-900" viewBox="0 0 24 24"
 										fill="currentColor">
 										<path
 											d="M12 21s-7.5-4.9-10-9.2C.4 8.6 1.7 5 5.2 4.2 7.6 3.7 9.8 4.8 12 7c2.2-2.2 4.4-3.3 6.8-2.8 3.5.8 4.8 4.4 3.2 7.6C19.5 16.1 12 21 12 21z" />
 									</svg>
-									<svg v-else class="h-3 w-3 text-stone-700" viewBox="0 0 24 24" fill="none"
+									<svg aria-hidden="true" v-else class="h-3 w-3 text-stone-700" viewBox="0 0 24 24" fill="none"
 										stroke="currentColor" stroke-width="1.8">
 										<path
 											d="M12 21s-7.5-4.9-10-9.2C.4 8.6 1.7 5 5.2 4.2 7.6 3.7 9.8 4.8 12 7c2.2-2.2 4.4-3.3 6.8-2.8 3.5.8 4.8 4.4 3.2 7.6C19.5 16.1 12 21 12 21z" />
@@ -173,16 +173,16 @@ function goToProductDetail(product: AddFavouriteResponse) {
 						</div>
 
 						<div class="mt-1">
-							<button v-if="!p.isActive" @click.stop="addToCart(p.id)"
+							<button type="button" v-if="!p.isActive" @click.stop="addToCart(p.id)"
 								class="w-full flex items-center justify-center gap-1 bg-color text-white text-[10px] font-semibold uppercase px-1 py-1 rounded hover:bg-emerald-700 transition-colors">
 								<template v-if="addedToCart.has(p.id)">
-									<Check :size="12" /> Added
+									<Check :size="12" aria-hidden="true"/> Added
 								</template>
 								<template v-else>
-									<ShoppingCart :size="12" /> Add to cart
+									<ShoppingCart :size="12" aria-hidden="true" /> Add to cart
 								</template>
 							</button>
-							<button v-else disabled
+							<button type="button" aria-label="sold out" v-else disabled
 								class="w-full flex items-center justify-center gap-1 bg-stone-200 text-stone-400 text-[10px] font-semibold uppercase px-1 py-1 rounded cursor-not-allowed">
 								Sold out
 							</button>

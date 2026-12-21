@@ -2,7 +2,7 @@
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import QRCode from 'qrcode';
-import khqrLogo from '../assets/KHQR_Logo.svg.png';
+import khqrLogo from '../assets/KHQR_Logo.svg.webp';
 import {
   ChevronLeft,
   X,
@@ -250,7 +250,7 @@ onUnmounted(() => {
         v-if="!(abaStore.step === 'payment' && (abaStore.selectedMethod === 'khqr' || abaStore.selectedMethod === 'abapay'))"
         class="py-3 px-5 bg-green-600 flex items-center justify-between text-white border-b border-green-700">
         <div class="flex items-center gap-2">
-          <ShieldCheck class="w-5 h-5" />
+          <ShieldCheck aria-hidden="true" class="w-5 h-5" />
           <span class="text-base font-bold tracking-wide">Official Bakong Checkout</span>
         </div>
         <span class="text-base font-bold text-green-100">KHQR</span>
@@ -262,12 +262,12 @@ onUnmounted(() => {
         <button type="button" @click="handleBack"
           class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-green-50 text-slate-700 transition cursor-pointer"
           aria-label="Back">
-          <ChevronLeft class="w-5 h-5" />
+          <ChevronLeft class="w-5 h-5" aria-hidden="true" />
         </button>
 
         <div class="flex items-center gap-2">
           <div class="w-8 h-8 rounded-full bg-green-50 flex items-center justify-center text-green-600">
-            <ShoppingBag class="w-4 h-4" />
+            <ShoppingBag class="w-4 h-4" aria-hidden="true" />
           </div>
           <span class="font-bold text-slate-900 text-base">{{ storeName }}</span>
         </div>
@@ -275,7 +275,7 @@ onUnmounted(() => {
         <button type="button" @click="handleClose"
           class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-500 transition cursor-pointer"
           aria-label="Close">
-          <X class="w-5 h-5" />
+          <X class="w-5 h-5" aria-hidden="true" />
         </button>
       </header>
 
@@ -307,7 +307,7 @@ onUnmounted(() => {
               class="w-full flex items-center justify-between p-4 rounded-md border border-slate-200 hover:border-green-600 hover:bg-green-50/40 bg-white shadow-xs transition-all group text-left cursor-pointer">
               <div class="flex items-center gap-3.5">
                 <div class="w-12 h-12 rounded-xl bg-[#E1251B] flex items-center justify-center p-2 shadow-xs shrink-0">
-                  <img :src="khqrLogo" alt="KHQR" class="w-full h-full object-contain filter brightness-0 invert" />
+                  <img :src="khqrLogo" alt="KHQR" fetchpriority="high" class="w-full h-full object-contain filter brightness-0 invert" />
                 </div>
                 <div>
                   <h3 class="font-bold text-slate-900 text-base group-hover:text-green-600 transition-colors">Bakong
@@ -315,7 +315,7 @@ onUnmounted(() => {
                   <p class="text-base text-slate-600">Scan with Bakong or any member bank app</p>
                 </div>
               </div>
-              <ChevronRight class="w-5 h-5 text-slate-400 group-hover:text-green-600" />
+              <ChevronRight aria-hidden="true" class="w-5 h-5 text-slate-400 group-hover:text-green-600" />
             </button>
 
             <!-- OPTION 2: ABA PAY -->
@@ -332,15 +332,15 @@ onUnmounted(() => {
                   <p class="text-base text-slate-600">Instant payment via ABA Mobile</p>
                 </div>
               </div>
-              <ChevronRight class="w-5 h-5 text-slate-400 group-hover:text-green-600" />
+              <ChevronRight aria-hidden="true" class="w-5 h-5 text-slate-400 group-hover:text-green-600" />
             </button>
 
             <!-- OPTION 3: Credit / Debit Card -->
-            <button type="button" @click="handleSelectMethod('cards')" :disabled="abaStore.loading"
+            <button type="button" @click="handleSelectMethod('cards')" :disabled="abaStore.loading" aria-label="Pay with Credit or Debit Card"
               class="w-full flex items-center justify-between p-4 rounded-md border border-slate-200 hover:border-green-600 hover:bg-green-50/40 bg-white transition-all group text-left cursor-pointer">
               <div class="flex items-center gap-3.5">
                 <div class="w-12 h-12 rounded-xl bg-slate-900 flex items-center justify-center text-white shrink-0">
-                  <CardIcon class="w-6 h-6 text-green-400" />
+                  <CardIcon aria-hidden="true" class="w-6 h-6 text-green-400" />
                 </div>
                 <div>
                   <h3 class="font-bold text-slate-900 text-base group-hover:text-green-600 transition-colors">Credit /
@@ -348,14 +348,14 @@ onUnmounted(() => {
                   <p class="text-base text-slate-600">VISA · Mastercard · JCB</p>
                 </div>
               </div>
-              <ChevronRight class="w-5 h-5 text-slate-400 group-hover:text-green-600" />
+              <ChevronRight aria-hidden="true" class="w-5 h-5 text-slate-400 group-hover:text-green-600" />
             </button>
           </div>
         </div>
 
         <div
           class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-center gap-2 text-slate-600 text-base">
-          <ShieldCheck class="w-5 h-5 text-green-600 shrink-0" />
+          <ShieldCheck aria-hidden="true" class="w-5 h-5 text-green-600 shrink-0" />
           <span>National Bank of Cambodia · KHQR Standard</span>
         </div>
       </div>
@@ -392,9 +392,9 @@ onUnmounted(() => {
 
             <div
               class="w-54 h-54 rounded-md border border-slate-200 p-2.5 bg-white shadow-2xs flex items-center justify-center">
-              <img v-if="qrImage" :src="qrImage" alt="Official Bakong KHQR Code" class="w-full h-full object-contain" />
+              <img v-if="qrImage" :src="qrImage" fetchpriority="high" alt="Official Bakong KHQR Code" class="w-full h-full object-contain" />
               <div v-else class="flex flex-col items-center justify-center gap-2">
-                <RefreshCw class="w-8 h-8 text-green-600 animate-spin" />
+                <RefreshCw aria-hidden="true" class="w-8 h-8 text-green-600 animate-spin" />
                 <span class="text-base text-slate-500">Generating KHQR...</span>
               </div>
             </div>
@@ -405,7 +405,7 @@ onUnmounted(() => {
 
             <div
               class="mt-3 flex items-center justify-center gap-1.5 text-base font-semibold text-red-600 tabular-nums">
-              <Clock class="w-4 h-4 shrink-0" />
+              <Clock aria-hidden="true" class="w-4 h-4 shrink-0" />
               <span>Expires in {{ abaStore.formattedCountdown }}</span>
             </div>
           </div>
@@ -424,24 +424,24 @@ onUnmounted(() => {
               <li>Click "Verify Payment Status" below to run server-side NBC Bakong API settlement verification.</li>
             </ol>
 
-            <button type="button" @click="abaStore.verifyNow" :disabled="abaStore.verifying"
+            <button type="button" @click="abaStore.verifyNow" :disabled="abaStore.verifying" aria-label="Verify Payment Status"
               class="mt-5 w-full py-3.5 px-5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-base font-bold flex items-center justify-center gap-2 shadow-sm transition cursor-pointer disabled:opacity-60">
-              <RefreshCw :class="['w-5 h-5', abaStore.verifying ? 'animate-spin' : '']" />
+              <RefreshCw :class="['w-5 h-5', abaStore.verifying ? 'animate-spin' : '']" aria-hidden="true" />
               <span>{{ abaStore.verifying ? 'Verifying Payment...' : 'Verify Payment Status' }}</span>
             </button>
 
             <div class="mt-3.5 flex flex-wrap items-center justify-between gap-3 text-base">
-              <button type="button" @click="handleClose"
+              <button type="button" @click="handleClose" aria-label="Close"
                 class="text-red-600 hover:text-red-700 font-semibold transition cursor-pointer">
                 Cancel Payment
               </button>
 
               <div class="flex items-center gap-4">
-                <button type="button" @click="downloadQr"
+                <button type="button" @click="downloadQr" aria-label="Download QR Code"
                   class="underline text-slate-700 hover:text-green-600 font-medium transition cursor-pointer">
                   Save QR
                 </button>
-                <button type="button" @click="router.push('/orders'); handleClose()"
+                <button type="button" @click="router.push('/orders'); handleClose()" aria-label="View Order Tracking"
                   class="underline text-slate-700 hover:text-green-600 font-medium transition cursor-pointer">
                   Order Tracking Timeline
                 </button>
@@ -450,7 +450,7 @@ onUnmounted(() => {
 
             <div
               class="mt-4 pt-4 border-t border-slate-200 flex items-start gap-2.5 text-base text-slate-600 leading-snug">
-              <ShieldCheck class="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
+              <ShieldCheck aria-hidden="true" class="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
               <span>Zero client-side trust: payment status updates strictly via server-side NBC Bakong API
                 verification.</span>
             </div>
@@ -469,7 +469,7 @@ onUnmounted(() => {
               <span v-if="cardBrand === 'visa'" class="font-black text-base italic text-blue-300">VISA</span>
               <span v-else-if="cardBrand === 'mastercard'" class="font-black text-base text-red-300">Mastercard</span>
               <span v-else-if="cardBrand === 'jcb'" class="font-black text-base text-green-300">JCB</span>
-              <CardIcon v-else class="w-5 h-5 text-green-400" />
+              <CardIcon aria-hidden="true" v-else class="w-5 h-5 text-green-400" />
             </div>
 
             <div class="mt-5 text-xl tracking-wider text-slate-100">
@@ -491,7 +491,7 @@ onUnmounted(() => {
           <form @submit.prevent="abaStore.submitCardPayment" class="space-y-4">
             <div>
               <label class="block text-base font-bold text-slate-700 mb-1.5">Card Number</label>
-              <input type="text" :value="abaStore.cardForm.cardNumber" @input="formatCardNumber"
+              <input aria-label="Card number" type="text" :value="abaStore.cardForm.cardNumber" @input="formatCardNumber"
                 placeholder="0000 0000 0000 0000"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-green-600 focus:ring-2 focus:ring-green-600/20 focus:outline-none text-base font-mono text-slate-900 transition"
                 maxlength="19" required />
@@ -500,13 +500,13 @@ onUnmounted(() => {
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-base font-bold text-slate-700 mb-1.5">Expiration</label>
-                <input type="text" :value="abaStore.cardForm.expiryDate" @input="formatExpiry" placeholder="MM/YY"
+                <input aria-label="Expiration date" type="text" :value="abaStore.cardForm.expiryDate" @input="formatExpiry" placeholder="MM/YY"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-green-600 focus:ring-2 focus:ring-green-600/20 focus:outline-none text-base font-mono text-slate-900 transition"
                   maxlength="5" required />
               </div>
               <div>
                 <label class="block text-base font-bold text-slate-700 mb-1.5">CVV / CVC</label>
-                <input type="password" :value="abaStore.cardForm.cvv" @input="formatCvv" placeholder="•••"
+                <input aria-label="Card security code" type="password" :value="abaStore.cardForm.cvv" @input="formatCvv" placeholder="•••"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-green-600 focus:ring-2 focus:ring-green-600/20 focus:outline-none text-base font-mono text-slate-900 transition"
                   maxlength="4" required />
               </div>
@@ -514,7 +514,7 @@ onUnmounted(() => {
 
             <div>
               <label class="block text-base font-bold text-slate-700 mb-1.5">Cardholder Name</label>
-              <input type="text" v-model="abaStore.cardForm.cardHolder" placeholder="e.g. DARA SOK"
+              <input aria-label="Cardholder name" type="text" v-model="abaStore.cardForm.cardHolder" placeholder="e.g. DARA SOK"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-green-600 focus:ring-2 focus:ring-green-600/20 focus:outline-none text-base uppercase text-slate-900 transition"
                 required />
             </div>
@@ -522,9 +522,9 @@ onUnmounted(() => {
         </div>
 
         <div class="mt-6 pt-3 border-t border-slate-100">
-          <button type="button" @click="abaStore.submitCardPayment" :disabled="abaStore.loading"
+          <button type="button" @click="abaStore.submitCardPayment" :disabled="abaStore.loading" aria-label="Pay with Credit or Debit Card"
             class="w-full py-3.5 px-4 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-base flex items-center justify-center gap-2 shadow-lg shadow-green-600/20 transition cursor-pointer">
-            <Lock class="w-5 h-5" />
+            <Lock class="w-5 h-5" aria-hidden="true" />
             <span>Pay ${{ Number(abaStore.form.amount).toFixed(2) }} {{ currency }}</span>
           </button>
         </div>
@@ -535,7 +535,7 @@ onUnmounted(() => {
         <div class="text-center pt-2">
           <div
             class="w-20 h-20 mx-auto mb-4 rounded-full bg-green-600 text-white flex items-center justify-center shadow-lg shadow-green-600/25">
-            <CheckCircle2 class="w-11 h-11" />
+            <CheckCircle2 aria-hidden="true" class="w-11 h-11" />
           </div>
 
           <h2 class="text-2xl font-bold text-slate-900">Bakong Payment Approved</h2>
@@ -555,7 +555,7 @@ onUnmounted(() => {
             <div class="px-4 py-3 flex items-center justify-between gap-2">
               <dt class="text-slate-600">Status</dt>
               <dd class="font-bold text-green-600 flex items-center gap-1.5">
-                <CheckCircle2 class="w-5 h-5" />
+                <CheckCircle2 aria-hidden="true" class="w-5 h-5" />
                 <span>Approved</span>
               </dd>
             </div>
@@ -582,13 +582,13 @@ onUnmounted(() => {
         </div>
 
         <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button type="button" @click="downloadReceipt" :disabled="isDownloading"
+          <button type="button" @click="downloadReceipt" :disabled="isDownloading" aria-label="Save Receipt"
             class="w-full py-3.5 px-4 rounded-xl border border-green-600/30 bg-white hover:bg-green-50 text-green-600 font-bold text-base flex items-center justify-center gap-2 transition cursor-pointer">
-            <Download class="w-5 h-5" />
+            <Download class="w-5 h-5" aria-hidden="true" />
             <span>{{ isDownloading ? 'Saving...' : 'Save Receipt' }}</span>
           </button>
 
-          <button type="button" @click="handleContinueShopping"
+          <button type="button" @click="handleContinueShopping" aria-label="Continue Shopping"
             class="w-full py-3.5 px-4 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-base flex items-center justify-center gap-2 shadow-md shadow-green-600/20 transition cursor-pointer">
             <span>Done</span>
           </button>

@@ -144,7 +144,7 @@ const navigateToSearch = (search: string) => {
 			<div v-if="showMainHeader" class="max-w-7xl mx-auto flex items-center gap-4">
 				<div
 					class="hidden lg:flex flex-1 items-center gap-2.5 max-w-105 bg-white/10 backdrop-blur-md rounded-md px-4 py-2 transition-all">
-					<Search class="w-4 h-4 text-green-100 group-focus-within:text-slate-400 transition-colors" />
+					<Search aria-hidden="true" class="w-4 h-4 text-green-100 group-focus-within:text-slate-400 transition-colors" />
 					<input aria-label="Search" v-model="searchQuery" type="text"
 						:placeholder="t('header.searchPlaceholder')" @input="onSearchInput"
 						class="flex-1 border-none outline-none text-sm text-white bg-transparent" />
@@ -153,13 +153,13 @@ const navigateToSearch = (search: string) => {
 					<!-- Mobile search button — type=button prevents accidental form submit on Android -->
 					<button type="button"
 						class="lg:hidden text-white hover:opacity-85 transition p-1.5 hover:bg-white/10 rounded-lg touch-manipulation"
-						@click="openModal">
-						<Search class="w-6 h-6" />
+						@click="openModal" aria-label="Open product search">
+						<Search aria-hidden="true" class="w-6 h-6" />
 					</button>
 					<button type="button"
 						class="relative text-white p-1.5 hover:bg-white/10 rounded-md transition-transform active:scale-95 touch-manipulation"
 						@click="navigateTo('/add-to-cart')">
-						<ShoppingCart class="w-6 h-6" />
+						<ShoppingCart aria-hidden="true" class="w-6 h-6" />
 						<span
 							class="absolute -top-0.5 -right-0.5 min-w-4.5 h-4.5 px-1 flex items-center justify-center bg-rose-500 text-white text-[10px] rounded-full font-bold shadow-sm animate-pulse">
 							{{ count }}
@@ -169,12 +169,12 @@ const navigateToSearch = (search: string) => {
 						aria-label="Support Chat"
 						class="relative text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95 touch-manipulation"
 						@click="navigateTo('/chart')">
-						<MessageSquare class="w-6 h-6" />
+						<MessageSquare aria-hidden="true" class="w-6 h-6" />
 					</button>
 					<button type="button" aria-label="Orders & Notifications"
 						class="relative text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95 touch-manipulation"
 						@click="navigateTo('/orders')">
-						<Bell class="w-6 h-6" />
+						<Bell aria-hidden="true" class="w-6 h-6" />
 					</button>
 				</div>
 			</div>
@@ -182,20 +182,21 @@ const navigateToSearch = (search: string) => {
 			<div v-else class="max-w-7xl mx-auto flex items-center gap-4">
 				<button type="button"
 					class="text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95 touch-manipulation"
-					@click="router.back()">
-					<ArrowLeft class="w-6 h-6" />
+					@click="router.back()" aria-label="Go back">
+					<ArrowLeft aria-hidden="true" class="w-6 h-6" />
 				</button>
 
 				<div class="flex items-center gap-4 ml-auto">
 					<button type="button" @click="openShareDialog(currentProduct)"
-						class="text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95 touch-manipulation">
-						<Share2 class="w-6 h-6" />
+						class="text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95 touch-manipulation"
+						aria-label="Share product">
+						<Share2 aria-hidden="true" class="w-6 h-6" />
 					</button>
 
 					<button type="button"
 						class="relative text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95 touch-manipulation"
 						@click="navigateTo('/add-to-cart')">
-						<ShoppingCart class="w-6 h-6" />
+						<ShoppingCart aria-hidden="true" class="w-6 h-6" />
 						<span
 							class="absolute -top-0.5 -right-0.5 min-w-4.5 h-4.5 px-1 flex items-center justify-center bg-rose-500 text-white text-[10px] rounded-full font-bold shadow-sm animate-pulse">
 							{{ count }}
@@ -237,7 +238,7 @@ const navigateToSearch = (search: string) => {
 		<div class="modal-box w-full md:w-2xl relative bg-white text-slate-800">
 			<form @submit.prevent="handleSearchSubmit">
 				<div class="relative w-full">
-					<Search
+					<Search aria-hidden="true"
 						class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
 					<input aria-label="Search" type="search" enterkeyhint="search"
 						:placeholder="t('header.searchPlaceholder')" @input="onSearchInput" v-model="searchQuery"

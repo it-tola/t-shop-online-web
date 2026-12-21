@@ -5,7 +5,7 @@ import type { SupportMessageResponse } from '../types/chat'
 import { useChatStore } from '../stores/chat.store'
 import { useAuthStore } from '../stores/auth.store'
 import { orderNotificationService } from '../services/orderNotificationService'
-import Logo from '../assets/tola-store.png'
+import Logo from '../assets/tola-store.webp'
 import { ArrowLeft, User, Send, X, CornerUpLeft } from 'lucide-vue-next'
 
 const chatStore = useChatStore()
@@ -130,22 +130,22 @@ onBeforeUnmount(() => {
         <button type="button" @click="emit('back')"
           class="lg:hidden p-1.5 -ml-1 text-slate-500 hover:text-slate-800 rounded-md hover:bg-slate-100 transition-colors"
           aria-label="Back to conversations">
-          <ArrowLeft class="w-5 h-5" />
+          <ArrowLeft class="w-5 h-5" aria-hidden="true"/>
         </button>
 
         <div class="relative shrink-0">
           <div v-if="authStore.isAdmin"
-            class="h-10 w-10 rounded-full flex items-center justify-center text-xs font-bold text-white bg-linear-to-tr from-[#14A44D] to-teal-600 shadow-xs">
+            class="h-10 w-10 rounded-full flex items-center justify-center text-[14px] text-white bg-linear-to-tr from-green-500 to-green-700 shadow-xs">
             {{ initials }}
           </div>
           <img v-else :src="Logo" alt="Store Logo"
             class="h-10 w-10 rounded-full object-cover ring-1 ring-slate-200 shadow-xs" />
-          <span class="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+          <span class="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-green-500 ring-2 ring-white"></span>
         </div>
 
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <p class="truncate font-bold text-sm text-slate-800">
+            <p class="truncate text-[14px] text-slate-800">
               {{ authStore.isAdmin ? (currentConvo?.requesterName || 'អតិថិជន (Customer)') : 'ផ្នែកសេវាកម្មអតិថិជន (TLK Support)' }}
             </p>
             <span v-if="authStore.isAdmin && currentConvo?.status"
@@ -167,7 +167,7 @@ onBeforeUnmount(() => {
           :title="props.isRightOpen ? 'Hide Details' : 'Show Details'"
           class="btn btn-sm btn-ghost gap-1.5 text-xs text-slate-600 rounded-lg hover:bg-slate-100 transition-colors"
           :class="props.isRightOpen ? 'bg-slate-100 text-green-500' : ''">
-          <User class="w-4 h-4 text-green-500" />
+          <User class="w-4 h-4 text-green-500" aria-hidden="true"/>
           <span class="hidden sm:inline">{{ authStore.isAdmin ? 'ព័ត៌មានអតិថិជន' : 'ព័ត៌មានជំនួយ' }}</span>
         </button>
       </div>
@@ -187,7 +187,7 @@ onBeforeUnmount(() => {
       <div v-if="messages.length === 0"
         class="flex flex-col items-center justify-center py-16 text-center text-slate-400 space-y-2">
         <div class="h-12 w-12 rounded-full bg-emerald-50 text-green-500 flex items-center justify-center">
-          <CornerUpLeft class="w-6 h-6" />
+          <CornerUpLeft aria-hidden="true" class="w-6 h-6" />
         </div>
         <p class="text-sm font-semibold text-slate-600">ចាប់ផ្តើមការសន្ទនា</p>
         <p class="text-xs max-w-xs">ផ្ញើសារខាងក្រោមដើម្បីជជែកផ្ទាល់</p>
@@ -200,12 +200,13 @@ onBeforeUnmount(() => {
     <div v-if="replyTarget"
       class="shrink-0 flex items-center justify-between border-t border-slate-200 bg-emerald-50/70 px-4 py-2 text-xs">
       <div class="flex items-center gap-2 truncate">
-        <CornerUpLeft class="w-3.5 h-3.5 text-green-500 shrink-0" />
+        <CornerUpLeft aria-hidden="true" class="w-3.5 h-3.5 text-green-500 shrink-0" />
         <span class="font-bold text-green-500">ឆ្លើយតបទៅ {{ replyTarget.senderName }}:</span>
         <span class="truncate text-slate-600 italic">"{{ replyTarget.message }}"</span>
       </div>
-      <button @click="clearReply" class="text-slate-400 hover:text-slate-600 p-1" title="Cancel reply">
-        <X class="w-3.5 h-3.5" />
+      <button @click="clearReply" type="button" class="text-slate-400 hover:text-slate-600 p-1" title="Cancel reply"
+        aria-label="Cancel reply">
+        <X aria-hidden="true" class="w-3.5 h-3.5" />
       </button>
     </div>
 
@@ -218,7 +219,7 @@ onBeforeUnmount(() => {
       <button type="submit"
         class="btn btn-circle btn-sm border-none bg-green-500 hover:bg-green-600 text-white h-11 w-11 shrink-0 shadow-sm transition-transform active:scale-95"
         :disabled="!draft.trim() || chatStore.loading" aria-label="Send message">
-        <Send class="w-4 h-4 ml-0.5" />
+        <Send class="w-4 h-4 ml-0.5" aria-hidden="true"/>
       </button>
     </form>
   </section>

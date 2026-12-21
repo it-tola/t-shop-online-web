@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import type { SupportConversationResponse } from '../types/chat'
 import type { ReportOrderProduct } from '../types/orderProduct'
 import { getReportOrderByUserId } from '../services/orderItemService'
-import Logo from '../assets/tola-store.png'
+import Logo from '../assets/tola-store.webp'
 import {
   User,
   ShoppingBag,
@@ -139,31 +139,31 @@ function getStatusBadgeClass(status: string | undefined) {
     <!-- Top Header Bar -->
     <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3 bg-slate-50/70">
       <div class="flex items-center gap-2">
-        <User v-if="isAdmin" class="w-4 h-4 text-green-500" />
-        <Headphones v-else class="w-4 h-4 text-green-500" />
+        <User aria-hidden="true" v-if="isAdmin" class="w-4 h-4 text-green-500" />
+        <Headphones aria-hidden="true" v-else class="w-4 h-4 text-green-500" />
         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">
           {{ isAdmin ? 'ព័ត៌មានអតិថិជន (Customer)' : 'ផ្នែកជំនួយ (Support)' }}
         </h2>
       </div>
-      <button type="button" @click="emit('close')" title="Close panel"
+      <button type="button" aria-label="Close customer panel" @click="emit('close')" title="Close panel"
         class="lg:hidden p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors">
-        <X class="w-4 h-4" />
+        <X class="w-4 h-4" aria-hidden="true"/>
       </button>
     </div>
 
-    <!-- ==================== ADMIN VIEW: CUSTOMER DETAILS ==================== -->
+    <!--  ADMIN VIEW: CUSTOMER DETAILS  -->
     <div v-if="isAdmin && conversation" class="flex-1 overflow-y-auto p-4 space-y-4">
       <!-- Profile Header Card -->
       <div class="flex flex-col items-center p-4 rounded-xl bg-slate-50 border border-slate-100 text-center">
         <div class="relative">
           <div
-            class="h-16 w-16 rounded-full flex items-center justify-center text-lg font-bold text-white shadow-sm bg-linear-to-tr from-green-500 to-teal-600 ring-2 ring-white">
+            class="h-16 w-16 rounded-full flex items-center justify-center text-lg font-bold text-white shadow-sm bg-linear-to-tr from-green-500 to-green-700 ring-2 ring-white">
             {{ initials }}
           </div>
-          <span class="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+          <span class="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full bg-green-500 ring-2 ring-white"></span>
         </div>
 
-        <h3 class="mt-2.5 text-sm font-bold text-slate-800">
+        <h3 class="mt-2.5 text-[14px] text-slate-700">
           {{ conversation.requesterName || 'អតិថិជន (Customer)' }}
         </h3>
 
@@ -171,10 +171,10 @@ function getStatusBadgeClass(status: string | undefined) {
         <div
           class="mt-1 flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-xs text-slate-500 font-mono">
           <span class="truncate max-w-35">ID: {{ conversation.requesterId?.slice(0, 10) }}...</span>
-          <button type="button" @click="copyCustomerId"
+          <button type="button" aria-label="copy" @click="copyCustomerId"
             class="text-slate-400 hover:text-green-500 transition-colors p-0.5" title="Copy ID">
-            <Check v-if="copied" class="w-3.5 h-3.5 text-green-600" />
-            <Copy v-else class="w-3.5 h-3.5" />
+            <Check v-if="copied" class="w-3.5 h-3.5 text-green-500"aria-hidden="true" />
+            <Copy v-else class="w-3.5 h-3.5" aria-hidden="true"/>
           </button>
         </div>
       </div>
@@ -205,13 +205,13 @@ function getStatusBadgeClass(status: string | undefined) {
       <div class="rounded-xl border border-slate-100 bg-white p-3.5 shadow-xs space-y-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
-            <ShoppingBag class="w-3.5 h-3.5 text-green-500" />
+            <ShoppingBag aria-hidden="true" class="w-3.5 h-3.5 text-green-500" />
             <span>ប្រវត្តិបញ្ជាទិញ (Orders)</span>
           </div>
           <button type="button" @click="viewAllOrders"
             class="text-[11px] font-semibold text-green-500 hover:underline flex items-center gap-0.5">
             មើលទាំងអស់
-            <ExternalLink class="w-3 h-3" />
+            <ExternalLink aria-hidden="true" class="w-3 h-3" />
           </button>
         </div>
 
@@ -264,11 +264,11 @@ function getStatusBadgeClass(status: string | undefined) {
     <!-- Empty State for Admin if no conversation is selected -->
     <div v-else-if="isAdmin"
       class="flex-1 flex flex-col items-center justify-center p-6 text-center text-slate-400 space-y-2">
-      <User class="w-10 h-10 text-slate-300 stroke-1" />
+      <User aria-hidden="true" class="w-10 h-10 text-slate-300 stroke-1" />
       <p class="text-xs">សូមជ្រើសរើសការជជែកដើម្បីមើលព័ត៌មានអតិថិជន</p>
     </div>
 
-    <!-- ==================== CUSTOMER VIEW: STORE SUPPORT INFO ==================== -->
+    <!--  CUSTOMER VIEW: STORE SUPPORT INFO  -->
     <div v-else class="flex-1 overflow-y-auto p-4 space-y-4">
       <div class="flex flex-col items-center p-4 rounded-xl bg-slate-50 border border-slate-100 text-center">
         <img fetchpriority="high" :src="Logo" alt="Store Logo"
@@ -300,15 +300,15 @@ function getStatusBadgeClass(status: string | undefined) {
         <h4 class="font-bold text-slate-700 uppercase tracking-wide text-[11px]">ជំនួយរហ័ស (Help FAQ)</h4>
         <ul class="space-y-2 text-slate-600">
           <li class="flex items-start gap-1.5">
-            <CheckCircle2 class="w-3.5 h-3.5 text-green-500 shrink-0 mt-0.5" />
+            <CheckCircle2 aria-hidden="true" class="w-3.5 h-3.5 text-green-500 shrink-0 mt-0.5" />
             <span>ពិនិត្យស្ថានភាពដឹកជញ្ជូនទំនិញ</span>
           </li>
           <li class="flex items-start gap-1.5">
-            <CheckCircle2 class="w-3.5 h-3.5 text-green-500 shrink-0 mt-0.5" />
+            <CheckCircle2 aria-hidden="true" class="w-3.5 h-3.5 text-green-500 shrink-0 mt-0.5" />
             <span>ព័ត៌មានលម្អិតពីផលិតផលថែរក្សាស្បែក</span>
           </li>
           <li class="flex items-start gap-1.5">
-            <CheckCircle2 class="w-3.5 h-3.5 text-green-500 shrink-0 mt-0.5" />
+            <CheckCircle2 aria-hidden="true" class="w-3.5 h-3.5 text-green-500 shrink-0 mt-0.5" />
             <span>ការទូទាត់ប្រាក់ និងការប្តូរទំនិញ</span>
           </li>
         </ul>

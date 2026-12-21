@@ -124,7 +124,7 @@ const cards = computed(() => Array.from({ length: config.value.numCards }))
       </div>
       
       <div class="relative">
-        <select
+        <select aria-label="Change location"
           @change="handleLocationChange"
           :value="selectedLocation"
           class="text-xs bg-gray-50 border border-gray-200 text-gray-700 font-medium py-1.5 px-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition cursor-pointer"

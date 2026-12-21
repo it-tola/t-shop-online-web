@@ -219,7 +219,7 @@ async function handleCreate() {
       <div class="card-body gap-4">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <h2 class="flex shrink-0 items-center gap-2 text-primary font-semibold">
-            <ImagePlusIcon class="w-4 h-4" />
+            <ImagePlusIcon aria-hidden="true" class="w-4 h-4" />
             Media &amp; Assets
           </h2>
 
@@ -252,7 +252,7 @@ async function handleCreate() {
 
               <!-- Existing images already on this product -->
               <div v-if="productDetail.productImages.length" class="flex gap-1.5 mt-2 flex-wrap">
-                <img v-for="img in productDetail.productImages" :key="img.id" :src="img.url"
+                <img v-for="img in productDetail.productImages" fetchpriority="high" :key="img.id" :src="img.url"
                   class="w-8 h-8 rounded object-cover border border-base-300" :alt="productDetail.name" />
               </div>
               <p v-else class="text-xs text-base-content/40 mt-2">No images yet for this product.</p>
@@ -272,7 +272,7 @@ async function handleCreate() {
           <input ref="fileInput" type="file" accept="image/jpeg,image/png,image/webp" multiple class="hidden"
             @change="handleFileSelect" />
           <div class="bg-base-100 shadow rounded-full p-3 mb-3">
-            <CloudUpload class="w-5 h-5 text-primary" />
+            <CloudUpload aria-hidden="true" class="w-5 h-5 text-primary" />
           </div>
           <p class="font-medium text-sm">
             Drag and drop up to {{ maxFiles }} images here or
@@ -292,8 +292,8 @@ async function handleCreate() {
             </p>
             <button aria-label="Copy all IDs" v-if="completedAssets.length" type="button"
               class="btn btn-ghost btn-xs gap-1" @click="copyAllIds">
-              <CheckIcon v-if="copiedAll" class="w-3 h-3 text-success" />
-              <CopyIcon v-else class="w-3 h-3" />
+              <CheckIcon aria-hidden="true" v-if="copiedAll" class="w-3 h-3 text-success" />
+              <CopyIcon aria-hidden="true" v-else class="w-3 h-3" />
               {{ copiedAll ? 'Copied!' : 'Copy all IDs' }}
             </button>
           </div>
@@ -304,7 +304,7 @@ async function handleCreate() {
               <div class="flex items-center gap-2">
                 <div
                   class="w-8 h-8 rounded-md overflow-hidden bg-base-200 shrink-0 flex items-center justify-center">
-                  <img loading="lazy" v-if="asset.previewUrl" :src="asset.previewUrl" :alt="asset.label || asset.name"
+                  <img loading="lazy" v-if="asset.previewUrl" fetchpriority="high" :src="asset.previewUrl" :alt="asset.label || asset.name"
                     class="w-full h-full object-cover" />
                   <ImageIcon v-else class="w-4 h-4 text-base-content/40" />
                 </div>
@@ -322,7 +322,7 @@ async function handleCreate() {
                 </div>
                 <button type="button" class="btn btn-ghost btn-xs btn-circle shrink-0" aria-label="Remove asset"
                   @click="removeAsset(asset.id)">
-                  <Trash2Icon class="w-3.5 h-3.5" />
+                  <Trash2Icon aria-hidden="true" class="w-3.5 h-3.5" />
                 </button>
               </div>
 
@@ -338,11 +338,11 @@ async function handleCreate() {
                   <span class="text-[10px] font-mono text-base-content/50 truncate">{{ asset.imageId }}</span>
                   <button aria-label="Copy image ID" type="button" class="btn btn-ghost btn-xs btn-circle"
                     :class="copiedId === asset.imageId && 'text-success'" @click="copyId(asset.imageId!)">
-                    <CheckIcon v-if="copiedId === asset.imageId" class="w-3 h-3" />
-                    <CopyIcon v-else class="w-3 h-3" />
+                    <CheckIcon v-if="copiedId === asset.imageId" class="w-3 h-3" aria-hidden="true" />
+                    <CopyIcon v-else class="w-3 h-3" aria-hidden="true" />
                   </button>
                 </div>
-                <input v-model="asset.label" type="text" placeholder="Add alt text / label…"
+                <input aria-label="Image alt text" v-model="asset.label" type="text" placeholder="Add alt text / label…"
                   class="input input-xs input-ghost w-full px-0 focus:px-2 focus:input-bordered" />
               </div>
             </div>
@@ -355,7 +355,7 @@ async function handleCreate() {
       <button type="button" class="btn btn-ghost btn-sm" @click="handleCancel">
         Cancel Changes
       </button>
-      <button type="button" class="btn btn-primary btn-sm" :disabled="isCreating" @click="handleCreate">
+      <button type="button" aria-label="saving" class="btn btn-primary btn-sm" :disabled="isCreating" @click="handleCreate">
         {{ isCreating ? 'Saving…' : 'Update Product' }}
       </button>
     </div>

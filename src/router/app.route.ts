@@ -257,6 +257,12 @@ const router = createRouter({
 			component: () => import('../utils/PageNotFound.vue'),
 			meta: { hideLayout: true },
 		},
+		{
+			path: '/verify/:invoice',
+			name: 'verify-receipt',
+			component: () => import('../utils/VerifyReceipt.vue'),
+			meta: { public: true } // customers are not logged in
+		}
 	],
 })
 

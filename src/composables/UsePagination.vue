@@ -27,7 +27,7 @@ const emit = defineEmits<{
           meta.currentPage === 1 ? 'cursor-not-allowed text-slate-300' : 'text-slate-400 hover:bg-slate-50',
         ]"
       >
-        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <svg aria-hidden="true" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6" />
         </svg>
       </button>
@@ -39,7 +39,7 @@ const emit = defineEmits<{
           meta.currentPage === meta.totalPages ? 'cursor-not-allowed text-slate-300' : 'text-slate-500 hover:bg-slate-50',
         ]"
       >
-        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <svg aria-hidden="true" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6" />
         </svg>
       </button>

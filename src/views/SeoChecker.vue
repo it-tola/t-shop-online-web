@@ -66,9 +66,9 @@ async function checkSite() {
 <template>
   <main class="seo-page">
     <header class="topbar"><a class="brand" href="/"><span class="brand-icon">
-          <Sparkles :size="18" />
+          <Sparkles aria-hidden="true" :size="18" />
         </span> <span>sitecheck<span class="brand-dot">.</span></span></a><a class="top-link" href="/">TLK Beauty Store
-        <ArrowUpRight :size="15" />
+        <ArrowUpRight aria-hidden="true" :size="15" />
       </a></header>
     <section class="hero">
       <div class="eyebrow"><span class="eyebrow-dot"></span> FREE WEBSITE SEO AUDIT</div>
@@ -76,15 +76,15 @@ async function checkSite() {
       <p class="intro">Get a quick, clear snapshot of the SEO essentials on any webpage.<br class="desktop-break" /> No
         account needed. Just enter a URL and see what to improve.</p>
       <form class="search-card" @submit.prevent="checkSite">
-        <Globe2 :size="19" class="globe" />
+        <Globe2 aria-hidden="true" :size="19" class="globe" />
         <input v-model="url" aria-label="Website URL" placeholder="https://example.com" type="url" />
-        <button type="submit" :disabled="loading">
-          <LoaderCircle v-if="loading" :size="17" class="spin" />
-          <Search v-else :size="17" /> {{ loading ? 'Checking…' : 'Check website' }}
+        <button type="submit" :disabled="loading" aria-label="loading">
+          <LoaderCircle v-if="loading" :size="17" class="spin" aria-hidden="true"/>
+          <Search v-else :size="17" aria-hidden="true" /> {{ loading ? 'Checking…' : 'Check website' }}
         </button>
       </form>
       <p v-if="error" class="error-message">
-        <CircleAlert :size="16" /> {{ error }}
+        <CircleAlert aria-hidden="true" :size="16" /> {{ error }}
       </p>
       <p v-else class="privacy-note">Quick on-page checks · Results are based on the HTML your browser can access</p>
     </section>
@@ -94,7 +94,7 @@ async function checkSite() {
         <div><span class="section-kicker">YOUR REPORT</span>
           <h2>SEO overview</h2>
         </div><a class="open-site" :href="checkedUrl" target="_blank" rel="noopener">{{ checkedHost }}
-          <ArrowUpRight :size="15" />
+          <ArrowUpRight aria-hidden="true" :size="15" />
         </a>
       </div>
       <div class="overview-card">
@@ -111,14 +111,14 @@ async function checkSite() {
         <article v-for="(audit, i) in audits" :key="audit.title" class="audit-card">
           <span class="audit-number">{{ String(i + 1).padStart(2, '0') }}</span>
           <span :class="['audit-icon', audit.status]">
-            <Check v-if="audit.status === 'good'" :size="16" />
-            <CircleAlert v-else :size="16" />
+            <Check aria-hidden="true" v-if="audit.status === 'good'" :size="16" />
+            <CircleAlert v-else :size="16" aria-hidden="true" />
           </span>
           <div class="audit-text">
             <h3>{{ audit.title }}</h3>
             <p>{{ audit.detail }}</p>
           </div>
-          <ChevronRight :size="16" class="audit-arrow" />
+          <ChevronRight :size="16" class="audit-arrow" aria-hidden="true" />
         </article>
       </div>
       <p class="report-footnote">This lightweight audit checks the HTML returned to your browser. It doesn’t measure
