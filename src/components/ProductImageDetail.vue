@@ -219,7 +219,7 @@ async function handleCreate() {
       <div class="card-body gap-4">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <h2 class="flex shrink-0 items-center gap-2 text-primary font-semibold">
-            <ImagePlusIcon class="w-4 h-4" />
+            <ImagePlusIcon aria-hidden="true" class="w-4 h-4" />
             Media &amp; Assets
           </h2>
 
@@ -272,7 +272,7 @@ async function handleCreate() {
           <input ref="fileInput" type="file" accept="image/jpeg,image/png,image/webp" multiple class="hidden"
             @change="handleFileSelect" />
           <div class="bg-base-100 shadow rounded-full p-3 mb-3">
-            <CloudUpload class="w-5 h-5 text-primary" />
+            <CloudUpload aria-hidden="true" class="w-5 h-5 text-primary" />
           </div>
           <p class="font-medium text-sm">
             Drag and drop up to {{ maxFiles }} images here or
@@ -292,8 +292,8 @@ async function handleCreate() {
             </p>
             <button aria-label="Copy all IDs" v-if="completedAssets.length" type="button"
               class="btn btn-ghost btn-xs gap-1" @click="copyAllIds">
-              <CheckIcon v-if="copiedAll" class="w-3 h-3 text-success" />
-              <CopyIcon v-else class="w-3 h-3" />
+              <CheckIcon aria-hidden="true" v-if="copiedAll" class="w-3 h-3 text-success" />
+              <CopyIcon aria-hidden="true" v-else class="w-3 h-3" />
               {{ copiedAll ? 'Copied!' : 'Copy all IDs' }}
             </button>
           </div>
@@ -322,7 +322,7 @@ async function handleCreate() {
                 </div>
                 <button type="button" class="btn btn-ghost btn-xs btn-circle shrink-0" aria-label="Remove asset"
                   @click="removeAsset(asset.id)">
-                  <Trash2Icon class="w-3.5 h-3.5" />
+                  <Trash2Icon aria-hidden="true" class="w-3.5 h-3.5" />
                 </button>
               </div>
 
@@ -342,7 +342,7 @@ async function handleCreate() {
                     <CopyIcon v-else class="w-3 h-3" aria-hidden="true" />
                   </button>
                 </div>
-                <input v-model="asset.label" type="text" placeholder="Add alt text / label…"
+                <input aria-label="Image alt text" v-model="asset.label" type="text" placeholder="Add alt text / label…"
                   class="input input-xs input-ghost w-full px-0 focus:px-2 focus:input-bordered" />
               </div>
             </div>

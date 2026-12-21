@@ -29,14 +29,14 @@ const emit = defineEmits<{ close: [] }>()
         <!-- Header -->
         <div class="lang-header">
           <div class="lang-header-icon">
-            <Globe class="w-6 h-6" />
+            <Globe aria-hidden="true" class="w-6 h-6" />
           </div>
           <div>
             <h3 class="lang-title">{{ t('language.title') }}</h3>
             <p class="lang-subtitle">{{ t('language.current') }}: <strong>{{languages.find(l => l.code ===
               languageStore.currentLocale)?.native }}</strong></p>
           </div>
-          <button aria-label="close" class="lang-close-btn" @click="emit('close')">
+          <button aria-label="Close language selector" class="lang-close-btn" @click="emit('close')">
             <X class="w-6 h-6" aria-hidden="true" />
           </button>
         </div>
@@ -52,7 +52,7 @@ const emit = defineEmits<{ close: [] }>()
               <span class="lang-sub">{{ lang.label }}</span>
             </div>
             <span v-if="languageStore.currentLocale === lang.code" class="lang-check">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                 <path d="M20 6L9 17l-5-5" />
               </svg>
             </span>

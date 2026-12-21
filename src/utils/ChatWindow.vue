@@ -187,7 +187,7 @@ onBeforeUnmount(() => {
       <div v-if="messages.length === 0"
         class="flex flex-col items-center justify-center py-16 text-center text-slate-400 space-y-2">
         <div class="h-12 w-12 rounded-full bg-emerald-50 text-green-500 flex items-center justify-center">
-          <CornerUpLeft class="w-6 h-6" />
+          <CornerUpLeft aria-hidden="true" class="w-6 h-6" />
         </div>
         <p class="text-sm font-semibold text-slate-600">ចាប់ផ្តើមការសន្ទនា</p>
         <p class="text-xs max-w-xs">ផ្ញើសារខាងក្រោមដើម្បីជជែកផ្ទាល់</p>
@@ -200,12 +200,13 @@ onBeforeUnmount(() => {
     <div v-if="replyTarget"
       class="shrink-0 flex items-center justify-between border-t border-slate-200 bg-emerald-50/70 px-4 py-2 text-xs">
       <div class="flex items-center gap-2 truncate">
-        <CornerUpLeft class="w-3.5 h-3.5 text-green-500 shrink-0" />
+        <CornerUpLeft aria-hidden="true" class="w-3.5 h-3.5 text-green-500 shrink-0" />
         <span class="font-bold text-green-500">ឆ្លើយតបទៅ {{ replyTarget.senderName }}:</span>
         <span class="truncate text-slate-600 italic">"{{ replyTarget.message }}"</span>
       </div>
-      <button @click="clearReply" class="text-slate-400 hover:text-slate-600 p-1" title="Cancel reply">
-        <X class="w-3.5 h-3.5" />
+      <button @click="clearReply" type="button" class="text-slate-400 hover:text-slate-600 p-1" title="Cancel reply"
+        aria-label="Cancel reply">
+        <X aria-hidden="true" class="w-3.5 h-3.5" />
       </button>
     </div>
 

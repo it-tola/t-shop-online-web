@@ -549,15 +549,16 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
       class="md:hidden flex items-center justify-between px-4 py-3 bg-white/80 backdrop-blur-md border-b border-slate-200/60 shrink-0 sticky top-0 z-30">
       <span class="font-semibold text-slate-800 text-sm tracking-tight">Assistant</span>
       <button type="button" class="btn btn-ghost btn-sm btn-square text-slate-600 hover:bg-slate-100"
-        aria-label="Toggle navigation menu" @click="isMobileMenuOpen = !isMobileMenuOpen">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        aria-label="Toggle navigation menu" :aria-expanded="isMobileMenuOpen" aria-controls="ai-navigation-menu"
+        @click="isMobileMenuOpen = !isMobileMenuOpen">
+        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
     </header>
 
     <!-- Sidebar -->
-    <aside :class="[
+    <aside id="ai-navigation-menu" :class="[
       'fixed inset-y-0 left-0 z-50 w-16 bg-white border-r border-slate-200/60 flex flex-col justify-between py-5 px-2 transition-transform duration-300 ease-out md:translate-x-0 md:static shrink-0',
       isMobileMenuOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full md:shadow-none',
     ]">
@@ -634,7 +635,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
               @click="loadHistoryPage(aiChatStore.historyPage - 1)">Previous</button>
             <span class="text-xs text-slate-500">Page {{ aiChatStore.historyPage + 1 }} of {{
               aiChatStore.historyTotalPages }}</span>
-            <button class="btn btn-sm" type="button" aria-label="next"
+            <button class="btn btn-sm" type="button" aria-label="Next history page"
               :disabled="aiChatStore.historyPage + 1 >= aiChatStore.historyTotalPages || aiChatStore.historyLoading"
               @click="loadHistoryPage(aiChatStore.historyPage + 1)">Next</button>
           </div>
@@ -749,12 +750,12 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
               </p>
               <div
                 class="flex items-center justify-between text-slate-400 group-hover:text-purple-600 transition-colors pt-2">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none"
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none"
                   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M8 6 2 12l6 6" />
                   <path d="M16 6l6 6-6 6" />
                 </svg>
-                <svg xmlns="http://www.w3.org/2000/svg"
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
                   class="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity transform group-hover:translate-x-0.5"
                   viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                   stroke-linejoin="round">
@@ -777,7 +778,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
             role="alert">
             <span class="font-medium">{{ errorMessage }}</span>
             <button type="button" class="text-red-500 hover:text-red-700" aria-label="Dismiss error" @click="clearError">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M18 6 6 18" />
                 <path d="m6 6 12 12" />
               </svg>
@@ -796,7 +797,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
                   d="m12 3-1.9 5.8a2 2 0 0 1-1.28 1.28L3 12l5.8 1.9a2 2 0 0 1 1.28 1.28L12 21l1.9-5.8a2 2 0 0 1 1.28-1.28L21 12l-5.8-1.9a2 2 0 0 1-1.28-1.28Z" />
               </svg>
             </div>
-            <textarea ref="textareaRef" v-model="messageInput" rows="1" :placeholder="hasMessages
+            <textarea aria-label="Ask AI a question" ref="textareaRef" v-model="messageInput" rows="1" :placeholder="hasMessages
               ? 'Continue the conversation...'
               : 'Ask AI a question or make a request...'
               "
@@ -815,7 +816,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
               </svg>
               <span class="font-medium truncate max-w-30">{{ file.name }}</span>
               <button type="button" class="hover:text-purple-900 transition-colors" aria-label="Remove file" @click="removeFile(idx)">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg aria-hidden="true" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M18 6 6 18" />
                   <path d="m6 6 12 12" />
                 </svg>
@@ -834,7 +835,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
               <button type="button" aria-label="fileInput"
                 class="btn btn-sm min-h-0 h-8 shrink-0 bg-slate-50 hover:bg-slate-100 border-slate-200 rounded-full font-medium text-slate-600 text-xs px-3 transition-colors"
                 @click="fileInput?.click()">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-500 mr-1.5" viewBox="0 0 24 24"
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-500 mr-1.5" viewBox="0 0 24 24"
                   fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path
                     d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
@@ -899,7 +900,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
                     ? 'bg-green-500 hover:bg-green-600 text-white shadow-green-500/20 hover:scale-105 active:scale-95'
                     : 'bg-slate-100 text-slate-300 cursor-not-allowed',
                 ]" @click="handleSubmit">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
                   stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M5 12h14" />
                   <path d="m12 5 7 7-7 7" />

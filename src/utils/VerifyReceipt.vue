@@ -27,13 +27,13 @@ const KHR_RATE = 4100
     <div class="min-h-screen bg-slate-50 flex items-center justify-center p-4">
         <div class="w-full max-w-sm bg-white border border-slate-200 rounded-md p-6 space-y-4">
             <div class="flex items-center gap-2 text-slate-700 font-bold">
-                <Receipt class="w-5 h-5 text-green-500" />
+                <Receipt aria-hidden="true" class="w-5 h-5 text-green-500" />
                 <span>TSTORE KH receipt</span>
             </div>
 
             <div v-if="isValid" class="space-y-4">
                 <div class="flex items-center gap-2 text-green-600 font-semibold">
-                    <CheckCircle2 class="w-5 h-5" />
+                    <CheckCircle2 aria-hidden="true" class="w-5 h-5" />
                     <span>Receipt details</span>
                 </div>
 
@@ -59,7 +59,7 @@ const KHR_RATE = 4100
             </div>
 
             <div v-else class="flex items-start gap-2 text-red-600 text-sm">
-                <AlertCircle class="w-5 h-5 shrink-0" />
+                <AlertCircle aria-hidden="true" class="w-5 h-5 shrink-0" />
                 <span>This receipt link is not valid. Please check the QR code on the printed receipt.</span>
             </div>
         </div>

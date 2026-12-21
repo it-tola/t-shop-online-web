@@ -165,10 +165,10 @@ onMounted(loadProfile)
                         </div>
                         <div class="flex flex-col gap-3 border-t border-outline-variant pt-4 text-sm">
                             <p class="flex items-center gap-2.5 break-all">
-                                <Mail class="h-4 w-4 shrink-0 text-brand-green" />{{ profile.email }}
+                                <Mail aria-hidden="true" class="h-4 w-4 shrink-0 text-brand-green" />{{ profile.email }}
                             </p>
                             <p v-if="profile.phoneNumber" class="flex items-center gap-2.5">
-                                <Phone class="h-4 w-4 shrink-0 text-brand-green" />{{ profile.phoneNumber }}
+                                <Phone aria-hidden="true" class="h-4 w-4 shrink-0 text-brand-green" />{{ profile.phoneNumber }}
                             </p>
                         </div><button type="button" aria-label="address"
                             class="inline-flex w-full items-center justify-center gap-2 rounded bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-green"
@@ -181,13 +181,13 @@ onMounted(loadProfile)
                             <h2 class="font-headline font-semibold">Delivery address</h2><button
                                 class="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
                                 @click="openAddress">
-                                <Pencil class="h-3.5 w-3.5" /> Edit
+                                <Pencil aria-hidden="true" class="h-3.5 w-3.5" /> Edit
                             </button>
                         </div>
                         <div v-if="addresses.length" class="space-y-3">
                             <div v-for="item in addresses" :key="item.id"
                                 class="flex gap-2 text-sm leading-relaxed text-on-surface-variant">
-                                <MapPin class="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                                <MapPin aria-hidden="true" class="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                                 <div>
                                     <p>{{ item.address }}</p>
                                     <p v-if="item.recipientName || item.phoneNumber" class="mt-1 text-xs text-outline">
@@ -198,7 +198,7 @@ onMounted(loadProfile)
                             </div>
                         </div>
                         <p v-else-if="address" class="flex gap-2 text-sm leading-relaxed text-on-surface-variant">
-                            <MapPin class="mt-0.5 h-4 w-4 shrink-0 text-primary" />{{ address }}
+                            <MapPin aria-hidden="true" class="mt-0.5 h-4 w-4 shrink-0 text-primary" />{{ address }}
                         </p>
                         <p v-else class="text-sm text-on-surface-variant">No saved address yet.</p>
                     </section>
@@ -271,14 +271,14 @@ onMounted(loadProfile)
                     </section>
                     <section class="rounded-lg border border-outline-variant bg-white p-5 shadow-none sm:p-6">
                         <div class="mb-4 flex items-center gap-2">
-                            <ShieldCheck class="h-4 w-4 text-primary" />
+                            <ShieldCheck aria-hidden="true" class="h-4 w-4 text-primary" />
                             <h2 class="font-headline font-semibold">Account security</h2>
                         </div>
                         <div
                             class="flex flex-wrap items-center justify-between gap-4 rounded border border-outline-variant p-4">
                             <div class="flex items-center gap-3"><span
                                     class="rounded bg-primary-container p-2.5 text-primary">
-                                    <KeyRound class="h-4 w-4" />
+                                    <KeyRound aria-hidden="true" class="h-4 w-4" />
                                 </span>
                                 <div>
                                     <p class="text-sm font-semibold">Password</p>

@@ -150,13 +150,14 @@ computed(() => {
 
       <!-- Workspace Switcher -->
       <div class="relative px-3 pt-3">
-        <div @click="workspaceDropdownOpen = !workspaceDropdownOpen"
-          class="flex items-center justify-between px-2 py-2 mb-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer transition-colors select-none group">
+        <button type="button" @click="workspaceDropdownOpen = !workspaceDropdownOpen"
+          class="w-full text-left flex items-center justify-between px-2 py-2 mb-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer transition-colors select-none group"
+          :aria-expanded="workspaceDropdownOpen" aria-controls="workspace-dropdown">
           <div class="flex items-center gap-3">
             <img v-if="userAvatar && !avatarFailed" :src="userAvatar" :alt="userName || 'User profile'"
               class="w-8 h-8 rounded-full object-cover shrink-0" @error="avatarFailed = true" />
             <div v-else
-              class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shadow-sm shrink-0" aria-hidden="true">
+              class="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center font-bold text-xs shadow-sm shrink-0" aria-hidden="true">
               {{ userName ? userName.split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase() : currentWorkspace.charAt(0) }}
             </div>
             <div class="flex flex-col overflow-hidden">
@@ -167,16 +168,16 @@ computed(() => {
               <span class="text-[11px] text-slate-400 dark:text-slate-500 leading-none">{{ workspacePlan }}</span>
             </div>
           </div>
-          <ChevronDown
+          <ChevronDown aria-hidden="true"
             class="w-4 h-4 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300 transition-colors shrink-0"
             :class="workspaceDropdownOpen ? 'rotate-180' : ''" :stroke-width="1.5" />
-        </div>
+        </button>
 
         <!-- Dropdown -->
         <Transition enter-active-class="transition duration-100 ease-out" enter-from-class="opacity-0 scale-95"
           enter-to-class="opacity-100 scale-100" leave-active-class="transition duration-75 ease-in"
           leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
-          <div v-if="workspaceDropdownOpen"
+          <div v-if="workspaceDropdownOpen" id="workspace-dropdown"
             class="absolute top-17.5 left-3 right-3 bg-white dark:bg-[#1a1f2e] border border-slate-100 dark:border-white/5 rounded-lg shadow-xl z-50 py-1 flex flex-col gap-0.5">
             <div v-for="ws in workspaces" :key="ws" @click="selectWorkspace(ws)" :class="[
               'px-3 py-2 mx-1 text-[13px] rounded-md cursor-pointer transition-colors',
@@ -222,7 +223,7 @@ computed(() => {
                   (isActive(item.route) || isChildActive(item.children))
                     ? 'text-green-500 dark:text-green-400'
                     : 'text-slate-400 dark:text-slate-500 group-hover:text-slate-600 dark:group-hover:text-slate-300'
-                ]" :stroke-width="1.5" />
+                ]" :stroke-width="1.5" aria-hidden="true" />
                 <span class="text-[14px] font-medium truncate">{{ item.label }}</span>
               </div>
 
@@ -238,7 +239,7 @@ computed(() => {
                   {{ item.badge }}
                 </span>
                 <!-- Chevron for children -->
-                <ChevronRight v-if="item.children?.length" :class="[
+                <ChevronRight aria-hidden="true" v-if="item.children?.length" :class="[
                   'w-3.5 h-3.5 text-slate-300 dark:text-slate-600 transition-transform duration-200',
                   expandedMenus.has(item.id) ? 'rotate-90' : ''
                 ]" :stroke-width="2" />
@@ -277,7 +278,7 @@ computed(() => {
         </button>
 
         <!-- Sidebar Toggle (collapse) -->
-        <button @click="emit('toggle')" type="button" aria-label="toogle"
+        <button @click="emit('toggle')" type="button" aria-label="Collapse sidebar"
           class="w-full flex items-center gap-2.5 px-2.5 py-1.75 rounded-[8px] cursor-pointer transition-all duration-150 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-800 dark:hover:text-slate-200">
           <PanelLeftClose aria-hidden="true" class="w-4 h-4 shrink-0 text-slate-400 dark:text-slate-500" :stroke-width="1.5" />
           <span class="text-[13px] font-medium">Collapse</span>
@@ -299,22 +300,22 @@ computed(() => {
           class="relative w-full max-w-xl bg-white dark:bg-[#1a1f2e] border border-slate-100 dark:border-white/5 rounded-xl shadow-2xl overflow-hidden">
           <form @submit.prevent="handleSearchSubmit">
             <div class="flex items-center px-4 border-b border-slate-100 dark:border-white/5">
-              <Search class="w-4.5 h-4.5 text-slate-400 mr-3 shrink-0" :stroke-width="1.5" />
-              <input v-model="searchQuery" autofocus
+              <Search aria-hidden="true" class="w-4.5 h-4.5 text-slate-400 mr-3 shrink-0" :stroke-width="1.5" />
+              <input v-model="searchQuery" autofocus aria-label="Search products, pages, or actions"
                 class="flex-1 bg-transparent py-4 outline-none text-[14px] text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600"
                 placeholder="Search products, pages, or actions..." />
               <kbd @click="isSearchOpen = false"
                 class="hidden sm:inline-flex items-center justify-center h-5 px-1.5 ml-2 text-[10px] font-mono text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-md cursor-pointer hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
                 ESC
               </kbd>
-              <button type="button" @click="isSearchOpen = false" aria-label="search"
+              <button type="button" @click="isSearchOpen = false" aria-label="Close search"
                 class="ml-3 p-1 rounded-md text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
                 <X class="w-4.5 h-4.5" :stroke-width="1.5" aria-hidden="true" />
               </button>
             </div>
           </form>
           <div class="p-2 py-8 flex flex-col items-center justify-center">
-            <Command class="w-6 h-6 text-slate-300 dark:text-slate-600 mb-2" :stroke-width="1.5" />
+            <Command aria-hidden="true" class="w-6 h-6 text-slate-300 dark:text-slate-600 mb-2" :stroke-width="1.5" />
             <p class="text-[13px] text-slate-400 dark:text-slate-500 font-medium">Type to search products or pages...
             </p>
           </div>

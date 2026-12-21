@@ -777,11 +777,11 @@ const emit = defineEmits(['submit'])
 						{{ activeImage + 1 }}/{{ allImages.length }}
 					</span>
 
-					<button aria-label="back" v-if="allImages.length > 1 && activeImage > 0" type="button" @click="goPrevImage"
+					<button aria-label="Previous product image" v-if="allImages.length > 1 && activeImage > 0" type="button" @click="goPrevImage"
 						class="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-white/85 hover:bg-white items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition z-10">
 						‹
 					</button>
-					<button v-if="allImages.length > 1 && activeImage < allImages.length - 1" type="button" aria-label="continue"
+					<button v-if="allImages.length > 1 && activeImage < allImages.length - 1" type="button" aria-label="Next product image"
 						@click="goNextImage"
 						class="hidden sm:flex absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-white/85 hover:bg-white items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition z-10">
 						›
@@ -797,7 +797,7 @@ const emit = defineEmits(['submit'])
 					<button type="button" @click.stop="openFullscreen"
 						class="absolute bottom-1.5 right-1.5 h-7 w-7 rounded-full bg-white/90 flex items-center justify-center shadow-sm z-10"
 						aria-label="View fullscreen">
-						<svg class="h-4 w-4 text-stone-900" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+						<svg aria-hidden="true" class="h-4 w-4 text-stone-900" viewBox="0 0 24 24" fill="none" stroke="currentColor"
 							stroke-width="2">
 							<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
 						</svg>
@@ -859,7 +859,7 @@ const emit = defineEmits(['submit'])
 				<!-- <div
 					class="order-6 lg:hidden mt-2 rounded-md bg-gray-50 border border-gray-200 px-2 py-2 flex items-center gap-2">
 					<span class="text-base">
-						<Truck />
+						<Truck aria-hidden="true" />
 					</span>
 					<span class="text-[16px] text-stone-700">Free shipping over $14 | Local returns</span>
 				</div> -->
@@ -893,7 +893,7 @@ const emit = defineEmits(['submit'])
 						<button type="button" aria-label="Decrease quantity" :disabled="quantity <= 1"
 							@click="decrement"
 							class="flex h-9 w-9 items-center justify-center rounded-lg text-stone-500 transition-all duration-200 hover:bg-stone-100 hover:text-stone-900 active:scale-95 disabled:cursor-not-allowed disabled:opacity-30">
-							<Minus :size="15" :stroke-width="2" />
+							<Minus aria-hidden="true" :size="15" :stroke-width="2" />
 						</button>
 
 						<!-- Quantity -->
@@ -905,7 +905,7 @@ const emit = defineEmits(['submit'])
 						<!-- Increase -->
 						<button type="button" aria-label="Increase quantity" @click="increment"
 							class="flex h-9 w-9 items-center justify-center rounded-lg text-stone-500 transition-all duration-200 hover:bg-green-50 hover:text-green-600 active:scale-95">
-							<Plus :size="15" :stroke-width="2" />
+							<Plus aria-hidden="true" :size="15" :stroke-width="2" />
 						</button>
 					</div>
 
@@ -927,7 +927,7 @@ const emit = defineEmits(['submit'])
            transition-all duration-200 active:scale-[0.98]" :class="isWishlisted
 			? 'border-green-200 bg-green-50 text-green-500'
 			: 'border-stone-200 bg-white text-stone-700 hover:border-stone-300 hover:bg-stone-50'">
-						<svg class="h-4.5 w-4.5 transition-transform duration-200 group-hover:scale-110"
+						<svg aria-hidden="true" class="h-4.5 w-4.5 transition-transform duration-200 group-hover:scale-110"
 							:fill="isWishlisted ? 'currentColor' : 'none'" viewBox="0 0 24 24" stroke="currentColor"
 							stroke-width="1.8">
 							<path stroke-linecap="round" stroke-linejoin="round"
@@ -944,7 +944,7 @@ const emit = defineEmits(['submit'])
            transition-all duration-200
            hover:border-green-200 hover:bg-green-50
            hover:text-green-600 active:scale-[0.98]">
-						<svg class="h-4.5 w-4.5 transition-transform duration-200
+						<svg aria-hidden="true" class="h-4.5 w-4.5 transition-transform duration-200
              group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
 							stroke-linecap="round" stroke-linejoin="round">
 							<circle cx="18" cy="5" r="3" />
@@ -972,13 +972,16 @@ const emit = defineEmits(['submit'])
 			</div>
 			<div v-if="activeTab === 'Description'" class="grid grid-cols-1 lg:grid-cols-2 gap-2 mt-0 items-center">
 				<div class="border border-slate-200 rounded-md p-2 bg-gray-50">
-					<p @click="isExpanded = !isExpanded" :class="[
+					<p id="product-description" @click="isExpanded = !isExpanded"
+						:aria-expanded="isExpanded" role="button" tabindex="0"
+						@keydown.enter="isExpanded = !isExpanded" @keydown.space.prevent="isExpanded = !isExpanded"
+						:class="[
 						'text-[16px] text-stone-500 px-2 leading-relaxed cursor-pointer transition-all duration-300',
 						!isExpanded ? 'line-clamp-3' : ''
 					]" :title="isExpanded ? 'Click to collapse' : 'Click to read more'">
 						{{ currentProduct?.description }}
 					</p>
-					<button @click="isExpanded = !isExpanded"
+					<button @click="isExpanded = !isExpanded" :aria-expanded="isExpanded" aria-controls="product-description"
 						class="mt-1 text-[16px] hover:cursor-pointer px-2 font-semibold text-stone-700 hover:underline focus:outline-none">
 						{{ isExpanded ? 'Show less' : 'Read more' }}
 					</button>
@@ -1024,7 +1027,7 @@ const emit = defineEmits(['submit'])
 							class="bg-green-500 inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-6 py-2 text-[16px] font-semibold disabled:cursor-not-allowed disabled:opacity-50"
 							:disabled="!selectedRating || isSubmittingReview" @click="handleCreateMessageReview()">
 							<span v-if="isSubmittingReview" class="loading loading-spinner loading-xs"></span>
-							<Send v-else class="h-4 w-4" /> {{ isSubmittingReview ? 'Submitting…' : authStore.isLoggedIn
+							<Send aria-hidden="true" v-else class="h-4 w-4" /> {{ isSubmittingReview ? 'Submitting…' : authStore.isLoggedIn
 								? 'Submit review' : 'Sign in to review' }}
 						</button>
 					</div>
@@ -1117,8 +1120,8 @@ const emit = defineEmits(['submit'])
 								@click.stop=" addToCart(p.id)"
 								class="w-full flex items-center justify-center gap-1 bg-color text-white text-[14px] font-semibold uppercase px-2 py-1.5 rounded hover:bg-green-600 transition-colors"
 								:disabled="addedToCart.has(p.id)">
-								<Check v-if="addedToCart.has(p.id)" :size="12" />
-								<ShoppingCart v-else :size="12" />
+								<Check aria-hidden="true" v-if="addedToCart.has(p.id)" :size="12" />
+								<ShoppingCart aria-hidden="true" v-else :size="12" />
 								{{ addedToCart.has(p.id) ? 'Added' : 'Add' }}
 							</button>
 							<button v-else type="button" disabled
@@ -1145,22 +1148,22 @@ const emit = defineEmits(['submit'])
 		<div
 			class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-stone-200 flex items-stretch h-16 shadow-[0_-2px_10px_rgba(0,0,0,0.06)]">
 			<button type="button" class="flex flex-col items-center justify-center w-14 gap-0.5 text-stone-600">
-				<Store :size="18" />
+				<Store aria-hidden="true" :size="18" />
 				<span class="text-[10px]">Store</span>
 			</button>
 			<button @click="router.push('/chart')" type="button"
 				class="flex flex-col items-center justify-center w-14 gap-0.5 text-stone-600">
-				<MessageCircle :size="18" />
+				<MessageCircle aria-hidden="true" :size="18" />
 				<span class="text-[10px]">Chat</span>
 			</button>
 			<button type="button" class="flex flex-col items-center justify-center w-14 gap-0.5 text-stone-600">
-				<Heart :size="18" :fill="isWishlisted ? 'currentColor' : 'none'"
+				<Heart aria-hidden="true" :size="18" :fill="isWishlisted ? 'currentColor' : 'none'"
 					:class="isWishlisted ? 'text-red-600' : ''" />
 				<span class="text-[10px]">Wishlist</span>
 			</button>
 			<button type="button" @click=" addToCart(currentProduct?.id)"
 				class="flex flex-col items-center justify-center w-14 gap-0.5 text-stone-600 relative">
-				<ShoppingCart :size="18" />
+				<ShoppingCart aria-hidden="true" :size="18" />
 				<span class="text-[10px]"> Cart</span>
 				<span v-if="addedToCart.size"
 					class="absolute top-1.5 right-2.5 bg-red-600 text-[9px] rounded-full h-4 w-4 flex items-center justify-center">{{
@@ -1184,8 +1187,9 @@ const emit = defineEmits(['submit'])
 		<div v-if="isFullscreenOpen" class="fixed inset-0 z-200 bg-black/95 flex items-center justify-center"
 			@click.self="closeFullscreen">
 			<button type="button" @click="closeFullscreen"
-				class="absolute top-4 right-4 z-10 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
-				<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+				class="absolute top-4 right-4 z-10 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white"
+				aria-label="Close fullscreen product images">
+				<svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 					<path d="M18 6 6 18M6 6l12 12" />
 				</svg>
 			</button>
@@ -1194,8 +1198,9 @@ const emit = defineEmits(['submit'])
 					fullscreenImages.length }}</span>
 
 			<button v-if="fullscreenImages.length > 1" type="button" @click.stop="prevFullscreenImage"
-				class="absolute left-4 z-10 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
-				<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+				class="absolute left-4 z-10 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white"
+				aria-label="Previous product image">
+				<svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 					<path d="m15 18-6-6 6-6" />
 				</svg>
 			</button>
@@ -1211,7 +1216,7 @@ const emit = defineEmits(['submit'])
 
 			<button v-if="fullscreenImages.length > 1" type="button" @click.stop="nextFullscreenImage"
 				class="absolute right-4 z-10 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
-				<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+				<svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 					<path d="m9 5 6 6-6 6" />
 				</svg>
 			</button>

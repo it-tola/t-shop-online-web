@@ -401,7 +401,7 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 						<div class="text-center">
 							<div
 								class="w-16 h-16 mx-auto rounded-full bg-green-600 text-white flex items-center justify-center shadow-md shadow-green-600/20 mb-4">
-								<CheckCircle2 class="w-9 h-9" />
+								<CheckCircle2 aria-hidden="true" class="w-9 h-9" />
 							</div>
 							<h3 class="text-2xl font-bold text-slate-900">Bakong Payment Approved</h3>
 							<p class="text-base text-slate-600 mt-1">
@@ -418,7 +418,7 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 							<div class="px-4 py-3 flex items-center justify-between gap-3">
 								<dt class="text-slate-600">Settlement Status</dt>
 								<dd class="font-bold text-green-600 flex items-center gap-1.5">
-									<CheckCircle2 class="w-5 h-5" />
+									<CheckCircle2 aria-hidden="true" class="w-5 h-5" />
 									<span>Approved</span>
 								</dd>
 							</div>
@@ -447,7 +447,7 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 						<div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
 							<button type="button" @click="downloadApprovalReceipt"
 								class="w-full py-3 px-4 rounded-xl border border-green-600/30 bg-white hover:bg-green-50 text-green-600 text-base font-bold flex items-center justify-center gap-2 transition cursor-pointer">
-								<Download class="w-5 h-5" />
+								<Download aria-hidden="true" class="w-5 h-5" />
 								<span>Save Receipt</span>
 							</button>
 							<button type="button" aria-label="closemodal" @click="closeModal"
@@ -485,7 +485,7 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 
 							<div
 								:class="['mt-3 flex items-center justify-center gap-1.5 text-base font-semibold tabular-nums', paymentExpired ? 'text-amber-700' : 'text-red-600']">
-								<Clock class="w-4 h-4 shrink-0" />
+								<Clock aria-hidden="true" class="w-4 h-4 shrink-0" />
 								<span>{{ paymentExpired ? 'QR code expired' : `Expires in ${formattedTime}` }}</span>
 							</div>
 						</div>
@@ -564,7 +564,7 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 							<!-- Server-side NBC Bakong verification notice -->
 							<div
 								class="mt-4 pt-4 border-t border-slate-200 flex items-start gap-2.5 text-base text-slate-600 leading-snug">
-								<ShieldCheck class="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
+								<ShieldCheck aria-hidden="true" class="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
 								<span>
 									Zero client-side trust: payment status updates strictly via server-side NBC Bakong
 									API verification.

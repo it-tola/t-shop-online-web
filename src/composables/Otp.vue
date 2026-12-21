@@ -29,6 +29,7 @@
 			<div class="mt-2" v-if="!currentIdentifier || isEditingIdentifier">
 				<div class="flex items-center gap-2 max-w-xs mx-auto mt-2">
 					<input
+						aria-label="Email or phone number"
 						type="text"
 						v-model="manualIdentifier"
 						placeholder="Email or Phone Number"
@@ -116,7 +117,7 @@
 			class="w-full py-3.5 rounded-2xl bg-color text-white font-bold text-sm uppercase tracking-wide transition-all duration-200 hover:bg-[#16a34a] hover:shadow-[0_5px_15px_rgba(20,164,77,0.4)] disabled:opacity-40 disabled:cursor-not-allowed mb-6 shadow-md cursor-pointer flex items-center justify-center gap-2"
 		>
 			<span v-if="isLoading" class="flex items-center justify-center gap-2">
-				<svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+				<svg aria-hidden="true" class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
 					<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
 					<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
 				</svg>

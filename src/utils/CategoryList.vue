@@ -123,7 +123,7 @@ defineExpose({ openModal, closeModal, isModalOpen })
       <button type="button" class="cat" :class="{ 'cat-active': isAll }" :aria-pressed="isAll"
         @click="emit('select', '')">
         <span class="icon">
-          <LayoutGrid :size="28" stroke-width="1.5" class="text-green-500" />
+          <LayoutGrid aria-hidden="true" :size="28" stroke-width="1.5" class="text-green-500" />
         </span>
         <span class="label font-[16px]">All</span>
       </button>
@@ -166,14 +166,14 @@ defineExpose({ openModal, closeModal, isModalOpen })
                 <button type="button"
                   class="flex h-8 w-8 items-center justify-center rounded-md text-neutral-500 hover:bg-neutral-100 dark:hover:bg-white/10"
                   aria-label="Close" @click="closeModal">
-                  <X :size="18" stroke-width="2" />
+                  <X aria-hidden="true" :size="18" stroke-width="2" />
                 </button>
               </div>
             </div>
 
             <label
               class="mx-4 sm:mx-5 flex items-center gap-2.5 rounded-md border border-neutral-200/80 bg-neutral-50 px-3.5 focus-within:border-neutral-300 focus-within:ring-2 focus-within:ring-green-600 dark:border-white/10 dark:bg-white/4">
-              <Search :size="16" class="shrink-0 text-neutral-400" stroke-width="2" />
+              <Search aria-hidden="true" :size="16" class="shrink-0 text-neutral-400" stroke-width="2" />
               <input v-model="query" type="search" placeholder="Search categories" aria-label="Search categories"
                 class="h-11 w-full bg-transparent text-[15px] text-neutral-900 outline-none placeholder:text-neutral-400 dark:text-neutral-100 sm:text-sm" />
             </label>
@@ -183,7 +183,7 @@ defineExpose({ openModal, closeModal, isModalOpen })
                 <button v-if="!query" type="button" class="cat" :class="{ 'cat-active': isAll }"
                   @click="selectFromModal('')">
                   <span class="icon">
-                    <LayoutGrid :size="28" stroke-width="1.5" class="text-green-500" />
+                    <LayoutGrid aria-hidden="true" :size="28" stroke-width="1.5" class="text-green-500" />
                   </span>
                   <span class="label text-[16px]">All</span>
                 </button>

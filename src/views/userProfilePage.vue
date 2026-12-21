@@ -142,7 +142,7 @@ function handleMenuClick(item: ProfileMenuItem) {
 		<div class="relative">
 			<!-- Top Floating Navigation (Back / Admin Dashboard) -->
 			<div class="absolute top-4 left-4 z-20 flex items-center gap-2 pointer-events-auto">
-				<button type="button" @click="router.back()" aria-label="back"
+				<button type="button" @click="router.back()" aria-label="Go back"
 					class="flex items-center gap-1.5 px-4 py-2 rounded-md bg-black/60 hover:bg-black/80 text-white backdrop-blur-md transition-all text-xs font-semibold shadow-lg active:scale-95 cursor-pointer">
 					<ArrowLeft class="w-4 h-4" aria-hidden="true" />
 					<span>{{ t('Back') || t('common.back') }}</span>
@@ -200,7 +200,7 @@ function handleMenuClick(item: ProfileMenuItem) {
 					</div>
 					<span
 						class="absolute bottom-1 right-1 w-8 h-8 rounded-full bg-green-600 border-4 border-white flex items-center justify-center">
-						<Camera class="w-4 h-4 text-white" />
+						<Camera aria-hidden="true" class="w-4 h-4 text-white" />
 					</span>
 				</div>
 
@@ -208,8 +208,8 @@ function handleMenuClick(item: ProfileMenuItem) {
 				<p v-if="userEmail" class="mt-0.5 text-xs text-slate-500 font-medium">{{ userEmail }}</p>
 				<div class="mt-2.5 flex flex-wrap items-center justify-center gap-2">
 					<p
-						class="text-[11px] font-semibold tracking-wider uppercase text-green-700 bg-green-50 px-3 py-1 rounded-full inline-flex items-center gap-1.5 border border-green-200">
-						<BadgeCheck class="w-3.5 h-3.5" />
+						class="text-[11px] font-semibold tracking-wider uppercase text-green-500 bg-green-50 px-3 py-1 rounded-full inline-flex items-center gap-1.5 border border-green-200">
+						<BadgeCheck aria-hidden="true" class="w-3.5 h-3.5" />
 						{{ role }}
 					</p>
 
@@ -257,7 +257,7 @@ function handleMenuClick(item: ProfileMenuItem) {
 						<component :is="item.icon" class="w-4.5 h-4.5 text-slate-400 shrink-0" />
 						<h4 class="text-slate-800 font-semibold text-sm">{{ item.label }}</h4>
 					</div>
-					<ChevronRight class="w-4 h-4 text-slate-300 group-hover:text-green-600 transition-colors" />
+					<ChevronRight aria-hidden="true" class="w-4 h-4 text-slate-300 group-hover:text-green-600 transition-colors" />
 				</div>
 			</div>
 
@@ -280,7 +280,7 @@ function handleMenuClick(item: ProfileMenuItem) {
 			@click="isCoverFullscreenOpen = false">
 			<button type="button" @click="isCoverFullscreenOpen = false" aria-label="Close fullscreen cover"
 				class="absolute top-4 right-4 z-10 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors">
-				<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+				<svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 					<path d="M18 6 6 18M6 6l12 12" />
 				</svg>
 			</button>

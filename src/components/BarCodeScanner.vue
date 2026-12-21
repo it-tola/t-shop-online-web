@@ -482,7 +482,7 @@ onUnmounted(() => {
     <div v-if="toastMessage" class="toast toast-top toast-end z-50">
       <div
         class="alert alert-info bg-slate-900 text-white shadow-xl text-sm py-2 px-4 rounded-xl flex items-center gap-2">
-        <Check class="w-4 h-4 text-emerald-400" />
+        <Check aria-hidden="true" class="w-4 h-4 text-emerald-400" />
         <span>{{ toastMessage }}</span>
       </div>
     </div>
@@ -622,7 +622,7 @@ onUnmounted(() => {
               <div class="absolute bottom-4 inset-x-0 flex justify-center z-20 pointer-events-none">
                 <div
                   class="bg-slate-900/85 backdrop-blur-md text-slate-200 text-xs px-4 py-1.5 rounded-full border border-white/10 shadow-lg flex items-center gap-2">
-                  <Scan class="w-3.5 h-3.5 text-green-400 animate-pulse" />
+                  <Scan aria-hidden="true" class="w-3.5 h-3.5 text-green-400 animate-pulse" />
                   <span>Align barcode inside the glowing reticle</span>
                 </div>
               </div>
@@ -643,14 +643,14 @@ onUnmounted(() => {
         <div class="card bg-white border border-slate-100 shadow-sm p-4 rounded-md space-y-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2 text-xs font-bold text-slate-700 uppercase tracking-wider">
-              <QrCode class="w-4 h-4 text-slate-500" />
+              <QrCode aria-hidden="true" class="w-4 h-4 text-slate-500" />
               <span>Manual Barcode Input</span>
             </div>
             <span class="text-[14px] text-slate-400">Can't scan? Type code directly</span>
           </div>
 
           <div class="flex items-center gap-2">
-            <input v-model="manualBarcodeInput" @keyup.enter="handleManualAdd" type="text"
+            <input aria-label="Barcode" v-model="manualBarcodeInput" @keyup.enter="handleManualAdd" type="text"
               placeholder="e.g. CA-001 or AC-002"
               class="input input-sm sm:input-md input-bordered w-full rounded-md text-[14px] focus:border-success focus:ring-1 focus:ring-success" />
             <button @click="handleManualAdd" type="button" aria-label="Add Barcode"
@@ -670,7 +670,7 @@ onUnmounted(() => {
         <div class="card bg-white border border-slate-100 p-6 rounded-md space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <div class="flex items-center gap-2 text-sm font-bold text-slate-800">
-              <Package class="w-4 h-4 text-green-500" />
+              <Package aria-hidden="true" class="w-4 h-4 text-green-500" />
               <span>Target Product</span>
             </div>
             <span class="text-xs text-slate-400">Step 1</span>
@@ -689,7 +689,7 @@ onUnmounted(() => {
                     v-if="selectedProduct.thumbnail || (selectedProduct.productImages && selectedProduct.productImages[0]?.url)"
                     :src="selectedProduct.thumbnail || selectedProduct.productImages[0]?.url"
                     :alt="selectedProduct.name" class="w-full h-full object-cover" />
-                  <Package v-else class="w-5 h-5 text-slate-400" />
+                  <Package aria-hidden="true" v-else class="w-5 h-5 text-slate-400" />
                 </div>
                 <div class="min-w-0">
                   <p class="font-bold text-slate-800 text-sm truncate">{{ selectedProduct.name }}</p>
@@ -699,7 +699,7 @@ onUnmounted(() => {
               <div v-else class="text-slate-400 text-sm">
                 {{ isLoadingProducts ? 'Loading products...' : 'Choose a product to assign barcodes' }}
               </div>
-              <ChevronDown class="w-4 h-4 text-slate-400 shrink-0 transition-transform"
+              <ChevronDown aria-hidden="true" class="w-4 h-4 text-slate-400 shrink-0 transition-transform"
                 :class="{ 'rotate-180': isProductDropdownOpen }" />
             </div>
 
@@ -707,8 +707,8 @@ onUnmounted(() => {
             <div v-if="isProductDropdownOpen"
               class="absolute top-full left-0 right-0 mt-2 bg-white border border-slate-100 rounded-2xl shadow-xl z-50 p-2 space-y-2 max-h-72 overflow-y-auto">
               <div class="relative">
-                <Search class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                <input v-model="productSearchQuery" type="text" placeholder="Search product by name or ID..."
+                <Search aria-hidden="true" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                <input aria-label="Search products by name or ID" v-model="productSearchQuery" type="text" placeholder="Search product by name or ID..."
                   class="input input-md sm:input-sm input-bordered w-full pl-9 rounded-md text-[16px]" />
               </div>
 
@@ -720,13 +720,13 @@ onUnmounted(() => {
                     class="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
                     <img v-if="p.thumbnail || (p.productImages && p.productImages[0]?.url)"
                       :src="p.thumbnail || p.productImages[0]?.url" fetchpriority="high" class="w-full h-full object-cover" />
-                    <Package v-else class="w-4 h-4 text-slate-400" />
+                    <Package aria-hidden="true" v-else class="w-4 h-4 text-slate-400" />
                   </div>
                   <div class="min-w-0 flex-1">
                     <p class="text-xs font-bold text-slate-800 truncate">{{ p.name }}</p>
                     <p class="text-[10px] text-slate-400 font-mono truncate">{{ p.id }}</p>
                   </div>
-                  <Check v-if="p.id === selectedProductId" class="w-4 h-4 text-emerald-600 shrink-0" />
+                  <Check aria-hidden="true" v-if="p.id === selectedProductId" class="w-4 h-4 text-emerald-600 shrink-0" />
                 </div>
 
                 <div v-if="filteredProducts.length === 0" class="text-center py-4 text-xs text-slate-400">
@@ -744,7 +744,7 @@ onUnmounted(() => {
                 Clear
               </button>
             </div>
-            <input v-model="selectedProductId" type="text" placeholder="e.g. b972dfed-96ad-42bb-bf5b-e0c08345ac89"
+            <input aria-label="Product ID" v-model="selectedProductId" type="text" placeholder="e.g. b972dfed-96ad-42bb-bf5b-e0c08345ac89"
               class="input input-sm w-full rounded-md hidden text-xs focus:border-success focus:ring-1 focus:ring-success" />
           </div>
         </div>
@@ -770,7 +770,7 @@ onUnmounted(() => {
           <!-- Empty State -->
           <div v-if="barcodeList.length === 0"
             class="py-8 px-4 border-2 border-dashed border-slate-100 rounded-2xl flex flex-col items-center justify-center text-center space-y-2 text-slate-400">
-            <QrCode class="w-8 h-8 text-slate-300" />
+            <QrCode aria-hidden="true" class="w-8 h-8 text-slate-300" />
             <p class="text-sm font-medium text-slate-600">No barcodes scanned yet</p>
             <p class="text-[14px] text-slate-400">
               Point camera at product barcodes or enter them above.
@@ -800,7 +800,7 @@ onUnmounted(() => {
           <div class="pt-2">
             <button @click="handleSubmit" type="submit" aria-label="Handle submit" :disabled="isSubmitting || !selectedProductId || barcodeList.length === 0"
               class="btn bg-green-500 hover:bg-green-600 text-white w-full rounded-md hover:shadow-green-500/25 transition-all text-sm gap-2">
-              <RefreshCw v-if="isSubmitting" class="w-4 h-4 animate-spin" />
+              <RefreshCw aria-hidden="true" v-if="isSubmitting" class="w-4 h-4 animate-spin" />
               <Send v-else class="w-4 h-4" aria-hidden="true" />
               <span>
                 {{ isSubmitting ? 'Submitting to /barCodeScan...' : `Assign ${barcodeList.length} Barcode(s)` }}
@@ -810,7 +810,7 @@ onUnmounted(() => {
             <!-- Error Banner -->
             <div v-if="submitError"
               class="alert bg-red-50 border border-red-200 text-red-800 text-xs py-2.5 px-3 rounded-xl flex items-center gap-2 mt-3">
-              <AlertCircle class="w-4 h-4 text-red-600 shrink-0" />
+              <AlertCircle aria-hidden="true" class="w-4 h-4 text-red-600 shrink-0" />
               <span>{{ submitError }}</span>
             </div>
           </div>
@@ -818,15 +818,15 @@ onUnmounted(() => {
         <!-- <div class="collapse collapse-arrow bg-white border border-slate-100 shadow-sm rounded-3xl">
           <input type="checkbox" />
           <div class="collapse-title text-xs font-bold text-slate-700 flex items-center gap-2">
-            <Sparkles class="w-3.5 h-3.5 text-[#14A44D]" />
+            <Sparkles aria-hidden="true" class="w-3.5 h-3.5 text-[#14A44D]" />
             <span>API Request Preview ({ "productId", "barcode": [...] })</span>
           </div>
           <div class="collapse-content text-xs space-y-2">
             <div class="flex items-center justify-between pb-1">
               <span class="text-[11px] text-slate-400 font-mono">POST {{ route.path ? '/barCodeScan' : '' }}</span>
               <button @click="copyPayload" class="btn btn-ghost btn-xs text-slate-500 hover:text-primary gap-1">
-                <Check v-if="copied" class="w-3 h-3 text-emerald-500" />
-                <Copy v-else class="w-3 h-3" />
+                <Check aria-hidden="true" v-if="copied" class="w-3 h-3 text-emerald-500" />
+                <Copy aria-hidden="true" v-else class="w-3 h-3" />
                 <span>{{ copied ? 'Copied' : 'Copy JSON' }}</span>
               </button>
             </div>

@@ -70,11 +70,12 @@
           </article>
         </section>
 
-        <button aria-label="reply" v-if="isAuthenticated" type="button" class="reply-trigger"
-          :aria-expanded="replyComposerId === review.id" @click="toggleReplyComposer(review.id)">
+        <button v-if="isAuthenticated" type="button" class="reply-trigger"
+          :aria-expanded="replyComposerId === review.id" :aria-controls="`reply-composer-${review.id}`"
+          @click="toggleReplyComposer(review.id)">
           {{ replyComposerId === review.id ? 'Cancel reply' : 'Reply' }}
         </button>
-        <div v-if="isAuthenticated && replyComposerId === review.id" class="reply-composer">
+        <div v-if="isAuthenticated && replyComposerId === review.id" :id="`reply-composer-${review.id}`" class="reply-composer">
           <textarea :value="replyDrafts[review.id] || ''" maxlength="2000" rows="2"
             :aria-label="`Reply to ${maskIdentity(review.userDisplayName)}'s review`" placeholder="Write a reply…"
             :disabled="submittingReplyId === review.id" @input="$emit('reply-draft', review.id, ($event.target as HTMLTextAreaElement).value)" />

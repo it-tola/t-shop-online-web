@@ -88,7 +88,7 @@ onMounted(refresh)
                 </div>
                 <span
                     class="hidden md:flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-container text-primary">
-                    <ReceiptText class="h-5 w-5" />
+                    <ReceiptText aria-hidden="true" class="h-5 w-5" />
                 </span>
             </section>
 
@@ -101,7 +101,7 @@ onMounted(refresh)
                 </div>
                 <span
                     class="hidden md:flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-success-container text-green-500">
-                    <CircleCheck class="h-5 w-5" />
+                    <CircleCheck aria-hidden="true" class="h-5 w-5" />
                 </span>
             </section>
 
@@ -114,7 +114,7 @@ onMounted(refresh)
                 </div>
                 <span
                     class="hidden md:flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-info-container text-info">
-                    <Clock3 class="h-5 w-5" />
+                    <Clock3 aria-hidden="true" class="h-5 w-5" />
                 </span>
             </section>
 
@@ -127,7 +127,7 @@ onMounted(refresh)
                 </div>
                 <span
                     class="hidden md:flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-warning-container text-warning">
-                    <RotateCcw class="h-5 w-5" />
+                    <RotateCcw aria-hidden="true" class="h-5 w-5" />
                 </span>
             </section>
         </div>
@@ -136,19 +136,19 @@ onMounted(refresh)
             <label class="min-w-55 flex-1"><span
                     class="mb-1.5 block font-label text-label-md text-on-surface-variant">Search</span><span
                     class="relative block">
-                    <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-outline" /><input
-                        v-model="query" type="search" placeholder="Transaction ID, order or customer"
+                    <Search aria-hidden="true" class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-outline" /><input
+                        aria-label="Search transactions" v-model="query" type="search" placeholder="Transaction ID, order or customer"
                         class="w-full rounded-md border border-outline-variant py-2.5 pl-9 pr-3 text-sm outline-none focus:border-brand-green focus:ring-2 focus:ring-primary-container" />
                 </span></label>
             <label><span class="mb-1.5 block font-label text-label-md text-on-surface-variant">Payment
-                    status</span><select v-model="paymentFilter"
+                    status</span><select aria-label="Payment status" v-model="paymentFilter"
                     class="w-full rounded-md border border-outline-variant bg-white px-3 py-2.5 text-sm sm:w-40">
                     <option value="">All statuses</option>
                     <option v-for="status in [...new Set(records.map(row => row.status))]" :key="status">{{ status }}
                     </option>
                 </select></label>
             <label><span class="mb-1.5 block font-label text-label-md text-on-surface-variant">Payment
-                    method</span><select v-model="methodFilter"
+                    method</span><select aria-label="Payment method" v-model="methodFilter"
                     class="w-full rounded-md border border-outline-variant bg-white px-3 py-2.5 text-sm sm:w-40">
                     <option value="">All methods</option>
                     <option v-for="method in methods" :key="method">{{ method }}</option>
@@ -165,7 +165,7 @@ onMounted(refresh)
         <section class="overflow-hidden rounded-lg border border-outline-variant bg-white">
             <div class="flex items-center justify-between border-b border-outline-variant px-5 py-4">
                 <div class="flex items-center gap-2">
-                    <CreditCard class="h-4 w-4 text-primary" />
+                    <CreditCard aria-hidden="true" class="h-4 w-4 text-primary" />
                     <h2 class="font-headline text-title-lg font-semibold">Payments</h2>
                 </div><span class="text-body-sm text-on-surface-variant">{{ filtered.length }} records</span>
             </div>
@@ -196,7 +196,7 @@ onMounted(refresh)
                         <tr v-else-if="!filtered.length">
                             <td colspan="7" class="px-4 py-12 text-center">
                                 <div class="mx-auto flex max-w-sm flex-col items-center gap-2">
-                                    <ReceiptText class="h-7 w-7 text-outline" />
+                                    <ReceiptText aria-hidden="true" class="h-7 w-7 text-outline" />
                                     <h3 class="font-headline text-title-lg font-semibold">
                                         {{ records.length ? 'No matching transactions' : 'No transactions yet' }}
                                     </h3>

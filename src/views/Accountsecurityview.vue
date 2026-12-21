@@ -14,7 +14,7 @@
     <div
       class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-5 py-3 rounded-full shadow-lg pointer-events-none transition-all duration-300 flex items-center gap-2.5"
       :class="toastVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'" role="status" aria-live="polite">
-      <CheckCircle2 class="w-5 h-5 text-green-500 shrink-0" />
+      <CheckCircle2 aria-hidden="true" class="w-5 h-5 text-green-500 shrink-0" />
       <span class="text-base font-semibold">{{ toastMessage }}</span>
     </div>
 
@@ -24,7 +24,7 @@
         <div class="flex items-center gap-3.5">
           <div
             class="w-12 h-12 rounded-md bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
-            <ShieldCheck class="w-7 h-7 text-white" />
+            <ShieldCheck aria-hidden="true" class="w-7 h-7 text-white" />
           </div>
           <div>
             <p class="text-base text-green-100 font-medium">Security Protection</p>
@@ -38,7 +38,7 @@
 
       <div class="mt-4 pt-4 border-t border-white/20 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
-          <Wallet class="w-5 h-5 text-green-100 shrink-0" />
+          <Wallet aria-hidden="true" class="w-5 h-5 text-green-100 shrink-0" />
           <span class="text-base text-green-50 font-medium">
             App Wallet: <strong class="text-white">${{ walletStore.formattedBalance }}</strong>
           </span>
@@ -72,7 +72,7 @@
             <img alt="Your profile photo" class="w-9 h-9 rounded-full object-cover shadow-2xs border border-slate-200"
               :src="userAvatar" />
             <span class="text-base text-slate-600 font-medium hidden sm:inline">{{ username }}</span>
-            <ChevronRight class="w-5 h-5 text-slate-400 group-hover:text-green-600" />
+            <ChevronRight aria-hidden="true" class="w-5 h-5 text-slate-400 group-hover:text-green-600" />
           </div>
         </button>
 
@@ -87,7 +87,7 @@
           </div>
           <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-md shrink-0">
             <span class="text-base font-semibold text-slate-800">{{ username }}</span>
-            <Lock class="w-4 h-4 text-slate-500" />
+            <Lock aria-hidden="true" class="w-4 h-4 text-slate-500" />
           </div>
         </div>
 
@@ -111,10 +111,10 @@
             </span>
             <span v-if="row.verified"
               class="bg-green-50 text-green-500 border border-green-200 text-base font-bold px-3 py-1 rounded-full flex items-center gap-1">
-              <CheckCircle2 class="w-4 h-4 text-green-500" />
+              <CheckCircle2 aria-hidden="true" class="w-4 h-4 text-green-500" />
               Verified
             </span>
-            <ChevronRight class="w-5 h-5 text-slate-400 group-hover:text-green-600" />
+            <ChevronRight aria-hidden="true" class="w-5 h-5 text-slate-400 group-hover:text-green-600" />
           </div>
         </button>
       </div>
@@ -164,14 +164,14 @@
         <div>
           <label class="text-base font-semibold text-slate-700 block mb-1.5">Current Password</label>
           <div class="relative">
-            <input v-model="pwdForm.currentPassword" :type="showCurrentPwd ? 'text' : 'password'" required
+            <input aria-label="Current password" v-model="pwdForm.currentPassword" :type="showCurrentPwd ? 'text' : 'password'" required
               class="w-full text-base px-3.5 py-2.5 pr-11 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-green-600 focus:ring-2 focus:ring-green-600/20 focus:outline-none text-slate-900"
               placeholder="Enter current password" />
             <button type="button" @click="showCurrentPwd = !showCurrentPwd"
               class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-green-600 cursor-pointer"
-              aria-label="Toggle current password visibility">
-              <EyeOff v-if="showCurrentPwd" class="w-5 h-5" />
-              <Eye v-else class="w-5 h-5" />
+              aria-label="Toggle current password visibility" :aria-pressed="showCurrentPwd">
+              <EyeOff aria-hidden="true" v-if="showCurrentPwd" class="w-5 h-5" />
+              <Eye aria-hidden="true" v-else class="w-5 h-5" />
             </button>
           </div>
         </div>
@@ -179,21 +179,21 @@
         <div>
           <label class="text-base font-semibold text-slate-700 block mb-1.5">New Password</label>
           <div class="relative">
-            <input v-model="pwdForm.newPassword" :type="showNewPwd ? 'text' : 'password'" required minlength="6"
+            <input aria-label="New password" v-model="pwdForm.newPassword" :type="showNewPwd ? 'text' : 'password'" required minlength="6"
               class="w-full text-base px-3.5 py-2.5 pr-11 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-green-600 focus:ring-2 focus:ring-green-600/20 focus:outline-none text-slate-900"
               placeholder="At least 6 characters" />
             <button type="button" @click="showNewPwd = !showNewPwd"
               class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-green-600 cursor-pointer"
-              aria-label="Toggle new password visibility">
-              <EyeOff v-if="showNewPwd" class="w-5 h-5" />
-              <Eye v-else class="w-5 h-5" />
+              aria-label="Toggle new password visibility" :aria-pressed="showNewPwd">
+              <EyeOff aria-hidden="true" v-if="showNewPwd" class="w-5 h-5" />
+              <Eye aria-hidden="true" v-else class="w-5 h-5" />
             </button>
           </div>
         </div>
 
         <div>
           <label class="text-base font-semibold text-slate-700 block mb-1.5">Confirm New Password</label>
-          <input v-model="pwdForm.confirmPassword" :type="showNewPwd ? 'text' : 'password'" required minlength="6"
+          <input aria-label="Confirm new password" v-model="pwdForm.confirmPassword" :type="showNewPwd ? 'text' : 'password'" required minlength="6"
             class="w-full text-base px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-green-600 focus:ring-2 focus:ring-green-600/20 focus:outline-none text-slate-900"
             placeholder="Confirm new password" />
         </div>
@@ -229,7 +229,7 @@
         <div>
           <label class="text-base font-semibold text-slate-700 block mb-1.5">New Email Address</label>
           <div class="flex gap-2">
-            <input v-model="emailForm.newEmail" type="email" required
+            <input aria-label="New email address" v-model="emailForm.newEmail" type="email" required
               class="w-full text-base px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-green-600 focus:ring-2 focus:ring-green-600/20 focus:outline-none text-slate-900"
               placeholder="newemail@example.com" />
             <button type="button" @click="sendChangeEmailOtp" :disabled="isSendingEmailOtp || !emailForm.newEmail"
@@ -241,14 +241,14 @@
 
         <div>
           <label class="text-base font-semibold text-slate-700 block mb-1.5">Current Password</label>
-          <input v-model="emailForm.password" type="password" required
+          <input aria-label="Current password" v-model="emailForm.password" type="password" required
             class="w-full text-base px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-green-600 focus:ring-2 focus:ring-green-600/20 focus:outline-none text-slate-900"
             placeholder="Verify with password" />
         </div>
 
         <div>
           <label class="text-base font-semibold text-slate-700 block mb-1.5">6-Digit Email OTP</label>
-          <input v-model="emailForm.otpCode" type="text" maxlength="6" required
+          <input aria-label="6-digit email verification code" v-model="emailForm.otpCode" type="text" maxlength="6" required
             class="w-full text-base px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-green-600 focus:ring-2 focus:ring-green-600/20 focus:outline-none tracking-widest text-center font-bold text-slate-900"
             placeholder="123456" />
         </div>

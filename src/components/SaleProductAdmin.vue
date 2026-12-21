@@ -970,7 +970,7 @@ onUnmounted(() => {
   <!-- Toast Notification -->
   <div v-if="toastMessage" class="toast toast-top toast-end z-50">
     <div class="alert alert-info bg-slate-900 text-white text-sm py-2 px-4 rounded-md flex items-center gap-2">
-      <Check class="w-4 h-4 text-green-500" />
+      <Check aria-hidden="true" class="w-4 h-4 text-green-500" />
       <span>{{ toastMessage }}</span>
     </div>
   </div>
@@ -980,7 +980,7 @@ onUnmounted(() => {
     class="no-print dark:bg-[#111318] border-slate-200 dark:border-white/5 px-4 py-2 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0 transition-colors duration-300">
     <div class="flex items-center gap-3">
       <div class="w-10 h-10 rounded-md bg-green-500/10 text-green-500 flex items-center justify-center font-bold">
-        <Scan class="w-5 h-5" />
+        <Scan aria-hidden="true" class="w-5 h-5" />
       </div>
       <div>
         <div class="flex items-center gap-2.5">
@@ -1046,7 +1046,7 @@ onUnmounted(() => {
 
             <!-- Inactive or Error State -->
             <div v-if="!isCameraRunning" class="text-center p-6 space-y-2 z-10 text-slate-400">
-              <Camera class="w-10 h-10 mx-auto text-slate-500" />
+              <Camera aria-hidden="true" class="w-10 h-10 mx-auto text-slate-500" />
               <p class="text-xs text-white font-bold">Camera is paused</p>
               <p class="text-[11px] text-slate-400">
                 {{ cameraError || 'Tap "Start Camera" above to resume real-time scanning' }}
@@ -1088,7 +1088,7 @@ onUnmounted(() => {
           <div class="flex items-center justify-between">
             <div
               class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">
-              <QrCode class="w-4 h-4 text-green-500" />
+              <QrCode aria-hidden="true" class="w-4 h-4 text-green-500" />
               <span>Barcode Gun / Manual Search</span>
             </div>
             <span class="text-[11px] text-slate-400 dark:text-slate-500">Press Enter</span>
@@ -1098,15 +1098,15 @@ onUnmounted(() => {
             <div class="relative flex-1">
               <span
                 class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 dark:text-slate-500 pointer-events-none">
-                <Scan class="w-4 h-4" />
+                <Scan aria-hidden="true" class="w-4 h-4" />
               </span>
-              <input v-model="barcodeInput" @keyup.enter="submitManualBarcode" type="text"
+              <input aria-label="Barcode" v-model="barcodeInput" @keyup.enter="submitManualBarcode" type="text"
                 placeholder="e.g. 8935430162627"
                 class="input input-md w-full pl-8 rounded-md text-[14px] bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:border-green-500 focus:outline-2 focus:outline-offset-0 focus:outline-green-500 focus-within:outline-green-500"
                 :disabled="isSearching" />
             </div>
 
-            <button type="button" aria-label="find" @click="submitManualBarcode" :disabled="isSearching || !barcodeInput.trim()"
+            <button type="button" aria-label="Find barcode" @click="submitManualBarcode" :disabled="isSearching || !barcodeInput.trim()"
               class="btn btn-sm bg-green-500 hover:bg-green-600 text-white rounded-md px-4 gap-1 disabled:opacity-40">
               <RefreshCw v-if="isSearching" class="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
               <Plus v-else class="w-3.5 h-3.5" aria-hidden="true"/>
@@ -1121,7 +1121,7 @@ onUnmounted(() => {
           <div class="flex items-center gap-3 min-w-0">
             <div
               class="w-9 h-9 rounded-md bg-white dark:bg-white/10 border border-green-200 dark:border-green-800/40 flex items-center justify-center font-bold text-green-700 dark:text-green-400 shrink-0">
-              <Check class="w-5 h-5" />
+              <Check aria-hidden="true" class="w-5 h-5" />
             </div>
             <div class="min-w-0">
               <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{{ lastScannedItem.name }}</p>
@@ -1143,7 +1143,7 @@ onUnmounted(() => {
         <div
           class="px-5 py-3.5 border-b border-slate-100 dark:border-white/5 flex items-center justify-between shrink-0">
           <div class="flex items-center gap-2">
-            <ShoppingCart class="w-4 h-4 text-green-500" />
+            <ShoppingCart aria-hidden="true" class="w-4 h-4 text-green-500" />
             <h2 class="text-[16px] font-bold text-slate-800 dark:text-slate-100">Scanned Sales List</h2>
             <span class="badge text-[16px] p-2.5"
               :class="scannedItems.length > 0 ? 'bg-green-500 text-white' : 'badge-ghost bg-slate-100 dark:bg-white/5 text-slate-400 dark:text-slate-500 border-none'">
@@ -1166,7 +1166,7 @@ onUnmounted(() => {
             class="h-full min-h-65 flex flex-col items-center justify-center text-center p-6 border-2 border-dashed border-slate-100 dark:border-white/5 bg-slate-50/40 dark:bg-white/1 rounded-md text-slate-400 space-y-2">
             <div
               class="w-12 h-12 rounded-md bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 flex items-center justify-center text-slate-400 dark:text-slate-500">
-              <Scan class="w-6 h-6" />
+              <Scan aria-hidden="true" class="w-6 h-6" />
             </div>
             <p class="text-[16px] font-bold text-slate-700 dark:text-slate-200">No products scanned yet</p>
             <p class="text-[14px] text-slate-400 dark:text-slate-500 max-w-xs">
@@ -1414,7 +1414,7 @@ onUnmounted(() => {
         <div class="form-control">
           <label class="label pb-1"><span class="label-text text-xs font-bold text-slate-600 dark:text-slate-300">Card
               Reference / Auth No</span></label>
-          <input v-model="cardRefNo" type="text" placeholder="e.g. AUTH-982412"
+          <input aria-label="Card reference or authorization number" v-model="cardRefNo" type="text" placeholder="e.g. AUTH-982412"
             class="input input-bordered input-md w-full rounded-md text-[16px] ring-green-500 bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white" />
         </div>
 
@@ -1442,7 +1442,7 @@ onUnmounted(() => {
         </div> -->
 
       <!-- Confirm Button -->
-      <button type="button" aria-label="payment" @click="confirmPayment()" :disabled="!isPaymentValid || isSubmittingPayment"
+      <button type="button" aria-label="Confirm payment" @click="confirmPayment()" :disabled="!isPaymentValid || isSubmittingPayment"
         class="btn bg-green-500 hover:bg-green-600 text-white w-full rounded-md text-[14px] gap-2 disabled:opacity-100">
         <CheckCircle2 class="w-4 h-4" aria-hidden="true"/>
         <span>{{ isSubmittingPayment ? 'Recording cash payment…' : 'Confirm Payment & Print Receipt' }}</span>
@@ -1459,7 +1459,7 @@ onUnmounted(() => {
         <!-- Top Actions Bar (Hidden when printing) -->
         <div class="no-print flex items-center justify-between border-b border-slate-100 dark:border-white/10 pb-3">
           <h3 class="font-bold text-[14px] text-slate-700 dark:text-slate-100 flex items-center gap-2">
-            <Receipt class="w-5 h-5 rounded-md text-green-500" />
+            <Receipt aria-hidden="true" class="w-5 h-5 rounded-md text-green-500" />
             <span>Sales Receipt / Transcript</span>
           </h3>
 
@@ -1469,7 +1469,7 @@ onUnmounted(() => {
               <Printer class="w-3.5 h-3.5"aria-hidden="true" />
               <span>Print Receipt</span>
             </button>
-            <button @click="isTranscriptModalOpen = false" type="button" aria-label="close"
+            <button @click="isTranscriptModalOpen = false" type="button" aria-label="Close transcript"
               class="btn btn-md btn-circle btn-ghost text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
               <X class="w-4 h-4" aria-hidden="true"/>
             </button>
@@ -1618,7 +1618,7 @@ onUnmounted(() => {
         <div class="no-print flex items-center justify-between pt-2">
           <button type="button" @click="startNewSale"
             class="btn btn-outline border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 btn-md rounded-md text-[14px] gap-1.5">
-            <Plus class="w-3.5 h-3.5" />
+            <Plus aria-hidden="true" class="w-3.5 h-3.5" />
             <span>New Sale</span>
           </button>
 
