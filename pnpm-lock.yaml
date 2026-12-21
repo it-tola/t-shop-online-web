@@ -53,6 +53,9 @@ importers:
       '@fontsource-variable/inter':
         specifier: ^5.3.2
         version: 5.3.2
+      '@fontsource-variable/kantumruy-pro':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@ionic/vue':
         specifier: ^9.0.8
         version: 9.0.8(@stencil/core@4.45.2)(vue-router@4.6.4(vue@3.5.42(typescript@6.0.3)))(vue@3.5.42(typescript@6.0.3))
@@ -324,6 +327,9 @@ packages:
 
   '@fontsource-variable/inter@5.3.2':
     resolution: {integrity: sha512-uCZvVMkXSHx/ZIfx4ahVFFH1iyI+Lm2utPI5X12NXXfoAjWBm50tC6N9clm5vBrAl0Fm0sa5Vrnr1qYGcEs67A==}
+
+  '@fontsource-variable/kantumruy-pro@5.3.1':
+    resolution: {integrity: sha512-BQ3R+iDAieuN+6zKaPMWetFL7iq3kcYZ2BWPceZOiecosqTuz4Yn6PUXw+QM7u6CBsPRfd0xh7t7IntJnXsmuQ==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2711,6 +2717,8 @@ snapshots:
       vue: 3.5.42(typescript@6.0.3)
 
   '@fontsource-variable/inter@5.3.2': {}
+
+  '@fontsource-variable/kantumruy-pro@5.3.1': {}
 
   '@img/colour@1.1.0': {}
 

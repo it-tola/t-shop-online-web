@@ -56,10 +56,10 @@ const containerRef = ref<HTMLDivElement | null>(null)
 const widgetId = ref<string | null>(null)
 const errorMsg = ref<string>('')
 const isVerifying = ref(false)
-let pollTimer: ReturnType<typeof setInterval> | null = null
 let lastResetTime = 0
 let consecutiveErrors = 0
 const MAX_CONSECUTIVE_ERRORS = 3
+let turnstileScriptPromise: Promise<void> | null = null
 
 const resolvedSiteKey =
   props.siteKey ||
@@ -147,10 +147,6 @@ function reset() {
 }
 
 function remove() {
-  if (pollTimer) {
-    clearInterval(pollTimer)
-    pollTimer = null
-  }
   if (widgetId.value !== null && window.turnstile) {
     try {
       window.turnstile.remove(widgetId.value)
@@ -169,25 +165,38 @@ function getResponse(): string {
   return ''
 }
 
+function loadTurnstileScript(): Promise<void> {
+  if (window.turnstile) return Promise.resolve()
+  if (turnstileScriptPromise) return turnstileScriptPromise
+
+  const script = document.createElement('script')
+  script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+  script.async = true
+  script.defer = true
+  turnstileScriptPromise = new Promise<void>((resolve, reject) => {
+    script.onload = () => {
+      if (window.turnstile) resolve()
+      else reject(new Error('Cloudflare Turnstile loaded without exposing its API.'))
+    }
+    script.onerror = () => reject(new Error('Failed to load Cloudflare Turnstile.'))
+    document.head.appendChild(script)
+  }).catch((error: unknown) => {
+    script.remove()
+    turnstileScriptPromise = null
+    throw error
+  })
+
+  return turnstileScriptPromise
+}
+
 onMounted(() => {
-  if (window.turnstile) {
-    renderWidget()
-  } else {
-    // Poll for up to 10 seconds waiting for turnstile script to load
-    let elapsed = 0
-    pollTimer = setInterval(() => {
-      elapsed += 100
-      if (window.turnstile) {
-        if (pollTimer) clearInterval(pollTimer)
-        pollTimer = null
-        renderWidget()
-      } else if (elapsed >= 10000) {
-        if (pollTimer) clearInterval(pollTimer)
-        pollTimer = null
-        console.warn('[Cloudflare Turnstile] Script timed out loading.')
-      }
-    }, 100)
-  }
+  loadTurnstileScript()
+    .then(renderWidget)
+    .catch((error: unknown) => {
+      errorMsg.value = 'Security verification could not load. Please refresh and try again.'
+      console.error('[Cloudflare Turnstile] Script load failed:', error)
+      emit('error', error)
+    })
 })
 
 onBeforeUnmount(() => {

@@ -14,6 +14,7 @@ import type { CategoryResponse } from '../types/category'
 import * as CategoryService from '../services/categoryService'
 import type { Category } from '../types/types'
 import LoadingPage from '../utils/LoadingPage.vue'
+import { getOptimizedCloudinaryImageUrl } from '../utils/cloudinaryImage'
 
 const props = defineProps<{ categories?: Category[] }>()
 const router = useRouter()
@@ -503,7 +504,8 @@ function goToProductDetail(id: string) {
                     <div class="flex flex-col h-full justify-between">
                         <div class="space-y-1.5 grow">
                             <div class="relative aspect-4/3 w-full rounded overflow-hidden bg-stone-100 no-scrollbar">
-                                <img :loading="p.id === firstProductId ? 'eager' : 'lazy'" :src="p.thumbnail" :alt="p.name"
+                                <img :loading="p.id === firstProductId ? 'eager' : 'lazy'"
+                                    :src="getOptimizedCloudinaryImageUrl(p.thumbnail, 360)" :alt="p.name"
                                     :fetchpriority="p.id === firstProductId ? 'high' : 'auto'"
                                     :decoding="p.id === firstProductId ? 'sync' : 'async'" width="360" height="270"
                                     class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105" />

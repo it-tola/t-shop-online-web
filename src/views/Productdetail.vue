@@ -757,7 +757,7 @@ const emit = defineEmits(['submit'])
 						@scroll="handleGalleryScroll">
 						<div v-for="(image, index) in allImages" :key="image.id ?? index"
 							class="relative w-full h-full shrink-0 snap-center cursor-zoom-in" @click="openFullscreen">
-							<img loading="lazy" :src="image.url" class="absolute inset-0 h-full w-full object-cover"
+							<img fetchpriority="high" decoding="async" :src="image.url" class="absolute inset-0 h-full w-full object-cover"
 								:alt="image.url" />
 						</div>
 					</div>
@@ -809,7 +809,7 @@ const emit = defineEmits(['submit'])
 						@click=" scrollToImage(index)"
 						class="aspect-square w-full rounded-md overflow-hidden border-2 shrink-0"
 						:class="activeImage === index ? 'border-blue-700' : 'border-transparent'">
-						<img loading="lazy" :src="image.url" class="w-full h-full object-cover" :alt="image.url" />
+						<img fetchpriority="high" decoding="async" :src="image.url" class="w-full h-full object-cover" :alt="image.url" />
 					</button>
 				</div>
 			</div>
@@ -988,14 +988,14 @@ const emit = defineEmits(['submit'])
 				</div>
 
 				<div class="aspect-square bg-stone-100 rounded-md overflow-hidden max-h-87.5">
-					<img loading="lazy" :src="currentProduct?.thumbnail" class="w-full h-full object-cover"
+					<img fetchpriority="high" decoding="async" :src="currentProduct?.thumbnail" class="w-full h-full object-cover"
 						:alt="currentProduct?.thumbnail" />
 				</div>
 			</div>
 			<!-- <div v-if="activeTab === 'Description'" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4 items-center">
 				<p class="text-sm text-stone-500 leading-relaxed">{{ currentProduct?.description }}</p>
 				<div class="aspect-square bg-stone-100 rounded-md overflow-hidden max-h-[350px]">
-					<img loading="lazy" :src="currentProduct?.thumbnail" class="w-full h-full object-cover" />
+					<img fetchpriority="high" decoding="async" :src="currentProduct?.thumbnail" class="w-full h-full object-cover" />
 				</div>
 			</div> -->
 
@@ -1099,7 +1099,7 @@ const emit = defineEmits(['submit'])
 					<div class="flex flex-col h-full justify-between">
 						<div class="space-y-1.5 grow">
 							<div class="relative aspect-4/3 w-full rounded overflow-hidden bg-stone-50">
-								<img loading="lazy" :src="p.thumbnail" :alt="p.name"
+								<img fetchpriority="high" decoding="async" :src="p.thumbnail" :alt="p.name"
 									class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105" />
 								<span v-if="p.availableStock <= 0"
 									class="absolute top-1.5 left-1.5 bg-stone-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">Sold

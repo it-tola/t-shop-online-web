@@ -3,6 +3,7 @@ import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import type { CategoryResponse } from '../types/category'
 import * as categoryService from '../services/categoryService'
 import { LayoutGrid, Search, X } from 'lucide-vue-next'
+import { getOptimizedCloudinaryImageUrl } from './cloudinaryImage'
 
 const props = withDefaults(
   defineProps<{
@@ -141,7 +142,9 @@ defineExpose({ openModal, closeModal, isModalOpen })
         :class="{ 'cat-active': selectedId === cat.id }" :aria-pressed="selectedId === cat.id" :title="cat.name"
         @click="emit('select', cat.id)">
         <span class="icon">
-          <img v-if="cat.imageUrl" :src="cat.imageUrl" alt="" loading="lazy" width="96" height="96" class="h-11 w-11 object-contain" />
+          <img v-if="cat.imageUrl" :src="getOptimizedCloudinaryImageUrl(cat.imageUrl, 96)" :alt="cat.name"
+            loading="lazy" fetchpriority="low" decoding="async" width="96" height="96"
+            class="h-11 w-11 object-contain" />
           <span v-else class="flex h-11 w-11 items-center justify-center text-[16px] font-semibold text-neutral-400">
             {{ cat.name.charAt(0).toUpperCase() }}
           </span>
@@ -191,7 +194,8 @@ defineExpose({ openModal, closeModal, isModalOpen })
                 <button v-for="cat in results" :key="cat.id" type="button" class="cat"
                   :class="{ 'cat-active': selectedId === cat.id }" @click="selectFromModal(cat.id)">
                   <span class="icon">
-                    <img v-if="cat.imageUrl" :src="cat.imageUrl" alt="" loading="lazy"
+                    <img v-if="cat.imageUrl" :src="getOptimizedCloudinaryImageUrl(cat.imageUrl, 96)" :alt="cat.name"
+                      loading="lazy" fetchpriority="low" decoding="async"
                       class="h-11 w-11 object-contain" />
                     <span v-else
                       class="flex h-11 w-11 items-center justify-center text-[16px] font-semibold text-neutral-400">

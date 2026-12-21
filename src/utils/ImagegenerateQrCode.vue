@@ -470,11 +470,11 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 
 							<div
 								class="w-54 h-54 rounded-md border border-slate-200 p-2.5 bg-white shadow-2xs flex items-center justify-center">
-								<img loading="lazy" v-if="qrImage" :src="qrImage" class="w-full h-full object-contain"
+								<img decoding="async" fetchpriority="high" v-if="qrImage" :src="qrImage" class="w-full h-full object-contain"
 									alt="Official Bakong KHQR Code" />
 								<div v-else class="flex items-center justify-center h-full">
 									<div
-										class="animate-spin h-9 w-9 border-4 border-green-600 border-t-transparent rounded-full">
+										class="animate-spin h-9 w-9 border-4 border-green-500 border-t-transparent rounded-full">
 									</div>
 								</div>
 							</div>
@@ -583,7 +583,7 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 .payment-modal-box {
 	max-height: min(94dvh, 840px);
 	overflow-y: auto;
-	font-family: 'Inter', 'Kantumruy Pro', sans-serif;
+	font-family: var(--app-font-family);
 }
 
 @media (max-width: 720px) {

@@ -1084,7 +1084,7 @@ onUnmounted(() => {
 
         <!-- 2. MANUAL BARCODE SEARCH (GUN OR KEYBOARD) -->
         <div
-          class="card bg-white dark:bg-[#111318] border border-slate-200/80 dark:border-white/5 p-4 rounded-md space-y-3 shrink-0 transition-colors duration-300">
+          class="card bg-gray-50 dark:bg-[#111318] border border-slate-200/80 dark:border-white/5 p-4 rounded-md space-y-3 shrink-0 transition-colors duration-300">
           <div class="flex items-center justify-between">
             <div
               class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">
@@ -1102,7 +1102,7 @@ onUnmounted(() => {
               </span>
               <input aria-label="Barcode" v-model="barcodeInput" @keyup.enter="submitManualBarcode" type="text"
                 placeholder="e.g. 8935430162627"
-                class="input input-md w-full pl-8 rounded-md text-[14px] bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:border-green-500 focus:outline-2 focus:outline-offset-0 focus:outline-green-500 focus-within:outline-green-500"
+                class="input input-md w-full pl-8 rounded-md text-[14px] bg-gray-50 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:border-green-500 focus:outline-2 focus:outline-offset-0 focus:outline-green-500 focus-within:outline-green-500"
                 :disabled="isSearching" />
             </div>
 
@@ -1120,7 +1120,7 @@ onUnmounted(() => {
           class="card bg-green-50/70 dark:bg-green-950/30 border border-green-200 dark:border-green-800/40 p-3.5 rounded-md flex items-center justify-between gap-3 shrink-0 transition-colors">
           <div class="flex items-center gap-3 min-w-0">
             <div
-              class="w-9 h-9 rounded-md bg-white dark:bg-white/10 border border-green-200 dark:border-green-800/40 flex items-center justify-center font-bold text-green-700 dark:text-green-400 shrink-0">
+              class="w-9 h-9 rounded-md bg-gray-50 dark:bg-white/10 border border-green-200 dark:border-green-800/40 flex items-center justify-center font-bold text-green-700 dark:text-green-400 shrink-0">
               <Check aria-hidden="true" class="w-5 h-5" />
             </div>
             <div class="min-w-0">
@@ -1137,7 +1137,7 @@ onUnmounted(() => {
 
       <!-- RIGHT COLUMN: Clean Scanned Report List & Checkout Summary (7 cols) -->
       <div
-        class="lg:w-7/12 flex flex-col h-full bg-white dark:bg-[#111318] border border-slate-200/80 dark:border-white/5 rounded-md overflow-hidden transition-colors duration-300">
+        class="lg:w-7/12 flex flex-col h-full bg-gray-50 dark:bg-[#111318] border border-slate-200/80 dark:border-white/5 rounded-md overflow-hidden transition-colors duration-300">
 
         <!-- List Header -->
         <div
@@ -1179,7 +1179,7 @@ onUnmounted(() => {
             class="p-4 bg-slate-50/70 dark:bg-white/3 border border-slate-200/60 dark:border-white/5 rounded-md hover:border-slate-300 dark:hover:border-white/15 hover:bg-slate-100/70 dark:hover:bg-white/6 transition-colors flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0 flex-1">
               <span
-                class="w-6 h-6 rounded-md bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 font-mono text-xs flex items-center justify-center font-bold shrink-0">
+                class="w-6 h-6 rounded-md bg-gray-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 font-mono text-xs flex items-center justify-center font-bold shrink-0">
                 {{ idx + 1 }}
               </span>
 
@@ -1187,7 +1187,7 @@ onUnmounted(() => {
                 <p class="text-[16px] font-bold text-slate-800 dark:text-slate-100 truncate">{{ item.name }}</p>
                 <div class="flex items-center gap-2 mt-0.5">
                   <span
-                    class="badge bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400">
+                    class="badge bg-gray-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400">
                     #{{ item.barcode }}
                   </span>
                   <span class="text-[16px] text-slate-400 dark:text-slate-500">
@@ -1201,7 +1201,7 @@ onUnmounted(() => {
             <div class="flex items-center gap-3 shrink-0">
               <!-- Stepper -->
               <div
-                class="flex items-center bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-1 py-0.5">
+                class="flex items-center bg-gray-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-1 py-0.5">
                 <button type="button" aria-label="minus" @click="updateItemQuantity(idx, -1)"
                   class="w-6 h-6 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors">
                   <Minus class="w-3 h-3" aria-hidden="true"/>
@@ -1270,7 +1270,7 @@ onUnmounted(() => {
   <!-- PAYMENT MODAL (Cash, KHQR, Card, ABA PayWay) -->
   <div v-if="isPaymentModalOpen" class="modal modal-open no-print">
     <div
-      class="modal-box max-w-xl bg-white dark:bg-[#161a23] dark:border dark:border-white/10 p-6 rounded-md relative space-y-4 text-slate-800 dark:text-slate-100 transition-colors duration-300">
+      class="modal-box max-w-xl bg-gray-50 dark:bg-[#161a23] dark:border dark:border-white/10 p-6 rounded-md relative space-y-4 text-slate-800 dark:text-slate-100 transition-colors duration-300">
       <button @click="closePaymentModal" type="button"
         class="btn btn-sm btn-circle btn-ghost absolute right-4 top-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
         aria-label="Close">
@@ -1296,21 +1296,21 @@ onUnmounted(() => {
       <div class="grid grid-cols-3 gap-2 bg-slate-100 dark:bg-white/5 p-1 rounded-md">
         <button type="button" @click="selectTab('CASH')" aria-label="cash"
           class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
-          :class="selectedPaymentMethod === 'CASH' ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">
+          :class="selectedPaymentMethod === 'CASH' ? 'bg-gray-50 dark:bg-white/15 text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">
           <Banknote class="w-4 h-4 text-green-500 dark:text-green-400"  aria-hidden="true"/>
           <span>Cash</span>
         </button>
 
         <button type="button" @click="selectTab('KHQR')" aria-label="kkhqr"
           class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
-          :class="selectedPaymentMethod === 'KHQR' ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">
+          :class="selectedPaymentMethod === 'KHQR' ? 'bg-gray-50 dark:bg-white/15 text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">
           <QrCode class="w-4 h-4 text-red-600 dark:text-red-400" aria-hidden="true" />
           <span>ABA KHQR</span>
         </button>
 
         <button type="button" @click="selectTab('CARD')" aria-label="cash"
           class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
-          :class="selectedPaymentMethod === 'CARD' ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">
+          :class="selectedPaymentMethod === 'CARD' ? 'bg-gray-50 dark:bg-white/15 text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">
           <CreditCard class="w-4 h-4 text-blue-600 dark:text-blue-400"aria-hidden="true" />
           <span>Card</span>
         </button>
@@ -1325,7 +1325,7 @@ onUnmounted(() => {
                 * KHR_RATE).toLocaleString() }} ៛</span>
             </label>
             <input v-model.number="cashReceived" type="number" step="0.01" placeholder="0.00"
-              class="input input-bordered w-full rounded-md font-mono text-[16px] font-bold bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white focus:border-success" />
+              class="input input-bordered w-full rounded-md font-mono text-[16px] font-bold bg-gray-50 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white focus:border-success" />
           </div> -->
 
         <!-- Quick Cash Chips -->
@@ -1354,7 +1354,7 @@ onUnmounted(() => {
       <!-- BAKONG KHQR METHOD -->
       <div v-else-if="selectedPaymentMethod === 'KHQR'" class="text-center space-y-3">
         <div
-          class="bg-white dark:bg-white/4 rounded-md border border-slate-200 dark:border-white/10 flex flex-col items-center justify-center relative overflow-hidden">
+          class="bg-gray-50 dark:bg-white/4 rounded-md border border-slate-200 dark:border-white/10 flex flex-col items-center justify-center relative overflow-hidden">
           <!-- Official Red KHQR Header -->
           <div
             class="w-full py-2.5 px-4 bg-[#E1251B] text-white flex items-center justify-between text-base font-bold relative">
@@ -1384,7 +1384,7 @@ onUnmounted(() => {
               <RefreshCw class="w-8 h-8 text-green-500 animate-spin"aria-hidden="true" />
               <span class="text-base text-slate-500 dark:text-slate-400 font-medium">Generating Bakong KHQR...</span>
             </div>
-            <div v-else class="relative w-48 h-48 rounded-xl border border-slate-100 bg-white p-2">
+            <div v-else class="relative w-48 h-48 rounded-xl border border-slate-100 bg-gray-50 p-2">
               <img v-if="khqrDataUrl" :src="khqrDataUrl" alt="KHQR Code" class="w-full h-full object-contain" />
               <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
                 <div
@@ -1415,7 +1415,7 @@ onUnmounted(() => {
           <label class="label pb-1"><span class="label-text text-xs font-bold text-slate-600 dark:text-slate-300">Card
               Reference / Auth No</span></label>
           <input aria-label="Card reference or authorization number" v-model="cardRefNo" type="text" placeholder="e.g. AUTH-982412"
-            class="input input-bordered input-md w-full rounded-md text-[16px] ring-green-500 bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white" />
+            class="input input-bordered input-md w-full rounded-md text-[16px] ring-green-500 bg-gray-50 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white" />
         </div>
 
         <div
@@ -1478,7 +1478,7 @@ onUnmounted(() => {
 
         <!-- CLEAN PRINTABLE RECEIPT (#printable-receipt) -->
         <div id="printable-receipt"
-          class="receipt-paper text-[16px] text-slate-800 bg-white p-4 rounded-md border border-slate-200/80 space-y-3">
+          class="receipt-paper text-[16px] text-slate-800 bg-gray-50 p-4 rounded-md border border-slate-200/80 space-y-3">
 
           <!-- Store Header -->
           <div class="receipt-header flex items-center gap-3 border-b border-dashed border-slate-300 pb-3">
@@ -1587,7 +1587,7 @@ onUnmounted(() => {
 
           <!-- Footer -->
           <div
-            class="flex flex-col items-center text-center space-y-2 pt-4 pb-4 px-6 bg-white font-sans text-slate-800 max-w-md mx-auto">
+            class="flex flex-col items-center text-center space-y-2 pt-4 pb-4 px-6 bg-gray-50 font-sans text-slate-800 max-w-md mx-auto">
             <!-- Thank You Message -->
             <p class="text-[14px] text-slate-700 font-bold tracking-wide uppercase">
               THANK YOU FOR YOUR PURCHASE!

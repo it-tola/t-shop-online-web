@@ -131,7 +131,7 @@ function goToProductDetail(product: AddFavouriteResponse) {
 					<div class="flex flex-col h-full">
 						<div class="space-y-1 grow">
 							<div class="relative h-40 w-full rounded overflow-hidden bg-stone-100">
-								<img loading="lazy" :src="p.thumbnail" :alt="p.productName"
+								<img decoding="async" fetchpriority="high" :src="p.thumbnail" :alt="p.productName"
 									class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105" />
 
 								<!-- Status / Sale badge -->

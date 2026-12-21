@@ -1,6 +1,6 @@
 <template>
   <div
-    class="flex flex-col sm:flex-row items-start sm:items-center animate-slide-up border border-slate-100 rounded:md sm:rounded-md p-2.5 sm:p-5 lg:p-6 gap-2 sm:gap-3 transition-all min-w-0"
+    class=" bg-white flex flex-col sm:flex-row items-start sm:items-center animate-slide-up border border-slate-100 rounded:md sm:rounded-md sm:p-5 lg:p-6 gap-2 sm:gap-3 transition-all min-w-0"
     :style="{ animationDelay: `${delay}ms` }">
     <!-- Icon Container: in dark mode, no bg-color box — show ONLY the icon -->
     <div
@@ -22,7 +22,7 @@
         </p>
         <span v-if="stat.change !== undefined"
           class="flex items-center gap-0.5 text-[9px] sm:text-xs font-semibold px-1 sm:px-2 py-0.5 rounded-full shrink-0"
-          :class="stat.trend === 'up' ? 'bg-emerald-50 dark:bg-emerald-950/40 text-green-500 dark:text-green-400' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-500 dark:text-rose-400'">
+          :class="stat.trend === 'up' ? 'bg-green-50 dark:bg-emerald-950/40 text-green-500 dark:text-green-400' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-500 dark:text-rose-400'">
           <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"
             :class="stat.trend === 'down' ? 'rotate-180' : ''">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18" />

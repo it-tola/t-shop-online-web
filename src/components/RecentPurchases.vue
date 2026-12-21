@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import type { ReportOrderProduct } from '../types/orderProduct'
 import { useOrderIteamStore } from '../stores/OrderIteam.store'
-import { User, ChevronRight, X, Package, Check, CreditCard, Calendar, Hash, Tag, ArrowRight } from 'lucide-vue-next'
+import { User, ChevronRight, X, Package, ArrowRight } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import type { SkeletonColumn } from '../types/types'
 

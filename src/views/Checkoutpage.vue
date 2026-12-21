@@ -385,7 +385,7 @@ onBeforeUnmount(() => {
 						<ul class="space-y-4">
 							<li v-for="item in items" :key="item.id" class="flex gap-3">
 								<img fetchpriority="high" :src="item.image" :alt="item.name"
-									class="h-14 w-14 flex-none rounded-lg object-cover" loading="lazy" />
+									class="h-14 w-14 flex-none rounded-lg object-cover" decoding="async" />
 								<div class="flex-1 text-sm">
 									<p class="font-medium text-slate-900">{{ item.name }}</p>
 									<p class="mt-0.5 text-xs text-slate-500">
