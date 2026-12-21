@@ -304,7 +304,7 @@ async function handleCreate() {
               <div class="flex items-center gap-2">
                 <div
                   class="w-8 h-8 rounded-md overflow-hidden bg-base-200 shrink-0 flex items-center justify-center">
-                  <img loading="lazy" v-if="asset.previewUrl" fetchpriority="high" :src="asset.previewUrl" :alt="asset.label || asset.name"
+                  <img v-if="asset.previewUrl" fetchpriority="high" decoding="async" :src="asset.previewUrl" :alt="asset.label || asset.name"
                     class="w-full h-full object-cover" />
                   <ImageIcon v-else class="w-4 h-4 text-base-content/40" />
                 </div>

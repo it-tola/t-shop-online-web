@@ -640,7 +640,7 @@ onUnmounted(() => {
         </div>
 
         <!-- MANUAL BARCODE ENTRY BOX -->
-        <div class="card bg-white border border-slate-100 shadow-sm p-4 rounded-md space-y-3">
+        <div class="card bg-gray-50 border border-slate-100 shadow-sm p-4 rounded-md space-y-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2 text-xs font-bold text-slate-700 uppercase tracking-wider">
               <QrCode aria-hidden="true" class="w-4 h-4 text-slate-500" />
@@ -667,7 +667,7 @@ onUnmounted(() => {
       <div class="lg:col-span-5 space-y-4">
 
         <!-- 1. PRODUCT SELECTOR CARD -->
-        <div class="card bg-white border border-slate-100 p-6 rounded-md space-y-4">
+        <div class="card bg-gray-50 border border-slate-100 p-6 rounded-md space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <div class="flex items-center gap-2 text-sm font-bold text-slate-800">
               <Package aria-hidden="true" class="w-4 h-4 text-green-500" />
@@ -684,7 +684,7 @@ onUnmounted(() => {
               class="border border-slate-200 hover:border-slate-300 rounded-md p-3 bg-slate-50/60 cursor-pointer flex items-center justify-between gap-3 transition-colors">
               <div v-if="selectedProduct" class="flex items-center gap-3 min-w-0">
                 <div
-                  class="w-10 h-10 rounded-xl bg-white border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
+                  class="w-10 h-10 rounded-xl bg-gray-50 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
                   <img
                     v-if="selectedProduct.thumbnail || (selectedProduct.productImages && selectedProduct.productImages[0]?.url)"
                     :src="selectedProduct.thumbnail || selectedProduct.productImages[0]?.url"
@@ -705,7 +705,7 @@ onUnmounted(() => {
 
             <!-- Dropdown Menu -->
             <div v-if="isProductDropdownOpen"
-              class="absolute top-full left-0 right-0 mt-2 bg-white border border-slate-100 rounded-2xl shadow-xl z-50 p-2 space-y-2 max-h-72 overflow-y-auto">
+              class="absolute top-full left-0 right-0 mt-2 bg-gray-50 border border-slate-100 rounded-2xl shadow-xl z-50 p-2 space-y-2 max-h-72 overflow-y-auto">
               <div class="relative">
                 <Search aria-hidden="true" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                 <input aria-label="Search products by name or ID" v-model="productSearchQuery" type="text" placeholder="Search product by name or ID..."
@@ -750,7 +750,7 @@ onUnmounted(() => {
         </div>
 
         <!-- 2. SCANNED BARCODES QUEUE CARD -->
-        <div class="card bg-white border border-slate-100 p-6 rounded-md space-y-4">
+        <div class="card bg-gray-50 border border-slate-100 p-6 rounded-md space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <div class="flex items-center gap-2">
               <span class="text-sm font-bold text-slate-800">Scanned Barcodes</span>
@@ -815,7 +815,7 @@ onUnmounted(() => {
             </div>
           </div>
         </div>
-        <!-- <div class="collapse collapse-arrow bg-white border border-slate-100 shadow-sm rounded-3xl">
+        <!-- <div class="collapse collapse-arrow bg-gray-50 border border-slate-100 shadow-sm rounded-3xl">
           <input type="checkbox" />
           <div class="collapse-title text-xs font-bold text-slate-700 flex items-center gap-2">
             <Sparkles aria-hidden="true" class="w-3.5 h-3.5 text-[#14A44D]" />
@@ -837,7 +837,7 @@ onUnmounted(() => {
     </div>
     <!-- SUCCESS MODAL -->
     <div v-if="submitSuccess" class="modal modal-open">
-      <div class="modal-box max-w-sm bg-white p-6 rounded-3xl text-center space-y-4 shadow-2xl">
+      <div class="modal-box max-w-sm bg-gray-50 p-6 rounded-3xl text-center space-y-4 shadow-2xl">
         <div
           class="w-16 h-16 rounded-full bg-green-400 text-green-500 flex items-center justify-center mx-auto shadow-inner">
           <CheckCircle2 class="w-8 h-8" aria-hidden="true" />
@@ -853,7 +853,7 @@ onUnmounted(() => {
         <div class="p-3 bg-slate-50 rounded-2xl border border-slate-100 text-left space-y-1">
           <p class="text-[11px] text-slate-400 font-bold uppercase">Submitted Barcodes:</p>
           <div class="flex flex-wrap gap-1">
-            <span v-for="b in barcodeList" :key="b" class="badge badge-sm font-mono bg-white border border-slate-200">
+            <span v-for="b in barcodeList" :key="b" class="badge badge-sm font-mono bg-gray-50 border border-slate-200">
               {{ b }}
             </span>
           </div>

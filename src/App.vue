@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, computed, watch } from 'vue'
+import { ref, onMounted, onUnmounted, computed, watch, defineAsyncComponent } from 'vue'
 import {
   IonContent,
   IonRefresher,
@@ -9,10 +9,7 @@ import {
 import type { AddToCartResponse } from './types/addToCart.ts'
 import { useCartStore } from './stores/cartStore'
 import { useRouter, useRoute } from 'vue-router'
-import Logo from "../src/assets/tola-store.webp"
-import SplashScreen from './utils/SplashScreen.vue'
 import { Menu, X, ChartColumnIncreasing, Logs, Tag, LayoutGrid, Package, DollarSign, TrendingUp, Bell, Settings, User, Users, Search, ScanBarcode, RefreshCw, BadgePercent, ChevronsLeft, ChevronsRight, MessageSquare, Globe, PanelLeftOpen, Moon, Sun } from 'lucide-vue-next'
-import UserDropdown from "./composables/UserDropDown.vue"
 import { useAuthStore } from "./stores/auth.store.ts"
 import { useLanguageStore } from "./stores/language.store"
 import { useI18n } from 'vue-i18n'
@@ -23,11 +20,13 @@ import type { NavItem } from './types/types.ts'
 import { useProductStore } from './stores/product.store.ts'
 import NavSkeleton from './utils/NavSkeleton.vue'
 import { hasAnyRole } from './utils/security'
-import { registerPush } from './composables/usePushNotifications'
-import DashboardSidebar from './components/DashboardSidebar.vue'
 import type { NavGroup } from './components/DashboardSidebar.vue'
 import { useTheme } from './composables/useTheme'
-import MotionTransition from './components/MotionTransition.vue'
+import { Capacitor } from '@capacitor/core'
+
+const UserDropdown = defineAsyncComponent(() => import('./composables/UserDropDown.vue'))
+const DashboardSidebar = defineAsyncComponent(() => import('./components/DashboardSidebar.vue'))
+const MotionTransition = defineAsyncComponent(() => import('./components/MotionTransition.vue'))
 
 function toggleDesktopCollapse() {
   isDesktopCollapsed.value = !isDesktopCollapsed.value
@@ -49,7 +48,6 @@ const openMenu = ref(null)
 const addToCartResponse = ref<AddToCartResponse[]>([]);
 const count = ref(0)
 const navReady = ref(false)
-const loading = ref(true)
 const searchQuery = ref('')
 const adminSearchModal = ref<HTMLDialogElement | null>(null)
 let debounceTimer: ReturnType<typeof setTimeout>
@@ -84,7 +82,9 @@ async function initAdminNotifications() {
   notificationService.init()
   if (!pushRegistered) {
     pushRegistered = true
-    registerPush(router).catch((e) => console.warn('Push registration error caught:', e))
+    import('./composables/usePushNotifications')
+      .then(({ registerPush }) => registerPush(router))
+      .catch((e) => console.warn('Push registration error caught:', e))
   }
 }
 watch(() => [authSession.isAdmin, route.path] as const, ([isAdmin, path]) => {
@@ -130,6 +130,7 @@ async function refreshCurrentPage() {
       count.value = cartStore.items.length
     } catch (e) {
       console.warn('Cart refresh failed', e)
+      // throw new Excep
     }
   }
   refreshKey.value++
@@ -148,19 +149,6 @@ const handleRefresh = async (event: CustomEvent | RefresherCustomEvent) => {
   }
 }
 
-onMounted(() => {
-  const hasLoaded = localStorage.getItem("app_loaded")
-  if (!hasLoaded) {
-    loading.value = true
-    setTimeout(() => {
-      loading.value = false
-      localStorage.setItem("app_loaded", "true")
-    }, 1500)
-  } else {
-    loading.value = false
-  }
-})
-
 watch(() => authSession.userId, async (newId) => {
   if (!newId) return
   await cartStore.fetchCart(newId)
@@ -172,6 +160,11 @@ let lastBackPress = 0
 let listener: any
 
 onMounted(async () => {
+  if (!Capacitor.isNativePlatform()) return
+  const [{ App: CapacitorApp }, { Toast }] = await Promise.all([
+    import('@capacitor/app'),
+    import('@capacitor/toast'),
+  ])
   listener = await CapacitorApp.addListener("backButton", async () => {
     if (route.path !== "/") {
       router.back()
@@ -259,7 +252,7 @@ watch(() => authSession.canUseSupportChat, (enabled) => {
   if (!enabled && route.path === '/chart') router.replace('/dashboard')
 })
 
-// ─── New sidebar nav groups ──────────────────────────────────────────────────
+// ─── New sidebar nav groups 
 const sidebarNavGroups = computed<NavGroup[]>(() => {
   const all = filteredNavItems.value
   const main = all.filter(i => !['reports', 'audit'].includes((i as any).route?.replace('/', '') ?? ''))
@@ -290,14 +283,13 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
 </script>
 
 <template>
-  <SplashScreen v-if="loading" />
-  <div v-else-if="route.meta.hideLayout"
-    class="min-h-screen w-full p-0 flex items-center justify-center overflow-x-hidden overflow-y-auto">
+  <div v-if="route.meta.hideLayout"
+    class="min-h-screen w-full p-0 flex items-center justify-center overflow-x-hidden overflow-y-auto bg-gray-50">
     <router-view />
   </div>
 
   <div v-else
-    :class="['admin-layout flex h-screen overflow-hidden no-scrollbar transition-colors duration-300', isDark ? 'dark bg-[#0d1017]' : 'bg-white']"
+    :class="['admin-layout flex h-screen overflow-hidden no-scrollbar transition-colors duration-300', isDark ? 'dark bg-[#0d1017]' : 'bg-gray-50']"
     :data-theme="isDark ? 'dark' : 'light'">
     <!-- Mobile overlay -->
     <div v-if="isSidebarOpen" @click="isSidebarOpen = false"
@@ -319,7 +311,7 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
 
       <!-- Top Navbar -->
       <header
-        class="bg-white/95 dark:bg-[#111318]/95 backdrop-blur-md px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 shrink-0 border-b border-slate-100 dark:border-white/5 z-30 transition-colors duration-300">
+        class="bg-gray-50 dark:bg-[#111318]/95 backdrop-blur-md px-4 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 shrink-0 border-b border-slate-100 dark:border-white/5 z-30 transition-colors duration-300">
         <!-- Mobile hamburger drawer toggle -->
         <button @click="isSidebarOpen = true" aria-label="Open navigation menu" type="button"
           :aria-expanded="isSidebarOpen" aria-controls="admin-sidebar-drawer"
@@ -407,7 +399,7 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
             <div v-if="!initialRouteReady || (route.meta.requiresAuth && !authSession.authReady)"
               class="min-h-[45vh] flex flex-col items-center justify-center gap-3 text-slate-500 dark:text-slate-400"
               role="status" aria-live="polite">
-              <span class="loading loading-spinner loading-md text-green-600"></span>
+              <span class="loading loading-spinner loading-md text-green-500"></span>
               <p class="text-sm font-medium">Restoring your session…</p>
             </div>
             <MotionTransition v-else>

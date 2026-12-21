@@ -319,7 +319,7 @@
                   class="relative w-11 h-11 rounded-xl overflow-hidden bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shrink-0 cursor-pointer hover:opacity-85 transition group"
                   @click="openImageZoom(category)">
                   <img v-if="category.imageUrl" :src="category.imageUrl" :alt="category.name" fetchpriority="high"
-                    class="w-full h-full object-cover" loading="lazy" />
+                    class="w-full h-full object-cover" decoding="async" />
                   <div v-else
                     class="w-full h-full flex items-center justify-center text-slate-300 dark:text-slate-600 bg-slate-50 dark:bg-white/5">
                     <ImageIcon aria-hidden="true" :size="18" />
@@ -417,7 +417,7 @@
             class="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shrink-0"
             @click="openImageZoom(item)">
             <img v-if="item.imageUrl" :src="item.imageUrl" :alt="item.name" class="w-full h-full object-cover" fetchpriority="high"
-              loading="lazy" />
+              decoding="async" />
             <div v-else class="w-full h-full flex items-center justify-center text-slate-300 dark:text-slate-600">
               <ImageIcon aria-hidden="true" :size="20" />
             </div>

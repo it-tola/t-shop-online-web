@@ -551,15 +551,16 @@ const productColumns: SkeletonColumn[] = [
 					@click="resetForm(); isActiveForm = false">
 					<X :size="14" aria-hidden="true" /> Cancel Edit
 				</button>
-				<button type="button" aria-label="add product" class="btn bg-green-500 text-white btn-sm gap-2 hover:bg-green-600 cursor-pointer shadow-xs"
+				<button type="button" aria-label="add product"
+					class="btn bg-green-500 text-white btn-sm gap-2 hover:bg-green-600 cursor-pointer shadow-xs"
 					@click="ModelForm">
-					<Plus :size="16"aria-hidden="true" /> Add Products
+					<Plus :size="16" aria-hidden="true" /> Add Products
 				</button>
 			</div>
 		</div>
 
 		<!-- Form Card -->
-		<div class="card bg-base-100 border border-base-200 shadow-sm">
+		<div class="border border-base-200">
 			<div class="card-body p-6" :class="{ hidden: !isActiveForm }">
 
 				<div class="flex items-center justify-between mb-6 pb-4 border-b border-base-200">
@@ -583,9 +584,10 @@ const productColumns: SkeletonColumn[] = [
 							</p>
 						</div>
 					</div>
-					<button v-if="isEditing" type="button" aria-label="Cancel product edit" @click="resetForm(); isActiveForm = false"
+					<button v-if="isEditing" type="button" aria-label="Cancel product edit"
+						@click="resetForm(); isActiveForm = false"
 						class="btn btn-ghost btn-xs btn-circle text-slate-400 hover:text-slate-700" title="Cancel edit">
-						<X :size="16"aria-hidden="true" />
+						<X :size="16" aria-hidden="true" />
 					</button>
 				</div>
 
@@ -723,9 +725,7 @@ const productColumns: SkeletonColumn[] = [
 									<p class="text-[11px] text-slate-400 truncate max-w-sm">{{ form.thumbnail }}</p>
 								</div>
 							</div>
-							<button type="button"
-							aria-label="clear"
-							 @click="form.thumbnail = ''"
+							<button type="button" aria-label="clear" @click="form.thumbnail = ''"
 								class="btn btn-ghost btn-xs text-rose-500 hover:bg-rose-50">
 								Clear
 							</button>
@@ -775,8 +775,8 @@ const productColumns: SkeletonColumn[] = [
 				class="px-6 py-4 bg-base-100 border-b border-base-200 flex flex-wrap items-center justify-between gap-3">
 				<div class="flex flex-wrap items-center gap-2.5 flex-1 max-w-2xl">
 					<div class="relative flex-1 min-w-50">
-						<input aria-label="Search products" v-model="searchQuery" type="search" placeholder="Search product name, category, brand..."
-							class="input input-bordered input-sm w-full rounded-md pl-9
+						<input aria-label="Search products" v-model="searchQuery" type="search"
+							placeholder="Search product name, category, brand..." class="input input-bordered input-sm w-full rounded-md pl-9
            focus:outline-none focus:border-green-500
            focus:ring-1 focus:ring-green-500" />
 						<Search aria-hidden="true"
@@ -793,7 +793,7 @@ const productColumns: SkeletonColumn[] = [
 						<option v-for="b in brandResponse" :key="b.id" :value="b.id">{{ b.name }}</option>
 					</select>
 				</div>
-				<div class="text-xs text-slate-500 font-medium">
+				<div class="text-[14px] text-slate-500 font-medium">
 					Total Products: <span class="font-bold text-green-500">{{ totalElements }}</span>
 				</div>
 			</div>
@@ -831,13 +831,15 @@ const productColumns: SkeletonColumn[] = [
 						<tr v-else v-for="(item, index) in paginatedProducts" :key="item.id">
 							<td>{{ (currentPage - 1) * pageSize + index + 1 }}</td>
 							<td class="truncate max-w-25">{{ item.name }}</td>
-							<td><img loading="lazy" class="w-12 h-12 object-cover" fetchpriority="high" :src="item.thumbnail"
-									:alt="item.name"></td>
+							<td>
+								<img decoding="async" class="w-12 h-12 object-cover" fetchpriority="high"
+									:src="item.thumbnail" :alt="item.name">
+							</td>
 							<td>{{ item.categoryName }}</td>
 							<td>{{ item.brandName }}</td>
 							<td>
 								<span
-									:class="[item.availableStock <= 10 ? 'text-red-500 font-semibold' : 'text-green-800']">
+									:class="[item.availableStock <= 10 ? 'text-red-500 font-semibold' : 'text-green-600']">
 									{{ item.availableStock <= 10 ? "ស្តុកតិចជាង" : "ស្តកច្រើនជាង" }}​ {{
 										item.availableStock }}</span>
 							</td>
@@ -868,17 +870,17 @@ const productColumns: SkeletonColumn[] = [
 									<button aria-label="set sale price" type="button"
 										class="bg-green-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-green-600 transition-colors flex items-center justify-center cursor-pointer"
 										title="Set Sale Price" @click="editProduct(item)">
-										<BadgeDollarSign :size="13"aria-hidden="true" />
+										<BadgeDollarSign :size="13" aria-hidden="true" />
 									</button>
 									<button aria-label="edit" type="submit"
 										class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
 										title="កែប្រែ (Edit)" @click="editProduct(item)">
-										<SquarePen :size="13"aria-hidden="true" />
+										<SquarePen :size="13" aria-hidden="true" />
 									</button>
 									<button aria-label="delete" type="button"
 										class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
 										title="លុប">
-										<Trash :size="13"aria-hidden="true" />
+										<Trash :size="13" aria-hidden="true" />
 									</button>
 									<input aria-label="Toggle Active" type="checkbox" :checked="item.isActive"
 										@change="toggleActive(item.id, $event)" class="toggle toggle-primary toggle-sm"
@@ -904,8 +906,8 @@ const productColumns: SkeletonColumn[] = [
 							<!-- Thumbnail & Stock Badge -->
 							<div class="relative w-20 h-20 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-100"
 								:class="{ 'opacity-75': p.availableStock === 0 }">
-								<img v-if="p.thumbnail" class="w-full h-full object-cover" fetchpriority="high" :src="p.thumbnail"
-									:alt="p.name" loading="lazy" />
+								<img v-if="p.thumbnail" class="w-full h-full object-cover" fetchpriority="high"
+									:src="p.thumbnail" :alt="p.name" decoding="async" />
 								<div v-else
 									class="w-full h-full flex items-center justify-center bg-slate-100 text-slate-400 font-bold text-xs uppercase">
 									{{ p.name.slice(0, 2) }}
@@ -1017,7 +1019,7 @@ const productColumns: SkeletonColumn[] = [
 							<button type="button" aria-label="close insect"
 								class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-900 transition-colors"
 								@click="closeInspect">
-								<X :size="16"aria-hidden="true" />
+								<X :size="16" aria-hidden="true" />
 							</button>
 						</div>
 
@@ -1084,7 +1086,7 @@ const productColumns: SkeletonColumn[] = [
 							<button type="button" aria-label="edit"
 								class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
 								@click="closeInspect(); editProduct(selectedProduct)">
-								<SquarePen :size="14" aria-hidden="true"/>
+								<SquarePen :size="14" aria-hidden="true" />
 								Edit
 							</button>
 							<button type="button" aria-label="toogle"
@@ -1105,7 +1107,8 @@ const productColumns: SkeletonColumn[] = [
 					{{ Math.min(currentPage * pageSize, totalElements) }} of {{ totalElements }} products
 				</p>
 				<div class="flex items-center gap-2">
-					<select aria-label="Products per page" v-model="pageSize" class="select select-bordered select-xs rounded-lg text-xs">
+					<select aria-label="Products per page" v-model="pageSize"
+						class="select select-bordered select-xs rounded-lg text-xs">
 						<option :value="5">5 / page</option>
 						<option :value="10">10 / page</option>
 						<option :value="20">20 / page</option>
@@ -1115,7 +1118,8 @@ const productColumns: SkeletonColumn[] = [
 						<button aria-label="previous page"
 							class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
 							:disabled="currentPage === 1" @click="goToPage(currentPage - 1)">
-							<svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor"
+								viewBox="0 0 24 24">
 								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
 									d="M15 19l-7-7 7-7" />
 							</svg>
@@ -1133,7 +1137,8 @@ const productColumns: SkeletonColumn[] = [
 						<button aria-label="next page"
 							class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
 							:disabled="currentPage === totalPages" @click="goToPage(currentPage + 1)">
-							<svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor"
+								viewBox="0 0 24 24">
 								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
 									d="M9 5l7 7-7 7" />
 							</svg>

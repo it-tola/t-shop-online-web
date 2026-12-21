@@ -97,20 +97,6 @@ export default defineConfig(({ mode }) => {
         output: {
           manualChunks(id) {
             if (id.includes('node_modules')) {
-              if (
-                id.includes('@ionic') ||
-                id.includes('ionicons')
-              ) {
-                return 'vendor-ionic'
-              }
-
-              if (
-                id.includes('chart.js') ||
-                id.includes('vue-chartjs')
-              ) {
-                return 'vendor-charts'
-              }
-
               if (id.includes('sweetalert2')) {
                 return 'vendor-swal'
               }

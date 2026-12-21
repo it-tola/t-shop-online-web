@@ -77,7 +77,7 @@
 								</label>
 								<div class="relative">
 									<select aria-label="Select product" v-model="form.productId"
-										class="select select-bordered select-md w-full rounded-xl text-xs sm:text-sm focus:border-green-500 focus:outline-none"
+										class="select select-bordered select-md w-full rounded-md text-[16px] sm:text-sm focus:border-green-500 focus:outline-none"
 										:class="{ 'select-error': errors.productId }">
 										<option value="" disabled selected>ជ្រើសរើសទំនិញ (Select Product)</option>
 										<option v-for="item in productResponse" :key="item.id" :value="item.id">
@@ -133,11 +133,11 @@
 									</div>
 									<input aria-label="Import Price" v-model.number="form.importPrice" type="number"
 										min="0" step="0.01" placeholder="0.00"
-										class="input input-bordered input-md w-full pl-9 rounded-xl text-xs sm:text-sm focus:border-green-500 focus:outline-none"
+										class="input input-bordered input-md w-full pl-9 rounded-md text-xs sm:text-sm focus:border-green-500 focus:outline-none"
 										:class="{ 'input-error': errors.importPrice }" />
 								</div>
 								<label v-if="errors.importPrice" class="label pt-1 pb-0">
-									<span class="label-text-alt text-error text-[11px] font-medium">{{
+									<span class="label-text-alt text-error text-[14px] font-medium">{{
 										errors.importPrice }}</span>
 								</label>
 							</div>
@@ -157,7 +157,7 @@
 									</div>
 									<input aria-label="Stock Quantity" v-model.number="form.stockQuantity" type="number"
 										min="0" step="1" placeholder="0"
-										class="input input-bordered input-md w-full pl-9 rounded-xl text-xs sm:text-sm focus:border-brand-green-500 focus:outline-none"
+										class="input input-bordered input-md w-full pl-9 rounded-md text-xs sm:text-sm focus:border-brand-green-500 focus:outline-none"
 										:class="{ 'input-error': errors.stockQuantity }" />
 								</div>
 								<label v-if="errors.stockQuantity" class="label pt-1 pb-0">
@@ -169,7 +169,7 @@
 
 						<!-- Batch Estimation Summary Banner -->
 						<div v-if="form.importPrice > 0 || form.stockQuantity > 0"
-							class="p-3 bg-brand-green/10 border border-brand-green/25 rounded-xl flex items-center justify-between gap-2">
+							class="p-3 bg-brand-green/10 border border-brand-green/25 rounded-md flex items-center justify-between gap-2">
 							<div class="flex items-center gap-2">
 								<CircleDollarSign aria-hidden="true" :size="18" class="text-brand-green-500 shrink-0" />
 								<span class="text-xs font-medium text-base-content">
@@ -184,12 +184,12 @@
 						<!-- Action Buttons -->
 						<div class="flex items-center justify-end gap-2.5 pt-3 border-t border-base-200">
 							<button type="button" aria-label="cancle"
-								class="btn btn-ghost btn-sm sm:btn-md rounded-xl text-xs font-semibold text-base-content/70 hover:bg-base-200 touch-manipulation cursor-pointer"
+								class="btn btn-ghost btn-sm sm:btn-md rounded-md text-xs font-semibold text-base-content/70 hover:bg-base-200 touch-manipulation cursor-pointer"
 								@click="resetForm(); isActiveForm = false">
 								Cancel
 							</button>
 							<button type="submit" :disabled="isSubmitting" aria-label="upload"
-								class="btn bg-green-500 hover:bg-green-500/90 text-white btn-sm sm:btn-md rounded-xl text-xs sm:text-sm font-semibold gap-2 active:scale-95 touch-manipulation cursor-pointer border-0 disabled:opacity-60">
+								class="btn bg-green-500 hover:bg-green-500/90 text-white btn-sm sm:btn-md rounded-md text-xs sm:text-sm font-semibold gap-2 active:scale-95 touch-manipulation cursor-pointer border-0 disabled:opacity-60">
 								<CloudUpload :size="16" aria-hidden="true" />
 								<span>{{ isSubmitting ? 'Saving...' : (editingId ? 'Update Record' : 'Save Import')
 								}}</span>
@@ -202,13 +202,13 @@
 
 		<!-- Search & Filter Controls -->
 		<div
-			class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-base-100 p-2.5 sm:p-3 rounded-2xl border border-base-200/80 shadow-xs">
+			class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-base-100 p-2.5 sm:p-3 rounded-md border border-base-200/80 shadow-xs">
 			<!-- Search Bar -->
 			<div class="relative flex-1 min-w-0">
 				<Search aria-hidden="true" :size="16"
 					class="absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40 pointer-events-none" />
 				<input aria-label="Search products or suppliers" v-model="searchQuery" type="text" placeholder="Search by product or supplier..."
-					class="input input-bordered input-sm sm:input-md w-full pl-9 pr-8 text-xs sm:text-sm rounded-xl focus:border-brand-green-500 focus:outline-none" />
+					class="input input-bordered input-sm sm:input-md w-full pl-9 pr-8 text-xs sm:text-sm rounded-md focus:border-brand-green-500 focus:outline-none" />
 				<button v-if="searchQuery" type="button" @click="searchQuery = ''"
 					class="absolute right-2.5 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-base-content p-1"
 					aria-label="Clear search">
@@ -220,7 +220,7 @@
 			<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
 				<button type="button" v-for="filter in filterOptions" :key="filter.value"
 					@click="statusFilter = filter.value" aria-label="flitter"
-					class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer touch-manipulation active:scale-95"
+					class="px-3.5 py-1.5 rounded-md text-xs font-bold transition-all shrink-0 cursor-pointer touch-manipulation active:scale-95"
 					:class="statusFilter === filter.value
 						? 'bg-brand-green-500 text-white shadow-2xs'
 						: 'bg-base-200/80 text-base-content/70 hover:bg-base-200'">
@@ -251,7 +251,7 @@
 
 			<!-- Empty State -->
 			<div v-else-if="filteredData.length === 0"
-				class="text-center py-12 px-4 bg-base-100 rounded-2xl border border-base-200/80 shadow-xs">
+				class="text-center py-12 px-4 bg-base-100 rounded-md border border-base-200/80 shadow-xs">
 				<div
 					class="w-14 h-14 rounded-2xl bg-brand-green/10 text-brand-green-500 flex items-center justify-center mx-auto mb-3">
 					<Package aria-hidden="true" :size="28" />
@@ -272,13 +272,13 @@
 
 			<!-- Mobile Cards List -->
 			<div v-else v-for="(item, index) in filteredData" :key="item.id ?? index"
-				class="bg-base-100 rounded-2xl p-3.5 shadow-xs border border-base-200/80 flex flex-col gap-3 transition-all hover:border-brand-green/40">
+				class="bg-base-100 rounded-md p-3.5 border border-base-200/80 flex flex-col gap-3 transition-all hover:border-brand-green/40">
 
 				<!-- Top Row: Product Name, Number & Status Badge -->
 				<div class="flex items-start justify-between gap-2">
 					<div class="flex items-start gap-2.5 min-w-0">
 						<div
-							class="w-9 h-9 rounded-xl bg-brand-green/10 text-brand-green-500 flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+							class="w-9 h-9 rounded-md bg-brand-green/10 text-brand-green-500 flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
 							<Package aria-hidden="true" :size="18" />
 						</div>
 						<div class="min-w-0 flex-1">
@@ -475,22 +475,22 @@
 
 		<!-- RESPONSIVE PAGINATION: Clean on Mobile & Desktop           -->
 		<div
-			class="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 sm:px-4 bg-base-100 rounded-2xl border border-base-200/80 shadow-xs">
-			<p class="text-xs text-base-content/60 text-center sm:text-left">
+			class="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 sm:px-4 bg-gray-50 rounded-md border border-base-200/80">
+			<p class="text-[14px] text-base-content/60 text-center sm:text-left">
 				Showing <span class="font-bold text-base-content">{{ filteredData.length }}</span> of <span
 					class="font-bold text-base-content">{{ totalElements }}</span> total records
 			</p>
 
 			<div class="flex items-center gap-1 sm:gap-1.5">
 				<button type="button" aria-label="Previous Page"
-					class="btn btn-sm btn-ghost rounded-xl text-base-content/70 hover:bg-base-200 px-2 sm:px-3 gap-1 touch-manipulation disabled:opacity-40"
+					class="btn btn-sm btn-ghost rounded-md text-base-content/70 hover:bg-base-200 px-2 sm:px-3 gap-1 touch-manipulation disabled:opacity-40"
 					:disabled="currentPage === 1 || isLoading" @click="goToPage(currentPage - 1)">
 					<ChevronLeft :size="16"aria-hidden="true" />
-					<span class="hidden sm:inline text-xs font-semibold">Prev</span>
+					<span class="hidden sm:inline text-[14px] font-semibold">Prev</span>
 				</button>
 
 				<!-- Mobile Compact Page Indicator -->
-				<span class="sm:hidden px-3 py-1 text-xs font-bold bg-brand-green/10 text-brand-green-500 rounded-xl">
+				<span class="sm:hidden px-3 py-1 text-[14px] font-bold bg-brand-green/10 text-brand-green-500 rounded-xl">
 					{{ currentPage }} / {{ totalPages }}
 				</span>
 
@@ -499,7 +499,7 @@
 					<button type="button" aria-label="loading" v-for="page in displayedPages" :key="page"
 						@click="typeof page === 'number' && goToPage(page)"
 						:disabled="isLoading || typeof page !== 'number'"
-						class="w-8 h-8 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center"
+						class="w-8 h-8 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center justify-center"
 						:class="currentPage === page
 							? 'bg-brand-green-500 text-white shadow-2xs'
 							: 'text-base-content/70 hover:bg-base-200'">
@@ -508,7 +508,7 @@
 				</div>
 
 				<button type="button" aria-label="Next Page"
-					class="btn btn-sm btn-ghost rounded-xl text-base-content/70 hover:bg-base-200 px-2 sm:px-3 gap-1 touch-manipulation disabled:opacity-40"
+					class="btn btn-sm btn-ghost rounded-md text-base-content/70 hover:bg-base-200 px-2 sm:px-3 gap-1 touch-manipulation disabled:opacity-40"
 					:disabled="currentPage === totalPages || isLoading" @click="goToPage(currentPage + 1)">
 					<span class="hidden sm:inline text-xs font-semibold">Next</span>
 					<ChevronRight :size="16"aria-hidden="true" />

@@ -3,6 +3,51 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Kantumruy Pro';
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: swap;
+  src: url("@fontsource-variable/kantumruy-pro/files/kantumruy-pro-khmer-wght-normal.woff2") format("woff2");
+  unicode-range: U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: 'Kantumruy Pro';
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: swap;
+  src: url("@fontsource-variable/kantumruy-pro/files/kantumruy-pro-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Kantumruy Pro';
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: swap;
+  src: url("@fontsource-variable/kantumruy-pro/files/kantumruy-pro-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 /* One dark variant only (includes the .dark element itself). */
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -15,7 +60,7 @@ body {
   height: 100%;
   margin: 0;
   padding: 0;
-  font-family: 'Inter', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--app-font-family, 'Inter', sans-serif);
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -24,7 +69,7 @@ body {
 #app {
   height: 100%;
   height: 100dvh;
-  font-family: var(--app-font-family, 'Inter', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif);
+  font-family: var(--app-font-family, 'Inter', sans-serif);
   font-size: 16px;
   color: var(--app-text-primary);
 }
@@ -252,17 +297,16 @@ optgroup {
 
 /* Theme variables */
 @theme {
-  --font-sans: 'Inter', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-roboto: 'Roboto', sans-serif;
+  --font-sans: var(--app-font-family);
   --font-kantumruy: 'Kantumruy Pro', sans-serif;
-  --font-inter: 'Inter', 'Kantumruy Pro', sans-serif;
-  --font-display: 'Red Hat Display', sans-serif;
-  --font-headline: 'Red Hat Display', sans-serif;
-  --font-title: 'Instrument Sans', sans-serif;
-  --font-body: 'Instrument Sans', sans-serif;
-  --font-label: 'Instrument Sans', sans-serif;
-  --font-mono-ui: 'Spline Sans Mono', monospace;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-inter: 'Inter', sans-serif;
+  --font-display: var(--app-font-family);
+  --font-headline: var(--app-font-family);
+  --font-title: var(--app-font-family);
+  --font-body: var(--app-font-family);
+  --font-label: var(--app-font-family);
+  --font-mono-ui: var(--app-font-family);
+  --font-mono: var(--app-font-family);
 
   --text-display-lg: 36px;
   --text-display-lg--line-height: 44px;
@@ -387,8 +431,8 @@ optgroup {
   --font-size-3xl: 1.875rem;
   /* 30px */
 
-  --ion-font-family: 'Inter', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
-  --app-font-family: 'Inter', 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  --ion-font-family: 'Inter', sans-serif;
+  --app-font-family: 'Inter', sans-serif;
   font-family: var(--app-font-family);
   font-size: 16px;
   color: var(--app-text-primary);
@@ -454,19 +498,24 @@ body,
 :lang(km),
 html[lang="km"],
 [lang="km"] {
-  font-family: 'Kantumruy Pro', 'Inter', sans-serif;
+  --ion-font-family: 'Kantumruy Pro', sans-serif;
+  --app-font-family: 'Kantumruy Pro', sans-serif;
+  font-family: var(--app-font-family);
 }
 
 :lang(en),
 html[lang="en"],
 [lang="en"] {
-  font-family: 'Inter', 'Kantumruy Pro', sans-serif;
+  --ion-font-family: 'Inter', sans-serif;
+  --app-font-family: 'Inter', sans-serif;
+  font-family: var(--app-font-family);
 }
 
 /* Dedicated Font Utility Classes */
-.font-roboto,
-.roboto {
-  font-family: 'Roboto', sans-serif !important;
+.font-sans,
+.font-serif,
+.font-mono {
+  font-family: var(--app-font-family) !important;
   font-style: normal;
 }
 
@@ -481,11 +530,6 @@ html[lang="en"],
 .inter {
   font-family: 'Inter', sans-serif !important;
   font-optical-sizing: auto;
-  font-style: normal;
-}
-
-.font-mono {
-  font-family: 'JetBrains Mono', monospace !important;
   font-style: normal;
 }
 

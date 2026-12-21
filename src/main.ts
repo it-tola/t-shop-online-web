@@ -1,9 +1,7 @@
 import { createApp } from "vue"
 import { createPinia } from "pinia"
 import { createHead } from "@vueuse/head"
-import vue3GoogleLogin from "vue3-google-login"
 import { Capacitor } from "@capacitor/core"
-import { SocialLogin } from "@capgo/capacitor-social-login"
 
 import App from "./App.vue"
 import router from "./router/app.route"
@@ -26,6 +24,7 @@ if (Capacitor.isNativePlatform()) {
     const webClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID_WEB
     if (webClientId) {
         try {
+            const { SocialLogin } = await import("@capgo/capacitor-social-login")
             await SocialLogin.initialize({
                 google: {
                     webClientId,
@@ -36,17 +35,6 @@ if (Capacitor.isNativePlatform()) {
             console.error('[SocialLogin] Failed to initialize Google sign-in:', err)
         }
     }
-} else {
-    const webClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID_WEB
-    if (webClientId) {
-        app.use(vue3GoogleLogin, {
-            clientId: webClientId,
-            idConfiguration: {
-                use_fedcm_for_prompt: false,
-                auto_select: false,
-            },
-        })
-    }
 }
 
 const auth = useAuthStore()
@@ -54,5 +42,24 @@ const auth = useAuthStore()
 void auth.initAuth()
 
 // Router
+let googleLoginInitialized = false
+router.beforeEach(async (to) => {
+    const webClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID_WEB
+    if (to.name !== "register" || Capacitor.isNativePlatform() || !webClientId || googleLoginInitialized) {
+        return true
+    }
+
+    const { default: vue3GoogleLogin } = await import("vue3-google-login")
+    app.use(vue3GoogleLogin, {
+        clientId: webClientId,
+        idConfiguration: {
+            use_fedcm_for_prompt: false,
+            auto_select: false,
+        },
+    })
+    googleLoginInitialized = true
+    return true
+})
+
 app.use(router)
 app.mount("#app")

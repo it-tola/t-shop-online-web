@@ -49,9 +49,9 @@ function money(n: number) {
 </script>
 
 <template>
-	<dialog ref="dialogRef" class="modal font-['Inter','Kantumruy_Pro',sans-serif]">
+	<dialog ref="dialogRef" class="modal">
 		<div
-			class="modal-box relative max-w-md rounded-3xl bg-linear-to-b from-green-50 via-white to-white p-0 overflow-hidden shadow-2xl border border-green-200 font-['Inter','Kantumruy_Pro',sans-serif]">
+			class="modal-box relative max-w-md rounded-3xl bg-linear-to-b from-green-50 via-white to-white p-0 overflow-hidden shadow-2xl border border-green-200">
 			<!-- decorative accents in green-600 palette -->
 			<span class="absolute left-4 bottom-24 h-2.5 w-2.5 rounded-full bg-green-300/60"></span>
 			<span class="absolute left-10 bottom-10 h-3 w-3 rounded-full bg-green-400/50"></span>

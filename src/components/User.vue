@@ -698,7 +698,7 @@ onMounted(() => {
               <div
                 class="w-10 h-10 rounded-full overflow-hidden shrink-0 border gc-border flex items-center justify-center gc-avatar-initials text-xs font-semibold">
                 <img v-if="user.avatar" :src="user.avatar" :alt="getFullName(user)" class="w-full h-full object-cover"
-                  referrerpolicy="no-referrer" loading="lazy" />
+                  referrerpolicy="no-referrer" fetchpriority="high" decoding="async" />
                 <span v-else>{{ getInitials(user) }}</span>
               </div>
               <div class="min-w-0 flex-1">
@@ -834,7 +834,7 @@ onMounted(() => {
                   <div
                     class="w-9 h-9 rounded-full overflow-hidden shrink-0 flex items-center justify-center text-xs font-semibold gc-avatar-initials">
                     <img v-if="user.avatar" :src="user.avatar" :alt="getFullName(user)"
-                      class="w-full h-full object-cover" referrerpolicy="no-referrer" loading="lazy" />
+                      class="w-full h-full object-cover" referrerpolicy="no-referrer" decoding="async" fetchpriority="high" />
                     <span v-else>{{ getInitials(user) }}</span>
                   </div>
                   <div class="min-w-0">

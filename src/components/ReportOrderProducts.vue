@@ -7,7 +7,7 @@
 
 		<!-- Search & Filter Bar -->
 		<div
-			class="bg-white dark:bg-[#111318] rounded-md p-4 sm:p-4 border border-slate-100 dark:border-white/5 flex flex-wrap items-center justify-between gap-3 transition-colors">
+			class="bg-gray-50 dark:bg-[#111318] rounded-md p-4 sm:p-4 border border-slate-100 dark:border-white/5 flex flex-wrap items-center justify-between gap-3 transition-colors">
 			<div class="flex flex-wrap items-center gap-2 flex-1 max-w-3xl">
 				<!-- Search Input -->
 				<div class="relative flex-1 min-w-55">
@@ -50,7 +50,7 @@
 
 		<!-- Desktop Table (hidden on mobile) -->
 		<div
-			class="hidden sm:block bg-white dark:bg-[#111318] rounded-md border border-slate-100 dark:border-white/5 overflow-hidden transition-colors">
+			class="hidden sm:block bg-gray-50 dark:bg-[#111318] rounded-md border border-slate-100 dark:border-white/5 overflow-hidden transition-colors">
 			<div class="overflow-x-auto">
 				<table class="table">
 					<thead>
@@ -99,7 +99,7 @@
 										class="relative w-11 h-11 rounded-md overflow-hidden bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shrink-0 cursor-pointer hover:opacity-85 transition"
 										title="Click to view product detail">
 										<img v-if="od.imageUrl" class="w-full h-full object-cover" :src="od.imageUrl"
-											:alt="od.productName" loading="lazy" />
+											:alt="od.productName" decoding="async" fetchpriority="high" />
 										<div v-else
 											class="w-full h-full flex items-center justify-center text-slate-400 text-[10px] font-bold">
 											{{ (od.productName || 'Order').slice(0, 2).toUpperCase() }}
@@ -226,7 +226,7 @@
 			<!-- Desktop Pagination Bar -->
 			<div v-if="totalPages > 1"
 				class="px-6 py-3 border-slate-100 dark:border-white/5 flex items-center justify-between">
-				<span class="text-xs text-slate-500 font-medium">
+				<span class="text-[14px] text-slate-500 font-medium">
 					Showing {{ (currentPage - 1) * pageSize + 1 }} - {{ Math.min(currentPage * pageSize, totalElements)
 					}} of {{ totalElements }}
 				</span>
@@ -266,7 +266,7 @@
 							class="relative w-20 h-20 rounded-xl overflow-hidden bg-slate-100 dark:bg-white/5 shrink-0 border border-slate-100 dark:border-white/10 cursor-pointer hover:opacity-90 transition"
 							title="Click to view product detail">
 							<img v-if="item.imageUrl" class="w-full h-full object-cover" :src="item.imageUrl"
-								:alt="item.productName" loading="lazy" />
+								:alt="item.productName" decoding="async" fetchpriority="high" />
 							<div v-else
 								class="w-full h-full flex items-center justify-center bg-slate-100 dark:bg-white/5 text-slate-400 font-bold text-xs uppercase">
 								{{ (item.productName || 'Order').slice(0, 2).toUpperCase() }}

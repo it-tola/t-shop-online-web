@@ -6,7 +6,7 @@
 			<h1 class="font-semibold text-[16px] text-base-content">All Brands</h1>
 			<button type="button" aria-label="addBrand" @click="ModelForm"
 				class="btn bg-color hover:bg-brand-green/80 transition-colors btn-sm gap-2 text-white">
-				<Plus :size="16" aria-hidden="true"/> Add Brand
+				<Plus :size="16" aria-hidden="true" /> Add Brand
 			</button>
 		</div>
 
@@ -56,7 +56,8 @@
 						<div class="form-control">
 							<label class="label pb-1"><span class="label-text text-sm font-medium">description <span
 										class="text-error">*</span></span></label>
-							<input aria-label="Brand description" v-model="form.description" type="text" placeholder="012 345 678"
+							<input aria-label="Brand description" v-model="form.description" type="text"
+								placeholder="012 345 678"
 								class="input input-bordered input-sm focus:input-success w-full rounded-md"
 								:class="{ 'input-error': errors.description }" />
 							<label v-if="errors.description" class="label pt-1">
@@ -120,7 +121,7 @@
 						<td>{{ item.description }}</td>
 						<td>
 							<span class="inline-flex items-center px-2.5 py-1 rounded-md text-[14px]"
-								:class="{ 'bg-green-500 text-white': item.isActive, 'bg-red-300 text-red-600': !item.isActive }">
+								:class="{ 'bg-green-200 text-slate-800': item.isActive, 'bg-red-300 text-red-600': !item.isActive }">
 								{{ item.isActive ? 'Active' : 'Inactive' }}
 							</span>
 						</td>
@@ -153,7 +154,8 @@
 		<!-- mobile responsive -->
 		<div class="sm:hidden p-1 mt-5">
 			<div class="grid grid-cols-2 gap-2">
-				<div v-for="(item, index) in data" :key="index" class=" bg-white rounded p-2 border border-gray-200 text-[14px]">
+				<div v-for="(item, index) in data" :key="index"
+					class=" bg-white rounded p-2 border border-gray-200 text-[14px]">
 					<div class="flex flex-col h-full">
 						<div class="space-y-0.5 grow">
 							<div class="truncate font-medium first-letter:uppercase">
@@ -163,12 +165,14 @@
 							<div class="text-gray-500">{{ item.description }}</div>
 							<div class="truncate text-gray-500">
 								<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[14px]"
-									:class="{ 'bg-green-400 text-white': item.isActive, 'bg-red-100 text-red-800': !item.isActive }">
+									:class="{ 'bg-green-200 text-slate-800': item.isActive, 'bg-red-100 text-red-800': !item.isActive }">
 									{{ item.isActive ? 'Active' : 'Inactive' }}
 								</span>
 							</div>
-							<div class="text-gray-500">{{ item.createdAt }}</div>
-							<div class="text-gray-500">{{ item.updatedAt }}</div>
+							<div class="flex flex-1 items-center justify-between gap-4">
+								<div class="text-gray-500">{{ item.createdAt }}</div>
+								<div class="text-gray-500">{{ item.updatedAt }}</div>
+							</div>
 						</div>
 						<div class="flex items-center gap-2 mt-2">
 							<button type="button"
