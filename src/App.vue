@@ -304,7 +304,7 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
       class="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 md:hidden transition-opacity duration-300" />
 
     <!-- NEW smooth sidebar — desktop always visible, mobile slide-in -->
-    <div :class="[
+    <div id="admin-sidebar-drawer" :class="[
       'fixed inset-y-0 left-0 z-50 md:static md:flex transition-transform duration-300 ease-in-out shrink-0',
       isSidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
     ]">
@@ -321,7 +321,8 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
       <header
         class="bg-white/95 dark:bg-[#111318]/95 backdrop-blur-md px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 shrink-0 border-b border-slate-100 dark:border-white/5 z-30 transition-colors duration-300">
         <!-- Mobile hamburger drawer toggle -->
-        <button @click="isSidebarOpen = true" aria-label="Toggle Sidebar" type="button"
+        <button @click="isSidebarOpen = true" aria-label="Open navigation menu" type="button"
+          :aria-expanded="isSidebarOpen" aria-controls="admin-sidebar-drawer"
           class="md:hidden p-2 -ml-1 text-slate-600 dark:text-slate-400 hover:text-green-600 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition-all active:scale-95 touch-manipulation cursor-pointer">
           <Menu class="w-5 h-5" aria-hidden="true" />
         </button>
@@ -334,10 +335,10 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
         <!-- Desktop Search Bar -->
         <div class="flex-1 hidden md:block">
           <form @submit.prevent="handleSearchSubmit" class="relative w-72 lg:w-80 max-w-full">
-            <Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input aria-label="search" v-model="searchQuery" type="search" enterkeyhint="search"
+            <Search aria-hidden="true" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input aria-label="Search admin pages and products" v-model="searchQuery" type="search" enterkeyhint="search"
               :placeholder="t('admin.header.searchPlaceholder')" id="site-search" @input="onSearchInput"
-              class="w-full pl-9 pr-8 py-2 text-[16px] font-medium dark:bg-white/5 dark:hover:bg-white/8 focus:bg-white dark:focus:bg-white/10 border border-slate-200/90 dark:border-white/10 rounded-md text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all" />
+              class="w-full pl-9 pr-8 py-2 text-[16px] font-medium dark:bg-white/5 dark:hover:bg-white/8 focus:bg-white dark:focus:bg-white/10 border border-slate-200/90 dark:border-white/10 rounded-md text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500 transition-all" />
             <button type="submit" aria-label="Submit search"
               class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-green-600 transition-colors">
               <Search class="w-3.5 h-3.5" aria-hidden="true" />
@@ -378,7 +379,7 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
 
           <!-- Language Switcher Toggle Pill (Khmer <-> English) -->
           <button @click="languageStore.toggleLocale()" type="button"
-            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border-none dark:border-white/10 dark:bg-white/5 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 hover:border-emerald-400 text-xs text-slate-700 dark:text-slate-300 transition-all cursor-pointer shadow-xs active:scale-95 touch-manipulation"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border-none dark:border-white/10 dark:bg-white/5 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 hover:border-emerald-400 text-xs text-slate-700 dark:text-slate-300 transition-all cursor-pointer active:scale-95 touch-manipulation"
             :title="languageStore.currentLocale === 'km' ? 'ប្ដូរទៅជាភាសា English' : 'Switch to Khmer (ភាសាខ្មែរ)'"
             aria-label="Toggle language">
             <Globe class="w-3.5 h-3.5 text-green-500 dark:text-green-400" aria-hidden="true" />
@@ -423,8 +424,8 @@ const sidebarNavGroups = computed<NavGroup[]>(() => {
     <div class="modal-box w-full md:w-2xl relative bg-white">
       <form @submit.prevent="handleSearchSubmit">
         <div class="relative w-full">
-          <Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input aria-label="search" v-model="searchQuery" type="search" enterkeyhint="search"
+          <Search aria-hidden="true" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input aria-label="Search admin pages and products" v-model="searchQuery" type="search" enterkeyhint="search"
             :placeholder="t('admin.header.searchPlaceholder')"
             class="w-full pl-10 pr-16 py-2 text-sm rounded-lg focus:outline-none border-b border-gray-500 text-slate-800 bg-transparent"
             @input="onSearchInput" />

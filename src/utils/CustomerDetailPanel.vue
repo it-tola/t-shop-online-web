@@ -139,13 +139,13 @@ function getStatusBadgeClass(status: string | undefined) {
     <!-- Top Header Bar -->
     <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3 bg-slate-50/70">
       <div class="flex items-center gap-2">
-        <User v-if="isAdmin" class="w-4 h-4 text-green-500" />
-        <Headphones v-else class="w-4 h-4 text-green-500" />
+        <User aria-hidden="true" v-if="isAdmin" class="w-4 h-4 text-green-500" />
+        <Headphones aria-hidden="true" v-else class="w-4 h-4 text-green-500" />
         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">
           {{ isAdmin ? 'ព័ត៌មានអតិថិជន (Customer)' : 'ផ្នែកជំនួយ (Support)' }}
         </h2>
       </div>
-      <button type="button" aria-label="close" @click="emit('close')" title="Close panel"
+      <button type="button" aria-label="Close customer panel" @click="emit('close')" title="Close panel"
         class="lg:hidden p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors">
         <X class="w-4 h-4" aria-hidden="true"/>
       </button>
@@ -205,13 +205,13 @@ function getStatusBadgeClass(status: string | undefined) {
       <div class="rounded-xl border border-slate-100 bg-white p-3.5 shadow-xs space-y-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
-            <ShoppingBag class="w-3.5 h-3.5 text-green-500" />
+            <ShoppingBag aria-hidden="true" class="w-3.5 h-3.5 text-green-500" />
             <span>ប្រវត្តិបញ្ជាទិញ (Orders)</span>
           </div>
           <button type="button" @click="viewAllOrders"
             class="text-[11px] font-semibold text-green-500 hover:underline flex items-center gap-0.5">
             មើលទាំងអស់
-            <ExternalLink class="w-3 h-3" />
+            <ExternalLink aria-hidden="true" class="w-3 h-3" />
           </button>
         </div>
 
@@ -264,7 +264,7 @@ function getStatusBadgeClass(status: string | undefined) {
     <!-- Empty State for Admin if no conversation is selected -->
     <div v-else-if="isAdmin"
       class="flex-1 flex flex-col items-center justify-center p-6 text-center text-slate-400 space-y-2">
-      <User class="w-10 h-10 text-slate-300 stroke-1" />
+      <User aria-hidden="true" class="w-10 h-10 text-slate-300 stroke-1" />
       <p class="text-xs">សូមជ្រើសរើសការជជែកដើម្បីមើលព័ត៌មានអតិថិជន</p>
     </div>
 
@@ -300,15 +300,15 @@ function getStatusBadgeClass(status: string | undefined) {
         <h4 class="font-bold text-slate-700 uppercase tracking-wide text-[11px]">ជំនួយរហ័ស (Help FAQ)</h4>
         <ul class="space-y-2 text-slate-600">
           <li class="flex items-start gap-1.5">
-            <CheckCircle2 class="w-3.5 h-3.5 text-green-500 shrink-0 mt-0.5" />
+            <CheckCircle2 aria-hidden="true" class="w-3.5 h-3.5 text-green-500 shrink-0 mt-0.5" />
             <span>ពិនិត្យស្ថានភាពដឹកជញ្ជូនទំនិញ</span>
           </li>
           <li class="flex items-start gap-1.5">
-            <CheckCircle2 class="w-3.5 h-3.5 text-green-500 shrink-0 mt-0.5" />
+            <CheckCircle2 aria-hidden="true" class="w-3.5 h-3.5 text-green-500 shrink-0 mt-0.5" />
             <span>ព័ត៌មានលម្អិតពីផលិតផលថែរក្សាស្បែក</span>
           </li>
           <li class="flex items-start gap-1.5">
-            <CheckCircle2 class="w-3.5 h-3.5 text-green-500 shrink-0 mt-0.5" />
+            <CheckCircle2 aria-hidden="true" class="w-3.5 h-3.5 text-green-500 shrink-0 mt-0.5" />
             <span>ការទូទាត់ប្រាក់ និងការប្តូរទំនិញ</span>
           </li>
         </ul>

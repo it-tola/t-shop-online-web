@@ -16,7 +16,7 @@
 			<div class="card-body p-6" :class="{ hidden: !isActiveForm }">
 				<div class="flex items-center gap-2 mb-6 pb-4 border-b border-base-200">
 					<div class="w-8 h-8 rounded-md bg-brand-green/10 text-green-500 flex items-center justify-center">
-						<Info :size="16" />
+						<Info aria-hidden="true" :size="16" />
 					</div>
 					<div>
 						<p class="text-sm font-medium text-base-content">

@@ -329,8 +329,8 @@ function scrollToActivity() {
 							</div>
 							<div
 								class="flex items-center gap-2 bg-white/15 backdrop-blur-md rounded-xl px-3.5 py-2 border border-white/20">
-								<Lock v-if="walletStore.requirePinForPayment" class="w-4 h-4 text-white" />
-								<Wallet v-else class="w-4 h-4 text-white" />
+								<Lock aria-hidden="true" v-if="walletStore.requirePinForPayment" class="w-4 h-4 text-white" />
+								<Wallet aria-hidden="true" v-else class="w-4 h-4 text-white" />
 								<span class="text-base font-semibold text-white">
 									{{ walletStore.requirePinForPayment ? 'Security Lock On' : 'Instant Pay' }}
 								</span>
@@ -374,7 +374,7 @@ function scrollToActivity() {
 							<p class="text-base text-green-500">Top Up ${{ bonusThreshold }} to get +${{ bonusAmount }}
 								bonus</p>
 						</div>
-						<ChevronRight class="h-5 w-5 text-green-500 shrink-0" />
+						<ChevronRight aria-hidden="true" class="h-5 w-5 text-green-500 shrink-0" />
 					</button>
 				</div>
 
@@ -477,8 +477,8 @@ function scrollToActivity() {
 						<div class="flex items-center gap-3.5 min-w-0">
 							<div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
 								:class="txn.amount >= 0 ? 'bg-green-50 text-green-600' : 'bg-slate-100 text-slate-700'">
-								<ArrowDownLeft v-if="txn.amount >= 0" class="w-5 h-5" />
-								<ArrowUpRight v-else class="w-5 h-5" />
+								<ArrowDownLeft aria-hidden="true" v-if="txn.amount >= 0" class="w-5 h-5" />
+								<ArrowUpRight aria-hidden="true" v-else class="w-5 h-5" />
 							</div>
 							<div class="min-w-0">
 								<p class="text-base font-bold text-slate-900 truncate">{{ txn.title }}</p>

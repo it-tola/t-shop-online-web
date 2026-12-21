@@ -110,8 +110,8 @@ const pages = computed(() => {
 					<label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Search
 						Registry</label>
 					<div class="relative">
-						<Search class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-						<input v-model="search" type="text"
+						<Search aria-hidden="true" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+						<input aria-label="Filter reports" v-model="search" type="text"
 							placeholder="Filter by client name, email alias, or explicit order token..."
 							class="w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all placeholder:text-slate-400 text-slate-800" />
 					</div>
@@ -121,6 +121,7 @@ const pages = computed(() => {
 					<label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">State
 						Resolution</label>
 					<button aria-label="Select Status" type="button"
+						:aria-expanded="statusOpen" aria-controls="report-status-options"
 						class="w-full flex items-center justify-between gap-2 px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100/60 transition-all text-left cursor-pointer"
 						@click="statusOpen = !statusOpen">
 						<span :class="status !== 'All Statuses' ? 'text-slate-800 font-semibold' : 'text-slate-400'">{{
@@ -133,9 +134,9 @@ const pages = computed(() => {
 						enter-from-class="opacity-0 scale-95" enter-to-class="opacity-100 scale-100"
 						leave-active-class="transition duration-75 ease-in" leave-from-class="opacity-100 scale-100"
 						leave-to-class="opacity-0 scale-95">
-						<div v-if="statusOpen"
+						<div v-if="statusOpen" id="report-status-options"
 							class="absolute z-20 right-0 mt-1.5 w-full bg-white border border-slate-100 rounded-xl shadow-xl overflow-hidden py-1">
-							<button type="button" v-for="s in statuses" :key="s" aria-label="Select status"
+							<button type="button" v-for="s in statuses" :key="s"
 								class="w-full text-left px-4 py-2 text-xs sm:text-sm transition-colors cursor-pointer"
 								:class="status === s ? 'text-grren-500 font-semibold bg-emerald-50/60' : 'text-slate-700 hover:bg-slate-50'"
 								@click="status = s; statusOpen = false">
@@ -323,10 +324,10 @@ const pages = computed(() => {
 							@click="currentPage = p as number">{{ p }}</button>
 						<span v-else
 							class="w-7.5 h-7.5 flex items-center justify-center text-slate-300 text-xs font-bold">
-							<Ellipsis />
+							<Ellipsis aria-hidden="true" />
 						</span>
 					</template>
-					<button type="button"
+					<button type="button" aria-label="Next page"
 						class="w-7.5 h-7.5 flex items-center justify-center rounded-lg text-slate-400 hover:bg-white hover:border-slate-200 border border-transparent disabled:opacity-25 transition-all cursor-pointer"
 						:disabled="currentPage === totalPages" @click="currentPage < totalPages && currentPage++">
 						<ChevronRight class="w-4 h-4"aria-hidden="true" />

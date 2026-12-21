@@ -294,7 +294,7 @@ function handleSearchToggle() {
           <strong>Send to</strong>
         </div>
         <div v-else class="search-box">
-          <input v-model="searchQuery" placeholder="Search friends..." autofocus class="search-input" />
+          <input aria-label="Search friends" v-model="searchQuery" placeholder="Search friends..." autofocus class="search-input" />
         </div>
 
         <button class="header-btn" type="button" @click="emit('close')" aria-label="Close share dialog">

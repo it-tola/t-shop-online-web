@@ -364,7 +364,7 @@ const orderColumns = ref<SkeletonColumn[]>([
 
               <!-- Customer & Payment row -->
               <div class="flex items-center gap-1.5 mt-1.5 text-[11px] text-slate-500 truncate">
-                <User class="w-3 h-3 text-slate-400 shrink-0" />
+                <User aria-hidden="true" class="w-3 h-3 text-slate-400 shrink-0" />
                 <span class="truncate font-medium">{{ row.username || 'Customer' }}</span>
                 <span class="text-slate-300">•</span>
                 <span class="text-slate-600 font-mono text-[10px]">{{ row.paymentMethodName || row.paymentMethod || '—'
@@ -372,7 +372,7 @@ const orderColumns = ref<SkeletonColumn[]>([
               </div>
             </div>
 
-            <ChevronRight
+            <ChevronRight aria-hidden="true"
               class="w-4 h-4 text-slate-300 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition shrink-0 mt-3" />
           </div>
 
@@ -395,7 +395,7 @@ const orderColumns = ref<SkeletonColumn[]>([
 
       <!-- Empty State -->
       <div v-else class="text-center py-10 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
-        <Package class="w-8 h-8 text-slate-300 mx-auto mb-2" />
+        <Package aria-hidden="true" class="w-8 h-8 text-slate-300 mx-auto mb-2" />
         <p class="text-xs font-bold text-slate-600">No purchases found</p>
         <p class="text-[11px] text-slate-400 mt-0.5">Recent purchases will appear here as orders come in</p>
       </div>
@@ -425,7 +425,7 @@ const orderColumns = ref<SkeletonColumn[]>([
           </div>
           <button type="button" @click="closeModal" aria-label="Close"
             class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-300 transition cursor-pointer">
-            <X class="w-4 h-4" />
+            <X aria-hidden="true" class="w-4 h-4" />
           </button>
         </div>
 

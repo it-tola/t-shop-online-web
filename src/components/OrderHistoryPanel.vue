@@ -62,7 +62,7 @@ const statusBadgeClass: Record<Order['status'], string> = {
               <td class="text-right font-mono text-sm text-base-content">{{ formatCurrency(order.total) }}</td>
               <td class="text-right">
                 <button type="button" class="btn btn-ghost btn-xs btn-circle" aria-label="Order actions">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                  <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
                     <path
                       d="M12 6a2 2 0 110-4 2 2 0 010 4zm0 8a2 2 0 110-4 2 2 0 010 4zm0 8a2 2 0 110-4 2 2 0 010 4z" />
                   </svg>

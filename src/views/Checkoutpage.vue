@@ -280,7 +280,7 @@ onBeforeUnmount(() => {
 				<div class="space-y-6">
 					<section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
 						<h2 class="mb-5 flex items-center gap-2 text-base font-semibold text-slate-900">
-							<Truck class="h-5 w-5 text-indigo-600" />
+							<Truck aria-hidden="true" class="h-5 w-5 text-indigo-600" />
 							Shipping address
 						</h2>
 
@@ -320,14 +320,14 @@ onBeforeUnmount(() => {
 									<label for="state"
 										class="mb-1.5 block text-xs font-medium text-slate-500">State</label>
 									<div class="relative">
-										<select id="state" v-model="shipping.state"
+										<select id="state" aria-label="State or province" v-model="shipping.state"
 											class="w-full appearance-none rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-100">
 											<option value="NY">NY</option>
 											<option value="CA">CA</option>
 											<option value="TX">TX</option>
 											<option value="FL">FL</option>
 										</select>
-										<ChevronDown
+										<ChevronDown aria-hidden="true"
 											class="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
 									</div>
 								</div>
@@ -345,7 +345,7 @@ onBeforeUnmount(() => {
 					<!-- Delivery method -->
 					<section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
 						<h2 class="mb-5 flex items-center gap-2 text-base font-semibold text-slate-900">
-							<Bike class="h-5 w-5 text-indigo-600" />
+							<Bike aria-hidden="true" class="h-5 w-5 text-indigo-600" />
 							Delivery method
 						</h2>
 
@@ -464,7 +464,7 @@ onBeforeUnmount(() => {
 									<input aria-label="Card Number" id="cardNumber" v-model="card.number" type="text"
 										placeholder="•••• •••• •••• 4421" autocomplete="cc-number"
 										class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 pr-10 text-base text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-green-600 focus:ring-2 focus:ring-green-100" />
-									<CreditCard
+									<CreditCard aria-hidden="true"
 										class="pointer-events-none absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
 								</div>
 							</div>
@@ -534,7 +534,7 @@ onBeforeUnmount(() => {
 						</button>
 
 						<p class="mt-3 flex items-center justify-center gap-1.5 text-base text-slate-500">
-							<ShieldCheck class="h-4 w-4 text-green-600" />
+							<ShieldCheck aria-hidden="true" class="h-4 w-4 text-green-600" />
 							SSL Encrypted Secure Transaction
 						</p>
 					</section>

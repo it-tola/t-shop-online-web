@@ -9,6 +9,7 @@ const model = defineModel<string>({ required: true })
       <path stroke-linecap="round" d="m21 21-4.3-4.3" />
     </svg>
     <input
+      aria-label="Search audit events"
       v-model="model"
       type="text"
       placeholder="Search by Event, Entity ID, Actor..."

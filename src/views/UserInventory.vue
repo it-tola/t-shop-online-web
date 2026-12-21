@@ -453,7 +453,7 @@ function goToProductDetail(id: string) {
 
                     <button type="button" class="-mr-1 -mt-1 p-2 text-red-400 active:text-red-600"
                         @click="loadError = null" aria-label="Dismiss">
-                        <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                        <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                             <path
                                 d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
                         </svg>
@@ -472,7 +472,7 @@ function goToProductDetail(id: string) {
             <div v-else-if="requiresSignIn && filteredProducts.length === 0"
                 class="my-8 mx-auto max-w-md rounded-2xl border border-stone-200 bg-white p-8 text-center shadow-sm">
                 <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-50 text-green-600">
-                    <LogIn :size="24" />
+                    <LogIn aria-hidden="true" :size="24" />
                 </div>
                 <h3 class="text-lg font-semibold text-stone-900">Sign in to browse the catalog</h3>
                 <p class="mt-2 text-base text-stone-600">

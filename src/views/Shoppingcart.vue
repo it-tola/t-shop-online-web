@@ -631,7 +631,7 @@ const handlePlaceOrder = async () => {
 				<div v-else-if="addToCartData.length === 0"
 					class="rounded-2xl border border-slate-100 bg-white p-10 text-center text-base text-slate-600 flex flex-col items-center justify-center gap-3">
 					<div class="w-16 h-16 rounded-full bg-green-50 flex items-center justify-center text-green-600">
-						<CircleOff class="w-8 h-8" />
+						<CircleOff aria-hidden="true" class="w-8 h-8" />
 					</div>
 					<p class="font-bold text-lg text-slate-800">Your bag is empty</p>
 					<p class="text-base text-slate-500 max-w-sm">No items currently in your shopping cart. Browse products
@@ -717,7 +717,7 @@ const handlePlaceOrder = async () => {
 						<div v-if="!showCheckoutForm" class="mt-5 justify-end pb-1 hidden sm:flex">
 							<button type="button" aria-label="check out" :disabled="addToCartData.length === 0" @click="goToCheckout"
 								class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-green-500 px-6 py-3.5 text-base font-bold text-white transition active:scale-[0.98] hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer">
-								<Lock class="h-5 w-5" />
+								<Lock aria-hidden="true" class="h-5 w-5" />
 								Proceed to Checkout
 							</button>
 						</div>
@@ -728,7 +728,7 @@ const handlePlaceOrder = async () => {
 				<section v-if="showCheckoutForm"
 					class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
 					<h2 class="mb-4 flex items-center gap-2 text-lg font-bold text-slate-900">
-						<Truck class="h-5 w-5 text-green-600" />
+						<Truck aria-hidden="true" class="h-5 w-5 text-green-600" />
 						Shipping address
 					</h2>
 
@@ -768,7 +768,7 @@ const handlePlaceOrder = async () => {
 				<section v-if="showCheckoutForm"
 					class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
 					<h2 class="mb-4 flex items-center gap-2 text-lg font-bold text-slate-900">
-						<Bike class="h-5 w-5 text-green-600" />
+						<Bike aria-hidden="true" class="h-5 w-5 text-green-600" />
 						Delivery method
 					</h2>
 
@@ -909,7 +909,7 @@ const handlePlaceOrder = async () => {
 						{{ paymentCtaLabel }}
 					</button>
 
-					<button type="button" aria-label="back"
+					<button type="button" aria-label="Go back"
 						class="mt-3 w-full text-center text-base font-semibold text-slate-600 hover:text-green-600 cursor-pointer"
 						@click="showCheckoutForm = false">
 						‹ Back to cart

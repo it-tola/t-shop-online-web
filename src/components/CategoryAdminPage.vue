@@ -113,7 +113,7 @@
           <div class="form-control">
             <label class="label pb-1.5 pt-0">
               <span class="label-text text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                <UploadCloud :size="14" class="text-green-500 dark:text-green-500" />
+                <UploadCloud aria-hidden="true" :size="14" class="text-green-500 dark:text-green-500" />
                 Category Image File
               </span>
             </label>
@@ -191,7 +191,7 @@
               class="border-2 border-dashed border-slate-200 dark:border-white/10 hover:border-green-600 dark:hover:border-green-600 rounded-2xl p-6 text-center cursor-pointer transition-colors bg-slate-50/50 dark:bg-white/2 flex flex-col items-center justify-center gap-2 group">
               <div
                 class="w-12 h-12 rounded-2xl bg-green-50 dark:bg-green-950/40 text-green-600 dark:text-green-500 flex items-center justify-center group-hover:scale-105 transition-transform">
-                <UploadCloud :size="24" />
+                <UploadCloud aria-hidden="true" :size="24" />
               </div>
               <div>
                 <p class="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">
@@ -243,10 +243,10 @@
       <div class="relative flex-1 min-w-0">
         <span
           class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 dark:text-slate-500 pointer-events-none">
-          <Search class="w-4 h-4" />
+          <Search aria-hidden="true" class="w-4 h-4" />
         </span>
 
-        <input v-model="searchQuery" type="text" placeholder="Search by category name, slug, or description..."
+        <input aria-label="Search categories" v-model="searchQuery" type="text" placeholder="Search by category name, slug, or description..."
           class="input input-sm sm:input-md w-full pl-9 pr-8 rounded-md text-[16px] sm:text-sm bg-gray-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 dark:text-slate-100 focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-600" />
 
         <button v-if="searchQuery" type="button" @click="searchQuery = ''"
@@ -259,9 +259,9 @@
       <!-- Status Filter Select -->
       <div
         class="flex items-center gap-1.5 bg-gray-50 dark:bg-white/5 rounded-md px-2.5 py-1 sm:py-0 border border-slate-200 dark:border-white/10 shrink-0">
-        <Filter class="w-3.5 h-3.5 text-slate-400 shrink-0 hidden sm:block" />
+        <Filter aria-hidden="true" class="w-3.5 h-3.5 text-slate-400 shrink-0 hidden sm:block" />
         <!-- <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">Status:</span> -->
-        <select v-model="selectedStatus"
+        <select aria-label="Filter categories by status" v-model="selectedStatus"
           class="select select-ghost select-md sm:select-sm font-medium text-[16px] focus:outline-none bg-transparent dark:text-slate-200">
           <option value="All">All Categories</option>
           <option value="ACTIVE">Active Only</option>
@@ -297,7 +297,7 @@
               <td colspan="8" class="text-center py-12">
                 <div class="flex flex-col items-center justify-center space-y-2">
                   <div class="p-3 bg-slate-50 dark:bg-white/5 rounded-full text-slate-400">
-                    <Layers class="w-8 h-8" />
+                    <Layers aria-hidden="true" class="w-8 h-8" />
                   </div>
                   <p class="font-bold text-slate-700 dark:text-slate-200 text-sm">No categories found</p>
                   <p class="text-slate-400 dark:text-slate-500 text-xs">
@@ -322,11 +322,11 @@
                     class="w-full h-full object-cover" loading="lazy" />
                   <div v-else
                     class="w-full h-full flex items-center justify-center text-slate-300 dark:text-slate-600 bg-slate-50 dark:bg-white/5">
-                    <ImageIcon :size="18" />
+                    <ImageIcon aria-hidden="true" :size="18" />
                   </div>
                   <div
                     class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white">
-                    <Eye :size="14" />
+                    <Eye aria-hidden="true" :size="14" />
                   </div>
                 </div>
               </td>
@@ -401,7 +401,7 @@
       <div v-else-if="filteredCategories.length === 0"
         class="text-center py-12 px-4 bg-white dark:bg-[#111318] rounded-2xl border border-slate-100 dark:border-white/5">
         <div class="w-12 h-12 rounded-2xl bg-green-100 text-green-700 flex items-center justify-center mx-auto mb-3">
-          <Layers :size="24" />
+          <Layers aria-hidden="true" :size="24" />
         </div>
         <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100 mb-1">No Categories Found</h3>
         <p class="text-xs text-slate-400 dark:text-slate-500 max-w-xs mx-auto mb-4">
@@ -419,7 +419,7 @@
             <img v-if="item.imageUrl" :src="item.imageUrl" :alt="item.name" class="w-full h-full object-cover" fetchpriority="high"
               loading="lazy" />
             <div v-else class="w-full h-full flex items-center justify-center text-slate-300 dark:text-slate-600">
-              <ImageIcon :size="20" />
+              <ImageIcon aria-hidden="true" :size="20" />
             </div>
           </div>
 

@@ -566,8 +566,8 @@ const productColumns: SkeletonColumn[] = [
 					<div class="flex items-center gap-2">
 						<div class="w-8 h-8 rounded-lg flex items-center justify-center transition-colors"
 							:class="isEditing ? 'bg-amber-500/10 text-amber-600' : 'bg-green-500/10 text-green-500'">
-							<SquarePen v-if="isEditing" :size="16" />
-							<Info v-else :size="16" />
+							<SquarePen aria-hidden="true" v-if="isEditing" :size="16" />
+							<Info aria-hidden="true" v-else :size="16" />
 						</div>
 						<div>
 							<div class="flex items-center gap-2">
@@ -583,7 +583,7 @@ const productColumns: SkeletonColumn[] = [
 							</p>
 						</div>
 					</div>
-					<button v-if="isEditing" type="button" aria-label="close" @click="resetForm(); isActiveForm = false"
+					<button v-if="isEditing" type="button" aria-label="Cancel product edit" @click="resetForm(); isActiveForm = false"
 						class="btn btn-ghost btn-xs btn-circle text-slate-400 hover:text-slate-700" title="Cancel edit">
 						<X :size="16"aria-hidden="true" />
 					</button>
@@ -608,7 +608,7 @@ const productColumns: SkeletonColumn[] = [
 						<div class="form-control">
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Brand <span
 										class="text-error">*</span></span></label>
-							<select v-model="form.brandId" class="select select-bordered select-sm  focus:outline-none focus:border-green-500
+							<select aria-label="Brand" v-model="form.brandId" class="select select-bordered select-sm  focus:outline-none focus:border-green-500
            focus:ring-1 focus:ring-green-500 w-full rounded-md" :class="{ 'select-error': errors.brandId }">
 								<option value="" disabled>Select brand</option>
 								<option v-for="b in brandResponse" :key="b.id" :value="b.id">{{ b.name }}</option>
@@ -622,7 +622,7 @@ const productColumns: SkeletonColumn[] = [
 						<div class="form-control">
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Category <span
 										class="text-error">*</span></span></label>
-							<select v-model="form.categoryId" class="select select-bordered select-sm  focus:outline-none focus:border-green-500
+							<select aria-label="Category" v-model="form.categoryId" class="select select-bordered select-sm  focus:outline-none focus:border-green-500
            focus:ring-1 focus:ring-green-500 w-full rounded-md" :class="{ 'select-error': errors.categoryId }">
 								<option value="" disabled>Select category</option>
 								<option v-for="c in categoryResponse" :key="c.id" :value="c.id">{{ c.name }}</option>
@@ -775,19 +775,19 @@ const productColumns: SkeletonColumn[] = [
 				class="px-6 py-4 bg-base-100 border-b border-base-200 flex flex-wrap items-center justify-between gap-3">
 				<div class="flex flex-wrap items-center gap-2.5 flex-1 max-w-2xl">
 					<div class="relative flex-1 min-w-50">
-						<input v-model="searchQuery" type="search" placeholder="Search product name, category, brand..."
+						<input aria-label="Search products" v-model="searchQuery" type="search" placeholder="Search product name, category, brand..."
 							class="input input-bordered input-sm w-full rounded-md pl-9
            focus:outline-none focus:border-green-500
            focus:ring-1 focus:ring-green-500" />
-						<Search
+						<Search aria-hidden="true"
 							class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
 					</div>
-					<select v-model="filterCategory" class="select select-bordered focus:border-green-500
+					<select aria-label="Filter by category" v-model="filterCategory" class="select select-bordered focus:border-green-500
            focus:ring-1 focus:ring-green-500 select-sm rounded-md text-[14px]">
 						<option value="">All Categories</option>
 						<option v-for="c in categoryResponse" :key="c.id" :value="c.id">{{ c.name }}</option>
 					</select>
-					<select v-model="filterBrand" class="select select-bordered focus:border-green-500
+					<select aria-label="Filter by brand" v-model="filterBrand" class="select select-bordered focus:border-green-500
            focus:ring-1 focus:ring-green-500 select-sm rounded-md text-[14px]">
 						<option value="">All Brands</option>
 						<option v-for="b in brandResponse" :key="b.id" :value="b.id">{{ b.name }}</option>
@@ -842,7 +842,7 @@ const productColumns: SkeletonColumn[] = [
 										item.availableStock }}</span>
 							</td>
 							<td>{{ item.salePrice || "NA" }}
-								<DollarSign class="w-4 h-4 text-gray-600 inline-block" />
+								<DollarSign aria-hidden="true" class="w-4 h-4 text-gray-600 inline-block" />
 							</td>
 							<td>{{ item.discountPrice || "NA" }}</td>
 							<td>
@@ -964,7 +964,7 @@ const productColumns: SkeletonColumn[] = [
 							<button type="button"
 								class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200/70 text-xs font-semibold text-slate-700 shadow-xs hover:text-green-500 transition-colors cursor-pointer"
 								@click="inspectProduct(p)">
-								<Eye :size="13" class="text-slate-400" />
+								<Eye aria-hidden="true" :size="13" class="text-slate-400" />
 								<span>Inspect</span>
 							</button>
 
@@ -1105,7 +1105,7 @@ const productColumns: SkeletonColumn[] = [
 					{{ Math.min(currentPage * pageSize, totalElements) }} of {{ totalElements }} products
 				</p>
 				<div class="flex items-center gap-2">
-					<select v-model="pageSize" class="select select-bordered select-xs rounded-lg text-xs">
+					<select aria-label="Products per page" v-model="pageSize" class="select select-bordered select-xs rounded-lg text-xs">
 						<option :value="5">5 / page</option>
 						<option :value="10">10 / page</option>
 						<option :value="20">20 / page</option>
@@ -1115,7 +1115,7 @@ const productColumns: SkeletonColumn[] = [
 						<button aria-label="previous page"
 							class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
 							:disabled="currentPage === 1" @click="goToPage(currentPage - 1)">
-							<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
 									d="M15 19l-7-7 7-7" />
 							</svg>
@@ -1133,7 +1133,7 @@ const productColumns: SkeletonColumn[] = [
 						<button aria-label="next page"
 							class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
 							:disabled="currentPage === totalPages" @click="goToPage(currentPage + 1)">
-							<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
 									d="M9 5l7 7-7 7" />
 							</svg>

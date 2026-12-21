@@ -44,7 +44,7 @@
 						<div class="form-control">
 							<label class="label pb-1"><span class="label-text text-sm font-medium">Slug <span
 										class="text-error">*</span></span></label>
-							<input v-model="form.slug" type="text" placeholder="012 345 678"
+							<input aria-label="Brand slug" v-model="form.slug" type="text" placeholder="012 345 678"
 								class="input input-bordered input-sm focus:input-success w-full rounded-md"
 								:class="{ 'input-error': errors.slug }" />
 							<label v-if="errors.slug" class="label pt-1">
@@ -56,7 +56,7 @@
 						<div class="form-control">
 							<label class="label pb-1"><span class="label-text text-sm font-medium">description <span
 										class="text-error">*</span></span></label>
-							<input v-model="form.description" type="text" placeholder="012 345 678"
+							<input aria-label="Brand description" v-model="form.description" type="text" placeholder="012 345 678"
 								class="input input-bordered input-sm focus:input-success w-full rounded-md"
 								:class="{ 'input-error': errors.description }" />
 							<label v-if="errors.description" class="label pt-1">

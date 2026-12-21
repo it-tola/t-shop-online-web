@@ -6,7 +6,7 @@
       <h1 class="font-semibold text-xl text-base-content">All Suppliers</h1>
       <button aira-label="add supplier" class="btn bg-color text-white btn-sm gap-2 hover:bg-green-500/90"
         @click="ModelForm">
-        <Plus :size="16" /> Add Supplier
+        <Plus aria-hidden="true" :size="16" /> Add Supplier
       </button>
     </div>
 
@@ -16,7 +16,7 @@
 
         <div class="flex items-center gap-2 mb-6 pb-4 border-b border-base-200">
           <div class="w-8 h-8 rounded-lg bg-green-500/10 text-green-500 flex items-center justify-center">
-            <Info :size="16" />
+            <Info aria-hidden="true" :size="16" />
           </div>
           <div>
             <p class="text-sm font-medium text-base-content">Supplier information</p>
@@ -54,7 +54,7 @@
             <div class="form-control">
               <label class="label pb-1"><span class="label-text text-sm font-medium">Gender <span
                     class="text-error">*</span></span></label>
-              <select v-model="form.supplierGender"
+              <select aria-label="Supplier gender" v-model="form.supplierGender"
                 class="select select-bordered select-sm focus:select-success w-full rounded-2xl"
                 :class="{ 'select-error': errors.supplierGender }">
                 <option value="" disabled selected>Select gender</option>
@@ -73,7 +73,7 @@
               Cancel
             </button>
             <button aria-label="Save Supplier" type="submit" class="btn bg-green-500 text-white btn-sm gap-2">
-              <CloudUpload :size="14" /> Save supplier
+              <CloudUpload aria-hidden="true" :size="14" /> Save supplier
             </button>
           </div>
         </form>
@@ -118,12 +118,12 @@
                 <button aria-label="Edit" type="button"
                   class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
                   title="កែប្រែ">
-                  <SquarePen :size="13" />
+                  <SquarePen aria-hidden="true" :size="13" />
                 </button>
                 <button aria-label="Delete" type="button"
                   class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
                   title="លុប">
-                  <Trash :size="13" />
+                  <Trash aria-hidden="true" :size="13" />
                 </button>
               </div>
             </td>
@@ -161,12 +161,12 @@
               <button aria-label="Edit" type="button"
                 class="bg-warning text-white px-2 py-1.5 rounded text-xs w-full hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer"
                 title="កែប្រែ">
-                <SquarePen :size="13" />
+                <SquarePen aria-hidden="true" :size="13" />
               </button>
               <button aria-label="Delete" type="button"
                 class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer"
                 title="លុប">
-                <Trash :size="13" />
+                <Trash aria-hidden="true" :size="13" />
               </button>
             </div>
           </div>

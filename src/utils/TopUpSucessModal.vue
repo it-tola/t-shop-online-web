@@ -65,7 +65,7 @@ function money(n: number) {
 					class="mx-auto mb-5 flex h-24 w-24 items-center justify-center rounded-full bg-white shadow-lg shadow-green-600/10">
 					<div
 						class="flex h-18 w-18 items-center justify-center rounded-full border border-green-200 bg-green-50">
-						<CheckCircle2 class="h-10 w-10 text-green-600" />
+						<CheckCircle2 aria-hidden="true" class="h-10 w-10 text-green-600" />
 					</div>
 				</div>
 
