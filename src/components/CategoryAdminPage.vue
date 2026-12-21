@@ -1,10 +1,10 @@
 <template>
-  <div class="p-3 sm:p-5 md:p-6 space-y-4 sm:space-y-6 animate-fade-in animation-delay-1700">
+  <div class="p-4 sm:p-5 md:p-6 space-y-4 sm:space-y-6 animate-fade-in animation-delay-1700">
 
     <!-- Header Section -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
-        <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+        <h1 class="text-xl sm:text-2xl md:text-3xl text-slate-900 dark:text-slate-100 tracking-tight">
           Category Management
         </h1>
         <p class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm mt-0.5">
@@ -13,17 +13,17 @@
       </div>
 
       <div class="flex items-center gap-2 w-full sm:w-auto">
-        <button @click="loadCategories" :disabled="isLoading"
+        <button @click="loadCategories" :disabled="isLoading" type="button" aria-label="Refresh Categories"
           class="btn btn-outline btn-sm sm:btn-md gap-1.5 border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 text-xs sm:text-sm flex-1 sm:flex-none"
           title="Refresh Categories">
-          <RefreshCw class="w-3.5 h-3.5 sm:w-4 sm:h-4" :class="{ 'animate-spin': isLoading }" />
+          <RefreshCw class="w-3.5 h-3.5 sm:w-4 sm:h-4" :class="{ 'animate-spin': isLoading }" aria-hidden="true"/>
           <span>Refresh</span>
         </button>
 
-        <button aria-label="Add Category"
-          class="btn bg-green-500 hover:bg-green-600 text-white btn-sm sm:btn-md gap-1.5 shadow-xs transition-all border-0 text-xs sm:text-sm flex-1 sm:flex-none cursor-pointer"
+        <button aria-label="Add Category" type="button" 
+          class="btn bg-green-500 hover:bg-green-600 text-white btn-sm sm:btn-md gap-1.5 transition-all border-0 text-xs sm:text-sm flex-1 sm:flex-none cursor-pointer"
           @click="toggleForm">
-          <Plus :size="16" />
+          <Plus :size="16" aria-hidden="true"/>
           <span>{{ isActiveForm ? 'Close Form' : 'Add Category' }}</span>
         </button>
       </div>
@@ -31,14 +31,14 @@
 
     <!-- Form Card (Add / Edit Category with File Upload) -->
     <div v-show="isActiveForm"
-      class="card bg-white dark:bg-[#111318] border border-slate-100 dark:border-white/5 rounded-md overflow-hidden transition-all">
+      class="card bg-gray-50 dark:bg-[#111318] border border-slate-100 dark:border-white/5 rounded-md overflow-hidden transition-all">
       <div class="card-body p-4 sm:p-6">
 
         <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 dark:border-white/5">
           <div class="flex items-center gap-2.5">
             <div
               class="w-9 h-9 rounded-xl bg-green-50 dark:bg-green-950/40 text-green-600 dark:text-green-00 flex items-center justify-center">
-              <Info :size="18" />5
+              <Info :size="18" aria-hidden="true" />5
             </div>
             <div>
               <p class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
@@ -50,10 +50,10 @@
             </div>
           </div>
 
-          <button type="button" @click="resetForm"
+          <button type="button" @click="resetForm" aria-label="cancel"
             class="btn btn-ghost btn-circle btn-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
             title="Cancel">
-            <X :size="16" />
+            <X :size="16" aria-hidden="true" />
           </button>
         </div>
 
@@ -113,7 +113,7 @@
           <div class="form-control">
             <label class="label pb-1.5 pt-0">
               <span class="label-text text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                <UploadCloud :size="14" class="text-green-500 dark:text-green-500" />
+                <UploadCloud aria-hidden="true" :size="14" class="text-green-500 dark:text-green-500" />
                 Category Image File
               </span>
             </label>
@@ -126,8 +126,8 @@
               class="bg-slate-50 dark:bg-white/5 p-3 rounded-2xl border border-slate-200 dark:border-white/10 flex items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
                 <div
-                  class="relative w-16 h-16 rounded-xl overflow-hidden bg-white dark:bg-[#161a23] border border-slate-200 dark:border-white/10 shrink-0 shadow-2xs">
-                  <img :src="previewUrl" alt="Selected Preview" class="w-full h-full object-cover" />
+                  class="relative w-16 h-16 rounded-xl overflow-hidden bg-white dark:bg-[#161a23] border border-slate-200 dark:border-white/10 shrink-0">
+                  <img :src="previewUrl" fetchpriority="high" alt="Selected Preview" class="w-full h-full object-cover" />
                 </div>
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
@@ -135,7 +135,7 @@
                       {{ fileInfo?.name || 'Selected Image' }}
                     </span>
                     <span
-                      class="badge badge-xs bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-0 font-semibold shrink-0">
+                      class="badge badge-xs bg-green-100 dark:bg-green-950/60 text-green-600 dark:text-green-300 border-0 font-semibold shrink-0">
                       {{ isEditing && form.imageUrl ? 'New File' : 'Ready to Upload' }}
                     </span>
                   </div>
@@ -146,14 +146,14 @@
               </div>
 
               <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" @click="triggerFileInput"
+                <button type="button" @click="triggerFileInput" aria-label="Change File"
                   class="btn btn-outline btn-xs rounded-lg text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10">
                   Change
                 </button>
-                <button type="button" @click="removeSelectedFile"
+                <button type="button" @click="removeSelectedFile" aria-label="Remove File"
                   class="btn btn-ghost btn-xs text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg"
                   title="Remove file">
-                  <Trash2 :size="14" />
+                  <Trash2 :size="14" aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -163,8 +163,8 @@
               class="bg-slate-50 dark:bg-white/5 p-3 rounded-2xl border border-slate-200 dark:border-white/10 flex items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
                 <div
-                  class="relative w-16 h-16 rounded-xl overflow-hidden bg-white dark:bg-[#161a23] border border-slate-200 dark:border-white/10 shrink-0 shadow-2xs">
-                  <img :src="form.imageUrl" alt="Current Image" class="w-full h-full object-cover" />
+                  class="relative w-16 h-16 rounded-xl overflow-hidden bg-white dark:bg-[#161a23] border border-slate-200 dark:border-white/10 shrink-0">
+                  <img :src="form.imageUrl" fetchpriority="high" alt="Current Image" class="w-full h-full object-cover" />
                 </div>
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
@@ -179,9 +179,9 @@
                 </div>
               </div>
 
-              <button type="button" @click="triggerFileInput"
+              <button type="button" @click="triggerFileInput" aria-label="Replace File"
                 class="btn btn-outline btn-xs rounded-md text-green-500 border-green-500 hover:bg-green-600 dark:hover:bg-emerald-950/40 gap-1 shrink-0">
-                <UploadCloud :size="13" />
+                <UploadCloud :size="13" aria-hidden="true" />
                 <span>Replace File</span>
               </button>
             </div>
@@ -190,8 +190,8 @@
             <div v-else @click="triggerFileInput" @dragover.prevent @drop.prevent="handleFileDrop"
               class="border-2 border-dashed border-slate-200 dark:border-white/10 hover:border-green-600 dark:hover:border-green-600 rounded-2xl p-6 text-center cursor-pointer transition-colors bg-slate-50/50 dark:bg-white/2 flex flex-col items-center justify-center gap-2 group">
               <div
-                class="w-12 h-12 rounded-2xl bg-green-50 dark:bg-green-950/40 text-green-600 dark:text-green-500 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
-                <UploadCloud :size="24" />
+                class="w-12 h-12 rounded-2xl bg-green-50 dark:bg-green-950/40 text-green-600 dark:text-green-500 flex items-center justify-center group-hover:scale-105 transition-transform">
+                <UploadCloud aria-hidden="true" :size="24" />
               </div>
               <div>
                 <p class="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">
@@ -217,7 +217,7 @@
             <button type="submit" aria-label="Save" :disabled="isSubmitting"
               class="btn bg-green-500 hover:bg-green-600 text-white btn-sm rounded-md px-4 text-xs border-0 gap-1.5 cursor-pointer disabled:opacity-60">
               <template v-if="!isSubmitting">
-                <CloudUpload :size="14" />
+                <CloudUpload :size="14" aria-hidden="true" />
                 <span>{{ isEditing ? 'Update Category' : 'Save Category' }}</span>
               </template>
               <template v-else>
@@ -238,30 +238,30 @@
 
     <!-- Filters & Search Bar -->
     <div
-      class="card bg-white dark:bg-[#111318] border border-slate-100 dark:border-white/5 p-6 sm:p-4 rounded-md flex flex-col sm:flex-row sm:items-center justify-between gap-6 sm:gap-4 transition-colors">
+      class="bg-gray-50 dark:bg-[#111318] border border-slate-100 dark:border-white/5 p-6 sm:p-4 rounded-md flex flex-col sm:flex-row sm:items-center justify-between gap-6 sm:gap-4 transition-colors">
       <!-- Search Input -->
       <div class="relative flex-1 min-w-0">
         <span
           class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 dark:text-slate-500 pointer-events-none">
-          <Search class="w-4 h-4" />
+          <Search aria-hidden="true" class="w-4 h-4" />
         </span>
 
-        <input v-model="searchQuery" type="text" placeholder="Search by category name, slug, or description..."
-          class="input input-sm sm:input-md w-full pl-9 pr-8 rounded-md text-[16px] sm:text-sm bg-slate-50/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 dark:text-slate-100 focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-600" />
+        <input aria-label="Search categories" v-model="searchQuery" type="text" placeholder="Search by category name, slug, or description..."
+          class="input input-sm sm:input-md w-full pl-9 pr-8 rounded-md text-[16px] sm:text-sm bg-gray-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 dark:text-slate-100 focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-600" />
 
         <button v-if="searchQuery" type="button" @click="searchQuery = ''"
           class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
           aria-label="Clear search">
-          <X class="w-3.5 h-3.5" />
+          <X class="w-3.5 h-3.5" aria-hidden="true" />
         </button>
       </div>
 
       <!-- Status Filter Select -->
       <div
-        class="flex items-center gap-1.5 bg-slate-50 dark:bg-white/5 rounded-md px-2.5 py-1 sm:py-0 border border-slate-200 dark:border-white/10 shrink-0">
-        <Filter class="w-3.5 h-3.5 text-slate-400 shrink-0 hidden sm:block" />
+        class="flex items-center gap-1.5 bg-gray-50 dark:bg-white/5 rounded-md px-2.5 py-1 sm:py-0 border border-slate-200 dark:border-white/10 shrink-0">
+        <Filter aria-hidden="true" class="w-3.5 h-3.5 text-slate-400 shrink-0 hidden sm:block" />
         <!-- <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">Status:</span> -->
-        <select v-model="selectedStatus"
+        <select aria-label="Filter categories by status" v-model="selectedStatus"
           class="select select-ghost select-md sm:select-sm font-medium text-[16px] focus:outline-none bg-transparent dark:text-slate-200">
           <option value="All">All Categories</option>
           <option value="ACTIVE">Active Only</option>
@@ -297,7 +297,7 @@
               <td colspan="8" class="text-center py-12">
                 <div class="flex flex-col items-center justify-center space-y-2">
                   <div class="p-3 bg-slate-50 dark:bg-white/5 rounded-full text-slate-400">
-                    <Layers class="w-8 h-8" />
+                    <Layers aria-hidden="true" class="w-8 h-8" />
                   </div>
                   <p class="font-bold text-slate-700 dark:text-slate-200 text-sm">No categories found</p>
                   <p class="text-slate-400 dark:text-slate-500 text-xs">
@@ -318,15 +318,15 @@
                 <div
                   class="relative w-11 h-11 rounded-xl overflow-hidden bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shrink-0 cursor-pointer hover:opacity-85 transition group"
                   @click="openImageZoom(category)">
-                  <img v-if="category.imageUrl" :src="category.imageUrl" :alt="category.name"
+                  <img v-if="category.imageUrl" :src="category.imageUrl" :alt="category.name" fetchpriority="high"
                     class="w-full h-full object-cover" loading="lazy" />
                   <div v-else
                     class="w-full h-full flex items-center justify-center text-slate-300 dark:text-slate-600 bg-slate-50 dark:bg-white/5">
-                    <ImageIcon :size="18" />
+                    <ImageIcon aria-hidden="true" :size="18" />
                   </div>
                   <div
                     class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white">
-                    <Eye :size="14" />
+                    <Eye aria-hidden="true" :size="14" />
                   </div>
                 </div>
               </td>
@@ -369,16 +369,16 @@
               <!-- Actions -->
               <td class="py-3 px-4 text-right">
                 <div class="flex items-center justify-end gap-1.5">
-                  <button @click="editCategory(category)"
+                  <button @click="editCategory(category)" type="button" aria-label="Edit Category"
                     class="btn btn-ghost btn-circle btn-sm text-slate-400 dark:text-slate-300 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/30"
                     title="Edit Category">
-                    <SquarePen :size="15" />
+                    <SquarePen :size="15" aria-hidden="true" />
                   </button>
 
-                  <button @click="handleDelete(category)"
+                  <button @click="handleDelete(category)" type="button" aria-label="Delete Category"
                     class="btn btn-ghost btn-circle btn-sm text-slate-400 hover:text-error hover:bg-error/10"
                     title="Delete Category">
-                    <Trash2 :size="15" />
+                    <Trash2 :size="15" aria-hidden="true"/>
                   </button>
 
                   <input aria-label="Toggle Active" type="checkbox" :checked="category.isActive"
@@ -399,9 +399,9 @@
       </div>
 
       <div v-else-if="filteredCategories.length === 0"
-        class="text-center py-12 px-4 bg-white dark:bg-[#111318] rounded-2xl border border-slate-100 dark:border-white/5 shadow-xs">
+        class="text-center py-12 px-4 bg-white dark:bg-[#111318] rounded-2xl border border-slate-100 dark:border-white/5">
         <div class="w-12 h-12 rounded-2xl bg-green-100 text-green-700 flex items-center justify-center mx-auto mb-3">
-          <Layers :size="24" />
+          <Layers aria-hidden="true" :size="24" />
         </div>
         <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100 mb-1">No Categories Found</h3>
         <p class="text-xs text-slate-400 dark:text-slate-500 max-w-xs mx-auto mb-4">
@@ -416,10 +416,10 @@
           <div
             class="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shrink-0"
             @click="openImageZoom(item)">
-            <img v-if="item.imageUrl" :src="item.imageUrl" :alt="item.name" class="w-full h-full object-cover"
+            <img v-if="item.imageUrl" :src="item.imageUrl" :alt="item.name" class="w-full h-full object-cover" fetchpriority="high"
               loading="lazy" />
             <div v-else class="w-full h-full flex items-center justify-center text-slate-300 dark:text-slate-600">
-              <ImageIcon :size="20" />
+              <ImageIcon aria-hidden="true" :size="20" />
             </div>
           </div>
 
@@ -451,15 +451,16 @@
           </span>
 
           <div class="flex items-center gap-1.5">
-            <button @click="editCategory(item)"
+            <button @click="editCategory(item)" type="button" aria-label="Edit Category"
               class="btn btn-ghost btn-xs text-slate-500 dark:text-slate-300 hover:text-yellow-500 px-2" title="Edit">
-              <SquarePen :size="14" />
+              <SquarePen :size="14" aria-hidden="true"/>
               <span class="text-[14px]">Edit</span>
             </button>
 
-            <button @click="handleDelete(item)" class="btn btn-ghost btn-xs text-slate-400 hover:text-red-600 px-2"
+            <button @click="handleDelete(item)" type="button" aria-label="Delete Category"
+              class="btn btn-ghost btn-xs text-slate-400 hover:text-red-600 px-2"
               title="Delete">
-              <Trash2 :size="14" />
+              <Trash2 :size="14" aria-hidden="true" />
             </button>
 
             <input aria-label="Toggle Active" type="checkbox" :checked="item.isActive"
@@ -472,11 +473,11 @@
     <!-- Image Zoom Modal -->
     <div v-if="zoomImageUrl" class="modal modal-open z-50">
       <div
-        class="modal-box p-4 max-w-md bg-white dark:bg-[#111318] rounded-2xl relative shadow-2xl border border-slate-100 dark:border-white/10 text-center">
-        <button @click="zoomImageUrl = null"
+        class="modal-box p-4 max-w-md bg-white dark:bg-[#111318] rounded-2xl relative border border-slate-100 dark:border-white/10 text-center">
+        <button @click="zoomImageUrl = null" type="button"
           class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
           aria-label="Close modal">
-          <X :size="16" />
+          <X :size="16" aria-hidden="true"/>
         </button>
 
         <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100 mb-3 text-left">
@@ -485,11 +486,11 @@
 
         <div
           class="w-full max-h-80 rounded-xl overflow-hidden bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 flex items-center justify-center">
-          <img :src="zoomImageUrl" :alt="zoomCategoryName" class="w-full h-full object-contain max-h-80 rounded-xl" />
+          <img :src="zoomImageUrl" fetchpriority="high" :alt="zoomCategoryName" class="w-full h-full object-contain max-h-80 rounded-xl" />
         </div>
 
         <div class="mt-3 flex items-center justify-end">
-          <button @click="zoomImageUrl = null"
+          <button @click="zoomImageUrl = null" type="button" aria-label="Close modal"
             class="btn bg-green-500 hover:bg-green-600 text-white btn-sm rounded-xl px-4 text-xs border-0">
             Close
           </button>

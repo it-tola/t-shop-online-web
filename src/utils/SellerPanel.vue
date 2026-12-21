@@ -94,7 +94,7 @@ defineProps<{ seller: Seller }>()
     <div class="space-y-2 px-6 py-5">
       <button type="button" aria-label="Contact Seller"
         class="btn w-full gap-2 rounded-full border-none bg-ledger-ink text-sm font-medium normal-case text-ledger-paper hover:bg-ledger-ink/90">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
           <path fill-rule="evenodd"
             d="M2 3.5A1.5 1.5 0 013.5 2h1.148a1.5 1.5 0 011.465 1.175l.716 3.223a1.5 1.5 0 01-.405 1.412l-.826.826a11.5 11.5 0 005.16 5.16l.826-.826a1.5 1.5 0 011.412-.405l3.223.716A1.5 1.5 0 0118 14.352V15.5a1.5 1.5 0 01-1.5 1.5H15c-1.149 0-2.263-.15-3.326-.43A13.022 13.022 0 013.43 8.326 12.898 12.898 0 013 5V3.5z"
             clip-rule="evenodd" />
@@ -103,7 +103,7 @@ defineProps<{ seller: Seller }>()
       </button>
       <button type="button" aria-label="Report Transaction"
         class="btn w-full gap-2 rounded-full border border-ledger-line bg-transparent text-sm font-medium normal-case text-ledger-ink hover:bg-ledger-paper">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
           <path fill-rule="evenodd"
             d="M18 10A8 8 0 112 10a8 8 0 0116 0zM8.94 6.94a.75.75 0 11-1.061-1.061 3 3 0 112.871 5.026v.345a.75.75 0 01-1.5 0v-.5c0-.72.57-1.172 1.081-1.287A1.5 1.5 0 108.94 6.94zM10 15a1 1 0 100-2 1 1 0 000 2z"
             clip-rule="evenodd" />

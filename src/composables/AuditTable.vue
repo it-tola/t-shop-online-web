@@ -42,7 +42,7 @@ defineEmits<{
           <td class="whitespace-nowrap px-4 py-3 text-right">
             <button type="button" aria-label="View Details" @click="$emit('view', entry)"
               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold text-green-500 hover:bg-green-600 border border-green-600 transition-all cursor-pointer active:scale-95 touch-manipulation">
-              <Eye :size="13" />
+              <Eye aria-hidden="true" :size="13" />
               <span>View</span>
             </button>
           </td>
@@ -66,7 +66,7 @@ defineEmits<{
       <div class="flex items-center justify-between gap-2">
         <ActionBadge :action="entry.action" />
         <span class="text-[11px] text-slate-500 font-mono flex items-center gap-1">
-          <Clock :size="11" />
+          <Clock aria-hidden="true" :size="11" />
           {{ entry.time }}
         </span>
       </div>
@@ -78,7 +78,7 @@ defineEmits<{
       <div class="flex flex-wrap items-center justify-between gap-2 text-[14px] pt-1.5 border-t border-slate-100">
         <div class="flex items-center gap-2">
           <span class="flex items-center gap-1 text-slate-600 font-medium text-[14px]">
-            <User :size="12" class="text-slate-400" />
+            <User aria-hidden="true" :size="12" class="text-slate-400" />
             {{ entry.actor }}
           </span>
           <span class="rounded-md bg-indigo-50 px-2 py-0.5 text-[14px] font-medium text-indigo-500">{{ entry.entity
@@ -87,7 +87,7 @@ defineEmits<{
 
         <button type="button" aria-label="View Details" @click="$emit('view', entry)"
           class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[14px] font-bold text-green-500 hover:bg-green-500/10 border border-green-500/30 transition-all cursor-pointer active:scale-95 touch-manipulation">
-          <Eye :size="13" />
+          <Eye aria-hidden="true" :size="13" />
           <span>View</span>
         </button>
       </div>

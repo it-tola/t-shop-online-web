@@ -286,19 +286,19 @@ function handleSearchToggle() {
     <div class="sheet">
       <!-- Sheet Header -->
       <div class="head">
-        <button class="header-btn" type="button" @click="handleSearchToggle">
-          <ion-icon :icon="searchOutline" class="h-icon" />
+        <button class="header-btn" type="button" @click="handleSearchToggle" :aria-label="isSearching ? 'Close search' : 'Search people'">
+          <ion-icon :icon="searchOutline" class="h-icon" aria-hidden="true" />
         </button>
 
         <div v-if="!isSearching" class="head-title">
           <strong>Send to</strong>
         </div>
         <div v-else class="search-box">
-          <input v-model="searchQuery" placeholder="Search friends..." autofocus class="search-input" />
+          <input aria-label="Search friends" v-model="searchQuery" placeholder="Search friends..." autofocus class="search-input" />
         </div>
 
-        <button class="header-btn" type="button" @click="emit('close')">
-          <ion-icon :icon="closeOutline" class="h-icon" />
+        <button class="header-btn" type="button" @click="emit('close')" aria-label="Close share dialog">
+          <ion-icon :icon="closeOutline" class="h-icon" aria-hidden="true" />
         </button>
       </div>
 

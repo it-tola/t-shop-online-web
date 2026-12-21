@@ -66,8 +66,8 @@ function getProductStatusMeta(statusRaw?: string) {
       return {
         title: 'Delivered',
         description: 'Package has been successfully delivered to customer.',
-        badgeClasses: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        dotClass: 'bg-emerald-500',
+        badgeClasses: 'bg-green-50 text-green-500 border-green-200',
+        dotClass: 'bg-green-500',
         step: 4,
       }
     case 'SHIPPING':
@@ -90,7 +90,7 @@ function getProductStatusMeta(statusRaw?: string) {
       return {
         title: 'Payment Confirmed',
         description: 'Payment successful. Awaiting fulfillment.',
-        badgeClasses: 'bg-green-50 text-emerald-700 border-emerald-200',
+        badgeClasses: 'bg-green-50 text-green-500 border-green-200',
         dotClass: 'bg-green-500',
         step: 2,
       }
@@ -116,8 +116,8 @@ function getProductStatusMeta(statusRaw?: string) {
 function statusClass(status: string): string {
   const s = (status || '').toUpperCase()
   const map: Record<string, string> = {
-    PAID: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/40',
-    DELIVERED: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/40',
+    PAID: 'bg-green-50 dark:bg-green-950/40 text-green-500 dark:text-green-400 border-green-200 dark:border-green-800/40',
+    DELIVERED: 'bg-green-50 dark:bg-green-950/40 text-green-500 dark:text-green-400 border-green-200 dark:border-green-800/40',
     PENDING: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800/40',
     UNPAID: 'bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800/40',
     PROCESSING: 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800/40',
@@ -169,10 +169,10 @@ const orderColumns = ref<SkeletonColumn[]>([
         <h2 class="font-bold text-slate-800 dark:text-slate-100 text-base sm:text-lg">Recent Purchases</h2>
         <p class="text-[11px] text-slate-400 dark:text-slate-500">Latest customer orders and transactions</p>
       </div>
-      <button @click="navigate('/report-order-product')"
-        class="text-xs text-green-600 dark:text-green-500 font-bold hover:text-green-600 dark:hover:text-green-500 transition-colors hover:cursor-pointer flex items-center gap-1 bg-green-50 dark:bg-green-950/30 px-3 py-1.5 rounded-md border border-green-500 dark:border-green-800/30">
+      <button @click="navigate('/report-order-product')" type="button" aria-label="view all"
+        class="text-xs text-green-500 dark:text-green-500 font-bold hover:text-green-600 dark:hover:text-green-500 transition-colors hover:cursor-pointer flex items-center gap-1 bg-green-50 dark:bg-green-950/30 px-3 py-1.5 rounded-md border border-green-500 dark:border-green-800/30">
         View All
-        <ArrowRight class="w-3.5 h-3.5" />
+        <ArrowRight class="w-3.5 h-3.5" aria-hidden="true"/>
       </button>
     </div>
 
@@ -252,7 +252,7 @@ const orderColumns = ref<SkeletonColumn[]>([
                   {{ row.orderStatus }}
                 </span>
               </td>
-              <td class="px-4 py-3.5 text-slate-700 dark:text-slate-300 text-[14px] font-medium">{{
+              <td class="px-4 py-3.5 text-slate-700 dark:text-slate-300 text-[14px]">{{
                 row.paymentMethodName ||
                 row.paymentMethod || '—' }}</td>
               <td class="px-4 py-3.5">
@@ -364,7 +364,7 @@ const orderColumns = ref<SkeletonColumn[]>([
 
               <!-- Customer & Payment row -->
               <div class="flex items-center gap-1.5 mt-1.5 text-[11px] text-slate-500 truncate">
-                <User class="w-3 h-3 text-slate-400 shrink-0" />
+                <User aria-hidden="true" class="w-3 h-3 text-slate-400 shrink-0" />
                 <span class="truncate font-medium">{{ row.username || 'Customer' }}</span>
                 <span class="text-slate-300">•</span>
                 <span class="text-slate-600 font-mono text-[10px]">{{ row.paymentMethodName || row.paymentMethod || '—'
@@ -372,7 +372,7 @@ const orderColumns = ref<SkeletonColumn[]>([
               </div>
             </div>
 
-            <ChevronRight
+            <ChevronRight aria-hidden="true"
               class="w-4 h-4 text-slate-300 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition shrink-0 mt-3" />
           </div>
 
@@ -381,7 +381,7 @@ const orderColumns = ref<SkeletonColumn[]>([
             <span class="inline-flex items-center gap-1 text-[11px] text-slate-500">
               Payment:
               <span class="font-bold font-mono"
-                :class="(row.paymentStatus || '').toUpperCase() === 'PAID' ? 'text-emerald-700' : 'text-slate-600'">
+                :class="(row.paymentStatus || '').toUpperCase() === 'PAID' ? 'text-green-500' : 'text-slate-600'">
                 {{ row.paymentStatus || 'UNPAID' }}
               </span>
             </span>
@@ -395,7 +395,7 @@ const orderColumns = ref<SkeletonColumn[]>([
 
       <!-- Empty State -->
       <div v-else class="text-center py-10 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
-        <Package class="w-8 h-8 text-slate-300 mx-auto mb-2" />
+        <Package aria-hidden="true" class="w-8 h-8 text-slate-300 mx-auto mb-2" />
         <p class="text-xs font-bold text-slate-600">No purchases found</p>
         <p class="text-[11px] text-slate-400 mt-0.5">Recent purchases will appear here as orders come in</p>
       </div>
@@ -425,7 +425,7 @@ const orderColumns = ref<SkeletonColumn[]>([
           </div>
           <button type="button" @click="closeModal" aria-label="Close"
             class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-300 transition cursor-pointer">
-            <X class="w-4 h-4" />
+            <X aria-hidden="true" class="w-4 h-4" />
           </button>
         </div>
 
@@ -538,7 +538,7 @@ const orderColumns = ref<SkeletonColumn[]>([
               </div>
               <div class="flex items-center justify-between gap-3 py-1.5">
                 <span class="text-slate-500 dark:text-slate-400 font-medium">Payment Status</span>
-                <span class="inline-flex items-center gap-1 font-bold text-emerald-700 dark:text-emerald-400">
+                <span class="inline-flex items-center gap-1 font-bold text-green-500 dark:text-green-400">
                   <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
                   {{ selectedPurchase.paymentStatus || 'PAID' }}
                 </span>

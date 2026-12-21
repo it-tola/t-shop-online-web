@@ -287,7 +287,7 @@ function scrollToActivity() {
 					<button type="button" @click="router.back()"
 						class="w-11 h-11 rounded-full bg-white border border-slate-200 flex items-center justify-center text-green-600 hover:bg-green-50 transition cursor-pointer shadow-xs"
 						aria-label="Go back">
-						<ArrowLeft class="h-5 w-5" />
+						<ArrowLeft class="h-5 w-5" aria-hidden="true" />
 					</button>
 					<div>
 						<h1 class="text-2xl font-bold text-slate-900">App Wallet &amp; Top Up</h1>
@@ -295,9 +295,9 @@ function scrollToActivity() {
 					</div>
 				</div>
 
-				<button type="button" @click="router.push('/account-security')"
+				<button type="button" @click="router.push('/account-security')" aria-label="router"
 					class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-green-600/30 text-green-600 hover:bg-green-50 text-base font-semibold transition cursor-pointer">
-					<ShieldCheck class="w-5 h-5" />
+					<ShieldCheck class="w-5 h-5" aria-hidden="true" />
 					<span>Wallet Security</span>
 				</button>
 			</header>
@@ -329,8 +329,8 @@ function scrollToActivity() {
 							</div>
 							<div
 								class="flex items-center gap-2 bg-white/15 backdrop-blur-md rounded-xl px-3.5 py-2 border border-white/20">
-								<Lock v-if="walletStore.requirePinForPayment" class="w-4 h-4 text-white" />
-								<Wallet v-else class="w-4 h-4 text-white" />
+								<Lock aria-hidden="true" v-if="walletStore.requirePinForPayment" class="w-4 h-4 text-white" />
+								<Wallet aria-hidden="true" v-else class="w-4 h-4 text-white" />
 								<span class="text-base font-semibold text-white">
 									{{ walletStore.requirePinForPayment ? 'Security Lock On' : 'Instant Pay' }}
 								</span>
@@ -353,7 +353,7 @@ function scrollToActivity() {
 
 					<!-- Preset Amount Chips -->
 					<div class="flex flex-wrap gap-2.5">
-						<button v-for="preset in presetAmounts" :key="preset" type="button"
+						<button v-for="preset in presetAmounts" :key="preset" type="button" aria-label="amount"
 							@click="selectPreset(preset)"
 							class="px-5 py-2.5 rounded-full text-base font-bold transition-all shadow-xs cursor-pointer"
 							:class="amount === preset
@@ -364,17 +364,17 @@ function scrollToActivity() {
 					</div>
 
 					<!-- Rewards Banner -->
-					<button type="button" @click="selectPreset(bonusThreshold)"
+					<button type="button" @click="selectPreset(bonusThreshold)" aria-label="gift"
 						class="w-full flex items-center gap-3.5 rounded-2xl px-4 py-4 text-left bg-green-50 border border-green-200 hover:bg-green-100/70 transition-colors shadow-xs cursor-pointer">
 						<div class="bg-green-600 text-white rounded-xl p-2.5 shrink-0">
-							<Gift class="h-6 w-6" />
+							<Gift class="h-6 w-6" aria-hidden="true"/>
 						</div>
 						<div class="flex-1">
 							<p class="text-base font-bold text-slate-900">Bonus Reward</p>
-							<p class="text-base text-green-700">Top Up ${{ bonusThreshold }} to get +${{ bonusAmount }}
+							<p class="text-base text-green-500">Top Up ${{ bonusThreshold }} to get +${{ bonusAmount }}
 								bonus</p>
 						</div>
-						<ChevronRight class="h-5 w-5 text-green-600 shrink-0" />
+						<ChevronRight aria-hidden="true" class="h-5 w-5 text-green-500 shrink-0" />
 					</button>
 				</div>
 
@@ -433,10 +433,10 @@ function scrollToActivity() {
 
 						<!-- Action Buttons -->
 						<div class="space-y-3">
-							<button type="button" @click="handleTopUp" :disabled="isProcessing"
-								class="w-full rounded-2xl py-4 px-5 text-lg font-bold text-white bg-green-600 hover:bg-green-700 shadow-lg shadow-green-600/20 transition-all active:scale-[0.99] flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60">
-								<QrCode v-if="selectedPayment === 'bakong'" class="w-6 h-6" />
-								<Wallet v-else class="w-6 h-6" />
+							<button type="button" @click="handleTopUp" :disabled="isProcessing" aria-label="handle topup"
+								class="w-full rounded-2xl py-4 px-5 text-lg font-bold text-white bg-green-500 hover:bg-green-600 shadow-lg shadow-green-600/20 transition-all active:scale-[0.99] flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60">
+								<QrCode v-if="selectedPayment === 'bakong'" class="w-6 h-6" aria-hidden="true" />
+								<Wallet v-else class="w-6 h-6"aria-hidden="true" />
 								<span>
 									{{
 										isProcessing
@@ -450,8 +450,8 @@ function scrollToActivity() {
 								</span>
 							</button>
 
-							<button type="button" @click="router.push('/add-to-cart')"
-								class="w-full rounded-2xl py-3.5 px-5 text-base font-semibold text-green-600 bg-white border border-green-600/30 hover:bg-green-50 transition cursor-pointer">
+							<button type="button" @click="router.push('/add-to-cart')" aria-label="router"
+								class="w-full rounded-2xl py-3.5 px-5 text-base font-semibold text-green-500 bg-white border border-green-500 hover:bg-green-50 transition cursor-pointer">
 								Pay Orders with In-App Wallet
 							</button>
 						</div>
@@ -477,8 +477,8 @@ function scrollToActivity() {
 						<div class="flex items-center gap-3.5 min-w-0">
 							<div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
 								:class="txn.amount >= 0 ? 'bg-green-50 text-green-600' : 'bg-slate-100 text-slate-700'">
-								<ArrowDownLeft v-if="txn.amount >= 0" class="w-5 h-5" />
-								<ArrowUpRight v-else class="w-5 h-5" />
+								<ArrowDownLeft aria-hidden="true" v-if="txn.amount >= 0" class="w-5 h-5" />
+								<ArrowUpRight aria-hidden="true" v-else class="w-5 h-5" />
 							</div>
 							<div class="min-w-0">
 								<p class="text-base font-bold text-slate-900 truncate">{{ txn.title }}</p>

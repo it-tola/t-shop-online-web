@@ -109,9 +109,7 @@ defineExpose({ openModal, closeModal, isModalOpen })
   <section class="w-full border border-slate-200 rounded-md bg-gray-50">
     <!-- Header -->
     <header class="flex items-center justify-between px-4 pb-4">
-      <h2 class="text-[16px] font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
-        <!-- Shop by category -->
-      </h2>
+      <h2 v-if="props.categories?.length || apiCategories.length" class="text-[16px] font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">Shop by category</h2>
       <button type="button"
         class="text-[14px] font-medium text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition-colors py-2"
         @click="openModal">
@@ -125,7 +123,7 @@ defineExpose({ openModal, closeModal, isModalOpen })
       <button type="button" class="cat" :class="{ 'cat-active': isAll }" :aria-pressed="isAll"
         @click="emit('select', '')">
         <span class="icon">
-          <LayoutGrid :size="28" stroke-width="1.5" class="text-green-500" />
+          <LayoutGrid aria-hidden="true" :size="28" stroke-width="1.5" class="text-green-500" />
         </span>
         <span class="label font-[16px]">All</span>
       </button>
@@ -143,7 +141,7 @@ defineExpose({ openModal, closeModal, isModalOpen })
         :class="{ 'cat-active': selectedId === cat.id }" :aria-pressed="selectedId === cat.id" :title="cat.name"
         @click="emit('select', cat.id)">
         <span class="icon">
-          <img v-if="cat.imageUrl" :src="cat.imageUrl" alt="" loading="lazy" class="h-11 w-11 object-contain" />
+          <img v-if="cat.imageUrl" :src="cat.imageUrl" alt="" loading="lazy" width="96" height="96" class="h-11 w-11 object-contain" />
           <span v-else class="flex h-11 w-11 items-center justify-center text-[16px] font-semibold text-neutral-400">
             {{ cat.name.charAt(0).toUpperCase() }}
           </span>
@@ -168,14 +166,14 @@ defineExpose({ openModal, closeModal, isModalOpen })
                 <button type="button"
                   class="flex h-8 w-8 items-center justify-center rounded-md text-neutral-500 hover:bg-neutral-100 dark:hover:bg-white/10"
                   aria-label="Close" @click="closeModal">
-                  <X :size="18" stroke-width="2" />
+                  <X aria-hidden="true" :size="18" stroke-width="2" />
                 </button>
               </div>
             </div>
 
             <label
               class="mx-4 sm:mx-5 flex items-center gap-2.5 rounded-md border border-neutral-200/80 bg-neutral-50 px-3.5 focus-within:border-neutral-300 focus-within:ring-2 focus-within:ring-green-600 dark:border-white/10 dark:bg-white/4">
-              <Search :size="16" class="shrink-0 text-neutral-400" stroke-width="2" />
+              <Search aria-hidden="true" :size="16" class="shrink-0 text-neutral-400" stroke-width="2" />
               <input v-model="query" type="search" placeholder="Search categories" aria-label="Search categories"
                 class="h-11 w-full bg-transparent text-[15px] text-neutral-900 outline-none placeholder:text-neutral-400 dark:text-neutral-100 sm:text-sm" />
             </label>
@@ -185,7 +183,7 @@ defineExpose({ openModal, closeModal, isModalOpen })
                 <button v-if="!query" type="button" class="cat" :class="{ 'cat-active': isAll }"
                   @click="selectFromModal('')">
                   <span class="icon">
-                    <LayoutGrid :size="28" stroke-width="1.5" class="text-green-500" />
+                    <LayoutGrid aria-hidden="true" :size="28" stroke-width="1.5" class="text-green-500" />
                   </span>
                   <span class="label text-[16px]">All</span>
                 </button>

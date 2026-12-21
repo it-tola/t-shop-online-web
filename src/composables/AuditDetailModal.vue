@@ -300,7 +300,7 @@ function actionTextColor(action: string | undefined): string {
           class="px-4 sm:px-6 py-3 sm:py-4 border-b border-base-200 flex items-center justify-between gap-3 bg-base-100 shrink-0">
           <div class="flex items-center gap-2.5 min-w-0">
             <div class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0">
-              <Shield :size="18" :class="actionTextColor(log.auditActions)" />
+              <Shield aria-hidden="true" :size="18" :class="actionTextColor(log.auditActions)" />
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-2">
@@ -325,7 +325,7 @@ function actionTextColor(action: string | undefined): string {
           <!-- Close Button -->
           <button type="button" aria-label="Close modal" @click="emit('close')"
             class="btn btn-sm btn-circle btn-ghost text-base-content/60 hover:text-base-content touch-manipulation cursor-pointer">
-            <X :size="18" />
+            <X :size="18" aria-hidden="true"/>
           </button>
         </div>
 
@@ -336,7 +336,7 @@ function actionTextColor(action: string | undefined): string {
             <!-- Actor -->
             <div class="p-2.5 bg-base-200/40 rounded-xl border border-base-200/60 flex flex-col min-w-0">
               <span class="text-[10px] sm:text-[11px] font-medium text-base-content/50 flex items-center gap-1">
-                <User :size="11" class="text-base-content/40" />
+                <User aria-hidden="true" :size="11" class="text-base-content/40" />
                 Actor
               </span>
               <span class="text-xs sm:text-sm font-bold text-base-content mt-0.5 truncate" :title="log.userName">
@@ -347,7 +347,7 @@ function actionTextColor(action: string | undefined): string {
             <!-- Timestamp -->
             <div class="p-2.5 bg-base-200/40 rounded-xl border border-base-200/60 flex flex-col min-w-0">
               <span class="text-[10px] sm:text-[11px] font-medium text-base-content/50 flex items-center gap-1">
-                <Clock :size="11" class="text-base-content/40" />
+                <Clock aria-hidden="true" :size="11" class="text-base-content/40" />
                 Time
               </span>
               <span class="text-xs sm:text-sm font-semibold text-base-content mt-0.5 truncate"
@@ -360,13 +360,14 @@ function actionTextColor(action: string | undefined): string {
             <div class="p-2.5 bg-base-200/40 rounded-xl border border-base-200/60 flex flex-col min-w-0 relative group">
               <div class="flex items-center justify-between">
                 <span class="text-[10px] sm:text-[11px] font-medium text-base-content/50 flex items-center gap-1">
-                  <Hash :size="11" class="text-base-content/40" />
+                  <Hash aria-hidden="true" :size="11" class="text-base-content/40" />
                   Entity ID
                 </span>
                 <button v-if="log.entityId" type="button" @click="copyText(log.entityId, 'entityId')"
-                  class="text-base-content/40 hover:text-emerald-600 p-0.5 transition" title="Copy ID">
-                  <Check v-if="copiedField === 'entityId'" :size="11" class="text-emerald-600" />
-                  <Copy v-else :size="11" />
+                  class="text-base-content/40 hover:text-green-600 p-0.5 transition" title="Copy ID"
+                  aria-label="Copy ID">
+                  <Check v-if="copiedField === 'entityId'" :size="11" class="text-green-500" aria-hidden="true" />
+                  <Copy v-else :size="11"aria-hidden="true" />
                 </button>
               </div>
               <span class="text-xs font-mono font-bold text-base-content mt-0.5 truncate"
@@ -378,7 +379,7 @@ function actionTextColor(action: string | undefined): string {
             <!-- IP Address -->
             <div class="p-2.5 bg-base-200/40 rounded-xl border border-base-200/60 flex flex-col min-w-0">
               <span class="text-[10px] sm:text-[11px] font-medium text-base-content/50 flex items-center gap-1">
-                <Globe :size="11" class="text-base-content/40" />
+                <Globe :size="11" class="text-base-content/40" aria-hidden="true" />
                 IP Address
               </span>
               <span class="text-xs font-mono font-semibold text-base-content mt-0.5 truncate">
@@ -391,7 +392,7 @@ function actionTextColor(action: string | undefined): string {
           <div class="p-3 bg-base-200/40 rounded-xl border border-base-200/60 flex items-start gap-2.5">
             <div
               class="w-6 h-6 rounded-lg bg-base-100 flex items-center justify-center shrink-0 mt-0.5 text-base-content/50 shadow-2xs">
-              <FileText :size="13" />
+              <FileText aria-hidden="true" :size="13" />
             </div>
             <div class="min-w-0 flex-1">
               <p class="text-[10px] font-bold text-base-content/50 uppercase tracking-wide">Event Summary</p>
@@ -400,8 +401,6 @@ function actionTextColor(action: string | undefined): string {
               </p>
             </div>
           </div>
-
-          <!-- DESIGNED DATA VIEWER: NO RAW JSON BRACKETS               -->
 
           <!-- SCENARIO A: UPDATE (Old Data vs New Data) -->
           <div v-if="parsedOldData && parsedNewData" class="space-y-3">
@@ -442,7 +441,7 @@ function actionTextColor(action: string | undefined): string {
                     <span class="text-[10px] text-base-content/40 uppercase">Was:</span>
                     <span>{{ f.oldFormatted.display }}</span>
                   </div>
-                  <ArrowRight :size="12" class="text-base-content/40 shrink-0" />
+                  <ArrowRight aria-hidden="true" :size="12" class="text-base-content/40 shrink-0" />
                   <!-- New Value -->
                   <div class="flex items-center gap-1 text-green-500 font-bold">
                     <span class="text-[10px] text-base-content/40 uppercase">Now:</span>
@@ -567,7 +566,7 @@ function actionTextColor(action: string | undefined): string {
           <div v-else class="text-center py-10 px-4 bg-base-200/30 rounded-2xl border border-base-200/60">
             <div
               class="w-10 h-10 rounded-full bg-base-200 text-base-content/40 flex items-center justify-center mx-auto mb-2">
-              <Shield :size="20" />
+              <Shield aria-hidden="true" :size="20" />
             </div>
             <p class="text-xs font-bold text-base-content">No data payload recorded</p>
             <p class="text-[11px] text-base-content/50 mt-0.5">This system event did not require saving entity state
@@ -581,8 +580,8 @@ function actionTextColor(action: string | undefined): string {
           <button type="button"
             @click="copyText(props.log?.newData || props.log?.oldData || props.log?.description, 'summary')"
             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-base-content/70 hover:bg-base-200 transition-colors cursor-pointer">
-            <Check v-if="copiedField === 'summary'" :size="13" class="text-emerald-600" />
-            <Copy v-else :size="13" />
+            <Check aria-hidden="true" v-if="copiedField === 'summary'" :size="13" class="text-emerald-600" />
+            <Copy aria-hidden="true" v-else :size="13" />
             <span>{{ copiedField === 'summary' ? 'Copied Details' : 'Copy Summary' }}</span>
           </button>
 

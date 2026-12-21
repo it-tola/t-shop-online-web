@@ -60,7 +60,7 @@ function getInitials(name: string): string {
     <!-- Header title -->
     <div class="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between">
       <div class="flex items-center gap-2">
-        <MessageSquare class="w-4 h-4 text-green-500" />
+        <MessageSquare aria-hidden="true" class="w-4 h-4 text-green-500" />
         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">
           ការសន្ទនា (Conversations)
         </h2>
@@ -73,8 +73,9 @@ function getInitials(name: string): string {
     <!-- Search input -->
     <div class="p-3 border-b border-slate-100">
       <div class="relative">
-        <Search class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <Search aria-hidden="true" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
+          aria-label="Search customers"
           v-model="searchQuery"
           type="search"
           placeholder="ស្វែងរកអតិថិជន... (Search)"
@@ -85,7 +86,7 @@ function getInitials(name: string): string {
 
     <!-- Filter Pills for Admin -->
     <div class="flex gap-1 px-3 py-2 border-b border-slate-100 bg-slate-50/50 text-[11px]">
-      <button
+      <button aria-label="view all"
         type="button"
         @click="filterTab = 'all'"
         class="px-2.5 py-1 rounded-md font-medium transition-colors"
@@ -93,19 +94,19 @@ function getInitials(name: string): string {
       >
         ទាំងអស់ (All)
       </button>
-      <button
+      <button aria-label="open"
         type="button"
         @click="filterTab = 'open'"
         class="px-2.5 py-1 rounded-md font-medium transition-colors"
-        :class="filterTab === 'open' ? 'bg-amber-100 text-amber-800 font-bold' : 'text-slate-500 hover:text-slate-700'"
+        :class="filterTab === 'open' ? 'bg-amber-100 text-amber-500 font-bold' : 'text-slate-500 hover:text-slate-700'"
       >
         បើក (Open)
       </button>
-      <button
+      <button aria-label="close"
         type="button"
         @click="filterTab = 'closed'"
         class="px-2.5 py-1 rounded-md font-medium transition-colors"
-        :class="filterTab === 'closed' ? 'bg-emerald-100 text-emerald-800 font-bold' : 'text-slate-500 hover:text-slate-700'"
+        :class="filterTab === 'closed' ? 'bg-emerald-100 text-green-500 font-bold' : 'text-slate-500 hover:text-slate-700'"
       >
         បានដោះស្រាយ (Closed)
       </button>

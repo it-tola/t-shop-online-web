@@ -11,22 +11,22 @@
 			<div class="flex flex-wrap items-center gap-2 flex-1 max-w-3xl">
 				<!-- Search Input -->
 				<div class="relative flex-1 min-w-55">
-					<input v-model="searchQuery" type="search"
+					<input aria-label="Search orders" v-model="searchQuery" type="search"
 						placeholder="Search order #, product, customer, address..."
 						class="input input-bordered input-sm w-full rounded-md pl-9 text-[14px] dark:bg-white/5 border-slate-200 dark:border-white/10 dark:text-slate-100 focus:bg-white dark:focus:bg-white/10" />
-					<Search
+					<Search aria-hidden="true"
 						class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
 				</div>
 
 				<!-- Order Status Filter -->
-				<select v-model="filterStatus"
+				<select aria-label="Filter by order status" v-model="filterStatus"
 					class="select select-bordered select-sm rounded-md text-[14px] dark:bg-[#161a23] border-slate-200 dark:border-white/10 dark:text-slate-100 cursor-pointer">
 					<option value="">All Order Statuses</option>
 					<option v-for="s in orderStatusFilterOptions" :key="s" :value="s">{{ s }}</option>
 				</select>
 
 				<!-- Payment Status Filter -->
-				<select v-model="filterPaymentStatus"
+				<select aria-label="Filter by payment status" v-model="filterPaymentStatus"
 					class="select select-bordered select-sm rounded-md text-[14px] dark:bg-[#161a23] border-slate-200 dark:border-white/10 dark:text-slate-100 cursor-pointer">
 					<option value="">All Payments</option>
 					<option value="PAID">PAID</option>
@@ -34,10 +34,10 @@
 				</select>
 
 				<!-- Refresh Button -->
-				<button @click="refreshOrders" :disabled="isLoading"
+				<button type="button" aria-label="refresh" @click="refreshOrders" :disabled="isLoading"
 					class="btn btn-sm btn-ghost rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5"
 					title="Refresh orders">
-					<RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': isLoading }" />
+					<RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': isLoading }" aria-hidden="true" />
 				</button>
 			</div>
 
@@ -148,15 +148,15 @@
 
 									<!-- Delivery Address snippet -->
 									<div v-if="od.address" class="flex items-start gap-1 mt-1 group">
-										<MapPin class="w-3.5 h-3.5 text-indigo-500 shrink-0 mt-0.5" />
+										<MapPin class="w-3.5 h-3.5 text-indigo-500 shrink-0 mt-0.5"aria-hidden="true" />
 										<p class="text-[14px] text-slate-600 dark:text-slate-400 truncate max-w-50"
 											:title="od.address">
 											{{ od.address }}
 										</p>
-										<button @click="copyToClipboard(od.address, 'Address')" type="button"
+										<button aria-label="copy" @click="copyToClipboard(od.address, 'Address')" type="button"
 											class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 transition cursor-pointer"
 											title="Copy address">
-											<Copy class="w-3 h-3" />
+											<Copy class="w-3 h-3" aria-hidden="true" />
 										</button>
 									</div>
 									<div v-else class="text-[11px] text-slate-400 dark:text-slate-500 italic mt-0.5">
@@ -197,7 +197,7 @@
 										{{ od.orderStatus }}
 									</span>
 
-									<select :value="normalizeStatus(od.orderStatus)"
+									<select aria-label="Update order status" :value="normalizeStatus(od.orderStatus)"
 										@change="updateStatus(od, ($event.target as HTMLSelectElement).value as UpdateOrderStatusRequest['orderStatus'])"
 										class="select select-bordered select-xs text-[11px] font-semibold rounded-lg bg-white dark:bg-[#161a23] border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 cursor-pointer"
 										title="Update Order Status">
@@ -211,10 +211,10 @@
 
 							<!-- Actions (Eye button for details drawer) -->
 							<td class="text-right whitespace-nowrap">
-								<button @click="openOrderDetails(od)"
+								<button @click="openOrderDetails(od)" type="button" aria-label="View order details"
 									class="btn btn-xs btn-ghost text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 rounded-lg"
 									title="View Order Details & Shipping Slip">
-									<Eye class="w-3.5 h-3.5" />
+									<Eye class="w-3.5 h-3.5" aria-hidden="true" />
 									<span>Details</span>
 								</button>
 							</td>
@@ -231,16 +231,16 @@
 					}} of {{ totalElements }}
 				</span>
 				<div class="flex items-center gap-1">
-					<button class="btn btn-xs rounded-lg" :disabled="currentPage === 1"
+					<button type="button" aria-label="Previous page" class="btn btn-xs rounded-lg" :disabled="currentPage === 1"
 						@click="goToPage(currentPage - 1)">
 						Prev
 					</button>
-					<button v-for="p in displayedPages" :key="p" class="btn btn-xs rounded-lg min-w-7"
+					<button type="button" :aria-label="`Go to page ${p}`" v-for="p in displayedPages" :key="p" class="btn btn-xs rounded-lg min-w-7"
 						:class="p === currentPage ? 'btn-active bg-green-500 text-white' : ''" :disabled="p === '…'"
 						@click="typeof p === 'number' && goToPage(p)">
 						{{ p }}
 					</button>
-					<button class="btn btn-xs rounded-lg" :disabled="currentPage === totalPages"
+					<button type="button" aria-label="Next page" class="btn btn-xs rounded-lg" :disabled="currentPage === totalPages"
 						@click="goToPage(currentPage + 1)">
 						Next
 					</button>
@@ -336,7 +336,7 @@
 					<div v-if="item.address"
 						class="flex items-start justify-between gap-2 p-2.5 rounded-md dark:bg-white/3 border border-slate-100 dark:border-white/5">
 						<div class="flex items-start gap-1.5 min-w-0">
-							<MapPin class="w-3.5 h-3.5 text-indigo-500 shrink-0 mt-0.5" />
+							<MapPin aria-hidden="true" class="w-3.5 h-3.5 text-indigo-500 shrink-0 mt-0.5" />
 							<div class="min-w-0">
 								<p v-if="item.recipientName"
 									class="text-[11px] font-bold text-slate-700 dark:text-slate-300">
@@ -349,10 +349,10 @@
 								</p>
 							</div>
 						</div>
-						<button @click="copyToClipboard(item.address, 'Address')"
+						<button type="button" aria-label="copy adress" @click="copyToClipboard(item.address, 'Address')"
 							class="text-indigo-600 dark:text-indigo-400 p-1 hover:bg-white dark:hover:bg-white/10 rounded-md shrink-0 cursor-pointer"
 							title="Copy Address">
-							<Copy class="w-3.5 h-3.5" />
+							<Copy class="w-3.5 h-3.5" aria-hidden="true"/>
 						</button>
 					</div>
 
@@ -363,7 +363,7 @@
 							<span class="text-xs font-semibold text-slate-600 dark:text-slate-300 shrink-0">
 								Status:
 							</span>
-							<select :value="normalizeStatus(item.orderStatus)"
+							<select aria-label="Update order status" :value="normalizeStatus(item.orderStatus)"
 								@change="updateStatus(item, ($event.target as HTMLSelectElement).value as UpdateOrderStatusRequest['orderStatus'])"
 								class="select select-bordered select-xs text-xs font-semibold w-full max-w-42.5 cursor-pointer bg-white dark:bg-[#161a23] text-slate-800 dark:text-slate-100 rounded-md border-slate-200 dark:border-white/10"
 								title="Update Order Status">
@@ -376,7 +376,7 @@
 
 						<button @click="openOrderDetails(item)"
 							class="btn btn-xs bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg gap-1 border-none">
-							<Eye class="w-3 h-3" />
+							<Eye aria-hidden="true" class="w-3 h-3" />
 							<span>Details</span>
 						</button>
 					</div>
@@ -384,14 +384,14 @@
 
 				<!-- Mobile Pagination -->
 				<div v-if="totalPages > 1" class="flex justify-center items-center gap-2 pt-2 pb-4">
-					<button class="btn btn-xs rounded-lg" :disabled="currentPage === 1"
+					<button type="button" aria-label="Previous page" class="btn btn-xs rounded-lg" :disabled="currentPage === 1"
 						@click="goToPage(currentPage - 1)">
 						Prev
 					</button>
 					<span class="text-xs text-slate-500 font-medium">
 						{{ currentPage }} / {{ totalPages }}
 					</span>
-					<button class="btn btn-xs rounded-lg" :disabled="currentPage === totalPages"
+					<button type="button" aria-label="Next page" class="btn btn-xs rounded-lg" :disabled="currentPage === totalPages"
 						@click="goToPage(currentPage + 1)">
 						Next
 					</button>
@@ -425,9 +425,9 @@
 						</p>
 					</div>
 
-					<button @click="selectedOrder = null"
+					<button @click="selectedOrder = null" type="button" aria-label="Close order details"
 						class="btn btn-sm btn-circle btn-ghost text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-						<X class="w-4 h-4" />
+						<X aria-hidden="true" class="w-4 h-4" />
 					</button>
 				</div>
 
@@ -435,7 +435,7 @@
 				<div class="rounded-md p-4 border dark:bg-white/3 border-slate-200/80 dark:border-white/10 space-y-2.5">
 					<div class="flex items-center justify-between">
 						<div class="flex items-center gap-1.5 text-[14px] font-bold text-slate-800 dark:text-slate-200">
-							<Truck class="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+							<Truck aria-hidden="true" class="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
 							<span>Shipping & Delivery Details</span>
 						</div>
 						<span v-if="selectedOrder.address"
@@ -465,20 +465,20 @@
 						<span class="text-slate-400 block text-[14px] mb-1">Delivery Address</span>
 						<div v-if="selectedOrder.address"
 							class="p-3 rounded-md bg-white dark:bg-[#161a23] border-slate-200/80 dark:border-white/10 text-xs text-slate-700 dark:text-slate-200 leading-relaxed flex items-start gap-2">
-							<MapPin class="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
+							<MapPin aria-hidden="true" class="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
 							<div class="flex-1 min-w-0">
 								<p class="font-medium select-all">{{ selectedOrder.address }}</p>
 								<div class="flex items-center gap-2 mt-2 pt-2 border-slate-100 dark:border-white/5">
 									<button type="button" @click="copyToClipboard(selectedOrder.address, 'Address')"
 										class="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 cursor-pointer">
-										<Copy class="w-3 h-3" />
+										<Copy aria-hidden="true" class="w-3 h-3" />
 										<span>Copy</span>
 									</button>
 									<span class="text-slate-300 dark:text-white/20">•</span>
 									<a :href="`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selectedOrder.address)}`"
 										target="_blank" rel="noopener noreferrer"
 										class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-slate-800 dark:text-slate-300 cursor-pointer">
-										<ExternalLink class="w-3 h-3" />
+										<ExternalLink aria-hidden="true" class="w-3 h-3" />
 										<span>Open in Maps</span>
 									</a>
 								</div>
@@ -541,7 +541,7 @@
 					<div
 						class="p-3 rounded-md dark:bg-white/3 border border-slate-200/80 dark:border-white/10 space-y-1.5">
 						<span class="text-[10px] text-slate-400 font-medium block">Update Order Status</span>
-						<select :value="normalizeStatus(selectedOrder.orderStatus)"
+						<select aria-label="Update selected order status" :value="normalizeStatus(selectedOrder.orderStatus)"
 							@change="updateStatus(selectedOrder, ($event.target as HTMLSelectElement).value as UpdateOrderStatusRequest['orderStatus'])"
 							class="select select-bordered select-sm w-full text-xs font-bold rounded-md bg-white dark:bg-[#161a23] border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 cursor-pointer">
 							<option v-for="opt in getAvailableStatusOptions(selectedOrder.orderStatus)" :key="opt"

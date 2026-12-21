@@ -11,7 +11,7 @@
 			<div class="flex items-center gap-3">
 				<div
 					class="w-10 h-10 rounded-md bg-brand-green/10 text-green-500 flex items-center justify-center shrink-0">
-					<Package :size="20" />
+					<Package aria-hidden="true" :size="20" />
 				</div>
 				<div>
 					<div class="flex items-center gap-2">
@@ -30,7 +30,7 @@
 				<button type="button"
 					class="btn bg-brand-green hover:bg-brand-green/90 transition-all text-white btn-sm sm:btn-md gap-2 rounded-md text-[16px] sm:text-sm font-semibold flex-1 sm:flex-none active:scale-95 touch-manipulation cursor-pointer border-0"
 					aria-label="New Import Record" @click="ModelForm">
-					<Plus :size="16" />
+					<Plus :size="16" aria-hidden="true" />
 					<span>{{ isActiveForm ? 'Close Form' : 'Import Product' }}</span>
 				</button>
 			</div>
@@ -47,7 +47,7 @@
 						<div class="flex items-center gap-2.5 min-w-0">
 							<div
 								class="w-9 h-9 rounded-md bg-brand-green/10 text-green-500 flex items-center justify-center shrink-0">
-								<Info :size="18" />
+								<Info aria-hidden="true" :size="18" />
 							</div>
 							<div class="min-w-0">
 								<p class="text-sm sm:text-base font-bold text-base-content truncate">
@@ -61,7 +61,7 @@
 						<button type="button"
 							class="btn btn-sm btn-circle btn-ghost text-base-content/60 hover:text-base-content touch-manipulation"
 							aria-label="Close form" @click="isActiveForm = false">
-							<X :size="18" />
+							<X :size="18" aria-hidden="true" />
 						</button>
 					</div>
 
@@ -76,7 +76,7 @@
 									</span>
 								</label>
 								<div class="relative">
-									<select v-model="form.productId"
+									<select aria-label="Select product" v-model="form.productId"
 										class="select select-bordered select-md w-full rounded-xl text-xs sm:text-sm focus:border-green-500 focus:outline-none"
 										:class="{ 'select-error': errors.productId }">
 										<option value="" disabled selected>ជ្រើសរើសទំនិញ (Select Product)</option>
@@ -100,7 +100,7 @@
 									</span>
 								</label>
 								<div class="relative">
-									<select v-model="form.supplierId"
+									<select aria-label="Select supplier" v-model="form.supplierId"
 										class="select select-bordered select-md w-full rounded-xl text-xs sm:text-sm focus:border-green-500 focus:outline-none"
 										:class="{ 'select-error': errors.supplierId }">
 										<option value="" disabled selected>ជ្រើសរើសអ្នកផ្គត់ផ្គង់ (Select Supplier)
@@ -129,7 +129,7 @@
 								<div class="relative">
 									<div
 										class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-base-content/40">
-										<DollarSign :size="16" class="text-brand-green-500" />
+										<DollarSign aria-hidden="true" :size="16" class="text-brand-green-500" />
 									</div>
 									<input aria-label="Import Price" v-model.number="form.importPrice" type="number"
 										min="0" step="0.01" placeholder="0.00"
@@ -153,7 +153,7 @@
 								<div class="relative">
 									<div
 										class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-base-content/40">
-										<Layers :size="16" />
+										<Layers aria-hidden="true" :size="16" />
 									</div>
 									<input aria-label="Stock Quantity" v-model.number="form.stockQuantity" type="number"
 										min="0" step="1" placeholder="0"
@@ -171,7 +171,7 @@
 						<div v-if="form.importPrice > 0 || form.stockQuantity > 0"
 							class="p-3 bg-brand-green/10 border border-brand-green/25 rounded-xl flex items-center justify-between gap-2">
 							<div class="flex items-center gap-2">
-								<CircleDollarSign :size="18" class="text-brand-green-500 shrink-0" />
+								<CircleDollarSign aria-hidden="true" :size="18" class="text-brand-green-500 shrink-0" />
 								<span class="text-xs font-medium text-base-content">
 									សរុបតម្លៃដើមនាំចូល (Estimated Total Cost):
 								</span>
@@ -183,14 +183,14 @@
 
 						<!-- Action Buttons -->
 						<div class="flex items-center justify-end gap-2.5 pt-3 border-t border-base-200">
-							<button type="button"
+							<button type="button" aria-label="cancle"
 								class="btn btn-ghost btn-sm sm:btn-md rounded-xl text-xs font-semibold text-base-content/70 hover:bg-base-200 touch-manipulation cursor-pointer"
 								@click="resetForm(); isActiveForm = false">
 								Cancel
 							</button>
-							<button type="submit" :disabled="isSubmitting"
+							<button type="submit" :disabled="isSubmitting" aria-label="upload"
 								class="btn bg-green-500 hover:bg-green-500/90 text-white btn-sm sm:btn-md rounded-xl text-xs sm:text-sm font-semibold gap-2 active:scale-95 touch-manipulation cursor-pointer border-0 disabled:opacity-60">
-								<CloudUpload :size="16" />
+								<CloudUpload :size="16" aria-hidden="true" />
 								<span>{{ isSubmitting ? 'Saving...' : (editingId ? 'Update Record' : 'Save Import')
 								}}</span>
 							</button>
@@ -205,21 +205,21 @@
 			class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-base-100 p-2.5 sm:p-3 rounded-2xl border border-base-200/80 shadow-xs">
 			<!-- Search Bar -->
 			<div class="relative flex-1 min-w-0">
-				<Search :size="16"
+				<Search aria-hidden="true" :size="16"
 					class="absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40 pointer-events-none" />
-				<input v-model="searchQuery" type="text" placeholder="Search by product or supplier..."
+				<input aria-label="Search products or suppliers" v-model="searchQuery" type="text" placeholder="Search by product or supplier..."
 					class="input input-bordered input-sm sm:input-md w-full pl-9 pr-8 text-xs sm:text-sm rounded-xl focus:border-brand-green-500 focus:outline-none" />
 				<button v-if="searchQuery" type="button" @click="searchQuery = ''"
 					class="absolute right-2.5 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-base-content p-1"
 					aria-label="Clear search">
-					<X :size="14" />
+					<X aria-hidden="true" :size="14" />
 				</button>
 			</div>
 
 			<!-- Status Filter Chips -->
 			<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
 				<button type="button" v-for="filter in filterOptions" :key="filter.value"
-					@click="statusFilter = filter.value"
+					@click="statusFilter = filter.value" aria-label="flitter"
 					class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer touch-manipulation active:scale-95"
 					:class="statusFilter === filter.value
 						? 'bg-brand-green-500 text-white shadow-2xs'
@@ -229,9 +229,8 @@
 			</div>
 		</div>
 
-		<!-- ======================================================== -->
 		<!-- MOBILE VIEW: Clean Single-Column Cards (Hidden on sm+)    -->
-		<!-- ======================================================== -->
+
 		<div class="sm:hidden space-y-3">
 			<!-- Loading Skeleton -->
 			<div v-if="isLoading" class="space-y-3">
@@ -255,19 +254,19 @@
 				class="text-center py-12 px-4 bg-base-100 rounded-2xl border border-base-200/80 shadow-xs">
 				<div
 					class="w-14 h-14 rounded-2xl bg-brand-green/10 text-brand-green-500 flex items-center justify-center mx-auto mb-3">
-					<Package :size="28" />
+					<Package aria-hidden="true" :size="28" />
 				</div>
 				<h3 class="font-bold text-base text-base-content mb-1">No Import Records Found</h3>
 				<p class="text-xs text-base-content/60 max-w-xs mx-auto mb-4">
 					{{ searchQuery ? 'No records match your search keyword. Try clearing the filter.' : 'Get started by creating your first product import record.' }}
 				</p>
-				<button v-if="searchQuery || statusFilter !== 'all'" @click="searchQuery = ''; statusFilter = 'all'"
+				<button type="button" aria-label="reset" v-if="searchQuery || statusFilter !== 'all'" @click="searchQuery = ''; statusFilter = 'all'"
 					class="btn btn-sm btn-ghost text-xs">
 					Reset Filters
 				</button>
-				<button v-else @click="ModelForm"
+				<button v-else @click="ModelForm" type="button" aria-label="import"
 					class="btn bg-green-500 hover:bg-green-600 text-white btn-sm gap-2 rounded-md border-0">
-					<Plus :size="16" /> Import Product
+					<Plus :size="16" aria-hidden="true"  /> Import Product
 				</button>
 			</div>
 
@@ -280,7 +279,7 @@
 					<div class="flex items-start gap-2.5 min-w-0">
 						<div
 							class="w-9 h-9 rounded-xl bg-brand-green/10 text-brand-green-500 flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
-							<Package :size="18" />
+							<Package aria-hidden="true" :size="18" />
 						</div>
 						<div class="min-w-0 flex-1">
 							<h3 class="text-sm font-bold text-base-content leading-snug line-clamp-1"
@@ -292,7 +291,7 @@
 									1 }}</span>
 								<span>•</span>
 								<span class="flex items-center gap-1">
-									<Calendar :size="11" class="text-base-content/40" />
+									<Calendar aria-hidden="true" :size="11" class="text-base-content/40" />
 									{{ formatDate(item.createdAt) }}
 								</span>
 							</div>
@@ -311,7 +310,7 @@
 				<div
 					class="flex items-center justify-between text-xs bg-base-200/40 rounded-xl px-3 py-2 border border-base-200/60">
 					<div class="flex items-center gap-2 min-w-0">
-						<User :size="14" class="text-base-content/50 shrink-0" />
+						<User aria-hidden="true" :size="14" class="text-base-content/50 shrink-0" />
 						<span class="font-medium text-base-content truncate">{{ item.supplierName }}</span>
 						<span
 							class="text-[10px] font-semibold uppercase px-1.5 py-0.2 rounded-md bg-base-100 border border-base-200 text-base-content/70 shrink-0">
@@ -323,7 +322,7 @@
 					<a v-if="item.supplierPhoneNumber" :href="'tel:' + item.supplierPhoneNumber"
 						class="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-green-500 hover:underline shrink-0 ml-2"
 						:title="'Call ' + item.supplierPhoneNumber">
-						<Phone :size="12" />
+						<Phone aria-hidden="true" :size="12" />
 						<span class="font-mono">{{ item.supplierPhoneNumber }}</span>
 					</a>
 				</div>
@@ -333,7 +332,7 @@
 					<!-- Unit Price -->
 					<div class="bg-base-200/30 rounded-xl p-2 border border-base-200/60 flex flex-col">
 						<span class="text-[10px] font-medium text-base-content/60 truncate flex items-center gap-1">
-							<DollarSign :size="11" class="text-brand-green-500" />
+							<DollarSign aria-hidden="true" :size="11" class="text-brand-green-500" />
 							Unit Price
 						</span>
 						<span class="text-xs sm:text-sm font-extrabold text-base-content mt-0.5 truncate">
@@ -344,7 +343,7 @@
 					<!-- Quantity -->
 					<div class="bg-base-200/30 rounded-md p-2 border border-base-200/60 flex flex-col">
 						<span class="text-[10px] font-medium text-base-content/60 truncate flex items-center gap-1">
-							<Layers :size="11" />
+							<Layers aria-hidden="true" :size="11" />
 							Quantity
 						</span>
 						<span class="text-xs sm:text-sm font-extrabold text-base-content mt-0.5 truncate">
@@ -356,7 +355,7 @@
 					<!-- Total Cost in Brand Green -->
 					<div class="bg-brand-green/10 rounded-md p-2 border border-brand-green/25 flex flex-col">
 						<span class="text-[10px] font-bold text-brand-green-500 truncate flex items-center gap-1">
-							<CircleDollarSign :size="11" />
+							<CircleDollarSign aria-hidden="true" :size="11" />
 							Total Cost
 						</span>
 						<span class="text-xs sm:text-sm font-black text-brand-green-500 mt-0.5 truncate">
@@ -381,14 +380,14 @@
 					<div class="flex items-center gap-1.5">
 						<button type="button" @click="editItem(item)" aria-label="Edit record"
 							class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-warning text-white hover:bg-warning/80 transition-colors cursor-pointer active:scale-95 touch-manipulation shadow-2xs">
-							<SquarePen :size="13" />
+							<SquarePen :size="13" aria-hidden="true" />
 							<span>Edit</span>
 						</button>
 
 						<button type="button" @click="removeItem(item.id)" aria-label="Delete record"
 							class="p-1.5 rounded-xl text-white bg-red-500 hover:bg-red-600 transition-colors cursor-pointer active:scale-95 touch-manipulation shadow-2xs"
 							title="Delete record">
-							<Trash :size="14" />
+							<Trash :size="14" aria-hidden="true" />
 						</button>
 					</div>
 				</div>
@@ -418,7 +417,7 @@
 						<tr v-else-if="filteredData.length === 0">
 							<td colspan="10" class="text-center py-12 text-base-content/50">
 								<div class="flex flex-col items-center justify-center gap-2">
-									<Package :size="32" class="text-base-content/30" />
+									<Package aria-hidden="true" :size="32" class="text-base-content/30" />
 									<p class="font-medium">No import products available</p>
 								</div>
 							</td>
@@ -455,12 +454,12 @@
 									<button type="button" aria-label="Edit record"
 										class="p-1.5 rounded-lg text-white bg-warning hover:bg-warning/80 transition-colors cursor-pointer"
 										title="Edit" @click="editItem(item)">
-										<SquarePen :size="14" />
+										<SquarePen aria-hidden="true" :size="14" />
 									</button>
 									<button type="button" aria-label="Delete record"
 										class="p-1.5 rounded-lg text-white bg-red-500 hover:bg-red-600 transition-colors cursor-pointer"
 										title="Delete" @click="removeItem(item.id)">
-										<Trash :size="14" />
+										<Trash :size="14" aria-hidden="true"/>
 									</button>
 									<input aria-label="Toggle Active" type="checkbox" :checked="item.isActive"
 										@change="toggleActive(item.id)"
@@ -474,9 +473,7 @@
 			</div>
 		</div>
 
-		<!-- ======================================================== -->
 		<!-- RESPONSIVE PAGINATION: Clean on Mobile & Desktop           -->
-		<!-- ======================================================== -->
 		<div
 			class="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 sm:px-4 bg-base-100 rounded-2xl border border-base-200/80 shadow-xs">
 			<p class="text-xs text-base-content/60 text-center sm:text-left">
@@ -488,7 +485,7 @@
 				<button type="button" aria-label="Previous Page"
 					class="btn btn-sm btn-ghost rounded-xl text-base-content/70 hover:bg-base-200 px-2 sm:px-3 gap-1 touch-manipulation disabled:opacity-40"
 					:disabled="currentPage === 1 || isLoading" @click="goToPage(currentPage - 1)">
-					<ChevronLeft :size="16" />
+					<ChevronLeft :size="16"aria-hidden="true" />
 					<span class="hidden sm:inline text-xs font-semibold">Prev</span>
 				</button>
 
@@ -499,7 +496,7 @@
 
 				<!-- Desktop Page Numbers -->
 				<div class="hidden sm:flex items-center gap-1">
-					<button type="button" v-for="page in displayedPages" :key="page"
+					<button type="button" aria-label="loading" v-for="page in displayedPages" :key="page"
 						@click="typeof page === 'number' && goToPage(page)"
 						:disabled="isLoading || typeof page !== 'number'"
 						class="w-8 h-8 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center"
@@ -514,7 +511,7 @@
 					class="btn btn-sm btn-ghost rounded-xl text-base-content/70 hover:bg-base-200 px-2 sm:px-3 gap-1 touch-manipulation disabled:opacity-40"
 					:disabled="currentPage === totalPages || isLoading" @click="goToPage(currentPage + 1)">
 					<span class="hidden sm:inline text-xs font-semibold">Next</span>
-					<ChevronRight :size="16" />
+					<ChevronRight :size="16"aria-hidden="true" />
 				</button>
 			</div>
 		</div>
