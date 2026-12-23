@@ -91,7 +91,7 @@
 			</div>
 		</div>
 
-		<div class="hidden sm:block overflow-x-auto">
+		<div class="hidden sm:block overflow-x-auto bg-white">
 			<table class="table">
 				<!-- head -->
 				<thead>
