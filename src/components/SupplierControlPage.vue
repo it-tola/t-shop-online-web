@@ -1,5 +1,5 @@
 <template>
-  <div class="p-2 animate-fade-in animation-delay-1700">
+  <div class="p-4 animate-fade-in animation-delay-1700">
 
     <!-- Header -->
     <div class="mb-6 flex flex-col-1 sm:flex-row gap-2 justify-between items-start sm:items-center">
@@ -81,7 +81,7 @@
       </div>
     </div>
 
-    <div class="hidden sm:block overflow-x-auto">
+    <div class="hidden sm:block overflow-x-auto bg-white">
       <table class="table">
         <thead>
           <tr>

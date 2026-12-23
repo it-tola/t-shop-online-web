@@ -560,7 +560,7 @@ const productColumns: SkeletonColumn[] = [
 		</div>
 
 		<!-- Form Card -->
-		<div class="border border-base-200">
+		<div class="border border-base-200 bg-white rounded-md">
 			<div class="card-body p-6" :class="{ hidden: !isActiveForm }">
 
 				<div class="flex items-center justify-between mb-6 pb-4 border-b border-base-200">

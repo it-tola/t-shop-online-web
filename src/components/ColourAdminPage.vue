@@ -11,7 +11,7 @@
 			</button>
 		</div>
 
-		<div class="border border-base-200">
+		<div class="border border-base-200 bg-white">
 
 			<!-- Form -->
 			<div class="card-body p-6" :class="{ hidden: !isActiveForm }">

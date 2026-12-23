@@ -31,7 +31,7 @@
 
     <!-- Form Card (Add / Edit Category with File Upload) -->
     <div v-show="isActiveForm"
-      class="card bg-gray-50 dark:bg-[#111318] border border-slate-100 dark:border-white/5 rounded-md overflow-hidden transition-all">
+      class="card bg-white dark:bg-[#111318] border border-slate-100 dark:border-white/5 rounded-md overflow-hidden transition-all">
       <div class="card-body p-4 sm:p-6">
 
         <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 dark:border-white/5">
