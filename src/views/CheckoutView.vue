@@ -3,7 +3,7 @@
     <!-- Top Nav bar -->
     <header class="bg-white border-b border-slate-200 px-6 py-4 shadow-xs flex items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-green-600 flex items-center justify-center text-white font-black text-lg">
+        <div class="w-10 h-10 rounded-xl bg-color flex items-center justify-center text-white font-bold text-lg">
           T
         </div>
         <div>
@@ -36,9 +36,9 @@
       />
 
       <!-- Direct Checkout Card -->
-      <div class="max-w-lg w-full bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200">
+      <div class="max-w-lg w-full bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
         <div class="flex items-center gap-3.5 mb-6 pb-4 border-b border-slate-100">
-          <div class="w-12 h-12 rounded-2xl bg-[#E1251B] text-white flex items-center justify-center font-black text-base shrink-0">
+          <div class="w-12 h-12 rounded-xl bg-[#E1251B] text-white flex items-center justify-center font-bold text-base shrink-0">
             KHQR
           </div>
           <div>
@@ -58,7 +58,7 @@
           </div>
           <div class="flex justify-between items-center gap-3">
             <dt class="text-slate-600">Total Amount</dt>
-            <dd class="font-extrabold text-green-600 text-lg tabular-nums">${{ amount.toFixed(2) }} USD</dd>
+            <dd class="font-bold text-color text-lg tabular-nums">${{ amount.toFixed(2) }} USD</dd>
           </div>
           <div class="flex justify-between items-center gap-3">
             <dt class="text-slate-600">Method</dt>
@@ -89,7 +89,7 @@
           type="button"
           id="checkout_button"
           @click="handleAbaPluginCheckout"
-          class="w-full py-4 px-5 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-base shadow-lg shadow-green-600/20 transition flex items-center justify-center gap-2 cursor-pointer"
+          class="w-full py-3.5 px-5 rounded-xl bg-color hover-bg-color text-white font-bold text-base transition flex items-center justify-center gap-2 cursor-pointer"
         >
           <CreditCard class="w-5 h-5" aria-hidden="true" />
           <span>Pay with Bakong KHQR</span>
@@ -196,7 +196,7 @@ const verifyPaymentNow = async () => {
         icon: 'success',
         title: 'Bakong Payment Approved',
         text: 'Your transaction has been verified and approved.',
-        confirmButtonColor: '#16a34a',
+        confirmButtonColor: '#15803d',
       });
       pollingActive.value = false;
     } else {
@@ -204,7 +204,7 @@ const verifyPaymentNow = async () => {
         icon: 'info',
         title: 'Payment Pending',
         text: `Current status is ${pStatus || 'PENDING'}. Please complete payment in your Bakong app.`,
-        confirmButtonColor: '#16a34a',
+        confirmButtonColor: '#15803d',
       });
     }
   } catch (e: any) {
@@ -212,7 +212,7 @@ const verifyPaymentNow = async () => {
       icon: 'error',
       title: 'Verification Failed',
       text: e.message || 'Error checking payment status.',
-      confirmButtonColor: '#16a34a',
+      confirmButtonColor: '#15803d',
     });
   }
 };
@@ -226,7 +226,7 @@ const handlePaymentSuccess = (data: any) => {
     icon: 'success',
     title: 'Bakong Payment Approved',
     text: `Transaction ${data?.tranId || ''} approved successfully!`,
-    confirmButtonColor: '#16a34a',
+    confirmButtonColor: '#15803d',
   });
 };
 </script>

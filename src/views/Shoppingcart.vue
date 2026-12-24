@@ -350,7 +350,7 @@ const regeneratePaymentQr = async () => {
 			icon: 'error',
 			title: 'Could not create a new QR code',
 			text: error?.message || 'Please try again in a moment.',
-			confirmButtonColor: '#16a34a',
+			confirmButtonColor: '#15803d',
 		})
 	}
 }
@@ -460,7 +460,7 @@ const handlePlaceOrder = async () => {
 					icon: 'warning',
 					title: 'Insufficient App Wallet Balance',
 					text: `Your balance is $${walletStore.formattedBalance}. Please top up your wallet or pay with Bakong KHQR.`,
-					confirmButtonColor: '#16a34a',
+					confirmButtonColor: '#15803d',
 					confirmButtonText: 'Top Up Wallet',
 					showCancelButton: true,
 				}).then((res) => {
@@ -856,7 +856,7 @@ const handlePlaceOrder = async () => {
 
 					<div class="flex items-center justify-between">
 						<span class="text-lg font-bold text-slate-900">Total</span>
-						<span class="text-2xl font-extrabold text-green-500">{{ currency(total) }}</span>
+						<span class="text-2xl font-bold text-color tabular-nums">{{ currency(total) }}</span>
 					</div>
 				</section>
 
@@ -874,11 +874,11 @@ const handlePlaceOrder = async () => {
 							@click="selectedWallet = option.id"
 							class="flex w-full items-center justify-between rounded-md border-2 px-4 py-3.5 transition cursor-pointer"
 							:class="selectedWallet === option.id
-								? 'border-green-600 bg-green-100 shadow-md shadow-green-600/20'
-								: 'border-green-600/30 bg-gray-50 hover:border-green-600'">
+								? 'border-color bg-green-50 ring-1 ring-green-600/20'
+								: 'border-slate-200 bg-white hover:border-color-soft'">
 							<div class="flex items-center gap-3 text-left">
 								<span
-									class="flex h-11 w-11 flex-none items-center justify-center rounded-xl text-xs font-extrabold leading-none"
+									class="flex h-11 w-11 flex-none items-center justify-center rounded-xl text-xs font-bold leading-none"
 									:class="[option.logoBg, option.logoTextColor]">
 									{{ option.logoText }}
 								</span>
@@ -928,7 +928,7 @@ const handlePlaceOrder = async () => {
 		class="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3 z-30 flex items-center justify-between pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
 		<div>
 			<span class="text-base text-slate-600 block font-medium">Total ({{ addToCartData.length }} items)</span>
-			<span class="text-xl font-black text-green-600 leading-tight">{{ currency(total) }}</span>
+			<span class="text-xl font-bold text-color leading-tight tabular-nums">{{ currency(total) }}</span>
 		</div>
 
 		<button v-if="!showCheckoutForm" type="button" @click="goToCheckout"

@@ -178,7 +178,7 @@ computed(() => {
           enter-to-class="opacity-100 scale-100" leave-active-class="transition duration-75 ease-in"
           leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
           <div v-if="workspaceDropdownOpen" id="workspace-dropdown"
-            class="absolute top-17.5 left-3 right-3 bg-white dark:bg-[#1a1f2e] border border-slate-100 dark:border-white/5 rounded-lg shadow-xl z-50 py-1 flex flex-col gap-0.5">
+            class="absolute top-17.5 left-3 right-3 bg-white dark:bg-[#1a1f2e] border border-slate-200 dark:border-white/10 rounded-lg shadow-lg z-50 py-1 flex flex-col gap-0.5">
             <div v-for="ws in workspaces" :key="ws" @click="selectWorkspace(ws)" :class="[
               'px-3 py-2 mx-1 text-[13px] rounded-md cursor-pointer transition-colors',
               currentWorkspace === ws
@@ -297,7 +297,7 @@ computed(() => {
       <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 scale-95"
         enter-to-class="opacity-100 scale-100">
         <div v-if="isSearchOpen"
-          class="relative w-full max-w-xl bg-white dark:bg-[#1a1f2e] border border-slate-100 dark:border-white/5 rounded-xl shadow-2xl overflow-hidden">
+          class="relative w-full max-w-xl bg-white dark:bg-[#1a1f2e] border border-slate-200 dark:border-white/10 rounded-xl shadow-lg overflow-hidden">
           <form @submit.prevent="handleSearchSubmit">
             <div class="flex items-center px-4 border-b border-slate-100 dark:border-white/5">
               <Search aria-hidden="true" class="w-4.5 h-4.5 text-slate-400 mr-3 shrink-0" :stroke-width="1.5" />

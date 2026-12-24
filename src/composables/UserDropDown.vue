@@ -62,7 +62,7 @@ const handleLogout = async () => {
   await Swal.fire({
     title: t("profile.logout_confirm.title"),
     icon: "question",
-    confirmButtonColor: "#14A44D",
+    confirmButtonColor: "#15803d",
     cancelButtonColor: "#ef4444",
     confirmButtonText: t("profile.logout_confirm.confirm"),
     cancelButtonText: t("profile.logout_confirm.cancel"),
@@ -130,7 +130,7 @@ const dropdownPositionClasses = computed(() => {
           <p class="text-xs font-bold text-white truncate leading-tight">{{ userName }}</p>
           <div class="flex items-center gap-1.5 mt-0.5">
             <span
-              class="px-1.5 py-0.2 rounded-full text-[9px] font-extrabold uppercase bg-white/20 text-neutral-100 tracking-wider">
+              class="px-1.5 py-0.2 rounded-full text-[10px] font-bold uppercase bg-white/20 text-neutral-100 tracking-wider">
               {{ userRole }}
             </span>
           </div>

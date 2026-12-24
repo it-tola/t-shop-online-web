@@ -97,7 +97,7 @@ const showBottomNav = computed(() => {
             </span>
 
             <span v-if="activeNav === nav.id && !nav.isCenter"
-                class="absolute -bottom-1 w-1 h-1 rounded-full bg-green-500 shadow-sm shadow-green-400 animate-scale-up" />
+                class="absolute -bottom-1 w-1 h-1 rounded-full bg-color animate-scale-up" />
         </button>
     </nav>
 </template>

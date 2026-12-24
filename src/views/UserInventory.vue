@@ -578,12 +578,12 @@ function goToProductDetail(id: string) {
         <!-- Floating Categories Pill (Shows when category bar is hidden on scroll down) -->
         <Transition name="floating-cat-btn">
             <button v-if="isCategoryHidden" type="button" @click="openCategoryModal" aria-label="Open categories"
-                class="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-4 py-2.5 rounded-full bg-color hover:bg-green-600 text-white font-bold text-xs shadow-xl shadow-black/20 backdrop-blur-md transition-all active:scale-95 cursor-pointer border border-white/20"
+                class="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-4 py-2.5 rounded-full bg-color hover-bg-color text-white font-semibold text-xs shadow-lg transition-colors active:scale-95 cursor-pointer"
                 title="Open categories">
                 <LayoutGrid :size="15" aria-hidden="true"/>
                 <span>Categories</span>
                 <span v-if="selectedCategories.length > 0"
-                    class="badge badge-xs bg-white text-green-500 font-extrabold px-1.5">
+                    class="badge badge-xs bg-white text-color font-bold px-1.5">
                     {{ selectedCategories.length }}
                 </span>
             </button>

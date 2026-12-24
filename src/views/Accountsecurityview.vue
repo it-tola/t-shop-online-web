@@ -210,7 +210,7 @@
   <!-- Change Email Modal -->
   <div v-if="showEmailModal"
     class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-    <div class="relative w-full max-w-md bg-white rounded-2xl shadow-xl p-6 flex flex-col border border-slate-100">
+    <div class="relative w-full max-w-md bg-white rounded-xl shadow-lg p-6 flex flex-col border border-slate-200">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-xl font-bold text-slate-900">{{ t('accountSecurity.changeEmailAddress') }}</h3>
         <button type="button" @click="showEmailModal = false"

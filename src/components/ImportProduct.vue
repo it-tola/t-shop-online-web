@@ -335,7 +335,7 @@
 							<DollarSign aria-hidden="true" :size="11" class="text-brand-green-500" />
 							Unit Price
 						</span>
-						<span class="text-xs sm:text-sm font-extrabold text-base-content mt-0.5 truncate">
+						<span class="text-xs sm:text-sm font-bold text-base-content mt-0.5 truncate tabular-nums">
 							{{ formatCurrency(item.importPrice) }}
 						</span>
 					</div>
@@ -346,7 +346,7 @@
 							<Layers aria-hidden="true" :size="11" />
 							Quantity
 						</span>
-						<span class="text-xs sm:text-sm font-extrabold text-base-content mt-0.5 truncate">
+						<span class="text-xs sm:text-sm font-bold text-base-content mt-0.5 truncate tabular-nums">
 							{{ item.stockQuantity?.toLocaleString() ?? 0 }} <span
 								class="text-[10px] font-normal text-base-content/50">pcs</span>
 						</span>
@@ -358,7 +358,7 @@
 							<CircleDollarSign aria-hidden="true" :size="11" />
 							Total Cost
 						</span>
-						<span class="text-xs sm:text-sm font-black text-brand-green-500 mt-0.5 truncate">
+						<span class="text-xs sm:text-sm font-bold text-brand-green-500 mt-0.5 truncate tabular-nums">
 							{{ formatCurrency((item.importPrice ?? 0) * (item.stockQuantity ?? 0)) }}
 						</span>
 					</div>
@@ -439,7 +439,7 @@
 							<td class="font-mono text-base-content/80">{{ item.supplierPhoneNumber || '-' }}</td>
 							<td class="font-semibold text-base-content">{{ formatCurrency(item.importPrice) }}</td>
 							<td class="font-bold text-base-content">{{ item.stockQuantity?.toLocaleString() }} pcs</td>
-							<td class="font-extrabold text-brand-green-500">
+							<td class="font-bold text-brand-green-500 tabular-nums">
 								{{ formatCurrency((item.importPrice ?? 0) * (item.stockQuantity ?? 0)) }}
 							</td>
 							<td>
@@ -737,7 +737,7 @@ const removeItem = async (id: string) => {
 		text: 'This action will remove the record from inventory imports.',
 		icon: 'warning',
 		showCancelButton: true,
-		confirmButtonColor: '#14A44D',
+		confirmButtonColor: '#15803d',
 		cancelButtonColor: '#ef4444',
 		confirmButtonText: 'Yes, delete it',
 		cancelButtonText: 'Cancel'

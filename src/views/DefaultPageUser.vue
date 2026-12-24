@@ -161,7 +161,7 @@ const navigateToSearch = (search: string) => {
 						@click="navigateTo('/add-to-cart')">
 						<ShoppingCart aria-hidden="true" class="w-6 h-6" />
 						<span
-							class="absolute -top-0.5 -right-0.5 min-w-4.5 h-4.5 px-1 flex items-center justify-center bg-rose-500 text-white text-[10px] rounded-full font-bold shadow-sm animate-pulse">
+							class="absolute -top-0.5 -right-0.5 min-w-4.5 h-4.5 px-1 flex items-center justify-center bg-rose-600 text-white text-[11px] rounded-full font-semibold shadow-sm">
 							{{ count }}
 						</span>
 					</button>
@@ -198,7 +198,7 @@ const navigateToSearch = (search: string) => {
 						@click="navigateTo('/add-to-cart')">
 						<ShoppingCart aria-hidden="true" class="w-6 h-6" />
 						<span
-							class="absolute -top-0.5 -right-0.5 min-w-4.5 h-4.5 px-1 flex items-center justify-center bg-rose-500 text-white text-[10px] rounded-full font-bold shadow-sm animate-pulse">
+							class="absolute -top-0.5 -right-0.5 min-w-4.5 h-4.5 px-1 flex items-center justify-center bg-rose-600 text-white text-[11px] rounded-full font-semibold shadow-sm">
 							{{ count }}
 						</span>
 					</button>

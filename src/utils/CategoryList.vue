@@ -159,7 +159,7 @@ defineExpose({ openModal, closeModal, isModalOpen })
         <div v-if="isModalOpen" class="fixed inset-0 z-9999 flex items-end sm:items-center justify-center bg-black/40"
           @click.self="closeModal">
           <div role="dialog" aria-modal="true" aria-label="All categories"
-            class="panel flex max-h-[85dvh] w-full flex-col rounded-t-2xl bg-gray-50 text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 sm:max-w-md sm:rounded-2xl sm:border sm:border-neutral-200/70 sm:shadow-xl sm:shadow-black/10 dark:sm:border-white/10">
+            class="panel flex max-h-[85dvh] w-full flex-col rounded-t-2xl bg-gray-50 text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 sm:max-w-md sm:rounded-2xl sm:border sm:border-neutral-200/70 sm:shadow-lg dark:sm:border-white/10">
             <div class="px-4 pt-3 pb-3 sm:px-5 sm:pt-5" @touchstart.passive="onTouchStart" @touchend="onTouchEnd">
               <div class="mx-auto mb-3 h-1 w-9 rounded-md bg-neutral-300 dark:bg-neutral-700 sm:hidden" />
               <div class="flex items-center justify-between gap-3">

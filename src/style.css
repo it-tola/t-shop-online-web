@@ -361,10 +361,10 @@ optgroup {
   --color-app-canvas: #f5f8f6;
   --color-app-line: #e3ebe6;
 
-  /* GreenCart profile and admin UI semantic palette */
-  --color-brand-green: #14a44d;
-  --color-on-brand-green: #00210a;
-  --color-primary: #006d30;
+  /* GreenCart profile and admin UI semantic palette (aligned with --app-color) */
+  --color-brand-green: var(--app-color);
+  --color-on-brand-green: #ffffff;
+  --color-primary: var(--app-color);
   --color-on-primary: #ffffff;
   --color-primary-container: #e7f5e4;
   --color-on-primary-container: #00210a;
@@ -376,7 +376,7 @@ optgroup {
   --color-on-surface-variant: #404754;
   --color-outline: #707785;
   --color-outline-variant: #e2e8f0;
-  --color-success: #006d30;
+  --color-success: var(--app-color);
   --color-success-container: #e7f5e4;
   --color-on-success-container: #00210a;
   --color-warning: #904d00;
@@ -586,20 +586,6 @@ html[lang="en"],
   @apply border-stamp-amber text-stamp-amber bg-stamp-amber/5;
 }
 
-.paper-grain {
-  background-image: radial-gradient(circle at 1px 1px, rgba(27, 42, 74, 0.05) 1px, transparent 0);
-  background-size: 18px 18px;
-}
-
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-thumb {
-  background-color: #D8D3C7;
-  border-radius: 999px;
-}
-
 /* Global Colour Utilities (driven by CSS variables) */
 .bg-color {
   background-color: var(--app-color);
@@ -636,28 +622,14 @@ a,
 input,
 select,
 textarea {
-  transition-property: color, background-color, border-color, box-shadow, opacity, filter;
+  transition-property: color, background-color, border-color, box-shadow, opacity;
   transition-duration: 160ms;
   transition-timing-function: ease;
 }
 
-button:not(:disabled):hover,
-a:hover {
-  filter: brightness(0.97);
-}
-
-button:not(:disabled):active {
-  filter: brightness(0.93);
-}
-
-.card,
 .modal-box,
 dialog> :not(form):not(.modal-backdrop) {
   transition: box-shadow 180ms ease, border-color 180ms ease;
-}
-
-.card:hover {
-  box-shadow: 0 8px 22px rgb(15 23 42 / 0.07);
 }
 
 dialog[open]::backdrop {
@@ -817,21 +789,21 @@ dialog[open]>div {
 }
 
 .admin-layout.dark [class*="text-[#14A44D]"] {
-  color: #22c55e !important;
+  color: var(--app-color-text) !important;
 }
 
 .select.select-bordered:focus,
 .select.select-bordered:focus-visible {
-  border-color: #22c55e !important;
+  border-color: var(--app-color) !important;
   outline: none !important;
-  box-shadow: 0 0 0 1px #22c55e !important;
+  box-shadow: 0 0 0 1px var(--app-color) !important;
 }
 
 /* Badges & pills in dark admin */
 .admin-layout.dark [class*="bg-emerald-50"]:not(:has(> svg)),
 .admin-layout.dark [class*="bg-green-100"] {
   background-color: rgba(16, 185, 129, 0.12) !important;
-  color: #22c55e !important;
+  color: var(--app-color-text) !important;
 }
 
 .admin-layout.dark [class*="bg-rose-50"],

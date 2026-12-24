@@ -182,7 +182,7 @@
 							</td>
 
 							<!-- Total Amount -->
-							<td class="font-extrabold text-xs text-slate-900 dark:text-slate-100 whitespace-nowrap">
+							<td class="font-bold text-xs text-slate-900 dark:text-slate-100 whitespace-nowrap tabular-nums">
 								${{ Number(od.totalPrice || 0).toFixed(2) }}
 							</td>
 
@@ -315,7 +315,7 @@
 
 							<div class="flex items-baseline justify-between mt-1">
 								<div class="flex items-baseline gap-1.5">
-									<span class="text-sm font-extrabold text-slate-900 dark:text-slate-100">
+									<span class="text-sm font-bold text-slate-900 dark:text-slate-100 tabular-nums">
 										${{ Number(item.totalPrice || 0).toFixed(2) }}
 									</span>
 									<span v-if="item.paymentMethodName || item.paymentMethod"
@@ -513,7 +513,7 @@
 						<div class="flex items-center justify-between mt-1 text-xs">
 							<span class="text-slate-500">Qty: <strong class="text-slate-700 dark:text-slate-300">{{
 								selectedOrder.quantity }}</strong></span>
-							<span class="font-extrabold text-slate-900 dark:text-slate-100">${{
+							<span class="font-bold text-slate-900 dark:text-slate-100 tabular-nums">${{
 								Number(selectedOrder.totalPrice || 0).toFixed(2) }}</span>
 						</div>
 					</div>

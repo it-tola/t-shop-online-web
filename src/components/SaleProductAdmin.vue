@@ -1040,7 +1040,7 @@ onUnmounted(() => {
 
               <!-- Animated Laser Scan Line -->
               <div
-                class="absolute left-2 right-2 h-0.5 bg-linear-to-r from-transparent via-green-500 to-transparent laser-line ">
+                class="absolute left-2 right-2 h-0.5 bg-green-500 laser-line">
               </div>
             </div>
 
@@ -1247,7 +1247,7 @@ onUnmounted(() => {
               <span>+${{ tax.toFixed(2) }}</span>
             </div>
             <div
-              class="flex justify-between text-base font-extrabold text-slate-900 dark:text-slate-100 pt-2 border-t border-slate-200 dark:border-white/10">
+              class="flex justify-between text-base font-bold text-slate-900 dark:text-slate-100 pt-2 border-t border-slate-200 dark:border-white/10 tabular-nums">
               <span class="font-sans">Grand Total:</span>
               <span>${{ grandTotal.toFixed(2) }}</span>
             </div>
@@ -1280,7 +1280,7 @@ onUnmounted(() => {
       <!-- Header -->
       <div class="text-center space-y-1">
         <p class="text-xs uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Checkout Payment</p>
-        <h3 class="text-3xl font-extrabold text-slate-900 dark:text-slate-50">
+        <h3 class="text-3xl font-bold text-slate-900 dark:text-slate-50 tabular-nums">
           ${{ grandTotal.toFixed(2) }} <span class="text-xs text-slate-400 dark:text-slate-500 font-sans">USD</span>
         </h3>
         <p class="text-[14px] text-green-500 dark:text-green-400 font-semibold">
@@ -1371,7 +1371,7 @@ onUnmounted(() => {
           <!-- Merchant & Amount above Dashed Divider -->
           <div class="w-full px-4 py-3 border-b-2 border-dashed border-slate-200 dark:border-white/10 text-left">
             <p class="text-base font-semibold text-slate-600 dark:text-slate-300">Tola Retail POS</p>
-            <p class="text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">
+            <p class="text-xl font-bold text-slate-900 dark:text-white tabular-nums">
               ${{ grandTotal.toFixed(2) }}
               <span class="text-base font-medium text-slate-500 dark:text-slate-400">({{
                 grandTotalKHR.toLocaleString() }} ៛)</span>
@@ -1388,7 +1388,7 @@ onUnmounted(() => {
               <img v-if="khqrDataUrl" :src="khqrDataUrl" alt="KHQR Code" class="w-full h-full object-contain" />
               <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
                 <div
-                  class="w-9 h-9 rounded-full bg-slate-900 border-2 border-white text-white font-extrabold text-base flex items-center justify-center">
+                  class="w-9 h-9 rounded-full bg-slate-900 border-2 border-white text-white font-bold text-base flex items-center justify-center">
                   $
                 </div>
               </div>
@@ -1559,7 +1559,7 @@ onUnmounted(() => {
               <span class="text-slate-500">Tax ({{ taxLabel }}):</span>
               <span>+${{ printableTotals.tax.toFixed(2) }}</span>
             </div>
-            <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-1 border-t border-slate-200">
+            <div class="flex justify-between text-sm font-bold text-slate-900 pt-1 border-t border-slate-200 tabular-nums">
               <span>TOTAL PAID:</span>
               <span class="text-right">
                 <div>${{ printableTotals.grandTotal.toFixed(2) }} USD</div>
