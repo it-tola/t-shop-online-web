@@ -114,7 +114,7 @@
 			@click="handleVerify"
 			:disabled="isLoading || !isComplete || !currentIdentifier"
 			aria-label="verify code"
-			class="w-full py-3.5 rounded-2xl bg-color text-white font-bold text-sm uppercase tracking-wide transition-all duration-200 hover:bg-[#16a34a] hover:shadow-[0_5px_15px_rgba(20,164,77,0.4)] disabled:opacity-40 disabled:cursor-not-allowed mb-6 shadow-md cursor-pointer flex items-center justify-center gap-2"
+			class="w-full py-3.5 rounded-xl bg-color text-white font-semibold text-sm uppercase tracking-wide transition-colors hover-bg-color disabled:opacity-40 disabled:cursor-not-allowed mb-6 cursor-pointer flex items-center justify-center gap-2"
 		>
 			<span v-if="isLoading" class="flex items-center justify-center gap-2">
 				<svg aria-hidden="true" class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">

@@ -137,7 +137,7 @@
               <span class="text-[10px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
                 {{ record.monthShort }}
               </span>
-              <span class="text-base font-extrabold text-slate-800 dark:text-slate-100 leading-tight">
+              <span class="text-base font-bold text-slate-800 dark:text-slate-100 leading-tight">
                 {{ record.dayNumber }}
               </span>
               <span class="text-[9px] font-medium text-slate-400 dark:text-slate-500">
@@ -168,7 +168,7 @@
               <div class="flex items-center gap-2 mt-2 w-32 sm:w-40">
                 <div class="flex-1 h-1.5 rounded-full bg-slate-200/70 dark:bg-white/10 overflow-hidden">
                   <div
-                    class="h-full rounded-full bg-gradient-to-r from-blue-500 via-indigo-500 to-pink-500 transition-all duration-500"
+                    class="h-full rounded-full bg-color transition-all duration-500"
                     :style="{ width: `${Math.min(100, Math.max(8, record.percentOfTotal))}%` }"
                   />
                 </div>
@@ -184,7 +184,7 @@
               ${{ record.amount.toFixed(2) }}
             </p>
             <span class="inline-flex items-center gap-1 px-2 py-0.5 mt-1 text-[10px] font-semibold rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200/80 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
               PAID
             </span>
           </div>
@@ -416,37 +416,25 @@ function buildDataset() {
       {
         label: 'Market Cap Revenue',
         data,
-        borderWidth: 3,
-        pointRadius: records.length === 1 ? 6 : 4,
-        pointHoverRadius: 7,
-        pointHoverBackgroundColor: '#C900BD',
+        borderWidth: 2.5,
+        pointRadius: records.length === 1 ? 5 : 3.5,
+        pointHoverRadius: 6,
+        pointBackgroundColor: '#15803d',
+        pointHoverBackgroundColor: '#166534',
         pointHoverBorderColor: '#ffffff',
         pointHoverBorderWidth: 2,
-        tension: 0.35,
+        tension: 0.3,
         fill: true,
         backgroundColor: (context: ScriptableContext<'line'>) => {
           const chart = context.chart;
           const { ctx, chartArea } = chart;
           if (!chartArea) return 'transparent';
           const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-          gradient.addColorStop(0, 'rgba(201, 0, 189, 0.22)');
-          gradient.addColorStop(0.5, 'rgba(34, 76, 209, 0.08)');
-          gradient.addColorStop(1, 'rgba(11, 132, 206, 0.0)');
+          gradient.addColorStop(0, 'rgba(21, 128, 61, 0.16)');
+          gradient.addColorStop(1, 'rgba(21, 128, 61, 0.0)');
           return gradient;
         },
-        borderColor: (context: ScriptableContext<'line'>) => {
-          const chart = context.chart;
-          const { ctx, chartArea } = chart;
-          if (!chartArea) return '#0B84CE';
-
-          const gradient = ctx.createLinearGradient(chartArea.left, 0, chartArea.right, 0);
-          gradient.addColorStop(0, '#0B84CE');
-          gradient.addColorStop(0.25, '#224CD1');
-          gradient.addColorStop(0.5, '#7107C6');
-          gradient.addColorStop(0.75, '#C900BD');
-          gradient.addColorStop(1, '#D80155');
-          return gradient;
-        },
+        borderColor: '#15803d',
       },
     ],
   };

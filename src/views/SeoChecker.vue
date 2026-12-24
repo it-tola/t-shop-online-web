@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { ArrowUpRight, Check, ChevronRight, CircleAlert, Globe2, LoaderCircle, Search, Sparkles } from 'lucide-vue-next'
+import { ArrowUpRight, Check, ChevronRight, CircleAlert, Globe2, LoaderCircle, Search } from 'lucide-vue-next'
 
 type Audit = { title: string; detail: string; status: 'good' | 'warning' | 'bad' }
 const url = ref('https://tolaretail.vercel.app/')
@@ -66,12 +66,12 @@ async function checkSite() {
 <template>
   <main class="seo-page">
     <header class="topbar"><a class="brand" href="/"><span class="brand-icon">
-          <Sparkles aria-hidden="true" :size="18" />
+          <Search aria-hidden="true" :size="16" />
         </span> <span>sitecheck<span class="brand-dot">.</span></span></a><a class="top-link" href="/">TLK Beauty Store
         <ArrowUpRight aria-hidden="true" :size="15" />
       </a></header>
     <section class="hero">
-      <div class="eyebrow"><span class="eyebrow-dot"></span> FREE WEBSITE SEO AUDIT</div>
+      <div class="eyebrow">WEBSITE SEO AUDIT</div>
       <h1>Make your website<br /><span>easier to find.</span></h1>
       <p class="intro">Get a quick, clear snapshot of the SEO essentials on any webpage.<br class="desktop-break" /> No
         account needed. Just enter a URL and see what to improve.</p>
@@ -139,8 +139,7 @@ async function checkSite() {
         <p>Understand what’s working and what you can improve next.</p>
       </div>
     </section>
-    <footer><span>© {{ new Date().getFullYear() }} Sitecheck</span><span>Built for a better web <span
-          class="footer-heart">✳</span></span></footer>
+    <footer><span>© {{ new Date().getFullYear() }} Tola Retail</span><span>On-page HTML audit</span></footer>
   </main>
 </template>
 
@@ -154,9 +153,10 @@ async function checkSite() {
 .seo-page {
   --ink: var(--app-text-primary);
   --muted: var(--app-text-secondary);
-  --line: #e6ebe7;
+  --line: var(--color-app-line, #e3ebe6);
   min-height: 100vh;
-  background: #f8faf8;
+  background: var(--color-app-canvas, #f5f8f6);
+  font-family: var(--app-font-family);
   padding: 0 7vw;
   box-sizing: border-box
 }
@@ -182,29 +182,29 @@ async function checkSite() {
 }
 
 .brand {
-  font-weight: 800;
-  font-size: 19px;
-  letter-spacing: -.7px
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.4px
 }
 
 .brand-icon {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  background: #dbf3e7;
-  color: #168557;
-  border-radius: 10px
+  width: 30px;
+  height: 30px;
+  background: var(--app-color-light);
+  color: var(--app-color);
+  border-radius: 8px
 }
 
 .brand-dot {
-  color: #20a66a
+  color: var(--app-color)
 }
 
 .top-link {
-  font-size: 12px;
-  color: #62736b;
-  font-weight: 600;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
   gap: 5px
 }
 
@@ -212,33 +212,20 @@ async function checkSite() {
   max-width: 760px;
   margin: 0 auto;
   text-align: center;
-  padding: 91px 0 78px
+  padding: 72px 0 64px
 }
 
 .eyebrow,
 .section-kicker {
-  font-size: 10px;
-  letter-spacing: 1.5px;
-  font-weight: 700;
-  color: #19885b
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  color: var(--app-color)
 }
 
 .eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid #d9eee2;
-  border-radius: 30px;
-  background: #f1faf4;
-  padding: 8px 13px
-}
-
-.eyebrow-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #21ac6a;
-  box-shadow: 0 0 0 3px #dbf3e7
+  display: inline-block;
+  margin-bottom: 4px
 }
 
 h1,
@@ -249,38 +236,42 @@ p {
 }
 
 h1 {
-  font: 700 clamp(42px, 6vw, 68px)/1.07 Manrope, sans-serif;
-  letter-spacing: -3.4px;
-  margin: 23px 0 16px
+  font-family: var(--app-font-family);
+  font-weight: 700;
+  font-size: clamp(36px, 5vw, 56px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  margin: 14px 0 16px;
+  color: var(--ink)
 }
 
 h1 span {
-  color: #23865e
+  color: var(--app-color)
 }
 
 .intro {
-  font-size: 15px;
-  line-height: 1.8;
-  color: #718078
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--muted)
 }
 
 .search-card {
-  height: 66px;
-  max-width: 680px;
+  height: 60px;
+  max-width: 660px;
   box-sizing: border-box;
-  margin: 35px auto 0;
-  padding: 8px 8px 8px 19px;
-  background: white;
-  border: 1px solid #e1e8e3;
-  border-radius: 13px;
-  box-shadow: 0 8px 30px #193e2910;
+  margin: 32px auto 0;
+  padding: 6px 6px 6px 16px;
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
   display: flex;
   align-items: center;
-  gap: 12px
+  gap: 10px
 }
 
 .globe {
-  color: #8b9b92;
+  color: var(--app-text-muted);
   flex: none
 }
 
@@ -289,31 +280,30 @@ h1 span {
   outline: 0;
   min-width: 0;
   flex: 1;
-  font: 500 14px 'DM Sans', sans-serif;
+  font: 500 15px var(--app-font-family);
   color: var(--ink);
   background: transparent
 }
 
 .search-card button {
-  height: 48px;
-  padding: 0 19px;
+  height: 46px;
+  padding: 0 18px;
   border: 0;
-  border-radius: 9px;
-  background: #188558;
-  color: white;
+  border-radius: 8px;
+  background: var(--app-color);
+  color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  font: 600 12px 'DM Sans', sans-serif;
+  gap: 8px;
+  font: 600 14px var(--app-font-family);
   cursor: pointer;
   white-space: nowrap;
-  transition: .2s
+  transition: background-color 160ms ease
 }
 
-.search-card button:hover {
-  background: #116c47;
-  transform: translateY(-1px)
+.search-card button:hover:not(:disabled) {
+  background: var(--app-color-hover)
 }
 
 .search-card button:disabled {
@@ -322,9 +312,9 @@ h1 span {
 }
 
 .privacy-note {
-  font-size: 11px;
-  color: #9ba8a0;
-  margin-top: 14px
+  font-size: 12px;
+  color: var(--app-text-muted);
+  margin-top: 12px
 }
 
 .error-message {
@@ -358,38 +348,36 @@ h1 span {
 }
 
 .feature>span {
-  font-size: 10px;
-  color: #31a170;
-  font-weight: 700
+  font-size: 12px;
+  color: var(--app-color);
+  font-weight: 600
 }
 
 .feature h3 {
-  font: 700 14px Manrope, sans-serif;
-  margin: 11px 0 7px
+  font-family: var(--app-font-family);
+  font-weight: 600;
+  font-size: 15px;
+  margin: 8px 0 6px;
+  color: var(--ink)
 }
 
 .feature p {
-  font-size: 12px;
-  line-height: 1.65;
+  font-size: 14px;
+  line-height: 1.6;
   color: var(--muted);
-  max-width: 260px
+  max-width: 280px
 }
 
 .seo-page footer {
   max-width: 1140px;
   margin: auto;
-  height: 65px;
+  height: 64px;
   border-top: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #98a49d;
-  font-size: 10px
-}
-
-.footer-heart {
-  color: #2c9b6a;
-  margin-left: 5px
+  color: var(--app-text-muted);
+  font-size: 12px
 }
 
 .results {
@@ -405,34 +393,35 @@ h1 span {
 }
 
 .section-kicker {
-  font-size: 9px
+  font-size: 12px
 }
 
 .result-heading h2 {
-  font: 700 24px Manrope, sans-serif;
-  letter-spacing: -.7px;
-  margin-top: 6px
+  font-family: var(--app-font-family);
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+  margin-top: 4px
 }
 
 .open-site {
   display: flex;
   align-items: center;
   gap: 4px;
-  color: #527264;
+  color: var(--app-color);
   text-decoration: none;
-  font-size: 11px;
-  font-weight: 600
+  font-size: 13px;
+  font-weight: 500
 }
 
 .overview-card {
   border: 1px solid var(--line);
-  background: white;
-  border-radius: 13px;
-  padding: 22px 25px;
+  background: var(--color-surface, #ffffff);
+  border-radius: 12px;
+  padding: 20px 24px;
   display: flex;
   align-items: center;
-  gap: 22px;
-  box-shadow: 0 6px 22px #193e2908
+  gap: 20px;
 }
 
 .score-ring {
@@ -442,7 +431,7 @@ h1 span {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: conic-gradient(#26a76c var(--score), #edf1ee 0);
+  background: conic-gradient(var(--app-color) var(--score), var(--color-surface-container, #e2e8f0) 0);
   position: relative
 }
 
@@ -451,7 +440,7 @@ h1 span {
   position: absolute;
   inset: 6px;
   border-radius: 50%;
-  background: white
+  background: var(--color-surface, #ffffff)
 }
 
 .score-ring div {
@@ -461,12 +450,14 @@ h1 span {
 }
 
 .score-ring strong {
-  font: 700 24px Manrope, sans-serif
+  font-family: var(--app-font-family);
+  font-weight: 700;
+  font-size: 24px
 }
 
 .score-ring span {
-  font-size: 10px;
-  color: #849188
+  font-size: 12px;
+  color: var(--app-text-muted)
 }
 
 .overview-copy {
@@ -474,15 +465,17 @@ h1 span {
 }
 
 .overview-copy h3 {
-  font: 700 15px Manrope, sans-serif;
+  font-family: var(--app-font-family);
+  font-weight: 600;
+  font-size: 16px;
   overflow-wrap: anywhere
 }
 
 .overview-copy p {
-  color: #718078;
-  font-size: 12px;
-  line-height: 1.55;
-  margin: 5px 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 4px 0 8px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -491,8 +484,8 @@ h1 span {
 }
 
 .overview-copy>span {
-  font-size: 10px;
-  color: #19885b;
+  font-size: 12px;
+  color: var(--app-color);
   font-weight: 600
 }
 
@@ -504,9 +497,9 @@ h1 span {
 }
 
 .audit-card {
-  background: white;
+  background: var(--color-surface, #ffffff);
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: 10px;
   padding: 15px;
   display: flex;
   align-items: flex-start;
@@ -515,9 +508,9 @@ h1 span {
 }
 
 .audit-number {
-  font: 600 9px 'DM Sans', sans-serif;
-  color: #a4afa8;
-  padding-top: 3px
+  font: 600 12px var(--app-font-family);
+  color: var(--app-text-muted);
+  padding-top: 2px
 }
 
 .audit-icon {
@@ -530,18 +523,18 @@ h1 span {
 }
 
 .audit-icon.good {
-  color: #168558;
-  background: #eaf7ef
+  color: var(--color-success);
+  background: var(--color-success-container)
 }
 
 .audit-icon.warning {
-  color: #b5791c;
-  background: #fff5df
+  color: var(--color-warning);
+  background: var(--color-warning-container)
 }
 
 .audit-icon.bad {
-  color: #ba4f47;
-  background: #fff0ee
+  color: var(--color-error);
+  background: var(--color-error-container)
 }
 
 .audit-text {
@@ -550,26 +543,28 @@ h1 span {
 }
 
 .audit-text h3 {
-  font: 700 11px Manrope, sans-serif;
-  margin: 1px 0 5px
+  font-family: var(--app-font-family);
+  font-weight: 600;
+  font-size: 13px;
+  margin: 1px 0 4px
 }
 
 .audit-text p {
-  font-size: 10px;
-  line-height: 1.55;
-  color: #77847c;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
   overflow-wrap: anywhere
 }
 
 .audit-arrow {
-  color: #b8c1bb;
+  color: var(--app-text-muted);
   flex: none;
   margin-top: 5px
 }
 
 .report-footnote {
-  font-size: 10px;
-  color: #98a49d;
+  font-size: 12px;
+  color: var(--app-text-muted);
   line-height: 1.6;
   margin: 14px 0
 }

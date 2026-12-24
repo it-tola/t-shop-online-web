@@ -815,7 +815,7 @@ const emit = defineEmits(['submit'])
 			</div>
 			<div class="product-purchase-panel flex flex-col lg:col-span-5">
 				<div class="order-1 lg:hidden mt-0 rounded-md overflow-hidden border-green-600">
-					<div class="bg-linear-to-r from-green-600 to-green-500 px-4 py-2 flex items-center justify-between">
+					<div class="bg-color px-4 py-2 flex items-center justify-between">
 						<span class="text-white text-sm">New User Exclusive</span>
 						<span class="text-white text-[16px]">
 							Ends in <span>{{ countdownDisplay }}</span>
@@ -823,7 +823,7 @@ const emit = defineEmits(['submit'])
 					</div>
 					<div class="bg-gray-100 px-2 border border-slate-300 py-4 flex items-center gap-2">
 						<span class="text-red-600 text-lg font-bold">$</span>
-						<span class="text-red-600 text-sm font-extrabold leading-none">{{ currentProduct?.salePrice
+						<span class="text-red-600 text-sm font-bold leading-none tabular-nums">{{ currentProduct?.salePrice
 						}}</span>
 						<span v-if="discountPercent"
 							class="ml-1 text-[14px] font-semibold text-orange-600 bg-orange-100 px-1.5 py-0.5 rounded">
@@ -987,10 +987,10 @@ const emit = defineEmits(['submit'])
 					</button>
 				</div>
 
-				<div class="aspect-square bg-stone-100 rounded-md overflow-hidden max-h-87.5">
+				<!-- <div class="aspect-square bg-stone-100 rounded-md overflow-hidden max-h-87.5 hidden">
 					<img fetchpriority="high" decoding="async" :src="currentProduct?.thumbnail" class="w-full h-full object-cover"
 						:alt="currentProduct?.thumbnail" />
-				</div>
+				</div> -->
 			</div>
 			<!-- <div v-if="activeTab === 'Description'" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4 items-center">
 				<p class="text-sm text-stone-500 leading-relaxed">{{ currentProduct?.description }}</p>
@@ -1261,7 +1261,7 @@ const emit = defineEmits(['submit'])
 	background-color: var(--app-color, #15803d);
 }
 
-.product-detail-page :deep(.hover\:bg-green-700:hover) {
+.product-detail-page :deep([class~="hover:bg-green-700"]:hover) {
 	background-color: var(--app-color-hover, #166534);
 }
 

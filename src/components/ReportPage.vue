@@ -135,7 +135,7 @@ const pages = computed(() => {
 						leave-active-class="transition duration-75 ease-in" leave-from-class="opacity-100 scale-100"
 						leave-to-class="opacity-0 scale-95">
 						<div v-if="statusOpen" id="report-status-options"
-							class="absolute z-20 right-0 mt-1.5 w-full bg-white border border-slate-100 rounded-xl shadow-xl overflow-hidden py-1">
+							class="absolute z-20 right-0 mt-1.5 w-full bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden py-1">
 							<button type="button" v-for="s in statuses" :key="s"
 								class="w-full text-left px-4 py-2 text-xs sm:text-sm transition-colors cursor-pointer"
 								:class="status === s ? 'text-grren-500 font-semibold bg-emerald-50/60' : 'text-slate-700 hover:bg-slate-50'"

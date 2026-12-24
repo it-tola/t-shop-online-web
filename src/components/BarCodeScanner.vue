@@ -22,7 +22,6 @@ import {
   AlertCircle,
   Copy,
   Send,
-  Sparkles,
   X,
   ChevronDown
 } from 'lucide-vue-next'
@@ -481,7 +480,7 @@ onUnmounted(() => {
     <!-- Toast Notification -->
     <div v-if="toastMessage" class="toast toast-top toast-end z-50">
       <div
-        class="alert alert-info bg-slate-900 text-white shadow-xl text-sm py-2 px-4 rounded-xl flex items-center gap-2">
+        class="alert alert-info bg-slate-900 text-white shadow-lg text-sm py-2 px-4 rounded-xl flex items-center gap-2">
         <Check aria-hidden="true" class="w-4 h-4 text-emerald-400" />
         <span>{{ toastMessage }}</span>
       </div>
@@ -496,7 +495,7 @@ onUnmounted(() => {
         </button>
         <div>
           <div class="flex items-center gap-2.5">
-            <h1 class="text-[16px] sm:text-3xl font-extrabold text-slate-800 tracking-tight">
+            <h1 class="text-base sm:text-2xl font-bold text-slate-800 tracking-tight">
               Product Barcode Scanner
             </h1>
             <!-- <span class="badge badge-sm bg-emerald-50 text-emerald-700 border-emerald-200 font-mono text-[11px] font-semibold">
@@ -528,7 +527,7 @@ onUnmounted(() => {
       <div class="lg:col-span-7 space-y-4">
 
         <!-- CAMERA VIEWPORT -->
-        <div class="card bg-slate-900 border border-slate-800 overflow-hidden rounded-3xl relative">
+        <div class="card bg-slate-900 border border-slate-800 overflow-hidden rounded-xl relative">
 
           <!-- Viewport Box -->
           <div id="camera-container"
@@ -542,7 +541,7 @@ onUnmounted(() => {
             <div v-if="!isRunning"
               class="flex flex-col items-center justify-center text-slate-400 p-6 text-center space-y-3 z-10">
               <div
-                class="w-16 h-16 rounded-3xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-300 shadow-inner">
+                class="w-16 h-16 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-300">
                 <Camera class="w-8 h-8" aria-hidden="true" />
               </div>
               <div>
@@ -566,7 +565,7 @@ onUnmounted(() => {
               <!-- Reticle Scanner Box -->
               <div
                 class="relative w-64 sm:w-80 h-44 sm:h-52 rounded-md border transition-all duration-200 z-10 pointer-events-none flex items-center justify-center"
-                :class="scanSuccessFlash ? 'border-green-500 bg-green-500' : 'border-white/30 shadow-[0_0_15px_rgba(0,0,0,0.5)]'">
+                :class="scanSuccessFlash ? 'border-green-500 bg-green-500/20' : 'border-white/40'">
                 <!-- Glowing Corners -->
                 <span
                   class="absolute -top-1 -left-1 w-7 h-7 border-t-4 border-l-4 rounded-tl-xl border-green-500"></span>
@@ -579,7 +578,7 @@ onUnmounted(() => {
 
                 <!-- Animated Laser Scan Line -->
                 <div
-                  class="absolute left-2 right-2 h-0.5 bg-linear-to-r from-transparent via-green-500 to-transparent laser-line shadow-[0_0_8px_#34d399]">
+                  class="absolute left-2 right-2 h-0.5 bg-green-500 laser-line">
                 </div>
 
                 <!-- Center Crosshair Target -->
@@ -705,7 +704,7 @@ onUnmounted(() => {
 
             <!-- Dropdown Menu -->
             <div v-if="isProductDropdownOpen"
-              class="absolute top-full left-0 right-0 mt-2 bg-gray-50 border border-slate-100 rounded-2xl shadow-xl z-50 p-2 space-y-2 max-h-72 overflow-y-auto">
+              class="absolute top-full left-0 right-0 mt-2 bg-white border border-slate-200 rounded-xl shadow-lg z-50 p-2 space-y-2 max-h-72 overflow-y-auto">
               <div class="relative">
                 <Search aria-hidden="true" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                 <input aria-label="Search products by name or ID" v-model="productSearchQuery" type="text" placeholder="Search product by name or ID..."
@@ -799,7 +798,7 @@ onUnmounted(() => {
           <!-- SUBMIT ACTION BUTTON -->
           <div class="pt-2">
             <button @click="handleSubmit" type="submit" aria-label="Handle submit" :disabled="isSubmitting || !selectedProductId || barcodeList.length === 0"
-              class="btn bg-green-500 hover:bg-green-600 text-white w-full rounded-md hover:shadow-green-500/25 transition-all text-sm gap-2">
+              class="btn bg-color hover-bg-color text-white w-full rounded-md transition-colors text-sm gap-2">
               <RefreshCw aria-hidden="true" v-if="isSubmitting" class="w-4 h-4 animate-spin" />
               <Send v-else class="w-4 h-4" aria-hidden="true" />
               <span>
@@ -837,14 +836,14 @@ onUnmounted(() => {
     </div>
     <!-- SUCCESS MODAL -->
     <div v-if="submitSuccess" class="modal modal-open">
-      <div class="modal-box max-w-sm bg-gray-50 p-6 rounded-3xl text-center space-y-4 shadow-2xl">
+      <div class="modal-box max-w-sm bg-white p-6 rounded-xl text-center space-y-4 shadow-lg border border-slate-200">
         <div
-          class="w-16 h-16 rounded-full bg-green-400 text-green-500 flex items-center justify-center mx-auto shadow-inner">
+          class="w-14 h-14 rounded-full bg-color-light text-color flex items-center justify-center mx-auto">
           <CheckCircle2 class="w-8 h-8" aria-hidden="true" />
         </div>
 
         <div>
-          <h3 class="font-extrabold text-lg text-slate-800">Scan Complete!</h3>
+          <h3 class="font-bold text-lg text-slate-800">Scan Complete</h3>
           <p class="text-xs text-slate-500 mt-1">
             {{ submitMessage || 'Barcodes have been successfully assigned to the product.' }}
           </p>

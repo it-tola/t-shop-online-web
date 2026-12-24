@@ -135,7 +135,7 @@ onBeforeUnmount(() => {
 
         <div class="relative shrink-0">
           <div v-if="authStore.isAdmin"
-            class="h-10 w-10 rounded-full flex items-center justify-center text-[14px] text-white bg-linear-to-tr from-green-500 to-green-700 shadow-xs">
+            class="h-10 w-10 rounded-full flex items-center justify-center text-[14px] text-white bg-color">
             {{ initials }}
           </div>
           <img v-else :src="Logo" alt="Store Logo"

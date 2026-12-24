@@ -350,7 +350,7 @@ watch(selectedMode, (newMode) => {
 					Retry Camera
 				</button>
 				<button @click="triggerFileInput" type="button" aria-label="upload-image"
-					class="px-5 py-2.5 rounded-full bg-gren-500 text-slate-950 text-xs font-bold hover:bg-emerald-400 active:scale-95 transition-all shadow-[0_0_15px_rgba(16,185,129,0.3)]">
+					class="px-5 py-2.5 rounded-full bg-color text-white text-xs font-semibold hover-bg-color active:scale-95 transition-colors">
 					Upload Image
 				</button>
 			</div>
@@ -359,31 +359,27 @@ watch(selectedMode, (newMode) => {
 		<div v-if="!showResultSheet"
 			class="absolute inset-0 z-10 flex items-center justify-center pointer-events-none px-6">
 			<div class="relative w-full max-w-[320px] aspect-3/4">
-				<div class="absolute -top-1 -left-1 w-8 h-8 border-t-[3.5px] border-l-[3.5px] border-emerald-400 rounded-tl-xl shadow-[0_0_8px_#34d399]"
-					:class="{ 'animate-pulse': isScanning }" />
-				<div class="absolute -top-1 -right-1 w-8 h-8 border-t-[3.5px] border-r-[3.5px] border-emerald-400 rounded-tr-xl shadow-[0_0_8px_#34d399]"
-					:class="{ 'animate-pulse': isScanning }" />
-				<div class="absolute -bottom-1 -left-1 w-8 h-8 border-b-[3.5px] border-l-[3.5px] border-emerald-400 rounded-bl-xl shadow-[0_0_8px_#34d399]"
-					:class="{ 'animate-pulse': isScanning }" />
-				<div class="absolute -bottom-1 -right-1 w-8 h-8 border-b-[3.5px] border-r-[3.5px] border-emerald-400 rounded-br-xl shadow-[0_0_8px_#34d399]"
-					:class="{ 'animate-pulse': isScanning }" />
+				<div class="absolute -top-1 -left-1 w-8 h-8 border-t-[3px] border-l-[3px] border-emerald-400 rounded-tl-xl" />
+				<div class="absolute -top-1 -right-1 w-8 h-8 border-t-[3px] border-r-[3px] border-emerald-400 rounded-tr-xl" />
+				<div class="absolute -bottom-1 -left-1 w-8 h-8 border-b-[3px] border-l-[3px] border-emerald-400 rounded-bl-xl" />
+				<div class="absolute -bottom-1 -right-1 w-8 h-8 border-b-[3px] border-r-[3px] border-emerald-400 rounded-br-xl" />
 
 				<div v-if="isScanning"
-					class="absolute left-0 right-0 h-0.5 bg-linear-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_14px_#10b981] animate-scan-line" />
+					class="absolute left-0 right-0 h-0.5 bg-emerald-400 animate-scan-line" />
 
 				<div v-if="scanSuccess"
 					class="absolute inset-0 border-2 border-emerald-400 rounded-xl animate-success-flash" />
 
 				<div v-if="isScanning" class="absolute -bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
-					<div class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce" style="animation-delay: 0ms" />
-					<div class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce"
+					<div class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" style="animation-delay: 0ms" />
+					<div class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"
 						style="animation-delay: 150ms" />
-					<div class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce"
+					<div class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"
 						style="animation-delay: 300ms" />
 				</div>
 
 				<div v-if="scanResult && !isScanning"
-					class="absolute -top-10 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-emerald-500 text-slate-950 text-xs font-bold flex items-center gap-1.5 shadow-[0_0_15px_rgba(16,185,129,0.5)]">
+					class="absolute -top-10 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-emerald-500 text-slate-950 text-xs font-bold flex items-center gap-1.5 shadow-sm">
 					<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
 						<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
 					</svg>
@@ -395,7 +391,7 @@ watch(selectedMode, (newMode) => {
 		<div v-if="!showResultSheet" class="absolute right-4 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-3">
 			<button @click="toggleTorch" type="button"
 				class="w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200 active:scale-90"
-				:class="isTorchOn ? 'bg-green-500 text-slate-950 shadow-[0_0_15px_rgba(16,185,129,0.6)]' : 'bg-emerald-950/40 backdrop-blur-md border border-emerald-500/20 text-white hover:bg-emerald-900/40'"
+				:class="isTorchOn ? 'bg-green-500 text-slate-950' : 'bg-black/45 backdrop-blur-md border border-white/20 text-white hover:bg-black/60'"
 				aria-label="Toggle Flash">
 				<svg aria-hidden="true" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
 					<path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -417,18 +413,18 @@ watch(selectedMode, (newMode) => {
 				<div
 					class="flex items-center gap-1 p-1 rounded-full bg-slate-900/80 backdrop-blur-xl border border-green-500/20 shadow-lg">
 					<button type="button" @click="selectedMode = 'scan'" aria-label="scan"
-						class="px-5 py-2 rounded-full text-xs font-bold transition-all duration-300"
-						:class="selectedMode === 'scan' ? 'bg-green-500 text-slate-950 shadow-[0_0_12px_rgba(16,185,129,0.5)]' : 'text-slate-300 hover:text-white'">
+						class="px-5 py-2 rounded-full text-xs font-semibold transition-colors"
+						:class="selectedMode === 'scan' ? 'bg-color text-white' : 'text-slate-300 hover:text-white'">
 						Scan
 					</button>
 					<button type="button" @click="selectedMode = 'video'" aria-label="video"
-						class="px-5 py-2 rounded-full text-xs font-bold transition-all duration-300"
-						:class="selectedMode === 'video' ? 'bg-green-500 text-slate-950 shadow-[0_0_12px_rgba(16,185,129,0.5)]' : 'text-slate-300 hover:text-white'">
+						class="px-5 py-2 rounded-full text-xs font-semibold transition-colors"
+						:class="selectedMode === 'video' ? 'bg-color text-white' : 'text-slate-300 hover:text-white'">
 						Video
 					</button>
 					<button type="button" @click="selectedMode = 'gallery'" aria-label="gallery"
-						class="px-5 py-2 rounded-full text-xs font-bold transition-all duration-300"
-						:class="selectedMode === 'gallery' ? 'bg-green-500 text-slate-950 shadow-[0_0_12px_rgba(16,185,129,0.5)]' : 'text-slate-300 hover:text-white'">
+						class="px-5 py-2 rounded-full text-xs font-semibold transition-colors"
+						:class="selectedMode === 'gallery' ? 'bg-color text-white' : 'text-slate-300 hover:text-white'">
 						Gallery
 					</button>
 				</div>
@@ -453,14 +449,12 @@ watch(selectedMode, (newMode) => {
 				<button @click="triggerScan" type="button"
 					class="relative w-18 h-18 rounded-full flex items-center justify-center active:scale-90 transition-all duration-150"
 					:class="isScanning ? 'scale-90' : ''" aria-label="Scan">
-					<div class="absolute inset-0 rounded-full border-[3px] transition-all duration-300"
-						:class="isScanning ? 'border-green-400 scale-110 shadow-[0_0_15px_#34d399]' : 'border-emerald-500/80'" />
-					<div class="w-14.5 h-14.5 rounded-full transition-all duration-300 flex items-center justify-center"
-						:class="isScanning ? 'bg-green-400 scale-75 shadow-inner' : 'bg-linear-to-tr from-emerald-600 to-emerald-400 shadow-lg shadow-emerald-950/50'">
-						<div class="w-10 h-10 rounded-full bg-green-500 border border-white/20"></div>
+					<div class="absolute inset-0 rounded-full border-[3px] transition-all duration-200"
+						:class="isScanning ? 'border-emerald-400 scale-105' : 'border-white/70'" />
+					<div class="w-14.5 h-14.5 rounded-full transition-all duration-200 flex items-center justify-center"
+						:class="isScanning ? 'bg-emerald-400 scale-90' : 'bg-color'">
+						<div class="w-10 h-10 rounded-full bg-white/90"></div>
 					</div>
-					<div v-if="isScanning"
-						class="absolute inset-0 rounded-full border-2 border-green-400 animate-ping opacity-40" />
 				</button>
 
 				<!-- Reset Button -->
@@ -534,7 +528,7 @@ watch(selectedMode, (newMode) => {
 						</div>
 						<div class="h-1.5 rounded-full bg-slate-800 overflow-hidden">
 							<div class="h-full rounded-full transition-all duration-1000 ease-out"
-								:class="scanResult.confidence >= 90 ? 'bg-emerald-400 shadow-[0_0_10px_#34d399]' : scanResult.confidence >= 70 ? 'bg-amber-400' : 'bg-rose-400'"
+								:class="scanResult.confidence >= 90 ? 'bg-emerald-500' : scanResult.confidence >= 70 ? 'bg-amber-400' : 'bg-rose-400'"
 								:style="{ width: scanResult.confidence + '%' }" />
 						</div>
 					</div>
@@ -546,7 +540,7 @@ watch(selectedMode, (newMode) => {
 							Scan Again
 						</button>
 						<button type="button" aria-label="view-details"
-							class="flex-1 py-3 rounded-2xl bg-green-500 text-slate-950 text-sm font-bold hover:bg-emerald-400 active:scale-[0.98] transition-all shadow-[0_0_20px_rgba(16,185,129,0.4)]">
+							class="flex-1 py-3 rounded-xl bg-color text-white text-sm font-semibold hover-bg-color active:scale-[0.98] transition-colors">
 							View Details
 						</button>
 					</div>

@@ -354,7 +354,7 @@ const orderColumns = ref<SkeletonColumn[]>([
               </p>
 
               <div class="flex items-center gap-2 mt-1">
-                <span class="text-xs font-extrabold text-green-500">
+                <span class="text-xs font-bold text-color tabular-nums">
                   ${{ formatMoney(row.totalPrice) }}
                 </span>
                 <span class="text-[11px] text-slate-400 font-medium">
@@ -413,7 +413,7 @@ const orderColumns = ref<SkeletonColumn[]>([
       class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 dark:bg-black/75 backdrop-blur-xs"
       @click.self="closeModal">
       <div
-        class="w-full sm:max-w-xl bg-white dark:bg-slate-900 dark:ring-1 dark:ring-white/10 dark:scheme-dark rounded-t-3xl sm:rounded-md overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-200">
+        class="w-full sm:max-w-xl bg-white dark:bg-slate-900 dark:ring-1 dark:ring-white/10 dark:scheme-dark rounded-t-2xl sm:rounded-xl overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-200">
         <!-- Modal Header -->
         <div
           class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900 shrink-0">
@@ -473,7 +473,7 @@ const orderColumns = ref<SkeletonColumn[]>([
           <div class="p-3.5 rounded-md border flex flex-col gap-1.5"
             :class="getProductStatusMeta(selectedPurchase.orderStatus).badgeClasses">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold uppercase tracking-wide">
+              <span class="text-xs font-bold uppercase tracking-wide">
                 {{ getProductStatusMeta(selectedPurchase.orderStatus).title }}
               </span>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/90 dark:bg-white/10 shadow-2xs">
@@ -550,7 +550,7 @@ const orderColumns = ref<SkeletonColumn[]>([
               </div>
               <div class="flex items-center justify-between gap-3 py-1.5">
                 <span class="text-slate-500 dark:text-slate-400 font-medium">Total Amount</span>
-                <span class="text-lg font-extrabold text-slate-900 dark:text-white">${{
+                <span class="text-lg font-bold text-slate-900 dark:text-white tabular-nums">${{
                   formatMoney(selectedPurchase.totalPrice) }}</span>
               </div>
             <!-- </div> -->

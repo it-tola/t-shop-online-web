@@ -793,7 +793,7 @@ const customerAvatarFailed = ref(false)
 				class="fixed inset-0 z-120 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
 				@click.self="closeProductInfoModal">
 				<div
-					class="w-full sm:max-w-2xl bg-white rounded-t-3xl sm:rounded-md border border-slate-100 overflow-hidden flex flex-col max-h-[90vh] animate-slide-up">
+					class="w-full sm:max-w-2xl bg-white rounded-t-2xl sm:rounded-xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh] animate-slide-up">
 					<!-- Modal Header -->
 					<div
 						class="px-6 pt-3.5 pb-3 border-b border-slate-100 flex items-center justify-between shrink-0 bg-slate-50/60">
@@ -850,7 +850,7 @@ const customerAvatarFailed = ref(false)
 						<div class="p-3.5 rounded-md border flex flex-col gap-1.5"
 							:class="getProductStatusMeta(selectedProductInfo.orderStatus).badgeClasses">
 							<div class="flex items-center justify-between">
-								<span class="text-xs font-extrabold uppercase tracking-wide">
+								<span class="text-xs font-bold uppercase tracking-wide">
 									{{ getProductStatusMeta(selectedProductInfo.orderStatus).title }}
 								</span>
 								<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/90 shadow-2xs">
@@ -932,7 +932,7 @@ const customerAvatarFailed = ref(false)
 								</div>
 								<div class="flex items-center justify-between py-1.5">
 									<span class="text-slate-500 font-medium">Subtotal</span>
-									<span class="text-lg font-extrabold text-slate-900">${{
+									<span class="text-lg font-bold text-slate-900 tabular-nums">${{
 										money(selectedProductInfo.totalPrice) }}</span>
 								</div>
 							</div>

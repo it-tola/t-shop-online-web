@@ -291,7 +291,7 @@ onUnmounted(() => {
           <div class="bg-green-50/70 rounded-2xl p-4 border border-green-200 mb-5">
             <p class="text-base font-semibold text-slate-600">Total Amount</p>
             <div class="flex items-baseline justify-between mt-1 gap-2">
-              <span class="text-3xl font-extrabold text-green-600 tabular-nums">
+              <span class="text-3xl font-bold text-color tabular-nums">
                 ${{ Number(abaStore.form.amount).toFixed(2) }}
                 <span class="text-base font-semibold text-slate-600">{{ currency }}</span>
               </span>
@@ -323,7 +323,7 @@ onUnmounted(() => {
               class="w-full flex items-center justify-between p-4 rounded-md border border-slate-200 hover:border-green-600 hover:bg-green-50/40 bg-white transition-all group text-left cursor-pointer">
               <div class="flex items-center gap-3.5">
                 <div
-                  class="w-12 h-12 rounded-xl bg-green-600 flex items-center justify-center text-white font-black text-base shrink-0">
+                  class="w-12 h-12 rounded-xl bg-color flex items-center justify-center text-white font-bold text-base shrink-0">
                   ABA
                 </div>
                 <div>
@@ -377,7 +377,7 @@ onUnmounted(() => {
           </div>
           <div class="text-right shrink-0">
             <p class="text-base text-red-100 leading-tight">Amount Due</p>
-            <p class="text-xl font-extrabold tabular-nums leading-tight mt-0.5">
+            <p class="text-xl font-bold tabular-nums leading-tight mt-0.5">
               ${{ Number(abaStore.form.amount).toFixed(2) }} · {{ khrEquivalent }} ៛
             </p>
           </div>
@@ -463,12 +463,12 @@ onUnmounted(() => {
         class="flex-1 flex flex-col justify-between p-5 bg-white">
         <div>
           <div
-            class="relative w-full h-44 rounded-2xl bg-linear-to-tr from-slate-900 via-slate-800 to-green-950 p-5 text-white shadow-xl overflow-hidden mb-5 border border-slate-700">
+            class="relative w-full h-44 rounded-2xl bg-slate-900 p-5 text-white shadow-sm overflow-hidden mb-5 border border-slate-700">
             <div class="flex items-center justify-between">
               <span class="text-base font-semibold text-slate-300">Credit / Debit Card</span>
-              <span v-if="cardBrand === 'visa'" class="font-black text-base italic text-blue-300">VISA</span>
-              <span v-else-if="cardBrand === 'mastercard'" class="font-black text-base text-red-300">Mastercard</span>
-              <span v-else-if="cardBrand === 'jcb'" class="font-black text-base text-green-300">JCB</span>
+              <span v-if="cardBrand === 'visa'" class="font-bold text-base italic text-blue-300">VISA</span>
+              <span v-else-if="cardBrand === 'mastercard'" class="font-bold text-base text-red-300">Mastercard</span>
+              <span v-else-if="cardBrand === 'jcb'" class="font-bold text-base text-green-300">JCB</span>
               <CardIcon aria-hidden="true" v-else class="w-5 h-5 text-green-400" />
             </div>
 
@@ -523,7 +523,7 @@ onUnmounted(() => {
 
         <div class="mt-6 pt-3 border-t border-slate-100">
           <button type="button" @click="abaStore.submitCardPayment" :disabled="abaStore.loading" aria-label="Pay with Credit or Debit Card"
-            class="w-full py-3.5 px-4 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-base flex items-center justify-center gap-2 shadow-lg shadow-green-600/20 transition cursor-pointer">
+            class="w-full py-3.5 px-4 rounded-xl bg-color hover-bg-color text-white font-semibold text-base flex items-center justify-center gap-2 transition-colors cursor-pointer">
             <Lock class="w-5 h-5" aria-hidden="true" />
             <span>Pay ${{ Number(abaStore.form.amount).toFixed(2) }} {{ currency }}</span>
           </button>
@@ -534,7 +534,7 @@ onUnmounted(() => {
       <div v-else-if="abaStore.step === 'success'" class="flex-1 flex flex-col justify-between p-6 bg-white">
         <div class="text-center pt-2">
           <div
-            class="w-20 h-20 mx-auto mb-4 rounded-full bg-green-600 text-white flex items-center justify-center shadow-lg shadow-green-600/25">
+            class="w-16 h-16 mx-auto mb-4 rounded-full bg-color text-white flex items-center justify-center">
             <CheckCircle2 aria-hidden="true" class="w-11 h-11" />
           </div>
 
@@ -543,7 +543,7 @@ onUnmounted(() => {
             Verified via {{ abaStore.selectedMethod === 'khqr' ? 'Bakong KHQR' : 'ABA KHQR' }}
           </p>
 
-          <p class="mt-4 text-3xl font-extrabold text-green-600 tabular-nums">
+          <p class="mt-4 text-3xl font-bold text-color tabular-nums">
             ${{ Number(abaStore.form.amount).toFixed(2) }}
             <span class="text-lg font-semibold text-slate-500">{{ currency }}</span>
           </p>
@@ -589,7 +589,7 @@ onUnmounted(() => {
           </button>
 
           <button type="button" @click="handleContinueShopping" aria-label="Continue Shopping"
-            class="w-full py-3.5 px-4 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-base flex items-center justify-center gap-2 shadow-md shadow-green-600/20 transition cursor-pointer">
+            class="w-full py-3.5 px-4 rounded-xl bg-color hover-bg-color text-white font-semibold text-base flex items-center justify-center gap-2 transition-colors cursor-pointer">
             <span>Done</span>
           </button>
         </div>

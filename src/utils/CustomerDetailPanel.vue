@@ -157,7 +157,7 @@ function getStatusBadgeClass(status: string | undefined) {
       <div class="flex flex-col items-center p-4 rounded-xl bg-slate-50 border border-slate-100 text-center">
         <div class="relative">
           <div
-            class="h-16 w-16 rounded-full flex items-center justify-center text-lg font-bold text-white shadow-sm bg-linear-to-tr from-green-500 to-green-700 ring-2 ring-white">
+            class="h-16 w-16 rounded-full flex items-center justify-center text-lg font-bold text-white bg-color ring-2 ring-white">
             {{ initials }}
           </div>
           <span class="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full bg-green-500 ring-2 ring-white"></span>
@@ -277,7 +277,7 @@ function getStatusBadgeClass(status: string | undefined) {
         <p class="text-xs text-slate-400">ផ្នែកសេវាកម្មអតិថិជនផ្លូវការ</p>
         <span
           class="mt-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
-          <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
           កំពុងដំណើរការ (Online)
         </span>
       </div>

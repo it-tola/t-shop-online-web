@@ -382,7 +382,7 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 					<div class="flex items-center gap-4 shrink-0">
 						<div class="text-right">
 							<p class="text-base text-red-100 leading-tight">Amount Due</p>
-							<p class="text-xl font-extrabold font-mono tabular-nums leading-tight mt-0.5">
+							<p class="text-xl font-bold font-mono tabular-nums leading-tight mt-0.5">
 								<span v-if="currencySymbol === '៛'">{{ khrEquivalent }} ៛</span>
 								<span v-else>{{ currencySymbol }}{{ formattedAmount }} · {{ khrEquivalent }} ៛</span>
 							</p>
@@ -400,14 +400,14 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 					<div class="max-w-lg mx-auto">
 						<div class="text-center">
 							<div
-								class="w-16 h-16 mx-auto rounded-full bg-green-600 text-white flex items-center justify-center shadow-md shadow-green-600/20 mb-4">
+								class="w-16 h-16 mx-auto rounded-full bg-color text-white flex items-center justify-center mb-4">
 								<CheckCircle2 aria-hidden="true" class="w-9 h-9" />
 							</div>
 							<h3 class="text-2xl font-bold text-slate-900">Bakong Payment Approved</h3>
 							<p class="text-base text-slate-600 mt-1">
 								Server-side NBC Bakong settlement verified
 							</p>
-							<p class="mt-4 text-3xl font-extrabold text-green-600 font-mono tabular-nums">
+							<p class="mt-4 text-3xl font-bold text-color font-mono tabular-nums">
 								{{ currencySymbol }}{{ formattedAmount }}
 								<span class="text-lg font-semibold text-slate-500">({{ khrEquivalent }} ៛)</span>
 							</p>

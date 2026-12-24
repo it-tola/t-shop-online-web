@@ -118,15 +118,10 @@
 
 					<!-- Submit -->
 					<button type="submit" :disabled="!turnstileToken || isLoggingIn" aria-label="login"
-						class="w-full h-12 bg-color text-white font-semibold text-[16px] rounded-md transition-all duration-300 hover:bg-green-500 hover:-translate-y-0.5 hover:shadow-[0_5px_15px_rgba(20,164,77,0.35)] disabled:opacity-60 disabled:cursor-not-allowed">
+						class="w-full h-12 bg-color text-white font-semibold text-base rounded-md transition-colors hover-bg-color disabled:opacity-60 disabled:cursor-not-allowed">
 						<span v-if="!isLoggingIn">Sign In</span>
-						<span v-else class="flex items-center justify-center gap-1">
-							Signing in
-							<span class="inline-flex">
-								<span class="animate-bounce [animation-delay:-0.3s]">.</span>
-								<span class="animate-bounce [animation-delay:-0.15s]">.</span>
-								<span class="animate-bounce">.</span>
-							</span>
+						<span v-else class="inline-flex items-center justify-center gap-1">
+							Signing in…
 						</span>
 					</button>
 
@@ -281,10 +276,10 @@
 		<div v-if="showMfaModal"
 			class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
 			<div
-				class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 sm:p-8 flex flex-col items-center text-center animate-in fade-in zoom-in-95 duration-200">
+				class="relative w-full max-w-md bg-white rounded-xl shadow-lg border border-slate-200 p-6 sm:p-8 flex flex-col items-center text-center animate-in fade-in zoom-in-95 duration-200">
 				<!-- Shield Icon -->
 				<div
-					class="w-14 h-14 bg-green-50 rounded-md flex items-center justify-center text-green-500 mb-4 shadow-inner">
+					class="w-12 h-12 bg-color-light rounded-lg flex items-center justify-center text-color mb-4">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
 						stroke-linejoin="round" class="w-7 h-7">
 						<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />

@@ -293,7 +293,7 @@ onMounted(loadProfile)
             </div>
         </div>
         <dialog ref="addressDialog"
-            class="m-auto w-[min(32rem,calc(100%-2rem))] rounded-lg border border-outline-variant bg-white p-0 text-on-surface shadow-2xl backdrop:bg-slate-950/50">
+            class="m-auto w-[min(32rem,calc(100%-2rem))] rounded-lg border border-outline-variant bg-white p-0 text-on-surface shadow-lg backdrop:bg-slate-950/50">
             <form class="space-y-4 p-6" @submit.prevent="saveAddress">
                 <div>
                     <p class="text-xs font-bold uppercase tracking-wider text-primary">Saved address</p>
@@ -312,7 +312,7 @@ onMounted(loadProfile)
             </form>
         </dialog>
         <dialog ref="passwordDialog"
-            class="m-auto w-[min(32rem,calc(100%-2rem))] rounded-lg border border-outline-variant bg-white p-0 text-on-surface shadow-2xl backdrop:bg-slate-950/50">
+            class="m-auto w-[min(32rem,calc(100%-2rem))] rounded-lg border border-outline-variant bg-white p-0 text-on-surface shadow-lg backdrop:bg-slate-950/50">
             <form class="space-y-4 p-6" @submit.prevent="savePassword">
                 <div>
                     <p class="text-xs font-bold uppercase tracking-wider text-primary">Account security</p>
@@ -332,7 +332,7 @@ onMounted(loadProfile)
             </form>
         </dialog>
         <div v-if="toast" role="status"
-            class="fixed bottom-5 right-5 z-50 rounded border border-outline-variant bg-white px-4 py-3 text-sm font-medium text-on-surface shadow-xl">
+            class="fixed bottom-5 right-5 z-50 rounded border border-outline-variant bg-white px-4 py-3 text-sm font-medium text-on-surface shadow-lg">
             {{ toast }}</div>
     </main>
 </template>

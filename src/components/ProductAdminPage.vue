@@ -242,7 +242,7 @@ const statusBadgeClasses: Record<StockStatus, string> = {
 function stockBadgeClass(p: ProductResponse): string {
 	if (p.availableStock === 0) return 'bg-rose-600 text-white'
 	if (p.availableStock <= 10) return 'bg-amber-500 text-white'
-	return 'bg-[#14A44D] text-white'
+	return 'bg-color text-white'
 }
 
 function editProduct(p: ProductResponse) {
@@ -284,7 +284,7 @@ function handleDrawerAction(p: ProductResponse | null) {
 			icon: 'info',
 			title: 'Restock Notice',
 			text: `Product "${p.name}" requires restocking. Current available stock: ${p.availableStock} units.`,
-			confirmButtonColor: '#14A44D'
+			confirmButtonColor: '#15803d'
 		})
 	} else {
 		toggleActive(p.id)
@@ -945,8 +945,8 @@ const productColumns: SkeletonColumn[] = [
 
 								<div class="flex items-baseline justify-between mt-1">
 									<div class="flex items-baseline gap-1.5">
-										<span class="text-sm font-extrabold text-slate-900"
-											:class="p.discountPrice ? 'text-green-500' : ''">
+										<span class="text-sm font-bold text-slate-900 tabular-nums"
+											:class="p.discountPrice ? 'text-color' : ''">
 											${{ p.salePrice ?? '0.00' }}
 										</span>
 										<span v-if="p.discountPrice" class="text-xs text-slate-400 line-through">
@@ -1002,7 +1002,7 @@ const productColumns: SkeletonColumn[] = [
 				<div v-show="isInspectOpen"
 					class="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs transition-opacity duration-300"
 					@click="closeInspect"></div>
-				<div class="fixed bottom-0 left-0 right-0 z-50 mx-auto max-w-md bg-white rounded-t-3xl shadow-2xl p-5 flex flex-col space-y-4 transition-transform duration-300"
+				<div class="fixed bottom-0 left-0 right-0 z-50 mx-auto max-w-md bg-white rounded-t-2xl shadow-xl border-t border-slate-200 p-5 flex flex-col space-y-4 transition-transform duration-300"
 					:class="isInspectOpen ? 'translate-y-0' : 'translate-y-full'">
 					<div class="w-12 h-1 rounded-full bg-slate-200 mx-auto shrink-0"></div>
 					<template v-if="selectedProduct">
@@ -1038,7 +1038,7 @@ const productColumns: SkeletonColumn[] = [
 							</div>
 							<div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
 								<span class="text-[11px] text-slate-400 font-medium">Price</span>
-								<p class="text-xs font-extrabold text-green-500 mt-0.5">
+								<p class="text-xs font-bold text-color mt-0.5 tabular-nums">
 									${{ selectedProduct.salePrice ?? '0.00' }}
 								</p>
 							</div>

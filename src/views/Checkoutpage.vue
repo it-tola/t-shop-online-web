@@ -498,7 +498,7 @@ onBeforeUnmount(() => {
 										">
 									<div class="flex items-center gap-3 text-left">
 										<span
-											class="flex h-10 w-10 flex-none items-center justify-center rounded-xl text-base font-extrabold leading-none"
+											class="flex h-10 w-10 flex-none items-center justify-center rounded-xl text-base font-bold leading-none"
 											:class="selectedWallet === option.id ? 'bg-white text-green-600' : [option.logoBg, option.logoTextColor]">
 											{{ option.logoText }}
 										</span>

@@ -194,12 +194,12 @@ function handleMenuClick(item: ProfileMenuItem) {
 						<img fetchpriority="high" v-if="authStore.user?.avatar" :src="authStore.user.avatar"
 							alt="User Avatar" class="w-full h-full object-cover" />
 						<span v-else
-							class="w-full h-full flex items-center justify-center bg-linear-to-br from-blue-500 to-purple-600 text-white">
+							class="w-full h-full flex items-center justify-center bg-color text-white">
 							{{ userInitials }}
 						</span>
 					</div>
 					<span
-						class="absolute bottom-1 right-1 w-8 h-8 rounded-full bg-green-600 border-4 border-white flex items-center justify-center">
+						class="absolute bottom-1 right-1 w-8 h-8 rounded-full bg-color border-4 border-white flex items-center justify-center">
 						<Camera aria-hidden="true" class="w-4 h-4 text-white" />
 					</span>
 				</div>
@@ -236,7 +236,7 @@ function handleMenuClick(item: ProfileMenuItem) {
 			<!-- Action Menu Grid -->
 			<div class="grid grid-cols-2 gap-1.5">
 				<div v-for="item in menuItems" :key="item.label" @click="handleMenuClick(item)"
-					class="bg-white rounded-md border border-slate-100 p-4 flex flex-col items-center text-center gap-2.5 cursor-pointer hover:shadow-md hover:-translate-y-0.5 transition-all">
+					class="bg-white rounded-md border border-slate-200 p-4 flex flex-col items-center text-center gap-2.5 cursor-pointer hover:bg-slate-50 transition-colors">
 					<div class="w-11 h-11 rounded-md flex items-center justify-center"
 						:style="{ background: item.iconBg }">
 						<component :is="item.icon" class="w-5 h-5 text-slate-700" />
@@ -286,7 +286,7 @@ function handleMenuClick(item: ProfileMenuItem) {
 			</button>
 			<div class="max-w-full max-h-full p-4 flex items-center justify-center select-none">
 				<img fetchpriority="high" :src="coverImageUrl" alt="Fullscreen Cover View"
-					class="max-w-full max-h-[90vh] object-contain rounded-sm shadow-2xl" />
+					class="max-w-full max-h-[90vh] object-contain rounded-sm shadow-lg" />
 			</div>
 		</div>
 	</Teleport>
