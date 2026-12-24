@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/v1/:match*",
-      "destination": "https://skincarestoreapi.onrender.com/api/v1/:match*"
+      "destination": "https://tolaretail.duckdns.org/api/v1/:match*"
     },
     {
       "source": "/(.*)",
