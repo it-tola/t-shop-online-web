@@ -324,7 +324,7 @@ async function handleCreate() {
 
               <div v-if="asset.status === 'done'" class="space-y-1.5 pl-10">
                 <div class="flex items-center gap-1.5">
-                  <span class="text-[10px] font-mono text-base-content/50 truncate">{{ asset.imageId }}</span>
+                  <span class="text-base font-mono text-base-content/50 truncate">{{ asset.imageId }}</span>
                   <button aria-label="Copy image ID" type="button" class="btn btn-ghost btn-xs btn-circle"
                     :class="copiedId === asset.imageId && 'text-success'" @click="copyId(asset.imageId!)">
                     <CheckIcon v-if="copiedId === asset.imageId" class="w-3 h-3" aria-hidden="true" />

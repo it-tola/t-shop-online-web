@@ -208,14 +208,14 @@ function handleMenuClick(item: ProfileMenuItem) {
 				<p v-if="userEmail" class="mt-0.5 text-xs text-slate-500 font-medium">{{ userEmail }}</p>
 				<div class="mt-2.5 flex flex-wrap items-center justify-center gap-2">
 					<p
-						class="text-[11px] font-semibold tracking-wider uppercase text-green-500 bg-green-50 px-3 py-1 rounded-full inline-flex items-center gap-1.5 border border-green-200">
+						class="text-base font-semibold tracking-wider uppercase text-green-500 bg-green-50 px-3 py-1 rounded-full inline-flex items-center gap-1.5 border border-green-200">
 						<BadgeCheck aria-hidden="true" class="w-3.5 h-3.5" />
 						{{ role }}
 					</p>
 
 					<!-- Google Provider Pill -->
 					<p v-if="isGoogleUser"
-						class="text-[11px] font-semibold tracking-wider text-slate-700 bg-white px-3 py-1 rounded-full inline-flex items-center gap-1.5 border border-slate-200 shadow-2xs">
+						class="text-base font-semibold tracking-wider text-slate-700 bg-white px-3 py-1 rounded-full inline-flex items-center gap-1.5 border border-slate-200 shadow-2xs">
 						<svg class="w-3.5 h-3.5" viewBox="0 0 24 24">
 							<path fill="#4285F4"
 								d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -245,7 +245,7 @@ function handleMenuClick(item: ProfileMenuItem) {
 				</div>
 			</div>
 
-			<p class="mt-7 mb-2 text-[11px] font-bold tracking-wider uppercase text-slate-400 px-1">
+			<p class="mt-7 mb-2 text-base font-bold tracking-wider uppercase text-slate-400 px-1">
 				{{ t('profile.accountSettings') }}
 			</p>
 
@@ -268,7 +268,7 @@ function handleMenuClick(item: ProfileMenuItem) {
 				{{ t('profile.logout') }}
 			</button>
 
-			<p class="mt-6 mb-4 text-[10px] font-bold tracking-wider uppercase text-slate-400 text-center">
+			<p class="mt-6 mb-4 text-base font-bold tracking-wider uppercase text-slate-400 text-center">
 				{{ t('profile.version') }}
 			</p>
 		</div>

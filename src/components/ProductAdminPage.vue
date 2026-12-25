@@ -710,7 +710,7 @@ const productColumns: SkeletonColumn[] = [
 									alt="Thumbnail Preview" />
 								<div class="min-w-0">
 									<p class="text-xs font-semibold text-slate-700">Thumbnail Preview</p>
-									<p class="text-[11px] text-slate-400 truncate max-w-sm">{{ form.thumbnail }}</p>
+									<p class="text-base text-slate-400 truncate max-w-sm">{{ form.thumbnail }}</p>
 								</div>
 							</div>
 							<button type="button" aria-label="clear" @click="form.thumbnail = ''"
@@ -771,17 +771,17 @@ const productColumns: SkeletonColumn[] = [
 							class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
 					</div>
 					<select aria-label="Filter by category" v-model="filterCategory" class="select select-bordered focus:border-green-500
-           focus:ring-1 focus:ring-green-500 select-sm rounded-md text-[14px]">
+           focus:ring-1 focus:ring-green-500 select-sm rounded-md text-base">
 						<option value="">All Categories</option>
 						<option v-for="c in categoryResponse" :key="c.id" :value="c.id">{{ c.name }}</option>
 					</select>
 					<select aria-label="Filter by brand" v-model="filterBrand" class="select select-bordered focus:border-green-500
-           focus:ring-1 focus:ring-green-500 select-sm rounded-md text-[14px]">
+           focus:ring-1 focus:ring-green-500 select-sm rounded-md text-base">
 						<option value="">All Brands</option>
 						<option v-for="b in brandResponse" :key="b.id" :value="b.id">{{ b.name }}</option>
 					</select>
 				</div>
-				<div class="text-[14px] text-slate-500 font-medium">
+				<div class="text-base text-slate-500 font-medium">
 					Total Products: <span class="font-bold text-green-500">{{ totalElements }}</span>
 				</div>
 			</div>
@@ -901,7 +901,7 @@ const productColumns: SkeletonColumn[] = [
 									{{ p.name.slice(0, 2) }}
 								</div>
 								<span
-									class="absolute top-1 left-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold shadow-xs tracking-tight"
+									class="absolute top-1 left-1 px-1.5 py-0.5 rounded-full text-base font-bold shadow-xs tracking-tight"
 									:class="stockBadgeClass(p)">
 									{{ p.availableStock }} left
 								</span>
@@ -912,13 +912,13 @@ const productColumns: SkeletonColumn[] = [
 								<div class="flex items-start justify-between gap-1">
 									<div class="min-w-0 pr-1">
 										<span
-											class="text-[11px] text-green-500 font-bold uppercase tracking-tight block truncate">{{
+											class="text-base text-green-500 font-bold uppercase tracking-tight block truncate">{{
 												p.brandName || 'Skincare' }}</span>
 										<h3 class="text-sm font-bold text-slate-800 truncate leading-snug">{{ p.name }}
 										</h3>
 									</div>
 									<span
-										class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 uppercase tracking-wide"
+										class="px-2 py-0.5 rounded-full text-base font-bold shrink-0 uppercase tracking-wide"
 										:class="statusBadgeClasses[getProductStatus(p)]">
 										{{ getProductStatus(p) }}
 									</span>
@@ -972,7 +972,7 @@ const productColumns: SkeletonColumn[] = [
 
 								<!-- Toggle switch to Open and Close (Freeze) product -->
 								<div class="flex items-center gap-1.5 pl-2 border-l border-slate-200/80">
-									<span class="text-[10px] font-bold"
+									<span class="text-base font-bold"
 										:class="p.isActive ? 'text-emerald-700' : 'text-slate-400'">
 										{{ p.isActive ? 'Open' : 'Freeze' }}
 									</span>
@@ -1013,25 +1013,25 @@ const productColumns: SkeletonColumn[] = [
 
 						<div class="grid grid-cols-2 gap-2 text-left">
 							<div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-								<span class="text-[11px] text-slate-400 font-medium">SKU Code</span>
+								<span class="text-base text-slate-400 font-medium">SKU Code</span>
 								<p class="text-xs font-bold font-mono text-slate-800 mt-0.5 truncate">
 									{{ selectedProduct.id.slice(0, 8).toUpperCase() }}
 								</p>
 							</div>
 							<div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-								<span class="text-[11px] text-slate-400 font-medium">Barcode</span>
+								<span class="text-base text-slate-400 font-medium">Barcode</span>
 								<p class="text-xs font-bold font-mono text-slate-800 mt-0.5 truncate">
 									{{ selectedProduct.barCode || selectedProduct.id.slice(0, 8) }}
 								</p>
 							</div>
 							<div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-								<span class="text-[11px] text-slate-400 font-medium">Price</span>
+								<span class="text-base text-slate-400 font-medium">Price</span>
 								<p class="text-xs font-bold text-color mt-0.5 tabular-nums">
 									${{ selectedProduct.salePrice ?? '0.00' }}
 								</p>
 							</div>
 							<div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-								<span class="text-[11px] text-slate-400 font-medium">Current Stock</span>
+								<span class="text-base text-slate-400 font-medium">Current Stock</span>
 								<p class="text-xs font-bold text-slate-800 mt-0.5">
 									{{ selectedProduct.availableStock }} units
 								</p>
@@ -1040,7 +1040,7 @@ const productColumns: SkeletonColumn[] = [
 
 						<div v-if="selectedProduct.description"
 							class="bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-xs text-slate-600">
-							<span class="text-[11px] text-slate-400 font-medium block mb-0.5">Description</span>
+							<span class="text-base text-slate-400 font-medium block mb-0.5">Description</span>
 							<p class="leading-relaxed line-clamp-3">{{ selectedProduct.description }}</p>
 						</div>
 
@@ -1049,7 +1049,7 @@ const productColumns: SkeletonColumn[] = [
 							class="bg-slate-50 p-3 rounded-2xl border border-slate-100 flex items-center justify-between">
 							<div>
 								<p class="text-xs font-bold text-slate-800">Product Status</p>
-								<p class="text-[11px] text-slate-400">
+								<p class="text-base text-slate-400">
 									{{ selectedProduct.isActive ? 'Open for sales' : 'Frozen (Hidden / Inactive)' }}
 								</p>
 							</div>

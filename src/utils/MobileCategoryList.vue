@@ -113,7 +113,7 @@ defineExpose({ openModal, closeModal, isModalOpen })
       <h2 v-if="props.categories?.length || apiCategories.length"
         class="text-[16px] font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">Shop by category</h2>
       <button type="button"
-        class="text-[14px] font-medium text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition-colors py-2"
+        class="text-base font-medium text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition-colors py-2"
         @click="openModal">
         See all
       </button>
@@ -179,7 +179,7 @@ defineExpose({ openModal, closeModal, isModalOpen })
               class="mx-4 sm:mx-5 flex items-center gap-2.5 rounded-md border border-neutral-200/80 bg-neutral-50 px-3.5 focus-within:border-neutral-300 focus-within:ring-2 focus-within:ring-green-600 dark:border-white/10 dark:bg-white/4">
               <Search aria-hidden="true" :size="16" class="shrink-0 text-neutral-400" stroke-width="2" />
               <input v-model="query" type="search" placeholder="Search categories" aria-label="Search categories"
-                class="h-11 w-full bg-transparent text-[15px] text-neutral-900 outline-none placeholder:text-neutral-400 dark:text-neutral-100 sm:text-sm" />
+                class="h-11 w-full bg-transparent text-base text-neutral-900 outline-none placeholder:text-neutral-400 dark:text-neutral-100 sm:text-sm" />
             </label>
 
             <div class="overflow-y-auto px-3 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
@@ -251,7 +251,7 @@ defineExpose({ openModal, closeModal, isModalOpen })
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-size: 0.75rem;
+  font-size: 1rem;
   font-weight: 500;
   letter-spacing: -0.01em;
   color: rgb(64 64 64);

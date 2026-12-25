@@ -979,7 +979,7 @@ onUnmounted(() => {
             Barcode POS & Sales Checkout
           </h2>
         </div>
-        <p class="text-[14px] text-slate-400 dark:text-slate-400">Scan barcodes to create itemized sale report, charge
+        <p class="text-base text-slate-400 dark:text-slate-400">Scan barcodes to create itemized sale report, charge
           payment, and print customer receipt.</p>
       </div>
     </div>
@@ -1039,7 +1039,7 @@ onUnmounted(() => {
             <div v-if="!isCameraRunning" class="text-center p-6 space-y-2 z-10 text-slate-400">
               <Camera aria-hidden="true" class="w-10 h-10 mx-auto text-slate-500" />
               <p class="text-xs text-white font-bold">Camera is paused</p>
-              <p class="text-[11px] text-slate-400">
+              <p class="text-base text-slate-400">
                 {{ cameraError || 'Tap "Start Camera" above to resume real-time scanning' }}
               </p>
               <button type="button" aria-label="activate" @click="startCamera" class="btn border-none btn-md bg-green-500 text-white rounded-md mt-2 px-6">
@@ -1050,7 +1050,7 @@ onUnmounted(() => {
             <!-- Top Bar Overlay inside Camera -->
             <div class="absolute top-3 inset-x-3 flex items-center justify-between z-20 pointer-events-auto">
               <div
-                class="flex items-center gap-2 bg-slate-900/80 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10 text-[11px] text-white">
+                class="flex items-center gap-2 bg-slate-900/80 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10 text-base text-white">
                 <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
                 <span>Scanning Live</span>
               </div>
@@ -1082,7 +1082,7 @@ onUnmounted(() => {
               <QrCode aria-hidden="true" class="w-4 h-4 text-green-500" />
               <span>Barcode Gun / Manual Search</span>
             </div>
-            <span class="text-[11px] text-slate-400 dark:text-slate-500">Press Enter</span>
+            <span class="text-base text-slate-400 dark:text-slate-500">Press Enter</span>
           </div>
 
           <div class="flex items-center gap-2">
@@ -1093,7 +1093,7 @@ onUnmounted(() => {
               </span>
               <input aria-label="Barcode" v-model="barcodeInput" @keyup.enter="submitManualBarcode" type="text"
                 placeholder="e.g. 8935430162627"
-                class="input input-md w-full pl-8 rounded-md text-[14px] bg-gray-50 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:border-green-500 focus:outline-2 focus:outline-offset-0 focus:outline-green-500 focus-within:outline-green-500"
+                class="input input-md w-full pl-8 rounded-md text-base bg-gray-50 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:border-green-500 focus:outline-2 focus:outline-offset-0 focus:outline-green-500 focus-within:outline-green-500"
                 :disabled="isSearching" />
             </div>
 
@@ -1116,7 +1116,7 @@ onUnmounted(() => {
             </div>
             <div class="min-w-0">
               <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{{ lastScannedItem.name }}</p>
-              <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Barcode: {{ lastScannedItem.barcode
+              <p class="text-base font-mono text-slate-500 dark:text-slate-400">Barcode: {{ lastScannedItem.barcode
               }} · ${{ lastScannedItem.price.toFixed(2) }}</p>
             </div>
           </div>
@@ -1160,7 +1160,7 @@ onUnmounted(() => {
               <Scan aria-hidden="true" class="w-6 h-6" />
             </div>
             <p class="text-[16px] font-bold text-slate-700 dark:text-slate-200">No products scanned yet</p>
-            <p class="text-[14px] text-slate-400 dark:text-slate-500 max-w-xs">
+            <p class="text-base text-slate-400 dark:text-slate-500 max-w-xs">
               Hold product barcode in front of the camera or enter barcode number to look up and add items.
             </p>
           </div>
@@ -1274,11 +1274,11 @@ onUnmounted(() => {
         <h3 class="text-3xl font-bold text-slate-900 dark:text-slate-50 tabular-nums">
           ${{ grandTotal.toFixed(2) }} <span class="text-xs text-slate-400 dark:text-slate-500 font-sans">USD</span>
         </h3>
-        <p class="text-[14px] text-green-500 dark:text-green-400 font-semibold">
-          ≈ {{ grandTotalKHR.toLocaleString() }} ៛ <span class="text-[14px] text-slate-400 dark:text-slate-500">(Rate:
+        <p class="text-base text-green-500 dark:text-green-400 font-semibold">
+          ≈ {{ grandTotalKHR.toLocaleString() }} ៛ <span class="text-base text-slate-400 dark:text-slate-500">(Rate:
             1$ = 4,100៛)</span>
         </p>
-        <p class="text-[14px] text-slate-500 dark:text-slate-400">
+        <p class="text-base text-slate-500 dark:text-slate-400">
           {{ totalUnitsCount }} item(s) scanned · Ref: {{ activeOrderId.substring(0, 16) }}
         </p>
       </div>
@@ -1312,7 +1312,7 @@ onUnmounted(() => {
         <!-- <div class="form-control">
             <label class="label pb-1 flex justify-between">
               <span class="label-text text-xs font-bold text-slate-600 dark:text-slate-300">Cash Received ($ USD)</span>
-              <span class="text-[11px] text-slate-400 dark:text-slate-500 font-mono">≈ {{ Math.round((cashReceived || 0)
+              <span class="text-base text-slate-400 dark:text-slate-500 font-mono">≈ {{ Math.round((cashReceived || 0)
                 * KHR_RATE).toLocaleString() }} ៛</span>
             </label>
             <input v-model.number="cashReceived" type="number" step="0.01" placeholder="0.00"
@@ -1333,7 +1333,7 @@ onUnmounted(() => {
             class="p-3 bg-green-100 dark:bg-green-950/40 border border-green-200 dark:border-green-800/40 rounded-md flex items-center justify-between">
             <div>
               <span class="text-xs font-bold text-emerald-800 dark:text-emerald-300 block">Change Due:</span>
-              <span class="text-[14px] text-green-600 dark:text-green-400 font-mono">{{
+              <span class="text-base text-green-600 dark:text-green-400 font-mono">{{
                 changeDueKHR.toLocaleString() }} ៛</span>
             </div>
             <span class="font-mono text-[16px] font-extrabold text-green-700 dark:text-green-400">
@@ -1421,20 +1421,20 @@ onUnmounted(() => {
             <label class="label pb-1"><span
                 class="label-text text-[16px] font-bold text-slate-600 dark:text-slate-300">Customer Name</span></label>
             <input v-model="customerName" type="text" placeholder="Walk-in Customer"
-              class="input input-md input-bordered w-full rounded-md text-[14px] bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white" />
+              class="input input-md input-bordered w-full rounded-md text-base bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white" />
           </div>
           <div class="form-control">
             <label class="label pb-1"><span
                 class="label-text text-[16px] font-bold text-slate-600 dark:text-slate-300">Customer
                 Phone</span></label>
             <input v-model="customerPhone" type="text" placeholder="e.g. 012345678"
-              class="input input-md input-bordered w-full rounded-md text-[14px] bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white" />
+              class="input input-md input-bordered w-full rounded-md text-base bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white" />
           </div>
         </div> -->
 
       <!-- Confirm Button -->
       <button type="button" aria-label="Confirm payment" @click="confirmPayment()" :disabled="!isPaymentValid || isSubmittingPayment"
-        class="btn bg-green-500 hover:bg-green-600 text-white w-full rounded-md text-[14px] gap-2 disabled:opacity-100">
+        class="btn bg-green-500 hover:bg-green-600 text-white w-full rounded-md text-base gap-2 disabled:opacity-100">
         <CheckCircle2 class="w-4 h-4" aria-hidden="true"/>
         <span>{{ isSubmittingPayment ? 'Recording cash payment…' : 'Confirm Payment & Print Receipt' }}</span>
       </button>
@@ -1449,14 +1449,14 @@ onUnmounted(() => {
 
         <!-- Top Actions Bar (Hidden when printing) -->
         <div class="no-print flex items-center justify-between border-b border-slate-100 dark:border-white/10 pb-3">
-          <h3 class="font-bold text-[14px] text-slate-700 dark:text-slate-100 flex items-center gap-2">
+          <h3 class="font-bold text-base text-slate-700 dark:text-slate-100 flex items-center gap-2">
             <Receipt aria-hidden="true" class="w-5 h-5 rounded-md text-green-500" />
             <span>Sales Receipt / Transcript</span>
           </h3>
 
           <div class="flex items-center gap-2">
             <button @click="printReceipt" aria-label="recipt" type="button"
-              class="btn btn-md bg-green-500 hover:bg-green-600 text-white text-[14px] rounded-md gap-1.5">
+              class="btn btn-md bg-green-500 hover:bg-green-600 text-white text-base rounded-md gap-1.5">
               <Printer class="w-3.5 h-3.5"aria-hidden="true" />
               <span>Print Receipt</span>
             </button>
@@ -1476,23 +1476,23 @@ onUnmounted(() => {
             <!-- Verification QR (top-left): scan to view this receipt -->
             <div class="shrink-0 flex flex-col items-center">
               <img v-if="receiptQrDataUrl" :src="receiptQrDataUrl" alt="Scan to verify receipt" class="receipt-qr" />
-              <!-- <span class="text-[10px] text-slate-500 leading-tight pt-0.5">Scan to verify</span> -->
+              <!-- <span class="text-base text-slate-500 leading-tight pt-0.5">Scan to verify</span> -->
             </div>
             <div class="flex-1 text-center space-y-0.5">
               <h2 class="font-bold uppercase tracking-wider text-slate-700">TSTORE KH</h2>
-              <p class="text-[14px] text-slate-500">Tel: +855 887 991 349 · Phnom Penh</p>
+              <p class="text-base text-slate-500">Tel: +855 887 991 349 · Phnom Penh</p>
             </div>
           </div>
 
           <!-- Invoice Metadata -->
-          <div class="space-y-1 text-[14px] border-b border-dashed border-slate-300 pb-2.5">
+          <div class="space-y-1 text-base border-b border-dashed border-slate-300 pb-2.5">
             <div class="flex justify-between">
               <span class="text-slate-500">Transcript No:</span>
               <span class="font-bold">{{ invoiceNumber }}</span>
             </div>
             <div v-if="recordedTranId" class="flex justify-between">
               <span class="text-slate-500">Transaction ID:</span>
-              <span class="font-bold font-mono text-[14px]">{{ recordedTranId }}</span>
+              <span class="font-bold font-mono text-base">{{ recordedTranId }}</span>
             </div>
             <div class="flex justify-between">
               <span class="text-slate-500">Date:</span>
@@ -1511,7 +1511,7 @@ onUnmounted(() => {
 
           <!-- Scanned Products Table -->
           <div class="border-b border-dashed border-slate-300 pb-2.5">
-            <table class="w-full text-[14px]">
+            <table class="w-full text-base">
               <thead>
                 <tr class="border-b border-slate-200 text-slate-500">
                   <th class="text-left py-1">Item / Barcode</th>
@@ -1524,7 +1524,7 @@ onUnmounted(() => {
                 <tr v-for="item in printableItems" :key="item.id" class="py-1">
                   <td class="py-1 pr-1">
                     <div class="font-bold text-slate-900">{{ item.name }}</div>
-                    <div class="text-[12px] text-slate-400">#{{ item.barcode }}</div>
+                    <div class="text-base text-slate-400">#{{ item.barcode }}</div>
                   </td>
                   <td class="text-center py-1">{{ item.quantity }}</td>
                   <td class="text-right py-1">${{ item.price.toFixed(2) }}</td>
@@ -1537,7 +1537,7 @@ onUnmounted(() => {
           </div>
 
           <!-- Financial Breakdown -->
-          <div class="space-y-1 text-[14px] border-b border-dashed border-slate-300 pb-2.5">
+          <div class="space-y-1 text-base border-b border-dashed border-slate-300 pb-2.5">
             <div class="flex justify-between">
               <span class="text-slate-500">Subtotal:</span>
               <span>${{ printableTotals.subtotal.toFixed(2) }}</span>
@@ -1554,14 +1554,14 @@ onUnmounted(() => {
               <span>TOTAL PAID:</span>
               <span class="text-right">
                 <div>${{ printableTotals.grandTotal.toFixed(2) }} USD</div>
-                <div class="text-[12px] text-green-500 font-normal">≈ {{ (printableTotals.grandTotal *
+                <div class="text-base text-green-500 font-normal">≈ {{ (printableTotals.grandTotal *
                   KHR_RATE).toLocaleString() }} ៛</div>
               </span>
             </div>
           </div>
 
           <!-- Payment Details -->
-          <!-- <div class="space-y-1 text-[14px] border-b border-dashed border-slate-300 pb-2.5">
+          <!-- <div class="space-y-1 text-base border-b border-dashed border-slate-300 pb-2.5">
             <div class="flex justify-between">
               <span class="text-slate-500">Payment Method:</span>
               <span class="font-bold uppercase">{{ recordedPaymentMethod }}</span>
@@ -1580,12 +1580,12 @@ onUnmounted(() => {
           <div
             class="flex flex-col items-center text-center space-y-2 pt-4 pb-4 px-6 bg-gray-50 font-sans text-slate-800 max-w-md mx-auto">
             <!-- Thank You Message -->
-            <p class="text-[14px] text-slate-700 font-bold tracking-wide uppercase">
+            <p class="text-base text-slate-700 font-bold tracking-wide uppercase">
               THANK YOU FOR YOUR PURCHASE!
             </p>
 
             <!-- Return Policy -->
-            <p class="text-[11px] text-slate-500 font-medium">
+            <p class="text-base text-slate-500 font-medium">
               Please keep receipt for warranty & returns within 7 days.
             </p>
 
@@ -1594,7 +1594,7 @@ onUnmounted(() => {
               <svg ref="barcodeSvg" class="receipt-barcode" role="img" aria-label="Receipt Barcode"></svg>
 
               <!-- Invoice Number -->
-              <div class="font-mono text-[11px] text-slate-500 tracking-widest pt-1.5 font-semibold">
+              <div class="font-mono text-base text-slate-500 tracking-widest pt-1.5 font-semibold">
                 {{ invoiceNumber }}
               </div>
             </div>
@@ -1608,13 +1608,13 @@ onUnmounted(() => {
         <!-- Bottom Actions (Hidden when printing) -->
         <div class="no-print flex items-center justify-between pt-2">
           <button type="button" @click="startNewSale"
-            class="btn btn-outline border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 btn-md rounded-md text-[14px] gap-1.5">
+            class="btn btn-outline border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 btn-md rounded-md text-base gap-1.5">
             <Plus aria-hidden="true" class="w-3.5 h-3.5" />
             <span>New Sale</span>
           </button>
 
           <button type="button" aria-label="printer" @click="printReceipt"
-            class="btn bg-green-500 hover:bg-green-600 text-white btn-md rounded-md px-4 text-[14px] gap-1.5">
+            class="btn bg-green-500 hover:bg-green-600 text-white btn-md rounded-md px-4 text-base gap-1.5">
             <Printer class="w-3.5 h-3.5" aria-hidden="true"/>
             <span>Print Receipt</span>
           </button>
@@ -1699,7 +1699,7 @@ onUnmounted(() => {
 }
 
 #printable-receipt.thermal * {
-  font-size: 9px !important;
+  font-size: 16px !important;
   line-height: 1.3 !important;
   color: #000 !important;
   letter-spacing: normal !important;

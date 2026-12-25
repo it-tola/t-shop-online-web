@@ -133,7 +133,7 @@
 							<div class="space-y-0.5 grow">
 								<div class="truncate font-medium first-letter:uppercase">{{ item.name }}</div>
 								<div class="truncate text-gray-500">
-									<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[14px]"
+									<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-base"
 										:class="item.isActive ? 'bg-green-200 text-slate-500' : 'bg-red-100 text-red-800'">
 										{{ item.isActive ? 'Active' : 'Inactive' }}
 									</span>

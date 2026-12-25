@@ -99,7 +99,7 @@ const pages = computed(() => {
 		<div class="bg-white rounded-2xl border border-slate-100 shadow-xs p-5 mb-6">
 			<div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
 				<div class="md:col-span-8 lg:col-span-9 relative">
-					<label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Search
+					<label class="block text-base font-bold text-slate-400 uppercase tracking-wider mb-2">Search
 						Registry</label>
 					<div class="relative">
 						<Search aria-hidden="true" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -110,7 +110,7 @@ const pages = computed(() => {
 				</div>
 
 				<div class="md:col-span-4 lg:col-span-3 relative">
-					<label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">State
+					<label class="block text-base font-bold text-slate-400 uppercase tracking-wider mb-2">State
 						Resolution</label>
 					<button aria-label="Select Status" type="button"
 						:aria-expanded="statusOpen" aria-controls="report-status-options"
@@ -141,17 +141,17 @@ const pages = computed(() => {
 
 			<div class="flex items-center justify-between flex-wrap gap-3 mt-4 pt-4 border-t border-slate-100">
 				<div class="flex items-center gap-2.5">
-					<span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Date Bound</span>
+					<span class="text-base font-bold text-slate-400 uppercase tracking-wider">Date Bound</span>
 					<div class="flex items-center bg-slate-100/80 rounded-lg p-0.5">
 						<button type="button" v-for="r in ['This Month', 'This Year'] as const" :key="r"
 							aria-label="Select date range"
-							class="px-2.5 py-1 text-[11px] font-semibold rounded-md transition-all cursor-pointer"
+							class="px-2.5 py-1 text-base font-semibold rounded-md transition-all cursor-pointer"
 							:class="dateRange === r ? 'bg-white text-slate-800 shadow-xs' : 'text-slate-400 hover:text-slate-700'"
 							@click="dateRange = r">{{ r }}</button>
 					</div>
 				</div>
 				<div
-					class="flex items-center gap-2 text-[11px] font-semibold text-slate-500 border border-slate-200 px-2.5 py-1 rounded-xl bg-slate-50">
+					class="flex items-center gap-2 text-base font-semibold text-slate-500 border border-slate-200 px-2.5 py-1 rounded-xl bg-slate-50">
 					<span class="opacity-75">📅</span>
 					<span>Oct 1, 2023 – Oct 31, 2023</span>
 				</div>
@@ -167,14 +167,14 @@ const pages = computed(() => {
 							class="w-8.5 h-8.5 rounded-xl bg-slate-50 flex items-center justify-center border border-slate-100">
 							<component :is="m.icon" class="w-4 h-4 text-slate-400" />
 						</div>
-						<span class="flex items-center gap-0.5 text-[11px] font-bold px-2 py-0.5 rounded-full"
+						<span class="flex items-center gap-0.5 text-base font-bold px-2 py-0.5 rounded-full"
 							:class="m.positive ? 'bggreen-50 text-green-500' : 'bg-rose-50 text-rose-600'">
 							<TrendingUp v-if="m.positive" class="w-3 h-3 shrink-0" aria-hidden="true" />
 							<TrendingDown v-else class="w-3 h-3 shrink-0" aria-hidden="true"/>
 							{{ m.change }}
 						</span>
 					</div>
-					<p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">{{ m.label }}</p>
+					<p class="text-base font-bold text-slate-400 uppercase tracking-wider mb-0.5">{{ m.label }}</p>
 					<p class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">{{ m.value }}</p>
 				</div>
 				<div class="mt-4 pt-1.5 opacity-35 group-hover:opacity-60 transition-opacity">
@@ -194,7 +194,7 @@ const pages = computed(() => {
 				</div>
 				<div class="flex items-center bg-slate-100/80 rounded-lg p-0.5">
 					<button v-for="v in ['Monthly', 'Yearly'] as const" :key="v" aria-label="Select chart view"
-						class="px-3 py-1 text-[11px] font-semibold rounded-md transition-all cursor-pointer"
+						class="px-3 py-1 text-base font-semibold rounded-md transition-all cursor-pointer"
 						:class="chartView === v ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-400 hover:text-slate-700'"
 						@click="chartView = v">{{ v }}</button>
 				</div>
@@ -208,7 +208,7 @@ const pages = computed(() => {
 						<div class="absolute bottom-0 w-full h-full bg-slate-100 group-hover:bg-green-100 transition-colors"
 							:class="[d.month === 'AUG' ? 'bg-green-500' : 'bg-slate-200/70']" />
 					</div>
-					<span class="text-[9px] font-bold text-slate-400 tracking-wider">{{ d.month }}</span>
+					<span class="text-base font-bold text-slate-400 tracking-wider">{{ d.month }}</span>
 				</div>
 			</div>
 		</div>
@@ -231,20 +231,20 @@ const pages = computed(() => {
 				<table class="w-full border-collapse text-left">
 					<thead>
 						<tr class="bg-slate-50/70 border-b border-slate-100 whitespace-nowrap">
-							<th class="pl-6 pr-4 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+							<th class="pl-6 pr-4 py-3 text-base font-bold text-slate-400 uppercase tracking-wider">
 								Order ID</th>
-							<th class="px-4 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Date
+							<th class="px-4 py-3 text-base font-bold text-slate-400 uppercase tracking-wider">Date
 							</th>
-							<th class="px-4 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Customer
+							<th class="px-4 py-3 text-base font-bold text-slate-400 uppercase tracking-wider">Customer
 							</th>
-							<th class="px-4 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Items
+							<th class="px-4 py-3 text-base font-bold text-slate-400 uppercase tracking-wider">Items
 								Summary</th>
 							<th
-								class="px-4 py-3 text-right text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+								class="px-4 py-3 text-right text-base font-bold text-slate-400 uppercase tracking-wider">
 								Total</th>
-							<th class="px-4 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Status
+							<th class="px-4 py-3 text-base font-bold text-slate-400 uppercase tracking-wider">Status
 							</th>
-							<th class="px-4 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Method
+							<th class="px-4 py-3 text-base font-bold text-slate-400 uppercase tracking-wider">Method
 							</th>
 							<th class="pl-4 pr-6 py-3"></th>
 						</tr>
@@ -261,7 +261,7 @@ const pages = computed(() => {
 							</td>
 							<td class="px-4 py-3.5">
 								<div class="flex items-center gap-2.5">
-									<div class="w-7 h-7 rounded-full flex items-center justify-center text-white text-[10px] font-bold shrink-0 overflow-hidden"
+									<div class="w-7 h-7 rounded-full flex items-center justify-center text-white text-base font-bold shrink-0 overflow-hidden"
 										:style="{ background: tx.customer.color }">
 										<img fetchpriority="high" v-if="tx.customer.avatar" :src="tx.customer.avatar"
 											class="w-full h-full object-cover" :alt="tx.customer.name" />
@@ -280,7 +280,7 @@ const pages = computed(() => {
 								<span class="text-xs sm:text-sm font-bold text-slate-800">{{ tx.total }}</span>
 							</td>
 							<td class="px-4 py-3.5">
-								<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold"
+								<span class="inline-flex items-center px-2 py-0.5 rounded-md text-base font-semibold"
 									:class="statusConfig[tx.status].classes">
 									{{ statusConfig[tx.status].label }}
 								</span>

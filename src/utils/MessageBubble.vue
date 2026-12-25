@@ -116,7 +116,7 @@ function onTouchEnd() {
     <!-- Message Body -->
     <div class="flex max-w-[75%] flex-col" :class="isMe ? 'items-end' : 'items-start'"
       :style="{ transform: `translateX(${dragX}px)`, transition: dragging ? 'none' : 'transform 0.2s ease' }">
-      <span class="mb-1 pl-1 font-mono text-[10px] font-semibold text-ledger-ink/60 truncate max-w-full">
+      <span class="mb-1 pl-1 font-mono text-base font-semibold text-ledger-ink/60 truncate max-w-full">
         {{ supportMessageResponse.senderName }}
       </span>
 
@@ -127,7 +127,7 @@ function onTouchEnd() {
       </div>
 
       <!-- Footer timestamp and status -->
-      <div class="mt-1 flex items-center gap-1 font-mono text-[10px] text-ledger-ink/40">
+      <div class="mt-1 flex items-center gap-1 font-mono text-base text-ledger-ink/40">
         <span>
           {{ formatDate(supportMessageResponse.createdAt) }}
           · {{ supportMessageResponse.senderIsAdmin ? 'Admin' : 'User' }}

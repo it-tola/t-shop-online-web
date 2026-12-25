@@ -499,11 +499,11 @@ onUnmounted(() => {
             <h1 class="text-base sm:text-2xl font-bold text-slate-800 tracking-tight">
               Product Barcode Scanner
             </h1>
-            <!-- <span class="badge badge-sm bg-emerald-50 text-emerald-700 border-emerald-200 font-mono text-[11px] font-semibold">
+            <!-- <span class="badge badge-sm bg-emerald-50 text-emerald-700 border-emerald-200 font-mono text-base font-semibold">
               POST /barCodeScan
             </span> -->
           </div>
-          <p class="text-slate-500 text-[14px] mt-0.5">
+          <p class="text-slate-500 text-base mt-0.5">
             Scan multiple barcodes via camera or input codes manually to assign them to products.
           </p>
         </div>
@@ -646,13 +646,13 @@ onUnmounted(() => {
               <QrCode aria-hidden="true" class="w-4 h-4 text-slate-500" />
               <span>Manual Barcode Input</span>
             </div>
-            <span class="text-[14px] text-slate-400">Can't scan? Type code directly</span>
+            <span class="text-base text-slate-400">Can't scan? Type code directly</span>
           </div>
 
           <div class="flex items-center gap-2">
             <input aria-label="Barcode" v-model="manualBarcodeInput" @keyup.enter="handleManualAdd" type="text"
               placeholder="e.g. CA-001 or AC-002"
-              class="input input-sm sm:input-md input-bordered w-full rounded-md text-[14px] focus:border-success focus:ring-1 focus:ring-success" />
+              class="input input-sm sm:input-md input-bordered w-full rounded-md text-base focus:border-success focus:ring-1 focus:ring-success" />
             <button @click="handleManualAdd" type="button" aria-label="Add Barcode"
               class="btn btn-md sm:btn-md bg-green-500 hover:bg-green-600 text-white rounded-md gap-1.5 px-4">
               <Plus class="w-4 h-4" aria-hidden="true" />
@@ -724,7 +724,7 @@ onUnmounted(() => {
                   </div>
                   <div class="min-w-0 flex-1">
                     <p class="text-xs font-bold text-slate-800 truncate">{{ p.name }}</p>
-                    <p class="text-[10px] text-slate-400 font-mono truncate">{{ p.id }}</p>
+                    <p class="text-base text-slate-400 font-mono truncate">{{ p.id }}</p>
                   </div>
                   <Check aria-hidden="true" v-if="p.id === selectedProductId" class="w-4 h-4 text-emerald-600 shrink-0" />
                 </div>
@@ -738,7 +738,7 @@ onUnmounted(() => {
 
           <!-- Or Manual Product ID input -->
           <div class="pt-1 hidden">
-            <div class="flex items-center justify-between text-[14px] text-slate-400 mb-1">
+            <div class="flex items-center justify-between text-base text-slate-400 mb-1">
               <span>Product ID (UUID):</span>
               <button type="button" aria-label="Clear Product ID" v-if="selectedProductId" @click="selectedProductId = ''" class="text-primary hover:underline">
                 Clear
@@ -772,7 +772,7 @@ onUnmounted(() => {
             class="py-8 px-4 border-2 border-dashed border-slate-100 rounded-2xl flex flex-col items-center justify-center text-center space-y-2 text-slate-400">
             <QrCode aria-hidden="true" class="w-8 h-8 text-slate-300" />
             <p class="text-sm font-medium text-slate-600">No barcodes scanned yet</p>
-            <p class="text-[14px] text-slate-400">
+            <p class="text-base text-slate-400">
               Point camera at product barcodes or enter them above.
             </p>
           </div>
@@ -783,7 +783,7 @@ onUnmounted(() => {
               class="flex items-center justify-between p-2.5 bg-slate-50 border border-slate-100 rounded-xl hover:border-slate-200 transition-colors group">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span
-                  class="w-5 h-5 rounded-full bg-green-100 text-emerald-700 text-[14px] flex items-center justify-center font-bold shrink-0">
+                  class="w-5 h-5 rounded-full bg-green-100 text-emerald-700 text-base flex items-center justify-center font-bold shrink-0">
                   {{ idx + 1 }}
                 </span>
                 <span class="font-mono text-xs font-bold text-slate-800 truncate">{{ code }}</span>
@@ -823,14 +823,14 @@ onUnmounted(() => {
           </div>
           <div class="collapse-content text-xs space-y-2">
             <div class="flex items-center justify-between pb-1">
-              <span class="text-[11px] text-slate-400 font-mono">POST {{ route.path ? '/barCodeScan' : '' }}</span>
+              <span class="text-base text-slate-400 font-mono">POST {{ route.path ? '/barCodeScan' : '' }}</span>
               <button @click="copyPayload" class="btn btn-ghost btn-xs text-slate-500 hover:text-primary gap-1">
                 <Check aria-hidden="true" v-if="copied" class="w-3 h-3 text-emerald-500" />
                 <Copy aria-hidden="true" v-else class="w-3 h-3" />
                 <span>{{ copied ? 'Copied' : 'Copy JSON' }}</span>
               </button>
             </div>
-            <pre class="p-3 bg-slate-900 text-emerald-300 rounded-xl text-[11px] font-mono overflow-x-auto select-all">{{ JSON.stringify(payloadPreview, null, 2) }}</pre>
+            <pre class="p-3 bg-slate-900 text-emerald-300 rounded-xl text-base font-mono overflow-x-auto select-all">{{ JSON.stringify(payloadPreview, null, 2) }}</pre>
           </div>
         </div> -->
       </div>
@@ -851,7 +851,7 @@ onUnmounted(() => {
         </div>
 
         <div class="p-3 bg-slate-50 rounded-2xl border border-slate-100 text-left space-y-1">
-          <p class="text-[11px] text-slate-400 font-bold uppercase">Submitted Barcodes:</p>
+          <p class="text-base text-slate-400 font-bold uppercase">Submitted Barcodes:</p>
           <div class="flex flex-wrap gap-1">
             <span v-for="b in barcodeList" :key="b" class="badge badge-sm font-mono bg-gray-50 border border-slate-200">
               {{ b }}

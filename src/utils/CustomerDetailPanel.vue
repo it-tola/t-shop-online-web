@@ -163,7 +163,7 @@ function getStatusBadgeClass(status: string | undefined) {
           <span class="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full bg-green-500 ring-2 ring-white"></span>
         </div>
 
-        <h3 class="mt-2.5 text-[14px] text-slate-700">
+        <h3 class="mt-2.5 text-base text-slate-700">
           {{ conversation.requesterName || 'អតិថិជន (Customer)' }}
         </h3>
 
@@ -183,7 +183,7 @@ function getStatusBadgeClass(status: string | undefined) {
       <div class="rounded-xl border border-slate-100 bg-white p-3.5 shadow-xs space-y-2.5">
         <div class="flex items-center justify-between text-xs font-semibold text-slate-400 uppercase tracking-wide">
           <span>ស្ថានភាពសំបុត្រ (Ticket)</span>
-          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border"
+          <span class="px-2 py-0.5 rounded-full text-base font-bold border"
             :class="getStatusBadgeClass(conversation.status)">
             {{ conversation.status || 'OPEN' }}
           </span>
@@ -196,7 +196,7 @@ function getStatusBadgeClass(status: string | undefined) {
           </div>
           <div class="flex items-center justify-between">
             <span class="text-slate-400">ផ្ញើចុងក្រោយ (Last Msg):</span>
-            <span class="font-mono text-slate-600 text-[11px]">{{ formatDate(conversation.lastMessageAt) }}</span>
+            <span class="font-mono text-slate-600 text-base">{{ formatDate(conversation.lastMessageAt) }}</span>
           </div>
         </div>
       </div>
@@ -209,7 +209,7 @@ function getStatusBadgeClass(status: string | undefined) {
             <span>ប្រវត្តិបញ្ជាទិញ (Orders)</span>
           </div>
           <button type="button" @click="viewAllOrders"
-            class="text-[11px] font-semibold text-green-500 hover:underline flex items-center gap-0.5">
+            class="text-base font-semibold text-green-500 hover:underline flex items-center gap-0.5">
             មើលទាំងអស់
             <ExternalLink aria-hidden="true" class="w-3 h-3" />
           </button>
@@ -218,14 +218,14 @@ function getStatusBadgeClass(status: string | undefined) {
         <!-- Quick Numerical Counters -->
         <div class="grid grid-cols-2 gap-2 text-center">
           <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
-            <p class="text-[11px] text-slate-400">ចំនួនកុម្ម៉ង់ (Orders)</p>
+            <p class="text-base text-slate-400">ចំនួនកុម្ម៉ង់ (Orders)</p>
             <p class="text-base font-bold text-slate-800">
               <span v-if="loadingOrders" class="loading loading-spinner loading-xs"></span>
               <span v-else>{{ orders.length }}</span>
             </p>
           </div>
           <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
-            <p class="text-[11px] text-slate-400">ចំណាយសរុប (Spent)</p>
+            <p class="text-base text-slate-400">ចំណាយសរុប (Spent)</p>
             <p class="text-base font-bold text-emerald-600">
               <span v-if="loadingOrders" class="loading loading-spinner loading-xs"></span>
               <span v-else>{{ formatCurrency(totalSpent) }}</span>
@@ -241,7 +241,7 @@ function getStatusBadgeClass(status: string | undefined) {
               <p class="font-semibold text-slate-800 truncate">
                 #{{ order.orderNumber || order.orderId?.slice(0, 8) }}
               </p>
-              <p class="text-[11px] text-slate-500 truncate">
+              <p class="text-base text-slate-500 truncate">
                 <span v-if="order.brandName" class="font-semibold text-emerald-700">{{ order.brandName }} · </span>
                 {{ order.productName || 'ទំនិញ' }}
                 <span v-if="order.categoryName" class="text-slate-400 font-normal">({{ order.categoryName }})</span>
@@ -249,7 +249,7 @@ function getStatusBadgeClass(status: string | undefined) {
             </div>
             <div class="text-right shrink-0">
               <p class="font-bold text-slate-700">{{ formatCurrency(order.totalPrice) }}</p>
-              <span class="inline-block text-[10px] px-1.5 py-0.2 rounded font-medium bg-slate-100 text-slate-600">
+              <span class="inline-block text-base px-1.5 py-0.2 rounded font-medium bg-slate-100 text-slate-600">
                 {{ order.orderStatus }}
               </span>
             </div>
@@ -283,7 +283,7 @@ function getStatusBadgeClass(status: string | undefined) {
       </div>
 
       <div class="rounded-xl border border-slate-100 bg-white p-3.5 space-y-3 text-xs text-slate-600">
-        <h4 class="font-bold text-slate-700 uppercase tracking-wide text-[11px]">ម៉ោងបម្រើសេវាកម្ម (Hours)</h4>
+        <h4 class="font-bold text-slate-700 uppercase tracking-wide text-base">ម៉ោងបម្រើសេវាកម្ម (Hours)</h4>
         <div class="space-y-1.5 text-slate-500">
           <div class="flex justify-between">
             <span>ច័ន្ទ - អាទិត្យ:</span>
@@ -297,7 +297,7 @@ function getStatusBadgeClass(status: string | undefined) {
       </div>
 
       <div class="rounded-xl border border-slate-100 bg-white p-3.5 space-y-2 text-xs">
-        <h4 class="font-bold text-slate-700 uppercase tracking-wide text-[11px]">ជំនួយរហ័ស (Help FAQ)</h4>
+        <h4 class="font-bold text-slate-700 uppercase tracking-wide text-base">ជំនួយរហ័ស (Help FAQ)</h4>
         <ul class="space-y-2 text-slate-600">
           <li class="flex items-start gap-1.5">
             <CheckCircle2 aria-hidden="true" class="w-3.5 h-3.5 text-green-500 shrink-0 mt-0.5" />

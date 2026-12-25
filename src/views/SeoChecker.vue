@@ -202,7 +202,7 @@ async function checkSite() {
 }
 
 .top-link {
-  font-size: 13px;
+  font-size: 16px;
   color: var(--muted);
   font-weight: 500;
   gap: 5px
@@ -217,7 +217,7 @@ async function checkSite() {
 
 .eyebrow,
 .section-kicker {
-  font-size: 12px;
+  font-size: 16px;
   letter-spacing: 0.08em;
   font-weight: 600;
   color: var(--app-color)
@@ -312,7 +312,7 @@ h1 span {
 }
 
 .privacy-note {
-  font-size: 12px;
+  font-size: 16px;
   color: var(--app-text-muted);
   margin-top: 12px
 }
@@ -323,7 +323,7 @@ h1 span {
   justify-content: center;
   gap: 7px;
   color: #b3433c;
-  font-size: 12px;
+  font-size: 16px;
   margin-top: 14px
 }
 
@@ -348,7 +348,7 @@ h1 span {
 }
 
 .feature>span {
-  font-size: 12px;
+  font-size: 16px;
   color: var(--app-color);
   font-weight: 600
 }
@@ -356,13 +356,13 @@ h1 span {
 .feature h3 {
   font-family: var(--app-font-family);
   font-weight: 600;
-  font-size: 15px;
+  font-size: 16px;
   margin: 8px 0 6px;
   color: var(--ink)
 }
 
 .feature p {
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.6;
   color: var(--muted);
   max-width: 280px
@@ -377,7 +377,7 @@ h1 span {
   align-items: center;
   justify-content: space-between;
   color: var(--app-text-muted);
-  font-size: 12px
+  font-size: 16px
 }
 
 .results {
@@ -393,7 +393,7 @@ h1 span {
 }
 
 .section-kicker {
-  font-size: 12px
+  font-size: 16px
 }
 
 .result-heading h2 {
@@ -410,7 +410,7 @@ h1 span {
   gap: 4px;
   color: var(--app-color);
   text-decoration: none;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 500
 }
 
@@ -456,7 +456,7 @@ h1 span {
 }
 
 .score-ring span {
-  font-size: 12px;
+  font-size: 16px;
   color: var(--app-text-muted)
 }
 
@@ -473,7 +473,7 @@ h1 span {
 
 .overview-copy p {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.5;
   margin: 4px 0 8px;
   display: -webkit-box;
@@ -484,7 +484,7 @@ h1 span {
 }
 
 .overview-copy>span {
-  font-size: 12px;
+  font-size: 16px;
   color: var(--app-color);
   font-weight: 600
 }
@@ -545,12 +545,12 @@ h1 span {
 .audit-text h3 {
   font-family: var(--app-font-family);
   font-weight: 600;
-  font-size: 13px;
+  font-size: 16px;
   margin: 1px 0 4px
 }
 
 .audit-text p {
-  font-size: 12px;
+  font-size: 16px;
   line-height: 1.5;
   color: var(--muted);
   overflow-wrap: anywhere
@@ -563,7 +563,7 @@ h1 span {
 }
 
 .report-footnote {
-  font-size: 12px;
+  font-size: 16px;
   color: var(--app-text-muted);
   line-height: 1.6;
   margin: 14px 0
@@ -600,7 +600,7 @@ h1 span {
   }
 
   .intro {
-    font-size: 13px
+    font-size: 16px
   }
 
   .desktop-break {
@@ -615,13 +615,13 @@ h1 span {
   }
 
   .search-card input {
-    font-size: 12px
+    font-size: 16px
   }
 
   .search-card button {
     height: 44px;
     padding: 0 12px;
-    font-size: 11px
+    font-size: 16px
   }
 
   .features {
@@ -662,13 +662,13 @@ h1 span {
   }
 
   .open-site {
-    font-size: 10px;
+    font-size: 16px;
     max-width: 48%;
     overflow: hidden
   }
 
   .seo-page footer {
-    font-size: 9px
+    font-size: 16px
   }
 
   .audit-card {

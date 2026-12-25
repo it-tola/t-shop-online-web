@@ -88,7 +88,7 @@ const showBottomNav = computed(() => {
             </span>
 
             <span :class="[
-                'text-[14px] font-bold tracking-wide transition-all duration-500 ease-out',
+                'text-base font-bold tracking-wide transition-all duration-500 ease-out',
                 nav.isCenter ? 'text-green-600 mt-1' : '',
                 activeNav === nav.id ? 'text-green-600' : 'text-gray-400 group-hover:text-slate-600'
             ]">

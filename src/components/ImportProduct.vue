@@ -16,7 +16,7 @@
 				<div>
 					<div class="flex items-center gap-2">
 						<h1 class="font-bold text-base sm:text-xl text-base-content tracking-tight">Import Products</h1>
-						<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand-green/10 text-brand-green">
+						<span class="px-2 py-0.5 rounded-full text-base font-bold bg-brand-green/10 text-brand-green">
 							{{ totalElements }}
 						</span>
 					</div>
@@ -86,7 +86,7 @@
 									</select>
 								</div>
 								<label v-if="errors.productId" class="label pt-1 pb-0">
-									<span class="label-text-alt text-error text-[11px] font-medium">{{ errors.productId
+									<span class="label-text-alt text-error text-base font-medium">{{ errors.productId
 									}}</span>
 								</label>
 							</div>
@@ -113,7 +113,7 @@
 									</select>
 								</div>
 								<label v-if="errors.supplierId" class="label pt-1 pb-0">
-									<span class="label-text-alt text-error text-[11px] font-medium">{{ errors.supplierId
+									<span class="label-text-alt text-error text-base font-medium">{{ errors.supplierId
 									}}</span>
 								</label>
 							</div>
@@ -137,7 +137,7 @@
 										:class="{ 'input-error': errors.importPrice }" />
 								</div>
 								<label v-if="errors.importPrice" class="label pt-1 pb-0">
-									<span class="label-text-alt text-error text-[14px] font-medium">{{
+									<span class="label-text-alt text-error text-base font-medium">{{
 										errors.importPrice }}</span>
 								</label>
 							</div>
@@ -161,7 +161,7 @@
 										:class="{ 'input-error': errors.stockQuantity }" />
 								</div>
 								<label v-if="errors.stockQuantity" class="label pt-1 pb-0">
-									<span class="label-text-alt text-error text-[11px] font-medium">{{
+									<span class="label-text-alt text-error text-base font-medium">{{
 										errors.stockQuantity }}</span>
 								</label>
 							</div>
@@ -286,7 +286,7 @@
 								:title="item.productName">
 								{{ item.productName }}
 							</h3>
-							<div class="flex items-center gap-1.5 text-[11px] text-base-content/60 mt-0.5">
+							<div class="flex items-center gap-1.5 text-base text-base-content/60 mt-0.5">
 								<span class="font-mono text-base-content/40">#{{ (currentPage - 1) * pageSize + index +
 									1 }}</span>
 								<span>•</span>
@@ -300,7 +300,7 @@
 
 					<!-- Status Badge: App brand color #14A44D for active, red-500 for inactive -->
 					<span
-						class="badge badge-sm rounded-full px-2.5 py-1 text-[11px] font-bold text-white border-0 shrink-0"
+						class="badge badge-sm rounded-full px-2.5 py-1 text-base font-bold text-white border-0 shrink-0"
 						:class="item.isActive ? 'bg-brand-green-500' : 'bg-red-500'">
 						{{ item.isActive ? 'Active' : 'Inactive' }}
 					</span>
@@ -313,14 +313,14 @@
 						<User aria-hidden="true" :size="14" class="text-base-content/50 shrink-0" />
 						<span class="font-medium text-base-content truncate">{{ item.supplierName }}</span>
 						<span
-							class="text-[10px] font-semibold uppercase px-1.5 py-0.2 rounded-md bg-base-100 border border-base-200 text-base-content/70 shrink-0">
+							class="text-base font-semibold uppercase px-1.5 py-0.2 rounded-md bg-base-100 border border-base-200 text-base-content/70 shrink-0">
 							{{ item.supplierGender == 0 ? "Female" : "Male" }}
 						</span>
 					</div>
 
 					<!-- Direct Phone Link in brand green -->
 					<a v-if="item.supplierPhoneNumber" :href="'tel:' + item.supplierPhoneNumber"
-						class="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-green-500 hover:underline shrink-0 ml-2"
+						class="inline-flex items-center gap-1 text-base font-semibold text-brand-green-500 hover:underline shrink-0 ml-2"
 						:title="'Call ' + item.supplierPhoneNumber">
 						<Phone aria-hidden="true" :size="12" />
 						<span class="font-mono">{{ item.supplierPhoneNumber }}</span>
@@ -331,7 +331,7 @@
 				<div class="grid grid-cols-3 gap-2">
 					<!-- Unit Price -->
 					<div class="bg-base-200/30 rounded-xl p-2 border border-base-200/60 flex flex-col">
-						<span class="text-[10px] font-medium text-base-content/60 truncate flex items-center gap-1">
+						<span class="text-base font-medium text-base-content/60 truncate flex items-center gap-1">
 							<DollarSign aria-hidden="true" :size="11" class="text-brand-green-500" />
 							Unit Price
 						</span>
@@ -342,19 +342,19 @@
 
 					<!-- Quantity -->
 					<div class="bg-base-200/30 rounded-md p-2 border border-base-200/60 flex flex-col">
-						<span class="text-[10px] font-medium text-base-content/60 truncate flex items-center gap-1">
+						<span class="text-base font-medium text-base-content/60 truncate flex items-center gap-1">
 							<Layers aria-hidden="true" :size="11" />
 							Quantity
 						</span>
 						<span class="text-xs sm:text-sm font-bold text-base-content mt-0.5 truncate tabular-nums">
 							{{ item.stockQuantity?.toLocaleString() ?? 0 }} <span
-								class="text-[10px] font-normal text-base-content/50">pcs</span>
+								class="text-base font-normal text-base-content/50">pcs</span>
 						</span>
 					</div>
 
 					<!-- Total Cost in Brand Green -->
 					<div class="bg-brand-green/10 rounded-md p-2 border border-brand-green/25 flex flex-col">
-						<span class="text-[10px] font-bold text-brand-green-500 truncate flex items-center gap-1">
+						<span class="text-base font-bold text-brand-green-500 truncate flex items-center gap-1">
 							<CircleDollarSign aria-hidden="true" :size="11" />
 							Total Cost
 						</span>
@@ -431,7 +431,7 @@
 								<div class="flex items-center gap-1.5">
 									<span class="font-medium">{{ item.supplierName }}</span>
 									<span
-										class="text-[10px] px-1 py-0.2 rounded bg-base-200 text-base-content/60 font-semibold uppercase">
+										class="text-base px-1 py-0.2 rounded bg-base-200 text-base-content/60 font-semibold uppercase">
 										{{ item.supplierGender == 0 ? "F" : "M" }}
 									</span>
 								</div>
@@ -476,7 +476,7 @@
 		<!-- RESPONSIVE PAGINATION: Clean on Mobile & Desktop           -->
 		<div
 			class="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 sm:px-4 bg-gray-50 rounded-md border border-base-200/80">
-			<p class="text-[14px] text-base-content/60 text-center sm:text-left">
+			<p class="text-base text-base-content/60 text-center sm:text-left">
 				Showing <span class="font-bold text-base-content">{{ filteredData.length }}</span> of <span
 					class="font-bold text-base-content">{{ totalElements }}</span> total records
 			</p>
@@ -486,11 +486,11 @@
 					class="btn btn-sm btn-ghost rounded-md text-base-content/70 hover:bg-base-200 px-2 sm:px-3 gap-1 touch-manipulation disabled:opacity-40"
 					:disabled="currentPage === 1 || isLoading" @click="goToPage(currentPage - 1)">
 					<ChevronLeft :size="16"aria-hidden="true" />
-					<span class="hidden sm:inline text-[14px] font-semibold">Prev</span>
+					<span class="hidden sm:inline text-base font-semibold">Prev</span>
 				</button>
 
 				<!-- Mobile Compact Page Indicator -->
-				<span class="sm:hidden px-3 py-1 text-[14px] font-bold bg-brand-green/10 text-brand-green-500 rounded-xl">
+				<span class="sm:hidden px-3 py-1 text-base font-bold bg-brand-green/10 text-brand-green-500 rounded-xl">
 					{{ currentPage }} / {{ totalPages }}
 				</span>
 

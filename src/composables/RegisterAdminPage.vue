@@ -197,7 +197,7 @@
 								class="bg-transparent outline-none border-none text-[16px] text-gray-700 w-full placeholder:text-gray-400" />
 							<button v-if="registerForm.email && registerForm.email.includes('@')" type="button"
 								@click="handleSendOtpOnly" :disabled="isSendingOtp" title="Send OTP to this email"
-								class="shrink-0 text-[11px] font-semibold text-green-500 hover:text-green-600 bg-white hover:bg-emerald-50 px-2.5 py-1 rounded-md transition disabled:opacity-50">
+								class="shrink-0 text-base font-semibold text-green-500 hover:text-green-600 bg-white hover:bg-emerald-50 px-2.5 py-1 rounded-md transition disabled:opacity-50">
 								{{ isSendingOtp ? 'Sending...' : 'Send OTP' }}
 							</button>
 						</div>
@@ -304,7 +304,7 @@
 				<div class="w-full flex flex-col gap-2">
 					<button type="button" @click="handleMfaVerify"
 						:disabled="isVerifyingMfa || mfaCode.trim().length !== 6"
-						class="w-full py-3 bg-green-500 text-white font-semibold text-[14px] rounded-md transition-all hover:bg-green-600 hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+						class="w-full py-3 bg-green-500 text-white font-semibold text-base rounded-md transition-all hover:bg-green-600 hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
 						<span v-if="isVerifyingMfa">Verifying...</span>
 						<span v-else>Verify &amp; Sign In</span>
 					</button>

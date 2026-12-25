@@ -564,7 +564,7 @@ onMounted(() => {
         <div class="min-w-0">
           <p class="text-xs font-medium gc-text-secondary truncate">Total Users</p>
           <p class="text-xl sm:text-2xl font-bold gc-text-primary tabular-nums mt-1">{{ totalUsersCount }}</p>
-          <p class="text-[11px] gc-text-muted mt-0.5 truncate">Across all roles</p>
+          <p class="text-base gc-text-muted mt-0.5 truncate">Across all roles</p>
         </div>
         <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 gc-metric-brand">
           <Users aria-hidden="true" class="w-5 h-5" />
@@ -575,7 +575,7 @@ onMounted(() => {
         <div class="min-w-0">
           <p class="text-xs font-medium gc-text-secondary truncate">Active Accounts</p>
           <p class="text-xl sm:text-2xl font-bold gc-text-primary tabular-nums mt-1">{{ activeUsersCount }}</p>
-          <p class="text-[11px] gc-text-muted mt-0.5 truncate">Verified &amp; enabled</p>
+          <p class="text-base gc-text-muted mt-0.5 truncate">Verified &amp; enabled</p>
         </div>
         <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 gc-badge-success">
           <UserCheck aria-hidden="true" class="w-5 h-5" />
@@ -586,7 +586,7 @@ onMounted(() => {
         <div class="min-w-0">
           <p class="text-xs font-medium gc-text-secondary truncate">Pending / Inactive</p>
           <p class="text-xl sm:text-2xl font-bold gc-text-primary tabular-nums mt-1">{{ pendingOrInactiveCount }}</p>
-          <p class="text-[11px] gc-text-muted mt-0.5 truncate">Awaiting or disabled</p>
+          <p class="text-base gc-text-muted mt-0.5 truncate">Awaiting or disabled</p>
         </div>
         <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 gc-badge-warning">
           <Clock aria-hidden="true" class="w-5 h-5" />
@@ -597,7 +597,7 @@ onMounted(() => {
         <div class="min-w-0">
           <p class="text-xs font-medium gc-text-secondary truncate">Admins</p>
           <p class="text-xl sm:text-2xl font-bold gc-text-primary tabular-nums mt-1">{{ adminUsersCount }}</p>
-          <p class="text-[11px] gc-text-muted mt-0.5 truncate">Admin &amp; Super Admin</p>
+          <p class="text-base gc-text-muted mt-0.5 truncate">Admin &amp; Super Admin</p>
         </div>
         <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 gc-badge-info">
           <ShieldCheck aria-hidden="true" class="w-5 h-5" />
@@ -642,7 +642,7 @@ onMounted(() => {
             { value: 'INACTIVE', label: 'Inactive' }
           ]" :key="status.value" type="button" :aria-pressed="selectedStatus === status.value"
             @click="selectedStatus = status.value" :class="[
-              'px-4 py-1.5 rounded-md border text-[12px] font-medium transition-colors cursor-pointer',
+              'px-4 py-1.5 rounded-md border text-base font-medium transition-colors cursor-pointer',
               selectedStatus === status.value ? 'gc-filter-active' : 'gc-border gc-text-secondary hover:gc-surface-container'
             ]">
             {{ status.label }}
@@ -658,7 +658,7 @@ onMounted(() => {
         </span>
         <div class="flex items-center gap-2">
           <button type="button" @click="bulkUpdateStatus('ACTIVE')"
-            class="gc-btn-secondary px-3 py-1 rounded-md text-[12px] font-medium cursor-pointer">
+            class="gc-btn-secondary px-3 py-1 rounded-md text-base font-medium cursor-pointer">
             Activate Selected
           </button>
           <button type="button" @click="bulkUpdateStatus('INACTIVE')"
@@ -704,24 +704,24 @@ onMounted(() => {
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5">
                   <span class="font-semibold text-sm gc-text-primary truncate">{{ getFullName(user) }}</span>
-                  <span v-if="user.provider" class="px-1.5 py-0.5 rounded text-[10px] gc-badge-neutral">
+                  <span v-if="user.provider" class="px-1.5 py-0.5 rounded text-base gc-badge-neutral">
                     {{ user.provider }}
                   </span>
                 </div>
                 <p class="text-xs gc-text-secondary truncate">{{ user.email }}</p>
               </div>
             </div>
-            <span class="px-2.5 py-0.5 rounded-full text-[14px] font-semibold shrink-0"
+            <span class="px-2.5 py-0.5 rounded-full text-base font-semibold shrink-0"
               :class="getStatusBadgeClass(user.status)">
               {{ user.status }}
             </span>
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="px-2.5 py-0.5 rounded-md text-[14px] font-medium" :class="getRoleBadgeMeta(user.role).class">
+            <span class="px-2.5 py-0.5 rounded-md text-base font-medium" :class="getRoleBadgeMeta(user.role).class">
               {{ getRoleBadgeMeta(user.role).label }}
             </span>
-            <span v-if="user.phoneNumber" class="text-[14px] font-mono gc-text-secondary">
+            <span v-if="user.phoneNumber" class="text-base font-mono gc-text-secondary">
               {{ user.phoneNumber }}
             </span>
           </div>
@@ -734,7 +734,7 @@ onMounted(() => {
 
           <div class="flex items-center justify-between pt-2 border-t gc-border">
             <button @click="copyToClipboard(getUserId(user), getUserId(user))" type="button"
-              class="inline-flex items-center gap-1 font-mono text-[14px] gc-text-muted hover:gc-text-primary cursor-pointer">
+              class="inline-flex items-center gap-1 font-mono text-base gc-text-muted hover:gc-text-primary cursor-pointer">
               <span>{{ getUserId(user).slice(0, 10) }}...</span>
               <Check aria-hidden="true" v-if="copiedId === getUserId(user)" class="w-3 h-3 text-green-500" />
               <Copy aria-hidden="true" v-else class="w-3 h-3" />
@@ -840,7 +840,7 @@ onMounted(() => {
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
                       <span class="text-sm font-medium gc-text-primary truncate">{{ getFullName(user) }}</span>
-                      <span v-if="user.provider" class="px-1.5 py-0.5 rounded text-[10px] gc-badge-neutral">
+                      <span v-if="user.provider" class="px-1.5 py-0.5 rounded text-base gc-badge-neutral">
                         {{ user.provider }}
                       </span>
                     </div>
@@ -862,11 +862,11 @@ onMounted(() => {
                       {{ user.phoneNumber || user.addresses?.[0]?.phoneNumber }}
                     </span>
                     <a :href="getTelegramUrl(user.phoneNumber)" target="_blank" rel="noopener noreferrer"
-                      class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-500/10 hover:bg-blue-500/20 text-blue-500 text-[10px] font-bold">
+                      class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-500/10 hover:bg-blue-500/20 text-blue-500 text-base font-bold">
                       TG
                     </a>
                     <a :href="getSmsUrl(user.phoneNumber)"
-                      class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded gc-badge-success text-[12px] font-bold">
+                      class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded gc-badge-success text-base font-bold">
                       SMS
                     </a>
                   </div>
@@ -879,7 +879,7 @@ onMounted(() => {
                     </span>
                     <button v-if="user.addresses && user.addresses.length > 1" type="button"
                       @click="openDetailModal(user)"
-                      class="px-1.5 py-0.5 rounded text-[10px] font-semibold gc-badge-success shrink-0 cursor-pointer">
+                      class="px-1.5 py-0.5 rounded text-base font-semibold gc-badge-success shrink-0 cursor-pointer">
                       +{{ user.addresses.length - 1 }}
                     </button>
                   </div>
@@ -894,7 +894,7 @@ onMounted(() => {
                     <Laptop aria-hidden="true" class="w-3.5 h-3.5 gc-text-muted shrink-0" />
                     <span class="truncate max-w-35">{{ user.deviceName || 'Web Session' }}</span>
                   </div>
-                  <div v-if="user.ipAddress" class="flex items-center gap-1 font-mono text-[11px] gc-text-muted">
+                  <div v-if="user.ipAddress" class="flex items-center gap-1 font-mono text-base gc-text-muted">
                     <Globe aria-hidden="true" class="w-3 h-3 shrink-0" />
                     <span>{{ user.ipAddress }}</span>
                   </div>
@@ -903,7 +903,7 @@ onMounted(() => {
 
               <!-- Role -->
               <td class="px-4 py-3">
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[12px] font-medium"
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-base font-medium"
                   :class="getRoleBadgeMeta(user.role).class">
                   <ShieldCheck aria-hidden="true" v-if="toAppRole(user.role) === 'ADMIN' || toAppRole(user.role) === 'SUPER_ADMIN'"
                     class="w-3.5 h-3.5" />
@@ -1044,11 +1044,11 @@ onMounted(() => {
                 {{ selectedUser.email }}
               </a>
               <div class="flex items-center gap-1.5 mt-1.5">
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium"
+                <span class="px-2 py-0.5 rounded-full text-base font-medium"
                   :class="getRoleBadgeMeta(selectedUser.role).class">
                   {{ getRoleBadgeMeta(selectedUser.role).label }}
                 </span>
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium"
+                <span class="px-2 py-0.5 rounded-full text-base font-medium"
                   :class="getStatusBadgeClass(selectedUser.status)">
                   {{ selectedUser.status }}
                 </span>
@@ -1062,7 +1062,7 @@ onMounted(() => {
             <div class="flex items-center justify-between gap-3">
               <div>
                 <h4 class="font-semibold gc-text-primary text-xs">Support chat access</h4>
-                <p class="text-[11px] gc-text-secondary mt-0.5">
+                <p class="text-base gc-text-secondary mt-0.5">
                   Controls whether this admin sees and uses the support queue.
                 </p>
               </div>
@@ -1079,7 +1079,7 @@ onMounted(() => {
                 ]" />
               </button>
             </div>
-            <span class="mt-2 block text-[10px] font-semibold"
+            <span class="mt-2 block text-base font-semibold"
               :class="selectedUser.supportChatEnabled === true ? 'text-emerald-600' : 'gc-text-muted'">
               {{ updatingSupportAccess ? 'Updating…' : selectedUser.supportChatEnabled === true ? 'Enabled' : 'Disabled'
               }}
@@ -1090,7 +1090,7 @@ onMounted(() => {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl border gc-border gc-surface-low text-xs">
             <div class="sm:col-span-2 flex items-center justify-between gap-2 pb-2 border-b gc-border">
               <div class="min-w-0">
-                <p class="text-[11px] font-medium gc-text-muted">User ID</p>
+                <p class="text-base font-medium gc-text-muted">User ID</p>
                 <p class="font-mono gc-text-primary truncate mt-0.5">{{ getUserId(selectedUser) }}</p>
               </div>
               <button @click="copyToClipboard(getUserId(selectedUser), 'detail-uid')" type="button"
@@ -1102,14 +1102,14 @@ onMounted(() => {
             </div>
 
             <div>
-              <p class="text-[11px] font-medium gc-text-muted">Phone Number</p>
+              <p class="text-base font-medium gc-text-muted">Phone Number</p>
               <p class="font-mono gc-text-primary mt-0.5">{{ selectedUser.phoneNumber || 'Not provided' }}</p>
             </div>
 
             <div>
-              <p class="text-[11px] font-medium gc-text-muted">Device Session</p>
+              <p class="text-base font-medium gc-text-muted">Device Session</p>
               <p class="gc-text-primary mt-0.5 truncate">{{ selectedUser.deviceName || 'Chrome / Web' }}</p>
-              <p v-if="selectedUser.ipAddress" class="font-mono text-[10px] gc-text-muted">{{ selectedUser.ipAddress }}
+              <p v-if="selectedUser.ipAddress" class="font-mono text-base gc-text-muted">{{ selectedUser.ipAddress }}
               </p>
             </div>
           </div>
@@ -1151,7 +1151,7 @@ onMounted(() => {
                   </div>
                   <div class="flex items-center gap-1">
                     <span v-if="addr.isDefault"
-                      class="px-1.5 py-0.5 rounded text-[10px] font-semibold gc-badge-success inline-flex items-center gap-0.5">
+                      class="px-1.5 py-0.5 rounded text-base font-semibold gc-badge-success inline-flex items-center gap-0.5">
                       <CheckCircle2 aria-hidden="true" class="w-2.5 h-2.5" /> Default
                     </span>
                     <button @click="copyToClipboard(addr.address, 'sub-addr-' + addr.id)" type="button"
