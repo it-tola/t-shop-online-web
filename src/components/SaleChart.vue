@@ -218,19 +218,7 @@ import {
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Filler);
 
-export interface DailyReportItem {
-  dateKey: string;        // "YYYY-MM-DD"
-  label: string;          // "Nov 16"
-  fullDate: string;       // "Nov 16, 2026"
-  dayName: string;        // "Monday"
-  shortDay: string;       // "Mon"
-  monthShort: string;     // "Nov"
-  dayNumber: number;      // 16
-  amount: number;         // 45.00
-  ordersCount: number;    // unique orders count
-  itemsCount: number;     // total products quantity count
-  percentOfTotal: number; // percentage of month's total revenue
-}
+import type { DailyReportItem } from '../types/ui';
 
 const orderStore = useOrderIteamStore();
 const loading = ref(false);

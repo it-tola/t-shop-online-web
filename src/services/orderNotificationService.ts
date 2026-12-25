@@ -6,16 +6,7 @@ import { useNotifications } from '../composables/useNotifications'
 import { useChatStore } from '../stores/chat.store'
 import type { SupportMessageResponse } from '../types/chat'
 import { getMyConversation, getMessages, getOpenQueue, getMyTickets } from './ChatService'
-
-export interface OrderStatusNotificationPayload {
-  orderId: string
-  orderNumber?: string
-  productName?: string
-  status: string
-  orderStatus?: string
-  userId: string
-  updatedAt?: string
-}
+import type { OrderStatusNotificationPayload } from '../types/notification'
 
 class OrderNotificationService {
   private client: Client | null = null

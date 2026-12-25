@@ -1,12 +1,5 @@
 import { Capacitor } from '@capacitor/core'
-
-interface Environment {
-    readonly apiBaseUrl: string
-    readonly wsUrl: string
-    isProd: boolean
-    googleClientIdWeb: string
-    googleClientIdAndroid: string
-}
+import type { Environment } from '../types/security'
 
 function resolveApiBaseUrl(): string {
     const rawUrl = (import.meta.env.VITE_API_BASE_URL as string) || (import.meta.env.VITE_API_REMOTE_URL as string) || '/api/v1'

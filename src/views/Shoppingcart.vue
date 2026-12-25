@@ -177,12 +177,7 @@ const navigate = (path: string): void => {
 const currency = (n: number) =>
 	new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n)
 
-interface ShippingForm {
-	firstName: string
-	lastName: string
-	address: string
-	phone: string
-}
+import type { ShippingForm } from '../types/ui'
 
 const shipping = ref<ShippingForm>({
 	firstName: firstName.value,

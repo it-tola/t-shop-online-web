@@ -403,24 +403,7 @@ async function submitChangeEmail() {
   }
 }
 
-interface CredentialRow {
-  id: string
-  icon: 'security' | 'smartphone' | 'mail' | 'hub' | 'password'
-  title: string
-  subtitle?: string
-  value?: string
-  valueMuted?: boolean
-  verified?: boolean
-}
-
-interface ToggleRow {
-  id: 'bio' | 'seamless' | 'walletPin'
-  icon: 'fingerprint' | 'bolt' | 'payments'
-  titleKey: string
-  subtitleKey: string
-  toastLabelKey: string
-  enabled: boolean
-}
+import type { CredentialRow, ToggleRow } from '../types/ui'
 
 const credentialIconMap: Record<CredentialRow['icon'], Component> = {
   security: ShieldCheck,

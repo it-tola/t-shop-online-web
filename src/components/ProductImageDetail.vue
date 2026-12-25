@@ -4,21 +4,10 @@ import { Trash2Icon, ImagePlusIcon, CloudUpload, CopyIcon, CheckIcon } from 'luc
 import { useProductStore } from '../stores/product.store'
 import { useImportProductResponse } from '../stores/importProduct.store'
 import Swal from 'sweetalert2'
+import type { AssetItem } from '../types/ui'
 
 const ImageIcon = {
   template: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5a2 2 0 0 0-2.8 0L5 19"/></svg>`
-}
-
-interface AssetItem {
-  id: string
-  name: string
-  progress: number
-  status: 'uploading' | 'waiting' | 'done' | 'error'
-  previewUrl?: string
-  imageId?: string
-  url?: string
-  label: string
-  file: File
 }
 
 const maxFiles = 50

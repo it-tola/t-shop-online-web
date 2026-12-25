@@ -1,16 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { CheckCircle2 } from 'lucide-vue-next'
+import type { TopUpSuccessModalProps } from '../types/props'
 
-interface Props {
-	addedAmount: number
-	newBalance: number
-	transactionId: string
-	dateTime: string
-	paymentMethod?: string
-}
-
-withDefaults(defineProps<Props>(), {
+withDefaults(defineProps<TopUpSuccessModalProps>(), {
 	addedAmount: 105,
 	newBalance: 355.75,
 	transactionId: 'TXN-99284-WALLET',

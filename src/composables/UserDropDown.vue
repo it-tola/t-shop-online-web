@@ -9,14 +9,9 @@ import Swal from "sweetalert2"
 import { useI18n } from "vue-i18n"
 import { useAuthStore } from "../stores/auth.store"
 import { useLanguageStore } from "../stores/language.store"
+import type { UserDropDownProps } from "../types/props"
 
-interface Props {
-  collapsed?: boolean
-  placement?: "bottom-end" | "top-start" | "top-end"
-  isSidebarBottom?: boolean
-}
-
-const props = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<UserDropDownProps>(), {
   collapsed: false,
   placement: "bottom-end",
   isSidebarBottom: false,

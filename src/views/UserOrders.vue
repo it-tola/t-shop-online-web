@@ -22,39 +22,13 @@ const session = useAuthStore()
 
 const bannerUrl = 'https://i.pinimg.com/736x/15/42/96/15429691dabd8081a21903547fb9939f.jpg'
 
-interface TimelineStep {
-	label: string
-	description: string
-	timestamp?: string
-	done: boolean
-	active?: boolean
-}
-
-interface DetailCard {
-	label: string
-	value: string
-	icon: unknown
-}
-
-interface OrderItem {
-	productId: string
-	productName: string
-	imageUrl: string
-	totalPrice: number
-	quantity: number
-	initials: string
-	categoryName?: string
-	brandName?: string
-}
-
-interface OrderView {
-	id: string
-	statusTitle: string
-	statusDescription: string
-	timeline: TimelineStep[]
-	items: OrderItem[]
-	details: DetailCard[]
-}
+import type {
+	DetailCard,
+	OrderView,
+	OrderViewItem as OrderItem,
+	ProductStatusInfo,
+	TimelineStep,
+} from '../types/orderProduct'
 
 /*  Reactive State                                                     */
 
@@ -344,22 +318,6 @@ function getStatusDescription(status: OrderStatus | null): string {
 }
 
 /*  Product Status & Information Modal Handler                         */
-
-interface ProductStatusInfo {
-	productId: string
-	productName: string
-	imageUrl: string
-	quantity: number
-	totalPrice: number
-	orderNumber: string
-	orderStatus: OrderStatus
-	paymentStatus: string | null
-	paymentMethodName: string | null
-	orderDate: string
-	username: string
-	categoryName?: string
-	brandName?: string
-}
 
 const isProductInfoModalOpen = ref(false)
 const selectedProductInfo = ref<ProductStatusInfo | null>(null)

@@ -66,13 +66,10 @@ function camelToTitleCase(str: string): string {
     .trim()
 }
 
+import type { DiffField, FormattedValue } from '../types/audit'
+
 function isIsoDate(str: string): boolean {
   return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(str)
-}
-
-interface FormattedValue {
-  type: 'boolean' | 'price' | 'quantity' | 'date' | 'image' | 'tags' | 'badge' | 'role' | 'masked' | 'empty' | 'text'
-  display: any
 }
 
 function formatFieldValue(key: string, val: any): FormattedValue {
@@ -171,17 +168,6 @@ function formatFieldValue(key: string, val: any): FormattedValue {
   }
 
   return { type: 'text', display: String(val) }
-}
-
-interface DiffField {
-  key: string
-  label: string
-  oldVal: any
-  newVal: any
-  oldFormatted: FormattedValue
-  newFormatted: FormattedValue
-  isChanged: boolean
-  status: 'added' | 'removed' | 'modified' | 'unchanged'
 }
 
 const diffFields = computed<DiffField[]>(() => {

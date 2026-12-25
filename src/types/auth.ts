@@ -147,3 +147,13 @@ export interface AuthSession
   user: AuthUser
   isOtpVerified: boolean
 }
+
+export interface LoginResult extends Partial<AuthUser>
+{
+  mfaRequired?: boolean
+  mfaSessionToken?: string
+  message?: string
+  accessToken?: string
+  refreshToken?: string
+  user?: AuthUser
+}

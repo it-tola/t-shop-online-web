@@ -12,43 +12,11 @@ import {
   Moon,
   Sun,
 } from 'lucide-vue-next'
-import type { Component } from 'vue'
 import { useTheme } from '../composables/useTheme'
-
-// ─── Types ───────────────────────────────────────────────────────────────────
-export type NavChild = {
-  label: string
-  route: string
-  roles?: string[]
-}
-
-export type NavItem = {
-  id: string
-  label: string
-  icon: Component
-  route?: string
-  roles?: string[]
-  badge?: number | string
-  shortcut?: string
-  children?: NavChild[]
-}
-
-export type NavGroup = {
-  heading?: string
-  items: NavItem[]
-}
+import type { DashboardSidebarProps, NavChild, SidebarNavItem as NavItem } from '../types/props'
 
 // ─── Props ────────────────────────────────────────────────────────────────────
-interface Props {
-  navGroups: NavGroup[]
-  workspaceName?: string
-  workspacePlan?: string
-  userName?: string
-  userAvatar?: string | null
-  isOpen?: boolean
-}
-
-const props = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<DashboardSidebarProps>(), {
   workspaceName: 'TLK Beauty Store',
   workspacePlan: 'Admin',
   userName: '',

@@ -85,3 +85,53 @@ export interface UpdateOrderStatusRequest {
 	orderStatus: OrderStatus;
 	status?: OrderStatus;
 }
+
+export interface TimelineStep {
+	label: string;
+	description: string;
+	timestamp?: string;
+	done: boolean;
+	active?: boolean;
+}
+
+export interface DetailCard {
+	label: string;
+	value: string;
+	icon: unknown;
+}
+
+export interface OrderViewItem {
+	productId: string;
+	productName: string;
+	imageUrl: string;
+	totalPrice: number;
+	quantity: number;
+	initials: string;
+	categoryName?: string;
+	brandName?: string;
+}
+
+export interface OrderView {
+	id: string;
+	statusTitle: string;
+	statusDescription: string;
+	timeline: TimelineStep[];
+	items: OrderViewItem[];
+	details: DetailCard[];
+}
+
+export interface ProductStatusInfo {
+	productId: string;
+	productName: string;
+	imageUrl: string;
+	quantity: number;
+	totalPrice: number;
+	orderNumber: string;
+	orderStatus: OrderStatus;
+	paymentStatus: string | null;
+	paymentMethodName: string | null;
+	orderDate: string;
+	username: string;
+	categoryName?: string;
+	brandName?: string;
+}
