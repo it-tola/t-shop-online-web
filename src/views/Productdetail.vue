@@ -763,17 +763,17 @@ const emit = defineEmits(['submit'])
 					</div>
 
 					<span v-if="currentProduct?.availableStock === 0"
-						class="absolute top-1.5 left-1.5 bg-stone-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm z-10">
+						class="absolute top-1.5 left-1.5 bg-stone-800 text-white text-base font-semibold uppercase px-1.5 py-0.5 rounded-sm z-10">
 						Sold out
 					</span>
 					<span v-else-if="(currentProduct?.availableStock ?? 0) > 0 && currentProduct?.salePrice"
-						class="absolute top-1.5 left-1.5 bg-blue-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm z-10">
+						class="absolute top-1.5 left-1.5 bg-blue-800 text-white text-base font-semibold uppercase px-1.5 py-0.5 rounded-sm z-10">
 						Sale
 					</span>
 
 					<!-- mobile-only "1/3" style counter, like the reference screenshot -->
 					<span v-if="allImages.length > 1"
-						class="lg:hidden absolute top-1.5 right-1.5 bg-black/50 text-white text-[10px] font-medium px-2 py-0.5 rounded-full z-10">
+						class="lg:hidden absolute top-1.5 right-1.5 bg-black/50 text-white text-base font-medium px-2 py-0.5 rounded-full z-10">
 						{{ activeImage + 1 }}/{{ allImages.length }}
 					</span>
 
@@ -826,7 +826,7 @@ const emit = defineEmits(['submit'])
 						<span class="text-red-600 text-sm font-bold leading-none tabular-nums">{{ currentProduct?.salePrice
 						}}</span>
 						<span v-if="discountPercent"
-							class="ml-1 text-[14px] font-semibold text-orange-600 bg-orange-100 px-1.5 py-0.5 rounded">
+							class="ml-1 text-base font-semibold text-orange-600 bg-orange-100 px-1.5 py-0.5 rounded">
 							-{{ discountPercent }}%
 						</span>
 					</div>
@@ -1095,22 +1095,22 @@ const emit = defineEmits(['submit'])
 
 			<div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
 				<article v-for="p in displayRecommendations" :key="p.id" @click=" goToProductDetail(p.id)"
-					class="bg-white rounded-md p-2 border border-stone-200 text-[14px] cursor-pointer group flex flex-col justify-between">
+					class="bg-white rounded-md p-2 border border-stone-200 text-base cursor-pointer group flex flex-col justify-between">
 					<div class="flex flex-col h-full justify-between">
 						<div class="space-y-1.5 grow">
 							<div class="relative aspect-4/3 w-full rounded overflow-hidden bg-stone-50">
 								<img fetchpriority="high" decoding="async" :src="p.thumbnail" :alt="p.name"
 									class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105" />
 								<span v-if="p.availableStock <= 0"
-									class="absolute top-1.5 left-1.5 bg-stone-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">Sold
+									class="absolute top-1.5 left-1.5 bg-stone-800 text-white text-base font-semibold uppercase px-1.5 py-0.5 rounded-sm">Sold
 									out</span>
 								<span v-else
-									class="absolute top-1.5 left-1.5 bg-blue-800 text-white text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">Sale</span>
+									class="absolute top-1.5 left-1.5 bg-blue-800 text-white text-base font-semibold uppercase px-1.5 py-0.5 rounded-sm">Sale</span>
 							</div>
-							<p class="text-[14px] font-semibold text-stone-400 uppercase truncate">{{ p.categoryName }}
+							<p class="text-base font-semibold text-stone-400 uppercase truncate">{{ p.categoryName }}
 							</p>
 							<div class="flex items-start justify-between gap-2">
-								<p class="text-[14px] font-semibold text-stone-900 truncate flex-1">{{ p.name }}</p>
+								<p class="text-base font-semibold text-stone-900 truncate flex-1">{{ p.name }}</p>
 								<span class="font-bold text-blue-800 shrink-0">${{ p.salePrice }}</span>
 							</div>
 						</div>
@@ -1118,14 +1118,14 @@ const emit = defineEmits(['submit'])
 						<div class="mt-2">
 							<button v-if="p.isActive && p.availableStock > 0" type="button"
 								@click.stop=" addToCart(p.id)"
-								class="w-full flex items-center justify-center gap-1 bg-color text-white text-[14px] font-semibold uppercase px-2 py-1.5 rounded hover:bg-green-600 transition-colors"
+								class="w-full flex items-center justify-center gap-1 bg-color text-white text-base font-semibold uppercase px-2 py-1.5 rounded hover:bg-green-600 transition-colors"
 								:disabled="addedToCart.has(p.id)">
 								<Check aria-hidden="true" v-if="addedToCart.has(p.id)" :size="12" />
 								<ShoppingCart aria-hidden="true" v-else :size="12" />
 								{{ addedToCart.has(p.id) ? 'Added' : 'Add' }}
 							</button>
 							<button v-else type="button" disabled
-								class="w-full bg-stone-100 text-stone-400 text-[10px] font-semibold uppercase px-2 py-1.5 rounded cursor-not-allowed">Sold
+								class="w-full bg-stone-100 text-stone-400 text-base font-semibold uppercase px-2 py-1.5 rounded cursor-not-allowed">Sold
 								out</button>
 						</div>
 					</div>
@@ -1149,31 +1149,31 @@ const emit = defineEmits(['submit'])
 			class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-stone-200 flex items-stretch h-16 shadow-[0_-2px_10px_rgba(0,0,0,0.06)]">
 			<button type="button" class="flex flex-col items-center justify-center w-14 gap-0.5 text-stone-600">
 				<Store aria-hidden="true" :size="18" />
-				<span class="text-[10px]">Store</span>
+				<span class="text-base">Store</span>
 			</button>
 			<button @click="router.push('/chart')" type="button"
 				class="flex flex-col items-center justify-center w-14 gap-0.5 text-stone-600">
 				<MessageCircle aria-hidden="true" :size="18" />
-				<span class="text-[10px]">Chat</span>
+				<span class="text-base">Chat</span>
 			</button>
 			<button type="button" class="flex flex-col items-center justify-center w-14 gap-0.5 text-stone-600">
 				<Heart aria-hidden="true" :size="18" :fill="isWishlisted ? 'currentColor' : 'none'"
 					:class="isWishlisted ? 'text-red-600' : ''" />
-				<span class="text-[10px]">Wishlist</span>
+				<span class="text-base">Wishlist</span>
 			</button>
 			<button type="button" @click=" addToCart(currentProduct?.id)"
 				class="flex flex-col items-center justify-center w-14 gap-0.5 text-stone-600 relative">
 				<ShoppingCart aria-hidden="true" :size="18" />
-				<span class="text-[10px]"> Cart</span>
+				<span class="text-base"> Cart</span>
 				<span v-if="addedToCart.size"
-					class="absolute top-1.5 right-2.5 bg-red-600 text-[9px] rounded-full h-4 w-4 flex items-center justify-center">{{
+					class="absolute top-1.5 right-2.5 bg-red-600 text-base rounded-full h-4 w-4 flex items-center justify-center">{{
 						addedToCart.size }}</span>
 			</button>
 			<button type="button" @click="toggleWishlist"
 				class="flex-1 bg-green-500 hover:bg-green-600 text-white flex flex-col items-center justify-center gap-0"
 				:disabled="isAdding || currentProduct?.availableStock === 0">
 				<span class="text-sm font-bold">{{ isAdding ? 'Adding…' : `From $${currentProduct?.salePrice}` }}</span>
-				<span class="text-[14px] font-medium opacity-90">New Users Exclusive</span>
+				<span class="text-base font-medium opacity-90">New Users Exclusive</span>
 			</button>
 		</div>
 	</section>

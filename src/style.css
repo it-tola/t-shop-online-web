@@ -318,22 +318,26 @@ optgroup {
   --text-headline-md--letter-spacing: -0.2px;
   --text-headline-sm: 18px;
   --text-headline-sm--line-height: 24px;
+  --text-xs: 1rem;
+  --text-xs--line-height: 1.5rem;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5rem;
   --text-title-lg: 16px;
-  --text-title-lg--line-height: 22px;
-  --text-title-md: 15px;
-  --text-title-md--line-height: 22px;
-  --text-body-md: 14px;
-  --text-body-md--line-height: 20px;
-  --text-body-sm: 13px;
-  --text-body-sm--line-height: 18px;
-  --text-label-md: 12px;
-  --text-label-md--line-height: 16px;
-  --text-label-sm: 11px;
-  --text-label-sm--line-height: 16px;
-  --text-mono-md: 13px;
-  --text-mono-md--line-height: 18px;
-  --text-mono-sm: 12px;
-  --text-mono-sm--line-height: 16px;
+  --text-title-lg--line-height: 24px;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 24px;
+  --text-body-md: 16px;
+  --text-body-md--line-height: 24px;
+  --text-body-sm: 16px;
+  --text-body-sm--line-height: 24px;
+  --text-label-md: 16px;
+  --text-label-md--line-height: 22px;
+  --text-label-sm: 16px;
+  --text-label-sm--line-height: 22px;
+  --text-mono-md: 16px;
+  --text-mono-md--line-height: 22px;
+  --text-mono-sm: 16px;
+  --text-mono-sm--line-height: 22px;
 
   /* Accessible green scale (merged here; hover still gets darker) */
   --color-green-500: #15803d; /* green-700, 5.0:1 on white */
@@ -413,13 +417,13 @@ optgroup {
   --app-text-secondary: #475569;
   --app-text-muted: #64748b; /* was #94a3b8 (2.5:1), now 4.8:1 */
 
-  /* Global Font Size Variables */
-  --font-size-2xs: 0.625rem;
-  /* 10px */
-  --font-size-xs: 0.75rem;
-  /* 12px */
-  --font-size-sm: 0.875rem;
-  /* 14px */
+  /* Global Font Size Variables (minimum 16px) */
+  --font-size-2xs: 1rem;
+  /* 16px */
+  --font-size-xs: 1rem;
+  /* 16px */
+  --font-size-sm: 1rem;
+  /* 16px */
   --font-size-base: 1rem;
   /* 16px */
   --font-size-lg: 1.125rem;
@@ -574,7 +578,7 @@ html[lang="en"],
 }
 
 .stamp {
-  @apply relative inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-dashed px-2.5 py-1 font-mono text-[11px] uppercase tracking-wide;
+  @apply relative inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-dashed px-2.5 py-1 font-mono text-base uppercase tracking-wide;
   transform: rotate(-1.5deg);
 }
 

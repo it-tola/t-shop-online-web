@@ -431,7 +431,7 @@ function handleSearchToggle() {
   border: 1px solid #e2e8f0;
   border-radius: 18px;
   background: #f8fafc;
-  font-size: 14px;
+  font-size: 16px;
   outline: none;
 }
 
@@ -446,7 +446,7 @@ function handleSearchToggle() {
 
 .row-label {
   padding: 10px 16px 2px;
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -481,7 +481,7 @@ function handleSearchToggle() {
   background: transparent;
   border: 0;
   color: inherit;
-  font-size: 11px;
+  font-size: 16px;
   text-align: center;
   cursor: pointer;
   padding: 0;
@@ -533,7 +533,7 @@ function handleSearchToggle() {
 }
 
 .item-status {
-  font-size: 10px;
+  font-size: 16px;
   padding: 2px 8px;
   background: #f1f5f9;
   color: #64748b;
@@ -547,7 +547,7 @@ function handleSearchToggle() {
 }
 
 .no-results {
-  font-size: 13px;
+  font-size: 16px;
   color: #94a3b8;
   padding: 16px 8px;
 }
@@ -606,7 +606,7 @@ function handleSearchToggle() {
 }
 
 .qr-subtitle {
-  font-size: 12px;
+  font-size: 16px;
   color: #64748b;
   margin-top: 0;
   margin-bottom: 16px;
@@ -626,7 +626,7 @@ function handleSearchToggle() {
 }
 
 .qr-url-text {
-  font-size: 12px;
+  font-size: 16px;
   color: #3b82f6;
   white-space: nowrap;
   overflow: hidden;
@@ -645,7 +645,7 @@ function handleSearchToggle() {
   border: none;
   border-radius: 8px;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 16px;
   cursor: pointer;
 }
 

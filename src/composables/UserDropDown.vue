@@ -125,7 +125,7 @@ const dropdownPositionClasses = computed(() => {
           <p class="text-xs font-bold text-white truncate leading-tight">{{ userName }}</p>
           <div class="flex items-center gap-1.5 mt-0.5">
             <span
-              class="px-1.5 py-0.2 rounded-full text-[10px] font-bold uppercase bg-white/20 text-neutral-100 tracking-wider">
+              class="px-1.5 py-0.2 rounded-full text-base font-bold uppercase bg-white/20 text-neutral-100 tracking-wider">
               {{ userRole }}
             </span>
           </div>
@@ -162,7 +162,7 @@ const dropdownPositionClasses = computed(() => {
       <div class="hidden sm:flex flex-col text-left pr-0.5">
         <span class="text-xs font-bold text-slate-800 dark:text-slate-100 leading-tight truncate max-w-27.5">{{
           userName }}</span>
-        <span class="text-[10px] text-slate-400 dark:text-slate-500 leading-none mt-0.5">{{ userRole }}</span>
+        <span class="text-base text-slate-400 dark:text-slate-500 leading-none mt-0.5">{{ userRole }}</span>
       </div>
       <ChevronDown aria-hidden="true"
         class="hidden sm:block w-3.5 h-3.5 text-slate-400 dark:text-slate-500 transition-transform duration-200"
@@ -187,14 +187,14 @@ const dropdownPositionClasses = computed(() => {
             <div class="flex items-center gap-1.5">
               <p class="font-bold text-sm text-slate-900 dark:text-slate-100 truncate leading-snug">{{ userName }}</p>
             </div>
-            <p class="text-[14px] text-slate-500 dark:text-slate-400 truncate mt-0.5">{{ userEmail }}</p>
+            <p class="text-base text-slate-500 dark:text-slate-400 truncate mt-0.5">{{ userEmail }}</p>
             <div class="flex items-center gap-1.5 mt-1">
               <span
-                class="inline-block px-1.5 py-0.5 rounded-md text-[10px] uppercase bg-green-200 dark:bg-emerald-950/50 text-emerald-800 dark:text-green-400 tracking-wider">
+                class="inline-block px-1.5 py-0.5 rounded-md text-base uppercase bg-green-200 dark:bg-emerald-950/50 text-emerald-800 dark:text-green-400 tracking-wider">
                 {{ userRole }}
               </span>
               <span v-if="isGoogleUser"
-                class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-gray-50 dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 shadow-2xs">
+                class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-base font-bold bg-gray-50 dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 shadow-2xs">
                 <svg class="w-2.5 h-2.5" viewBox="0 0 24 24">
                   <path fill="#4285F4"
                     d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -225,7 +225,7 @@ const dropdownPositionClasses = computed(() => {
                 class="text-xs font-bold leading-snug text-slate-900 dark:text-slate-100 group-hover:text-green-600 dark:group-hover:text-green-400">
                 {{ languageStore.currentLocale === 'km' ? 'ប្រវត្តិរូបគណនី' : 'View Profile' }}
               </p>
-              <p class="text-[11px] text-slate-400 dark:text-slate-500 truncate">
+              <p class="text-base text-slate-400 dark:text-slate-500 truncate">
                 {{ languageStore.currentLocale === 'km' ? 'ព័ត៌មានគណនី និងសុវត្ថិភាព' : 'Account details & security' }}
               </p>
             </div>
@@ -245,7 +245,7 @@ const dropdownPositionClasses = computed(() => {
                 class="text-xs font-bold leading-snug text-slate-900 dark:text-slate-100 group-hover:text-sky-700 dark:group-hover:text-sky-400">
                 {{ languageStore.currentLocale === 'km' ? 'ប្ដូរគណនី' : 'Switch Account' }}
               </p>
-              <p class="text-[11px] text-slate-400 dark:text-slate-500 truncate">
+              <p class="text-base text-slate-400 dark:text-slate-500 truncate">
                 {{ languageStore.currentLocale === 'km' ? 'ចូលដោយប្រើគណនីផ្សេង' : 'Sign in to another account' }}
               </p>
             </div>
@@ -267,7 +267,7 @@ const dropdownPositionClasses = computed(() => {
                 class="text-xs font-bold leading-snug text-slate-900 dark:text-slate-100 group-hover:text-rose-700 dark:group-hover:text-rose-400">
                 {{ t('profile.logout') }}
               </p>
-              <p class="text-[11px] text-slate-400 dark:text-slate-500 truncate">
+              <p class="text-base text-slate-400 dark:text-slate-500 truncate">
                 {{ languageStore.currentLocale === 'km' ? 'ចាកចេញពីប្រព័ន្ធ' : 'End your current session' }}
               </p>
             </div>

@@ -721,7 +721,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
         </div>
 
         <div class="w-full shrink-0 max-w-2xl">
-          <p class="text-[11px] font-bold text-slate-400 tracking-wider uppercase mb-3 px-1">
+          <p class="text-base font-bold text-slate-400 tracking-wider uppercase mb-3 px-1">
             Get Started with an example below
           </p>
 

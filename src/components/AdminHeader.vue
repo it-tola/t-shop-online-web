@@ -116,7 +116,7 @@ function onSearchInput(event: Event) {
 				class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border-none dark:border-white/10 dark:bg-white/5 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 hover:border-emerald-400 text-xs text-slate-700 dark:text-slate-300 transition-all cursor-pointer active:scale-95 touch-manipulation"
 				@click="languageStore.toggleLocale()">
 				<Globe class="w-3.5 h-3.5 text-green-500 dark:text-green-400" aria-hidden="true" />
-				<span class="font-bold tracking-tight text-slate-800 dark:text-slate-200 text-[11px]">
+				<span class="font-bold tracking-tight text-slate-800 dark:text-slate-200 text-base">
 					{{ languageStore.currentLocale === 'km' ? 'ខ្មែរ' : 'EN' }}
 				</span>
 			</button>

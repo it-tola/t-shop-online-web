@@ -9,7 +9,7 @@
     </div>
 
     <div class="min-w-0 flex-1">
-      <p class="truncate text-[10px] font-medium leading-tight text-slate-500 dark:text-slate-400 sm:text-xs"
+      <p class="truncate text-base font-medium leading-tight text-slate-500 dark:text-slate-400 sm:text-xs"
         :title="stat.label">
         {{ stat.label }}
       </p>
@@ -23,7 +23,7 @@
         </p>
 
         <span v-if="stat.change !== undefined"
-          class="inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums sm:px-2 sm:text-xs"
+          class="inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-base font-semibold tabular-nums sm:px-2 sm:text-xs"
           :class="stat.trend === 'up'
               ? 'bg-emerald-50 text-green-500 dark:bg-green-600 dark:text-green-500'
               : 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-400'

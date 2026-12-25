@@ -11,7 +11,7 @@
       <div class="flex items-center gap-2">
         <!-- Locate Me Button -->
         <button type="button" @click="locateUser" :disabled="isLocating"
-          class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 hover:bg-slate-100 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 transition cursor-pointer disabled:opacity-50"
+          class="inline-flex items-center gap-1 text-base font-medium px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 hover:bg-slate-100 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 transition cursor-pointer disabled:opacity-50"
           title="Use my current GPS location">
           <Loader2 aria-hidden="true" v-if="isLocating" class="w-3 h-3 animate-spin text-indigo-600 dark:text-indigo-400" />
           <LocateFixed aria-hidden="true" v-else class="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
@@ -21,7 +21,7 @@
         <!-- Toggle Map Button -->
         <button type="button" @click="isMapVisible = !isMapVisible" aria-label="Toggle location map"
           :aria-expanded="isMapVisible" aria-controls="location-map-panel"
-          class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-lg border border-indigo-200 dark:border-indigo-500/20 bg-indigo-50/80 hover:bg-indigo-100 dark:bg-indigo-500/10 dark:hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 transition cursor-pointer">
+          class="inline-flex items-center gap-1 text-base font-medium px-2 py-1 rounded-lg border border-indigo-200 dark:border-indigo-500/20 bg-indigo-50/80 hover:bg-indigo-100 dark:bg-indigo-500/10 dark:hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 transition cursor-pointer">
           <Map class="w-3 h-3" aria-hidden="true"/>
           <span>{{ isMapVisible ? 'Hide Map' : 'Show Map' }}</span>
         </button>
@@ -39,7 +39,7 @@
             placeholder="Search area in Cambodia (e.g. BKK1, Toul Kork, Street 2004)..."
             class="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50/80 dark:bg-white/5 pl-8.5 pr-16 py-1.5 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 outline-none transition focus:border-indigo-400 focus:bg-white dark:focus:bg-white/10 focus:ring-1 focus:ring-indigo-100" />
           <button type="button" aria-label="Search map locations" @click="handleSearch" :disabled="isSearching || !searchQuery.trim()"
-            class="absolute right-1 px-2.5 py-1 text-[11px] font-semibold rounded-md bg-indigo-600 text-white hover:bg-indigo-700 transition disabled:opacity-40 cursor-pointer">
+            class="absolute right-1 px-2.5 py-1 text-base font-semibold rounded-md bg-indigo-600 text-white hover:bg-indigo-700 transition disabled:opacity-40 cursor-pointer">
             {{ isSearching ? '...' : 'Find' }}
           </button>
         </div>
@@ -70,18 +70,18 @@
 
         <!-- Reverse Geocode Loading Pill -->
         <div v-if="isResolvingAddress"
-          class="absolute top-2 left-2 z-20 px-2.5 py-1 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-white/10 shadow-xs flex items-center gap-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-200">
+          class="absolute top-2 left-2 z-20 px-2.5 py-1 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-white/10 shadow-xs flex items-center gap-1.5 text-base font-medium text-slate-700 dark:text-slate-200">
           <Loader2 aria-hidden="true" class="w-3 h-3 animate-spin text-indigo-500" />
           <span>Finding street address...</span>
         </div>
 
         <!-- Floating Tip -->
         <div class="absolute bottom-2 left-2 right-2 z-20 pointer-events-none flex items-center justify-between">
-          <div class="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-sm text-white text-[10px] font-medium shadow-xs">
+          <div class="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-sm text-white text-base font-medium shadow-xs">
             👉 Click map or drag the pin to set your exact location
           </div>
           <div v-if="selectedCoords"
-            class="px-2 py-0.5 rounded-md bg-white/85 dark:bg-slate-900/85 backdrop-blur-xs text-[10px] text-slate-600 dark:text-slate-300 font-mono">
+            class="px-2 py-0.5 rounded-md bg-white/85 dark:bg-slate-900/85 backdrop-blur-xs text-base text-slate-600 dark:text-slate-300 font-mono">
             {{ selectedCoords.lat.toFixed(4) }}, {{ selectedCoords.lng.toFixed(4) }}
           </div>
         </div>
@@ -98,18 +98,18 @@
         <!-- Pinned status badge inside input -->
         <div class="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
           <span v-if="selectedCoords"
-            class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 text-indigo-600 border border-indigo-200/60 dark:bg-indigo-500/10 dark:text-indigo-400 dark:border-indigo-500/20">
+            class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-base font-semibold bg-indigo-50 text-indigo-600 border border-indigo-200/60 dark:bg-indigo-500/10 dark:text-indigo-400 dark:border-indigo-500/20">
             <Check aria-hidden="true" class="w-3 h-3" />
             Pinned
           </span>
           <button aria-label="pin map" v-if="!isMapVisible" type="button" @click="isMapVisible = true"
-            class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 px-1.5 py-0.5 cursor-pointer">
+            class="text-base font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 px-1.5 py-0.5 cursor-pointer">
             Pin on Map
           </button>
         </div>
       </div>
 
-      <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
+      <p class="text-base text-slate-400 dark:text-slate-500 mt-1">
         Selected from the mini map. You can also type or add your apartment, room, or floor details.
       </p>
     </div>

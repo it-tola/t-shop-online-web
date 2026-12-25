@@ -296,7 +296,7 @@ watch(selectedMode, (newMode) => {
 			<!-- Title -->
 			<div class="text-center">
 				<h1 class="text-sm font-semibold text-white tracking-wide">Scan Product</h1>
-				<p class="text-[10px] text-emerald-200/70 font-medium tracking-wider uppercase mt-0.5">
+				<p class="text-base text-emerald-200/70 font-medium tracking-wider uppercase mt-0.5">
 					{{ isScanning ? 'Analyzing...' : scanResult ? 'Product Found' : 'Align within frame' }}
 				</p>
 			</div>
@@ -424,7 +424,7 @@ watch(selectedMode, (newMode) => {
 								d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
 						</svg>
 					</div>
-					<span class="text-[10px] text-emerald-200/70 font-semibold">Gallery</span>
+					<span class="text-base text-emerald-200/70 font-semibold">Gallery</span>
 				</button>
 
 				<!-- Shutter Button -->
@@ -449,7 +449,7 @@ watch(selectedMode, (newMode) => {
 								d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
 						</svg>
 					</div>
-					<span class="text-[10px] text-emerald-200/70 font-semibold">Reset</span>
+					<span class="text-base text-emerald-200/70 font-semibold">Reset</span>
 				</button>
 			</div>
 		</div>
@@ -476,10 +476,10 @@ watch(selectedMode, (newMode) => {
 						<div class="flex-1 min-w-0">
 							<div class="flex items-center gap-2 mb-1">
 								<span
-									class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold uppercase tracking-wider">
+									class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-base font-bold uppercase tracking-wider">
 									{{ scanResult.category }}
 								</span>
-								<span class="text-[10px] text-slate-400">{{ formattedTime(scanResult.timestamp)
+								<span class="text-base text-slate-400">{{ formattedTime(scanResult.timestamp)
 								}}</span>
 							</div>
 							<h2 class="text-lg font-bold text-white leading-tight truncate">{{ scanResult.name }}</h2>
@@ -497,15 +497,15 @@ watch(selectedMode, (newMode) => {
 						</div>
 						<div class="text-right shrink-0">
 							<p class="text-xl font-bold text-white">{{ scanResult.price }}</p>
-							<p class="text-[10px] text-emerald-400 font-medium">In Stock</p>
+							<p class="text-base text-emerald-400 font-medium">In Stock</p>
 						</div>
 					</div>
 
 					<!-- Confidence Bar -->
 					<div class="mb-5">
 						<div class="flex items-center justify-between mb-1.5">
-							<span class="text-[11px] text-slate-400 font-medium">Match Confidence</span>
-							<span class="text-[11px] font-bold" :class="scanConfidenceColor">{{ scanResult.confidence
+							<span class="text-base text-slate-400 font-medium">Match Confidence</span>
+							<span class="text-base font-bold" :class="scanConfidenceColor">{{ scanResult.confidence
 							}}%</span>
 						</div>
 						<div class="h-1.5 rounded-full bg-slate-800 overflow-hidden">

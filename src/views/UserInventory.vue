@@ -372,7 +372,7 @@ function goToProductDetail(id: string) {
 
             <div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 pb-8 mt-4 no-scrollbar">
                 <article v-for="p in filteredProducts" :key="p.id"
-                    class="bg-gray-50 rounded-md p-2 border border-stone-200 text-[14px] cursor-pointer group flex flex-col justify-between"
+                    class="bg-gray-50 rounded-md p-2 border border-stone-200 text-base cursor-pointer group flex flex-col justify-between"
                     @click="goToProductDetail(p.id)">
                     <div class="space-y-1.5 grow">
                         <div class="relative aspect-4/3 w-full rounded overflow-hidden bg-stone-100">
@@ -382,7 +382,7 @@ function goToProductDetail(id: string) {
                                 :decoding="p.id === firstProductId ? 'sync' : 'async'" width="360" height="270"
                                 class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105" />
                             <span
-                                class="absolute top-1.5 left-1.5 text-white text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-sm"
+                                class="absolute top-1.5 left-1.5 text-white text-base font-semibold uppercase px-1.5 py-0.5 rounded-sm"
                                 :class="p.availableStock <= 0 ? 'bg-stone-800' : 'bg-blue-800'">
                                 {{ p.availableStock <= 0 ? 'Sold out' : 'Sale' }} </span>
                                     <button type="button" @click.stop="handleAddFavourite(p.id)"
@@ -395,11 +395,11 @@ function goToProductDetail(id: string) {
                                     </button>
                         </div>
 
-                        <p class="text-[14px] font-semibold tracking-wide text-stone-500 uppercase truncate">
+                        <p class="text-base font-semibold tracking-wide text-stone-500 uppercase truncate">
                             {{ p.categoryName }}
                         </p>
                         <div class="flex items-start justify-between gap-2">
-                            <p class="text-[14px] font-semibold text-stone-900 truncate flex-1">{{ p.name }}</p>
+                            <p class="text-base font-semibold text-stone-900 truncate flex-1">{{ p.name }}</p>
                             <span class="font-bold text-blue-800 shrink-0">${{ p.salePrice }}</span>
                         </div>
                     </div>
@@ -407,7 +407,7 @@ function goToProductDetail(id: string) {
                     <div class="mt-2">
                         <button v-if="p.isActive && p.availableStock > 0" type="button" @click.stop="addToCart(p.id)"
                             :disabled="addedToCart.has(p.id)"
-                            class="w-full flex items-center justify-center gap-1 bg-green-500 text-white text-[14px] font-semibold uppercase px-2 py-1.5 rounded hover:bg-green-700 hover:cursor-pointer transition-colors disabled:opacity-60">
+                            class="w-full flex items-center justify-center gap-1 bg-green-500 text-white text-base font-semibold uppercase px-2 py-1.5 rounded hover:bg-green-700 hover:cursor-pointer transition-colors disabled:opacity-60">
                             <template v-if="addedToCart.has(p.id)">
                                 <Check :size="12" aria-hidden="true" /> Added
                             </template>
@@ -416,7 +416,7 @@ function goToProductDetail(id: string) {
                             </template>
                         </button>
                         <button v-else type="button" disabled
-                            class="w-full flex items-center justify-center gap-1 bg-stone-200 text-stone-400 text-[10px] font-semibold uppercase px-2 py-1.5 rounded cursor-not-allowed">
+                            class="w-full flex items-center justify-center gap-1 bg-stone-200 text-stone-400 text-base font-semibold uppercase px-2 py-1.5 rounded cursor-not-allowed">
                             Sold out
                         </button>
                     </div>

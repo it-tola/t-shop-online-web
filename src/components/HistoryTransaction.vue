@@ -85,7 +85,7 @@ onMounted(refresh)
             <section
                 class="flex items-center justify-center gap-2 text-center md:justify-between md:text-left rounded-lg border border-outline-variant bg-white p-2 md:p-5">
                 <div class="min-w-0">
-                    <p class="font-label text-[11px] md:text-label-md text-on-surface-variant">Transactions</p>
+                    <p class="font-label text-base md:text-label-md text-on-surface-variant">Transactions</p>
                     <p class="mt-1 font-headline text-headline-lg font-bold">{{ records.length }}</p>
                     <p class="hidden md:block text-body-sm text-on-surface-variant">Recorded orders</p>
                 </div>
@@ -98,7 +98,7 @@ onMounted(refresh)
             <section
                 class="flex items-center justify-center gap-2 text-center md:justify-between md:text-left rounded-lg border border-outline-variant bg-white p-2 md:p-5">
                 <div class="min-w-0">
-                    <p class="font-label text-[11px] md:text-label-md text-on-surface-variant">Paid</p>
+                    <p class="font-label text-base md:text-label-md text-on-surface-variant">Paid</p>
                     <p class="mt-1 font-headline text-headline-lg font-bold">{{ paid.length }}</p>
                     <p class="hidden md:block text-body-sm text-green-500">{{ money(paidTotal) }} collected</p>
                 </div>
@@ -111,7 +111,7 @@ onMounted(refresh)
             <section
                 class="flex items-center justify-center gap-2 text-center md:justify-between md:text-left rounded-lg border border-outline-variant bg-white p-2 md:p-5">
                 <div class="min-w-0">
-                    <p class="font-label text-[11px] md:text-label-md text-on-surface-variant">Pending</p>
+                    <p class="font-label text-base md:text-label-md text-on-surface-variant">Pending</p>
                     <p class="mt-1 font-headline text-headline-lg font-bold">{{ pending.length }}</p>
                     <p class="hidden md:block text-body-sm text-on-surface-variant">Awaiting payment</p>
                 </div>
@@ -124,7 +124,7 @@ onMounted(refresh)
             <section
                 class="flex items-center justify-center gap-2 text-center md:justify-between md:text-left rounded-lg border border-outline-variant bg-white p-2 md:p-5">
                 <div class="min-w-0">
-                    <p class="font-label text-[11px] md:text-label-md text-on-surface-variant">Refunded</p>
+                    <p class="font-label text-base md:text-label-md text-on-surface-variant">Refunded</p>
                     <p class="mt-1 font-headline text-headline-lg font-bold">{{ refunded.length }}</p>
                     <p class="hidden md:block text-body-sm text-on-surface-variant">Payment status</p>
                 </div>

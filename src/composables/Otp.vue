@@ -48,7 +48,7 @@
 				<button
 					type="button"
 					@click="isEditingIdentifier = true; manualIdentifier = currentIdentifier"
-					class="text-[11px] text-white/60 hover:text-white underline cursor-pointer"
+					class="text-base text-white/60 hover:text-white underline cursor-pointer"
 				>
 					Change email/phone
 				</button>

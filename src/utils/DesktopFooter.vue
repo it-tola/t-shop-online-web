@@ -18,7 +18,7 @@ function navigateTo(path: string) {
                         <div class="text-2xl font-extrabold tracking-tight text-green-700">
                             Tola Retail
                         </div>
-                        <div class="text-[11px] tracking-[0.18em] uppercase text-slate-400 mt-0.5">
+                        <div class="text-base tracking-[0.18em] uppercase text-slate-400 mt-0.5">
                             SHOP. CARE. EVERYDAY.
                         </div>
                     </button>
@@ -31,7 +31,7 @@ function navigateTo(path: string) {
                     <div class="pt-2 space-y-1 text-sm">
                         <div class="font-semibold text-slate-800">Headquarters</div>
                         <div class="text-slate-500">Phnom Penh, Kingdom of Cambodia</div>
-                        <div class="text-green-700 font-medium">
+                        <div class="text-green-500 font-medium">
                             namtola.kh@gmail.com • +855 88 79 91 349
                         </div>
                     </div>
@@ -137,7 +137,7 @@ function navigateTo(path: string) {
                 <div class="flex items-center gap-2.5">
                     <span>Accepted Payments:</span>
                     <span
-                        class="inline-flex items-center justify-center px-2 h-6 rounded bg-green-700 text-white font-bold text-[11px] tracking-wide"
+                        class="inline-flex items-center justify-center px-2 h-6 rounded bg-green-700 text-white font-bold text-base tracking-wide"
                         title="KHQR">
                         KHQR
                     </span>

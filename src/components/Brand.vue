@@ -120,7 +120,7 @@
 						<td>{{ item.slug }}</td>
 						<td>{{ item.description }}</td>
 						<td>
-							<span class="inline-flex items-center px-2.5 py-1 rounded-md text-[14px]"
+							<span class="inline-flex items-center px-2.5 py-1 rounded-md text-base"
 								:class="{ 'bg-green-200 text-slate-800': item.isActive, 'bg-red-300 text-red-600': !item.isActive }">
 								{{ item.isActive ? 'Active' : 'Inactive' }}
 							</span>
@@ -155,7 +155,7 @@
 		<div class="sm:hidden p-1 mt-5">
 			<div class="grid grid-cols-2 gap-2">
 				<div v-for="(item, index) in data" :key="index"
-					class=" bg-white rounded p-2 border border-gray-200 text-[14px]">
+					class=" bg-white rounded p-2 border border-gray-200 text-base">
 					<div class="flex flex-col h-full">
 						<div class="space-y-0.5 grow">
 							<div class="truncate font-medium first-letter:uppercase">
@@ -164,7 +164,7 @@
 								{{ item.slug }}</div>
 							<div class="text-gray-500">{{ item.description }}</div>
 							<div class="truncate text-gray-500">
-								<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[14px]"
+								<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-base"
 									:class="{ 'bg-green-200 text-slate-800': item.isActive, 'bg-red-100 text-red-800': !item.isActive }">
 									{{ item.isActive ? 'Active' : 'Inactive' }}
 								</span>

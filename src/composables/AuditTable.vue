@@ -65,28 +65,28 @@ defineEmits<{
       class="bg-white rounded-xl p-3.5 border border-slate-200 shadow-xs flex flex-col gap-2.5">
       <div class="flex items-center justify-between gap-2">
         <ActionBadge :action="entry.action" />
-        <span class="text-[11px] text-slate-500 font-mono flex items-center gap-1">
+        <span class="text-base text-slate-500 font-mono flex items-center gap-1">
           <Clock aria-hidden="true" :size="11" />
           {{ entry.time }}
         </span>
       </div>
 
-      <p class="text-[14px] font-semibold text-slate-800 leading-snug">
+      <p class="text-base font-semibold text-slate-800 leading-snug">
         {{ entry.event }}
       </p>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 text-[14px] pt-1.5 border-t border-slate-100">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-base pt-1.5 border-t border-slate-100">
         <div class="flex items-center gap-2">
-          <span class="flex items-center gap-1 text-slate-600 font-medium text-[14px]">
+          <span class="flex items-center gap-1 text-slate-600 font-medium text-base">
             <User aria-hidden="true" :size="12" class="text-slate-400" />
             {{ entry.actor }}
           </span>
-          <span class="rounded-md bg-indigo-50 px-2 py-0.5 text-[14px] font-medium text-indigo-500">{{ entry.entity
+          <span class="rounded-md bg-indigo-50 px-2 py-0.5 text-base font-medium text-indigo-500">{{ entry.entity
           }}</span>
         </div>
 
         <button type="button" aria-label="View Details" @click="$emit('view', entry)"
-          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[14px] font-bold text-green-500 hover:bg-green-500/10 border border-green-500/30 transition-all cursor-pointer active:scale-95 touch-manipulation">
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-base font-bold text-green-500 hover:bg-green-500/10 border border-green-500/30 transition-all cursor-pointer active:scale-95 touch-manipulation">
           <Eye aria-hidden="true" :size="13" />
           <span>View</span>
         </button>
