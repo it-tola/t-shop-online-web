@@ -5,24 +5,9 @@ import QRCode from 'qrcode'
 import { CheckCircle2, RefreshCw, Download, ShieldCheck, Clock, X, Smartphone } from 'lucide-vue-next'
 import { payWayService } from '../services/abaService'
 import { checkBakongPayment } from '../services/generateQrService'
+import type { QrCodeModalProps } from '../types/props'
 
-interface Props {
-	label?: string
-	amount?: number
-	currencySymbol?: string
-	qrString?: string
-	qrImage?: string
-	transactionId?: string
-	deeplink?: string
-	paymentMethod?: string
-	orderId?: string
-	md5?: string
-	bakongAccount?: string
-	isPreviewFallback?: boolean
-	canRegenerate?: boolean
-}
-
-const props = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<QrCodeModalProps>(), {
 	label: 'Tola Retail',
 	amount: 10,
 	currencySymbol: '$',

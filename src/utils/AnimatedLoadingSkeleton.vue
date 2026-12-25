@@ -1,14 +1,6 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, onBeforeUnmount, watch } from 'vue'
-
-interface GridConfig {
-  numCards: number
-  cols: number
-  xBase: number
-  yBase: number
-  xStep: number
-  yStep: number
-}
+import type { SkeletonGridConfig as GridConfig } from '../types/props'
 
 const windowWidth = ref(0)
 const selectedLocation = ref('New York, NY')

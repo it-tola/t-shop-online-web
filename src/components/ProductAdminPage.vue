@@ -109,19 +109,7 @@ watch([searchQuery, filterCategory, filterBrand, pageSize], () => {
 	currentPage.value = 1
 })
 
-export interface ProductFormState {
-	brandId: string;
-	name: string;
-	categoryId: string;
-	colourIds: string[];
-	description: string;
-	availableStock: number | string;
-	salePrice: number | string;
-	discountPrice: number | string;
-	thumbnail: string;
-	image: File | null;
-	isActive: boolean;
-}
+import type { ProductFormState } from '../types/Product';
 
 const isEditing = ref(false);
 const editingProductId = ref<string | null>(null);

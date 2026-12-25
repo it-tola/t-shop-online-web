@@ -2,6 +2,7 @@ import { ref } from 'vue'
 import { Capacitor } from '@capacitor/core'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { soundService } from '../utils/soundService'
+import type { NotifyChatOptions, NotifyOrderOptions } from '../types/notification'
 
 const ORDER_CHANNEL_ID = 'order_status_channel'
 const CHAT_CHANNEL_ID = 'chat_messages_channel'
@@ -10,22 +11,6 @@ const isNative = Capacitor.isNativePlatform()
 const permission = ref<'prompt' | 'prompt-with-rationale' | 'granted' | 'denied'>('prompt')
 let initialised = false
 let nextId = Math.floor(Date.now() / 1000) % 1000000
-
-export interface NotifyOrderOptions {
-  title: string
-  body: string
-  orderId?: string
-  seconds?: number
-}
-
-export interface NotifyChatOptions {
-  title: string
-  body: string
-  conversationId?: string
-  senderId?: string
-  messageId?: string
-  seconds?: number
-}
 
 export function useNotifications() {
   async function init() {

@@ -2,6 +2,7 @@ import { useAuthStore } from "../stores/auth.store"
 import { api, fetchServerCsrf } from "./api"
 import type {
   LoginRequest,
+  LoginResult,
   RegisterRequest,
   SingleResponse,
   MultipleResponse,
@@ -12,14 +13,7 @@ import type { AuthUser, UserContent, Role } from "../types/user"
 import type { AuthResponses } from "../types"
 import { normalizeRole } from "../utils/security"
 
-export interface LoginResult extends Partial<AuthUser> {
-  mfaRequired?: boolean
-  mfaSessionToken?: string
-  message?: string
-  accessToken?: string
-  refreshToken?: string
-  user?: AuthUser
-}
+export type { LoginResult }
 
 export class AuthError extends Error {
   cause: unknown

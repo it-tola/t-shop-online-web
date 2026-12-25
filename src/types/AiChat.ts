@@ -34,3 +34,22 @@ export interface ChatHistoryPage {
   size?: number
   [key: string]: unknown
 }
+
+export interface AiChatMessage {
+  id: string
+  role: 'user' | 'assistant'
+  content: string
+  timestamp: Date
+  isStreaming?: boolean
+}
+
+export interface AiChatAttachedFile {
+  name: string
+  size: number
+}
+
+export interface AiChatNavItem {
+  id: string
+  label: string
+  icon: () => import('vue').VNode
+}

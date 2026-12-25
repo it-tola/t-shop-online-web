@@ -1,24 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-
-export interface WalletTransaction {
-  id: string
-  type: 'TOP_UP' | 'PAYMENT' | 'BONUS'
-  method: 'BAKONG' | 'IN_APP' | 'ABA' | 'CARD'
-  title: string
-  amount: number
-  bonus?: number
-  status: 'COMPLETED' | 'PENDING'
-  dateTime: string
-}
-
-export interface WalletStateStorage {
-  balance: number
-  loyaltyPoints: number
-  walletId: string
-  requirePinForPayment: boolean
-  transactions: WalletTransaction[]
-}
+import type { WalletStateStorage, WalletTransaction } from '../types/wallet'
 
 const STORAGE_KEY = 'shopkh_wallet_state_v1'
 

@@ -72,13 +72,7 @@ export function getCsrfToken(): string | null {
   return null
 }
 
-export interface ApiOptions extends RequestInit {
-  skipAuth?: boolean
-  _csrfRetried?: boolean
-  _tokenRefreshed?: boolean
-  encrypt?: boolean // Hybrid request encryption (RSA-OAEP + AES-GCM)
-  turnstileToken?: string // Cloudflare Turnstile token
-}
+import type { ApiOptions } from '../types/security'
 
 export class ApiError extends Error {
   public readonly status: number

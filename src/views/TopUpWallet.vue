@@ -11,15 +11,7 @@ import { useQrPaymentStore } from '../stores/requestQrPayment'
 import { payWayService } from '../services/abaService'
 import type { RequestQrPaymentRequest } from '../types/generateQrRequest'
 import type { PayWayPurchaseRequest } from '../types/aba'
-
-interface TopUpMethod {
-	id: 'bakong' | 'aba' | 'in_app'
-	name: string
-	detail: string
-	badgeText: string
-	badgeBg: string
-	recommended?: boolean
-}
+import type { TopUpMethod } from '../types/ui'
 
 const router = useRouter()
 const walletStore = useWalletStore()

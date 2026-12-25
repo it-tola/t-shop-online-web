@@ -2,7 +2,8 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getAllProduct } from '../services/productService'
-import { submitBarcodeScan, type BarcodeScanRequest } from '../services/barcodeService'
+import { submitBarcodeScan } from '../services/barcodeService'
+import type { BarcodeScanRequest } from '../types/barcode'
 import type { ProductResponse } from '../types/Product'
 import {
   Camera,

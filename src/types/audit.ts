@@ -27,3 +27,19 @@ export interface PaginationMeta {
   totalItems: number
   totalPages: number
 }
+
+export interface FormattedValue {
+  type: 'boolean' | 'price' | 'quantity' | 'date' | 'image' | 'tags' | 'badge' | 'role' | 'masked' | 'empty' | 'text'
+  display: any
+}
+
+export interface DiffField {
+  key: string
+  label: string
+  oldVal: any
+  newVal: any
+  oldFormatted: FormattedValue
+  newFormatted: FormattedValue
+  isChanged: boolean
+  status: 'added' | 'removed' | 'modified' | 'unchanged'
+}

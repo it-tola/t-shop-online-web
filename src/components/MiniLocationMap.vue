@@ -127,19 +127,15 @@ import {
   Check,
 } from 'lucide-vue-next';
 
+import type { MiniLocationMapProps } from '../types/props';
+
 declare global {
   interface Window {
     L?: any;
   }
 }
 
-interface Props {
-  modelValue?: string;
-  defaultLat?: number;
-  defaultLng?: number;
-}
-
-const props = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<MiniLocationMapProps>(), {
   modelValue: '',
   defaultLat: 11.5564, // Phnom Penh center
   defaultLng: 104.9282,

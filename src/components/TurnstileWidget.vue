@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
+import type { TurnstileWidgetProps } from '../types/props'
 
 declare global {
   interface Window {
@@ -29,16 +30,7 @@ declare global {
   }
 }
 
-interface Props {
-  siteKey?: string
-  action?: string
-  cData?: string
-  theme?: 'auto' | 'light' | 'dark'
-  size?: 'normal' | 'flexible' | 'compact'
-  tabindex?: number
-}
-
-const props = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<TurnstileWidgetProps>(), {
   siteKey: '',
   theme: 'auto',
   size: 'normal',

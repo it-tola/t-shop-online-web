@@ -53,18 +53,9 @@ const TAX_RATE = 0.0
 const discountLabel = `${Math.round(DISCOUNT_RATE * 100)}%`
 const taxLabel = `${Math.round(TAX_RATE * 100)}%`
 
-// Item in the sales report list
-interface ScannedSaleItem {
-  id: string
-  productId: string
-  name: string
-  barcode: string
-  status: string
-  price: number
-  quantity: number
-  thumbnail?: string
-}
+import type { ScannedSaleItem } from '../types/ui'
 
+// Item in the sales report list
 const scannedItems = ref<ScannedSaleItem[]>([])
 const lastScannedItem = ref<ScannedSaleItem | null>(null)
 

@@ -1,24 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed, watch } from 'vue'
-
-// ─── Types ───────────────────────────────────────────────────────
-interface ScanResult {
-	id: string
-	image: string
-	name: string
-	category: string
-	confidence: number
-	price?: string
-	rating?: number
-	timestamp: Date
-}
-
-interface ScanHistoryItem {
-	id: string
-	image: string
-	name: string
-	timestamp: Date
-}
+import type { ScanHistoryItem, ScanResult } from '../types/barcode'
 
 // ─── Component State ─────────────────────────────────────────────
 const videoRef = ref<HTMLVideoElement | null>(null)

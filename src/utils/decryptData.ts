@@ -1,5 +1,6 @@
 import { env } from "../environments/environment"
 import CryptoJS from "crypto-js"
+import type { EncryptedPayload, HybridEncryptionResult } from "../types/security"
 
 let cachedPublicKey: CryptoKey | null = null
 let latestEphemeralAesKey: CryptoKey | null = null
@@ -72,17 +73,6 @@ export async function getServerPublicKey(): Promise<CryptoKey> {
   )
 
   return cachedPublicKey
-}
-
-export interface EncryptedPayload {
-  key: string
-  iv: string
-  data: string
-}
-
-export interface HybridEncryptionResult {
-  payload: EncryptedPayload
-  aesKey: CryptoKey
 }
 
 /**
@@ -167,14 +157,6 @@ export async function decryptHybridResponse<T = any>(
 
   const plaintext = new TextDecoder().decode(decryptedBuf)
   return JSON.parse(plaintext) as T
-}
-
-export function getLatestEphemeralAesKey(): CryptoKey | null {
-  return latestEphemeralAesKey
-}
-
-export function setLatestEphemeralAesKey(key: CryptoKey | null): void {
-  latestEphemeralAesKey = key
 }
 
 /**

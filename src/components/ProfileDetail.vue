@@ -119,8 +119,8 @@ onMounted(loadProfile)
 </script>
 
 <template>
-    <main class="min-h-full bg-surface-container-low px-4 py-6 font-body text-on-surface antialiased sm:px-6 lg:px-8">
-        <div class="mx-auto max-w-7xl space-y-6">
+    <div class="w-full min-w-0 overflow-x-clip bg-surface-container-low px-3 py-6 font-body text-on-surface antialiased sm:px-6 lg:px-8">
+        <div class="mx-auto w-full max-w-7xl space-y-6">
             <header class="flex flex-wrap items-end justify-between gap-4 border-b border-outline-variant pb-5">
                 <div>
                     <p class="mb-1 font-label text-label-md uppercase tracking-[.18em] text-primary">Your
@@ -143,32 +143,34 @@ onMounted(loadProfile)
                 <div class="h-96 animate-pulse rounded-lg bg-white"></div>
             </div>
             <div v-else-if="profile" class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-                <aside class="flex flex-col gap-6 lg:sticky lg:top-24 lg:col-span-4">
-                    <section class="flex flex-col gap-6 rounded-lg border border-outline-variant bg-white p-6">
-                        <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+                <aside class="min-w-0 flex flex-col gap-6 lg:sticky lg:top-6 lg:col-span-4">
+                    <section class="min-w-0 flex flex-col gap-6 rounded-lg border border-outline-variant bg-white p-5 sm:p-6">
+                        <div class="flex min-w-0 flex-col items-start gap-4 sm:flex-row sm:items-center">
                             <div
                                 class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-brand-green bg-surface-container text-2xl font-bold text-primary">
                                 <img v-if="profile.avatar" :src="profile.avatar" :alt="fullName"
                                     class="h-full w-full object-cover"><span v-else>{{fullName.split(' ').map(name =>
                                         name[0]).slice(0, 2).join('').toUpperCase()}}</span>
                             </div>
-                            <div class="min-w-0">
+                            <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <h2 class="font-headline text-headline-md font-semibold">{{ fullName }}</h2><span
-                                        class="inline-flex items-center gap-1.5 rounded-full bg-success-container px-2 py-1 text-xs font-semibold text-on-success-container"><span
+                                    <h2 class="font-headline text-headline-md font-semibold break-words">{{ fullName }}</h2><span
+                                        class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-success-container px-2 py-1 text-xs font-semibold text-on-success-container"><span
                                             class="h-1.5 w-1.5 rounded-full bg-brand-green"></span>{{ profile.status ||
                                                 'Active' }}</span>
                                 </div>
-                                <p class="mt-1 font-mono text-sm text-on-surface-variant">{{
+                                <p class="mt-1 font-mono text-sm text-on-surface-variant break-words">{{
                                     profile.role.replace('ROLE_', '').replaceAll('_', ' ') }}</p>
                             </div>
                         </div>
-                        <div class="flex flex-col gap-3 border-t border-outline-variant pt-4 text-sm">
-                            <p class="flex items-center gap-2.5 break-all">
-                                <Mail aria-hidden="true" class="h-4 w-4 shrink-0 text-brand-green" />{{ profile.email }}
+                        <div class="flex min-w-0 flex-col gap-3 border-t border-outline-variant pt-4 text-sm">
+                            <p class="flex min-w-0 items-start gap-2.5">
+                                <Mail aria-hidden="true" class="mt-0.5 h-4 w-4 shrink-0 text-brand-green" />
+                                <span class="min-w-0 break-all">{{ profile.email }}</span>
                             </p>
-                            <p v-if="profile.phoneNumber" class="flex items-center gap-2.5">
-                                <Phone aria-hidden="true" class="h-4 w-4 shrink-0 text-brand-green" />{{ profile.phoneNumber }}
+                            <p v-if="profile.phoneNumber" class="flex min-w-0 items-center gap-2.5">
+                                <Phone aria-hidden="true" class="h-4 w-4 shrink-0 text-brand-green" />
+                                <span class="min-w-0 break-all">{{ profile.phoneNumber }}</span>
                             </p>
                         </div><button type="button" aria-label="address"
                             class="inline-flex w-full items-center justify-center gap-2 rounded bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-green"
@@ -176,71 +178,72 @@ onMounted(loadProfile)
                             <Pencil class="h-4 w-4"  aria-hidden="true"/>Edit delivery details
                         </button>
                     </section>
-                    <section class="rounded-lg border border-outline-variant bg-white p-5 shadow-none">
-                        <div class="mb-4 flex items-center justify-between">
+                    <section class="min-w-0 rounded-lg border border-outline-variant bg-white p-5 shadow-none">
+                        <div class="mb-4 flex items-center justify-between gap-2">
                             <h2 class="font-headline font-semibold">Delivery address</h2><button
-                                class="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                                class="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-primary hover:underline"
                                 @click="openAddress">
                                 <Pencil aria-hidden="true" class="h-3.5 w-3.5" /> Edit
                             </button>
                         </div>
                         <div v-if="addresses.length" class="space-y-3">
                             <div v-for="item in addresses" :key="item.id"
-                                class="flex gap-2 text-sm leading-relaxed text-on-surface-variant">
+                                class="flex min-w-0 gap-2 text-sm leading-relaxed text-on-surface-variant">
                                 <MapPin aria-hidden="true" class="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                                <div>
+                                <div class="min-w-0 flex-1 break-words">
                                     <p>{{ item.address }}</p>
-                                    <p v-if="item.recipientName || item.phoneNumber" class="mt-1 text-xs text-outline">
+                                    <p v-if="item.recipientName || item.phoneNumber" class="mt-1 text-xs text-outline break-words">
                                         {{ [item.recipientName, item.phoneNumber].filter(Boolean).join(' · ') }}</p>
                                     <span v-if="item.isDefault"
                                         class="mt-1 inline-flex rounded-full bg-primary-container px-2 py-0.5 text-xs font-semibold text-primary">Default</span>
                                 </div>
                             </div>
                         </div>
-                        <p v-else-if="address" class="flex gap-2 text-sm leading-relaxed text-on-surface-variant">
-                            <MapPin aria-hidden="true" class="mt-0.5 h-4 w-4 shrink-0 text-primary" />{{ address }}
+                        <p v-else-if="address" class="flex min-w-0 gap-2 text-sm leading-relaxed text-on-surface-variant">
+                            <MapPin aria-hidden="true" class="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                            <span class="min-w-0 break-words">{{ address }}</span>
                         </p>
                         <p v-else class="text-sm text-on-surface-variant">No saved address yet.</p>
                     </section>
                 </aside>
                 <div class="min-w-0 space-y-6 lg:col-span-8">
-                    <section class="flex flex-col gap-6 rounded-lg border border-outline-variant bg-white p-5 sm:p-6">
+                    <section class="min-w-0 flex flex-col gap-6 rounded-lg border border-outline-variant bg-white p-5 sm:p-6">
                         <header
                             class="flex flex-wrap items-center justify-between gap-4 border-b border-outline-variant pb-4">
-                            <div>
+                            <div class="min-w-0">
                                 <h2 class="font-headline text-headline-sm font-semibold">Personal information</h2>
                                 <p class="mt-1 text-body-sm text-on-surface-variant">Verified identity and contact
                                     details for this account.</p>
                             </div>
                         </header>
-                        <dl class="grid gap-5 sm:grid-cols-2">
-                            <div>
+                        <dl class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                            <div class="min-w-0">
                                 <dt class="mb-1 font-label text-label-md text-on-surface-variant">Full name</dt>
-                                <dd class="text-body-md">{{ fullName }}</dd>
+                                <dd class="break-words text-body-md">{{ fullName }}</dd>
                             </div>
-                            <div>
+                            <div class="min-w-0">
                                 <dt class="mb-1 font-label text-label-md text-on-surface-variant">Account ID</dt>
-                                <dd class="font-mono-ui text-mono-md text-on-surface">{{ profile.userId || profile.id }}
+                                <dd class="break-all font-mono-ui text-mono-md text-on-surface">{{ profile.userId || profile.id }}
                                 </dd>
                             </div>
-                            <div>
+                            <div class="min-w-0">
                                 <dt class="mb-1 font-label text-label-md text-on-surface-variant">Email address</dt>
                                 <dd class="break-all text-body-md">{{ profile.email || '—' }}</dd>
                             </div>
-                            <div>
+                            <div class="min-w-0">
                                 <dt class="mb-1 font-label text-label-md text-on-surface-variant">Phone number</dt>
-                                <dd class="text-body-md">{{ profile.phoneNumber || '—' }}</dd>
+                                <dd class="break-all text-body-md">{{ profile.phoneNumber || '—' }}</dd>
                             </div>
-                            <div v-if="gender">
+                            <div v-if="gender" class="min-w-0">
                                 <dt class="mb-1 font-label text-label-md text-on-surface-variant">Gender</dt>
-                                <dd class="text-body-md">{{ gender }}</dd>
+                                <dd class="break-words text-body-md">{{ gender }}</dd>
                             </div>
-                            <div>
+                            <div class="min-w-0">
                                 <dt class="mb-1 font-label text-label-md text-on-surface-variant">Account role</dt>
-                                <dd class="text-body-md">{{ profile.role.replace('ROLE_', '').replaceAll('_', ' ') }}
+                                <dd class="break-words text-body-md">{{ profile.role.replace('ROLE_', '').replaceAll('_', ' ') }}
                                 </dd>
                             </div>
-                            <div>
+                            <div class="min-w-0">
                                 <dt class="mb-1 font-label text-label-md text-on-surface-variant">Email verification
                                 </dt>
                                 <dd><span
@@ -248,19 +251,19 @@ onMounted(loadProfile)
                                         :class="profile.isOtpVerified ? 'bg-success-container text-on-success-container' : 'bg-warning-container text-warning'">{{
                                             profile.isOtpVerified ? 'Verified' : 'Not verified' }}</span></dd>
                             </div>
-                            <div v-if="profile.provider">
+                            <div v-if="profile.provider" class="min-w-0">
                                 <dt class="mb-1 font-label text-label-md text-on-surface-variant">Sign-in provider</dt>
-                                <dd class="text-body-md">{{ profile.provider }}</dd>
+                                <dd class="break-words text-body-md">{{ profile.provider }}</dd>
                             </div>
-                            <div v-if="profile.deviceName">
+                            <div v-if="profile.deviceName" class="min-w-0">
                                 <dt class="mb-1 font-label text-label-md text-on-surface-variant">Last device</dt>
-                                <dd class="text-body-md">{{ profile.deviceName }}</dd>
+                                <dd class="break-words text-body-md">{{ profile.deviceName }}</dd>
                             </div>
-                            <div v-if="profile.ipAddress">
+                            <div v-if="profile.ipAddress" class="min-w-0">
                                 <dt class="mb-1 font-label text-label-md text-on-surface-variant">Last IP address</dt>
-                                <dd class="font-mono-ui text-mono-md">{{ profile.ipAddress }}</dd>
+                                <dd class="break-all font-mono-ui text-mono-md">{{ profile.ipAddress }}</dd>
                             </div>
-                            <div v-if="profile.supportChatEnabled !== undefined">
+                            <div v-if="profile.supportChatEnabled !== undefined" class="min-w-0">
                                 <dt class="mb-1 font-label text-label-md text-on-surface-variant">Support chat</dt>
                                 <dd class="text-body-md">{{ profile.supportChatEnabled ? 'Enabled' : 'Disabled' }}</dd>
                             </div>
@@ -332,7 +335,7 @@ onMounted(loadProfile)
             </form>
         </dialog>
         <div v-if="toast" role="status"
-            class="fixed bottom-5 right-5 z-50 rounded border border-outline-variant bg-white px-4 py-3 text-sm font-medium text-on-surface shadow-lg">
+            class="fixed bottom-20 left-4 right-4 z-50 rounded border border-outline-variant bg-white px-4 py-3 text-sm font-medium text-on-surface shadow-lg sm:left-auto sm:right-5 md:bottom-5">
             {{ toast }}</div>
-    </main>
+    </div>
 </template>

@@ -7,19 +7,11 @@ import {
 	Ellipsis
 } from 'lucide-vue-next'
 
+import type { ReportTransaction as Transaction } from '../types/ui'
+
 // ── Types 
 type StatusType = 'All Statuses' | 'Delivered' | 'Returned' | 'In Transit' | 'Pending'
 type RangeType = 'This Month' | 'This Year'
-
-interface Transaction {
-	id: string
-	date: string
-	customer: { name: string; avatar: string; initials: string; color: string }
-	items: string
-	total: string
-	status: 'DELIVERED' | 'RETURNED' | 'IN TRANSIT' | 'PENDING'
-	method: string
-}
 
 // ── State 
 const search = ref('')

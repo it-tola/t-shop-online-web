@@ -19,26 +19,11 @@ import type { ChatMessageDto, ChatSession } from '../types/AiChat'
 
 /*  Types                                                             */
 
-type MessageRole = 'user' | 'assistant'
-
-interface Message {
-  id: string
-  role: MessageRole
-  content: string
-  timestamp: Date
-  isStreaming?: boolean
-}
-
-interface AttachedFile {
-  name: string
-  size: number
-}
-
-interface NavItem {
-  id: string
-  label: string
-  icon: () => VNode
-}
+import type {
+  AiChatAttachedFile as AttachedFile,
+  AiChatMessage as Message,
+  AiChatNavItem as NavItem,
+} from '../types/AiChat'
 
 /*  Constants                                                         */
 

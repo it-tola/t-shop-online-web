@@ -2,14 +2,26 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
         <loc>https://tolaretail.vercel.app/</loc>
-        <lastmod>2026-12-24</lastmod>
+        <lastmod>2026-12-25</lastmod>
     </url>
     <url>
         <loc>https://tolaretail.vercel.app/inventory</loc>
-        <lastmod>2026-12-24</lastmod>
+        <lastmod>2026-12-25</lastmod>
     </url>
     <url>
         <loc>https://tolaretail.vercel.app/prices</loc>
+        <lastmod>2026-12-25</lastmod>
+    </url>
+    <url>
+        <loc>https://tolaretail.vercel.app/product-detail/8de5dd5a-452a-491b-ae92-f0f7ddd2219f</loc>
+        <lastmod>2026-12-25</lastmod>
+    </url>
+    <url>
+        <loc>https://tolaretail.vercel.app/product-detail/4feffdf4-92a2-4948-9360-a221140635f7</loc>
+        <lastmod>2026-12-24</lastmod>
+    </url>
+    <url>
+        <loc>https://tolaretail.vercel.app/product-detail/802607c2-11ea-48c0-9f04-8878465137e1</loc>
         <lastmod>2026-12-24</lastmod>
     </url>
 </urlset>
