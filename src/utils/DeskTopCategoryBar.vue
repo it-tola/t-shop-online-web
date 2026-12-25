@@ -145,11 +145,11 @@ onBeforeUnmount(() => {
         </nav>
 
         <!-- Hero Banner -->
-        <div class="relative overflow-hidden rounded-3xl border border-slate-200/70 bg-[#f4f7f5] grid grid-cols-12 items-center min-h-[340px] lg:min-h-[380px]"
+        <div class="relative overflow-hidden rounded-3xl border border-slate-200/70 bg-[#f4f7f5] grid grid-cols-12 items-center min-h-85 lg:min-h-85"
             @mouseenter="isPaused = true" @mouseleave="isPaused = false">
             <!-- Large right curved green accent circle -->
             <div aria-hidden="true"
-                class="pointer-events-none absolute -right-24 top-1/2 -translate-y-1/2 w-[480px] h-[480px] lg:w-[560px] lg:h-[560px] rounded-full bg-green-700" />
+                class="pointer-events-none absolute -right-24 top-1/2 -translate-y-1/2 w-120 h-120 lg:w-140 lg:h-140 rounded-full bg-green-700" />
 
             <!-- Left Copy Column -->
             <div
@@ -197,7 +197,7 @@ onBeforeUnmount(() => {
 
             <!-- Right SVG Product Illustration Column -->
             <div
-                class="relative z-10 col-span-6 lg:col-span-7 h-full min-h-[340px] lg:min-h-[380px] flex items-center justify-center pr-12 lg:pr-20">
+                class="relative z-10 col-span-6 lg:col-span-7 h-full min-h-85 lg:min-h-95 flex items-center justify-center pr-12 lg:pr-20">
                 <!-- Floating top-right white badge -->
                 <Transition name="hero-copy" mode="out-in">
                     <div :key="activeSlide.id + '-badge'"
@@ -215,7 +215,7 @@ onBeforeUnmount(() => {
                 <!-- Skincare SVG Artwork -->
                 <Transition name="hero-art" mode="out-in">
                     <img :key="activeSlide.id + '-art'" :src="activeSlide.image" :alt="activeSlide.imageAlt"
-                        class="w-full max-w-[400px] lg:max-w-[440px] h-auto select-none drop-shadow-xl" />
+                        class="w-full max-w-110 lg:max-w-110 h-auto select-none drop-shadow-xl" />
                 </Transition>
 
                 <!-- Bottom-right slider controls -->
@@ -239,7 +239,7 @@ onBeforeUnmount(() => {
         <div v-if="visibleCategories.length > 0" class="flex gap-4 overflow-x-auto pb-1 no-scrollbar snap-x">
             <button v-for="cat in visibleCategories.slice(0, 6)" :key="cat.id" type="button"
                 @click="emit('select', cat.id)"
-                class="group snap-start shrink-0 min-w-[225px] flex-1 flex items-center gap-3.5 rounded-2xl border bg-white px-4 py-3.5 text-left transition-all duration-200 cursor-pointer"
+                class="group snap-start shrink-0 min-w-56.25 flex-1 flex items-center gap-3.5 rounded-2xl border bg-white px-4 py-3.5 text-left transition-all duration-200 cursor-pointer"
                 :class="selectedId === cat.id
                     ? 'border-green-600 ring-2 ring-green-600/15 shadow-sm'
                     : 'border-slate-200/80 hover:border-green-300 hover:shadow-md'
