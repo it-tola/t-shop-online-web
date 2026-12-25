@@ -5,24 +5,9 @@ import QRCode from 'qrcode'
 import { CheckCircle2, RefreshCw, Download, ShieldCheck, Clock, X, Smartphone } from 'lucide-vue-next'
 import { payWayService } from '../services/abaService'
 import { checkBakongPayment } from '../services/generateQrService'
+import type { QrCodeModalProps } from '../types/props'
 
-interface Props {
-	label?: string
-	amount?: number
-	currencySymbol?: string
-	qrString?: string
-	qrImage?: string
-	transactionId?: string
-	deeplink?: string
-	paymentMethod?: string
-	orderId?: string
-	md5?: string
-	bakongAccount?: string
-	isPreviewFallback?: boolean
-	canRegenerate?: boolean
-}
-
-const props = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<QrCodeModalProps>(), {
 	label: 'Tola Retail',
 	amount: 10,
 	currencySymbol: '$',
@@ -382,7 +367,7 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 					<div class="flex items-center gap-4 shrink-0">
 						<div class="text-right">
 							<p class="text-base text-red-100 leading-tight">Amount Due</p>
-							<p class="text-xl font-extrabold font-mono tabular-nums leading-tight mt-0.5">
+							<p class="text-xl font-bold font-mono tabular-nums leading-tight mt-0.5">
 								<span v-if="currencySymbol === '៛'">{{ khrEquivalent }} ៛</span>
 								<span v-else>{{ currencySymbol }}{{ formattedAmount }} · {{ khrEquivalent }} ៛</span>
 							</p>
@@ -400,14 +385,14 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 					<div class="max-w-lg mx-auto">
 						<div class="text-center">
 							<div
-								class="w-16 h-16 mx-auto rounded-full bg-green-600 text-white flex items-center justify-center shadow-md shadow-green-600/20 mb-4">
+								class="w-16 h-16 mx-auto rounded-full bg-color text-white flex items-center justify-center mb-4">
 								<CheckCircle2 aria-hidden="true" class="w-9 h-9" />
 							</div>
 							<h3 class="text-2xl font-bold text-slate-900">Bakong Payment Approved</h3>
 							<p class="text-base text-slate-600 mt-1">
 								Server-side NBC Bakong settlement verified
 							</p>
-							<p class="mt-4 text-3xl font-extrabold text-green-600 font-mono tabular-nums">
+							<p class="mt-4 text-3xl font-bold text-color font-mono tabular-nums">
 								{{ currencySymbol }}{{ formattedAmount }}
 								<span class="text-lg font-semibold text-slate-500">({{ khrEquivalent }} ៛)</span>
 							</p>
@@ -470,11 +455,11 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 
 							<div
 								class="w-54 h-54 rounded-md border border-slate-200 p-2.5 bg-white shadow-2xs flex items-center justify-center">
-								<img loading="lazy" v-if="qrImage" :src="qrImage" class="w-full h-full object-contain"
+								<img decoding="async" fetchpriority="high" v-if="qrImage" :src="qrImage" class="w-full h-full object-contain"
 									alt="Official Bakong KHQR Code" />
 								<div v-else class="flex items-center justify-center h-full">
 									<div
-										class="animate-spin h-9 w-9 border-4 border-green-600 border-t-transparent rounded-full">
+										class="animate-spin h-9 w-9 border-4 border-green-500 border-t-transparent rounded-full">
 									</div>
 								</div>
 							</div>
@@ -583,7 +568,7 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 .payment-modal-box {
 	max-height: min(94dvh, 840px);
 	overflow-y: auto;
-	font-family: 'Inter', 'Kantumruy Pro', sans-serif;
+	font-family: var(--app-font-family);
 }
 
 @media (max-width: 720px) {

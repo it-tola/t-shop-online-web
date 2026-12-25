@@ -12,43 +12,11 @@ import {
   Moon,
   Sun,
 } from 'lucide-vue-next'
-import type { Component } from 'vue'
 import { useTheme } from '../composables/useTheme'
-
-// ─── Types ───────────────────────────────────────────────────────────────────
-export type NavChild = {
-  label: string
-  route: string
-  roles?: string[]
-}
-
-export type NavItem = {
-  id: string
-  label: string
-  icon: Component
-  route?: string
-  roles?: string[]
-  badge?: number | string
-  shortcut?: string
-  children?: NavChild[]
-}
-
-export type NavGroup = {
-  heading?: string
-  items: NavItem[]
-}
+import type { DashboardSidebarProps, NavChild, SidebarNavItem as NavItem } from '../types/props'
 
 // ─── Props ────────────────────────────────────────────────────────────────────
-interface Props {
-  navGroups: NavGroup[]
-  workspaceName?: string
-  workspacePlan?: string
-  userName?: string
-  userAvatar?: string | null
-  isOpen?: boolean
-}
-
-const props = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<DashboardSidebarProps>(), {
   workspaceName: 'TLK Beauty Store',
   workspacePlan: 'Admin',
   userName: '',
@@ -162,10 +130,10 @@ computed(() => {
             </div>
             <div class="flex flex-col overflow-hidden">
               <span
-                class="text-[13px] font-semibold leading-none mb-1 text-slate-800 dark:text-slate-100 truncate max-w-32.5">
+                class="text-base font-semibold leading-none mb-1 text-slate-800 dark:text-slate-100 truncate max-w-32.5">
                 {{ userName || currentWorkspace }}
               </span>
-              <span class="text-[11px] text-slate-400 dark:text-slate-500 leading-none">{{ workspacePlan }}</span>
+              <span class="text-base text-slate-400 dark:text-slate-500 leading-none">{{ workspacePlan }}</span>
             </div>
           </div>
           <ChevronDown aria-hidden="true"
@@ -178,9 +146,9 @@ computed(() => {
           enter-to-class="opacity-100 scale-100" leave-active-class="transition duration-75 ease-in"
           leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
           <div v-if="workspaceDropdownOpen" id="workspace-dropdown"
-            class="absolute top-17.5 left-3 right-3 bg-white dark:bg-[#1a1f2e] border border-slate-100 dark:border-white/5 rounded-lg shadow-xl z-50 py-1 flex flex-col gap-0.5">
+            class="absolute top-17.5 left-3 right-3 bg-white dark:bg-[#1a1f2e] border border-slate-200 dark:border-white/10 rounded-lg shadow-lg z-50 py-1 flex flex-col gap-0.5">
             <div v-for="ws in workspaces" :key="ws" @click="selectWorkspace(ws)" :class="[
-              'px-3 py-2 mx-1 text-[13px] rounded-md cursor-pointer transition-colors',
+              'px-3 py-2 mx-1 text-base rounded-md cursor-pointer transition-colors',
               currentWorkspace === ws
                 ? 'bg-green-50 dark:bg-green-900/20 text-green-500 dark:text-green-400 font-medium'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5'
@@ -189,7 +157,7 @@ computed(() => {
             </div>
             <div class="h-px bg-slate-100 dark:bg-white/5 my-1 mx-2" />
             <div
-              class="px-3 py-2 mx-1 text-[13px] text-slate-400 dark:text-slate-500 hover:bg-slate-50 dark:hover:bg-white/5 rounded-md cursor-pointer flex items-center gap-2 transition-colors">
+              class="px-3 py-2 mx-1 text-base text-slate-400 dark:text-slate-500 hover:bg-slate-50 dark:hover:bg-white/5 rounded-md cursor-pointer flex items-center gap-2 transition-colors">
               <span class="text-base leading-none">+</span> Create Workspace
             </div>
           </div>
@@ -204,7 +172,7 @@ computed(() => {
         <div v-for="(group, gIdx) in navGroups" :key="gIdx" class="flex flex-col gap-0.5">
           <!-- Group Heading -->
           <span v-if="group.heading"
-            class="px-2.5 mb-1 mt-1 text-[10px] font-bold tracking-widest text-slate-400 dark:text-slate-600 uppercase">
+            class="px-2.5 mb-1 mt-1 text-base font-bold tracking-widest text-slate-400 dark:text-slate-600 uppercase">
             {{ group.heading }}
           </span>
 
@@ -224,18 +192,18 @@ computed(() => {
                     ? 'text-green-500 dark:text-green-400'
                     : 'text-slate-400 dark:text-slate-500 group-hover:text-slate-600 dark:group-hover:text-slate-300'
                 ]" :stroke-width="1.5" aria-hidden="true" />
-                <span class="text-[14px] font-medium truncate">{{ item.label }}</span>
+                <span class="text-base font-medium truncate">{{ item.label }}</span>
               </div>
 
               <div class="flex items-center gap-1.5">
                 <!-- Shortcut badge -->
                 <kbd v-if="item.shortcut"
-                  class="hidden group-hover:inline-flex items-center justify-center h-5 px-1.5 text-[10px] font-mono text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-md">
+                  class="hidden group-hover:inline-flex items-center justify-center h-5 px-1.5 text-base font-mono text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-md">
                   {{ item.shortcut }}
                 </kbd>
                 <!-- Badge count -->
                 <span v-if="item.badge"
-                  class="flex items-center justify-center min-w-5 h-5 px-1.5 text-[10px] font-semibold rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400">
+                  class="flex items-center justify-center min-w-5 h-5 px-1.5 text-base font-semibold rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400">
                   {{ item.badge }}
                 </span>
                 <!-- Chevron for children -->
@@ -254,7 +222,7 @@ computed(() => {
               <div
                 class="overflow-hidden min-h-0 relative flex flex-col gap-0.5 mt-0.5 ml-6 pl-3 border-l border-slate-100 dark:border-white/5">
                 <div v-for="child in item.children" :key="child.route" @click="handleChildClick(child)" :class="[
-                  'flex items-center gap-2 px-2 py-1.5 rounded-[6px] cursor-pointer transition-all text-[12.5px] font-medium select-none',
+                  'flex items-center gap-2 px-2 py-1.5 rounded-[6px] cursor-pointer transition-all text-base font-medium select-none',
                   isActive(child.route)
                     ? 'text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/15'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5'
@@ -274,14 +242,14 @@ computed(() => {
           class="w-full flex items-center gap-2.5 px-2.5 py-1.75 rounded-[8px] cursor-pointer transition-all duration-150 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-800 dark:hover:text-slate-200 mb-1">
           <component :is="isDark ? Sun : Moon" class="w-4 h-4 shrink-0 text-slate-400 dark:text-slate-500"
             :stroke-width="1.5" aria-hidden="true"/>
-          <span class="text-[13px] font-medium">{{ isDark ? 'Light Mode' : 'Dark Mode' }}</span>
+          <span class="text-base font-medium">{{ isDark ? 'Light Mode' : 'Dark Mode' }}</span>
         </button>
 
         <!-- Sidebar Toggle (collapse) -->
         <button @click="emit('toggle')" type="button" aria-label="Collapse sidebar"
           class="w-full flex items-center gap-2.5 px-2.5 py-1.75 rounded-[8px] cursor-pointer transition-all duration-150 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-800 dark:hover:text-slate-200">
           <PanelLeftClose aria-hidden="true" class="w-4 h-4 shrink-0 text-slate-400 dark:text-slate-500" :stroke-width="1.5" />
-          <span class="text-[13px] font-medium">Collapse</span>
+          <span class="text-base font-medium">Collapse</span>
         </button>
       </div>
     </div>
@@ -297,15 +265,15 @@ computed(() => {
       <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 scale-95"
         enter-to-class="opacity-100 scale-100">
         <div v-if="isSearchOpen"
-          class="relative w-full max-w-xl bg-white dark:bg-[#1a1f2e] border border-slate-100 dark:border-white/5 rounded-xl shadow-2xl overflow-hidden">
+          class="relative w-full max-w-xl bg-white dark:bg-[#1a1f2e] border border-slate-200 dark:border-white/10 rounded-xl shadow-lg overflow-hidden">
           <form @submit.prevent="handleSearchSubmit">
             <div class="flex items-center px-4 border-b border-slate-100 dark:border-white/5">
               <Search aria-hidden="true" class="w-4.5 h-4.5 text-slate-400 mr-3 shrink-0" :stroke-width="1.5" />
               <input v-model="searchQuery" autofocus aria-label="Search products, pages, or actions"
-                class="flex-1 bg-transparent py-4 outline-none text-[14px] text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600"
+                class="flex-1 bg-transparent py-4 outline-none text-base text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600"
                 placeholder="Search products, pages, or actions..." />
               <kbd @click="isSearchOpen = false"
-                class="hidden sm:inline-flex items-center justify-center h-5 px-1.5 ml-2 text-[10px] font-mono text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-md cursor-pointer hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
+                class="hidden sm:inline-flex items-center justify-center h-5 px-1.5 ml-2 text-base font-mono text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-md cursor-pointer hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
                 ESC
               </kbd>
               <button type="button" @click="isSearchOpen = false" aria-label="Close search"
@@ -316,7 +284,7 @@ computed(() => {
           </form>
           <div class="p-2 py-8 flex flex-col items-center justify-center">
             <Command aria-hidden="true" class="w-6 h-6 text-slate-300 dark:text-slate-600 mb-2" :stroke-width="1.5" />
-            <p class="text-[13px] text-slate-400 dark:text-slate-500 font-medium">Type to search products or pages...
+            <p class="text-base text-slate-400 dark:text-slate-500 font-medium">Type to search products or pages...
             </p>
           </div>
         </div>

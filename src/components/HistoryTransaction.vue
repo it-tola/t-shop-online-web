@@ -68,21 +68,24 @@ onMounted(refresh)
                 <p class="mt-1 max-w-2xl text-body-md text-on-surface-variant">Review payment status and settlements
                     from the order report.</p>
             </div>
-            <div class="flex items-center gap-2"><button type="button" aria-label="refresh"
-                    class="inline-flex items-center gap-2 rounded border border-outline-variant bg-white px-3 py-2.5 text-sm font-semibold hover:border-brand-green"
+            <div class="flex items-center gap-2">
+                <button type="button" aria-label="refresh"
+                    class="inline-flex items-center gap-2 rounded border border-outline-variant bg-white px-3 py-2.5 text-sm font-semibold hover:border-green-600"
                     :disabled="loading" @click="refresh">
                     <RefreshCw class="h-4 w-4" :class="loading && 'animate-spin'" aria-hidden="true" />Refresh
-                </button><button type="button" aria-label="export"
-                    class="inline-flex items-center gap-2 rounded bg-primary px-3 py-2.5 text-sm font-semibold text-white hover:bg-brand-green"
+                </button>
+                <button type="button" aria-label="export"
+                    class="inline-flex items-center gap-2 rounded bg-green-500 px-3 py-2.5 text-sm font-semibold text-white hover:bg-green-600"
                     :disabled="!filtered.length" @click="exportCsv">
                     <Download class="h-4 w-4" aria-hidden="true" />Export CSV
-                </button></div>
+                </button>
+            </div>
         </header>
-        <div class="grid grid-cols-4 gap-2 md:gap-4">
+        <div class="grid min-w-0 grid-cols-4 gap-1.5 sm:gap-2 md:gap-4">
             <section
                 class="flex items-center justify-center gap-2 text-center md:justify-between md:text-left rounded-lg border border-outline-variant bg-white p-2 md:p-5">
                 <div class="min-w-0">
-                    <p class="font-label text-[11px] md:text-label-md text-on-surface-variant">Transactions</p>
+                    <p class="font-label text-base md:text-label-md text-on-surface-variant">Transactions</p>
                     <p class="mt-1 font-headline text-headline-lg font-bold">{{ records.length }}</p>
                     <p class="hidden md:block text-body-sm text-on-surface-variant">Recorded orders</p>
                 </div>
@@ -95,7 +98,7 @@ onMounted(refresh)
             <section
                 class="flex items-center justify-center gap-2 text-center md:justify-between md:text-left rounded-lg border border-outline-variant bg-white p-2 md:p-5">
                 <div class="min-w-0">
-                    <p class="font-label text-[11px] md:text-label-md text-on-surface-variant">Paid</p>
+                    <p class="font-label text-base md:text-label-md text-on-surface-variant">Paid</p>
                     <p class="mt-1 font-headline text-headline-lg font-bold">{{ paid.length }}</p>
                     <p class="hidden md:block text-body-sm text-green-500">{{ money(paidTotal) }} collected</p>
                 </div>
@@ -108,7 +111,7 @@ onMounted(refresh)
             <section
                 class="flex items-center justify-center gap-2 text-center md:justify-between md:text-left rounded-lg border border-outline-variant bg-white p-2 md:p-5">
                 <div class="min-w-0">
-                    <p class="font-label text-[11px] md:text-label-md text-on-surface-variant">Pending</p>
+                    <p class="font-label text-base md:text-label-md text-on-surface-variant">Pending</p>
                     <p class="mt-1 font-headline text-headline-lg font-bold">{{ pending.length }}</p>
                     <p class="hidden md:block text-body-sm text-on-surface-variant">Awaiting payment</p>
                 </div>
@@ -121,7 +124,7 @@ onMounted(refresh)
             <section
                 class="flex items-center justify-center gap-2 text-center md:justify-between md:text-left rounded-lg border border-outline-variant bg-white p-2 md:p-5">
                 <div class="min-w-0">
-                    <p class="font-label text-[11px] md:text-label-md text-on-surface-variant">Refunded</p>
+                    <p class="font-label text-base md:text-label-md text-on-surface-variant">Refunded</p>
                     <p class="mt-1 font-headline text-headline-lg font-bold">{{ refunded.length }}</p>
                     <p class="hidden md:block text-body-sm text-on-surface-variant">Payment status</p>
                 </div>
@@ -133,30 +136,37 @@ onMounted(refresh)
         </div>
         <section
             class="flex flex-col gap-4 rounded-lg border border-outline-variant bg-white p-4 sm:flex-row sm:flex-wrap sm:items-end sm:p-5">
-            <label class="min-w-55 flex-1"><span
-                    class="mb-1.5 block font-label text-label-md text-on-surface-variant">Search</span><span
-                    class="relative block">
-                    <Search aria-hidden="true" class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-outline" /><input
-                        aria-label="Search transactions" v-model="query" type="search" placeholder="Transaction ID, order or customer"
+            <label class="min-w-55 flex-1">
+                <span class="mb-1.5 block font-label text-label-md text-on-surface-variant">Search</span>
+                    <span class="relative block">
+                    <Search aria-hidden="true" class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-outline" />
+                    <input aria-label="Search transactions" v-model="query" type="search"
+                        placeholder="Transaction ID, order or customer"
                         class="w-full rounded-md border border-outline-variant py-2.5 pl-9 pr-3 text-sm outline-none focus:border-brand-green focus:ring-2 focus:ring-primary-container" />
-                </span></label>
-            <label><span class="mb-1.5 block font-label text-label-md text-on-surface-variant">Payment
+                </span>
+            </label>
+            <label>
+                <span class="mb-1.5 block font-label text-label-md text-on-surface-variant">Payment
                     status</span><select aria-label="Payment status" v-model="paymentFilter"
                     class="w-full rounded-md border border-outline-variant bg-white px-3 py-2.5 text-sm sm:w-40">
                     <option value="">All statuses</option>
                     <option v-for="status in [...new Set(records.map(row => row.status))]" :key="status">{{ status }}
                     </option>
-                </select></label>
+                </select>
+            </label>
             <label><span class="mb-1.5 block font-label text-label-md text-on-surface-variant">Payment
                     method</span><select aria-label="Payment method" v-model="methodFilter"
                     class="w-full rounded-md border border-outline-variant bg-white px-3 py-2.5 text-sm sm:w-40">
                     <option value="">All methods</option>
                     <option v-for="method in methods" :key="method">{{ method }}</option>
-                </select></label>
-            <label><span class="mb-1.5 block font-label text-label-md text-on-surface-variant">From</span><input
-                    v-model="dateFrom" type="date"
-                    class="rounded-md border border-outline-variant bg-white px-3 py-2.5 text-sm" /></label><label><span
-                    class="mb-1.5 block font-label text-label-md text-on-surface-variant">To</span><input
+                </select>
+            </label>
+            <label>
+                <span class="mb-1.5 block font-label text-label-md text-on-surface-variant">From</span>
+                <input v-model="dateFrom" type="date"
+                    class="rounded-md border border-outline-variant bg-white px-3 py-2.5 text-sm" /></label>
+            <label>
+                <span class="mb-1.5 block font-label text-label-md text-on-surface-variant">To</span><input
                     v-model="dateTo" type="date"
                     class="rounded-md border border-outline-variant bg-white px-3 py-2.5 text-sm" /></label>
             <p class="text-body-sm text-on-surface-variant sm:ml-auto">Showing <b class="text-primary">{{

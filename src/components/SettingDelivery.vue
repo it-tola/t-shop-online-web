@@ -13,7 +13,7 @@ import {
   Check,
   CheckCircle2,
   AlertCircle,
-  Sparkles,
+  Tag,
   Calendar,
   Clock
 } from 'lucide-vue-next'
@@ -303,10 +303,10 @@ function formatCurrency(val: number | string | undefined | null): string {
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-800 tracking-tight">
+            <h1 class="text-xl sm:text-2xl md:text-3xl font-bold text-slate-800 tracking-tight">
               Delivery Settings
             </h1>
-            <span class="px-2 py-0.5 rounded-md text-[14px] font-bold bg-green-500/10 text-green-500">
+            <span class="px-2 py-0.5 rounded-md text-base font-bold bg-green-500/10 text-green-500">
               {{ totalCount }}
             </span>
           </div>
@@ -341,7 +341,7 @@ function formatCurrency(val: number | string | undefined | null): string {
           <Truck aria-hidden="true" class="w-4 h-4 sm:w-6 sm:h-6" />
         </div>
         <div class="min-w-0 w-full sm:w-auto">
-          <p class="text-[10px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider truncate">Total Methods
+          <p class="text-base sm:text-xs font-semibold text-slate-400 uppercase tracking-wider truncate">Total Methods
           </p>
           <h3 class="text-sm sm:text-2xl font-bold text-slate-800 mt-0.5 truncate">{{ totalCount }}</h3>
         </div>
@@ -354,7 +354,7 @@ function formatCurrency(val: number | string | undefined | null): string {
           <CheckCircle2 aria-hidden="true" class="w-4 h-4 sm:w-6 sm:h-6" />
         </div>
         <div class="min-w-0 w-full sm:w-auto">
-          <p class="text-[10px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider truncate">Active</p>
+          <p class="text-base sm:text-xs font-semibold text-slate-400 uppercase tracking-wider truncate">Active</p>
           <h3 class="text-sm sm:text-2xl font-bold text-slate-800 mt-0.5 truncate">{{ activeCount }}</h3>
         </div>
       </div>
@@ -362,11 +362,11 @@ function formatCurrency(val: number | string | undefined | null): string {
       <!-- Free Shipping -->
       <div
         class="card bg-white border border-slate-100 shadow-xs sm:shadow-sm p-2.5 sm:p-5 flex flex-col sm:flex-row items-center sm:items-center text-center sm:text-left gap-1 sm:gap-4 rounded-xl sm:rounded-2xl min-w-0 transition-all hover:border-slate-200">
-        <div class="p-2 sm:p-3.5 bg-purple-50 text-purple-600 rounded-xl sm:rounded-2xl shrink-0">
-          <Sparkles aria-hidden="true" class="w-4 h-4 sm:w-6 sm:h-6" />
+        <div class="p-2 sm:p-3.5 bg-color-light text-color rounded-xl sm:rounded-2xl shrink-0">
+          <Tag aria-hidden="true" class="w-4 h-4 sm:w-6 sm:h-6" />
         </div>
         <div class="min-w-0 w-full sm:w-auto">
-          <p class="text-[10px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider truncate">Free Shipping
+          <p class="text-base sm:text-xs font-semibold text-slate-400 uppercase tracking-wider truncate">Free Shipping
           </p>
           <h3 class="text-sm sm:text-2xl font-bold text-slate-800 mt-0.5 truncate">{{ freeShippingCount }}</h3>
         </div>
@@ -397,7 +397,7 @@ function formatCurrency(val: number | string | undefined | null): string {
         <div
           class="flex items-center gap-1.5 bg-slate-50 rounded-xl px-2.5 py-1 sm:py-0 border border-slate-200 w-full sm:w-auto">
           <Filter aria-hidden="true" class="w-3.5 h-3.5 text-slate-400 shrink-0" />
-          <span class="text-[11px] font-semibold text-slate-500 shrink-0">Status:</span>
+          <span class="text-base font-semibold text-slate-500 shrink-0">Status:</span>
           <select aria-label="Filter delivery methods by status" v-model="statusFilter"
             class="select select-ghost select-xs sm:select-sm font-medium w-full text-xs focus:outline-none bg-transparent">
             <option value="all">All Status</option>
@@ -459,14 +459,14 @@ function formatCurrency(val: number | string | undefined | null): string {
         <div class="flex items-start justify-between gap-2.5">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
             <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border"
-              :class="Number(item.settingValue) === 0 ? 'bg-purple-50 text-purple-600 border-purple-100' : 'bg-emerald-50 text-green-500 border-green-100'">
-              <Sparkles aria-hidden="true" v-if="Number(item.settingValue) === 0" class="w-5 h-5" />
+              :class="Number(item.settingValue) === 0 ? 'bg-color-light text-color border-color-soft' : 'bg-emerald-50 text-green-500 border-green-100'">
+              <Tag aria-hidden="true" v-if="Number(item.settingValue) === 0" class="w-5 h-5" />
               <Truck aria-hidden="true" v-else class="w-5 h-5" />
             </div>
 
             <div class="min-w-0 flex-1">
               <h3 class="font-bold text-sm text-slate-800 truncate">{{ item.settingKey }}</h3>
-              <p class="text-[11px] text-slate-400 mt-0.5 truncate flex items-center gap-1">
+              <p class="text-base text-slate-400 mt-0.5 truncate flex items-center gap-1">
                 <Clock aria-hidden="true" class="w-3 h-3 text-slate-400 shrink-0" />
                 Updated {{ formatDate(item.updatedAt || item.createdAt) }}
               </p>
@@ -474,7 +474,7 @@ function formatCurrency(val: number | string | undefined | null): string {
           </div>
 
           <!-- Status Badge -->
-          <span class="badge badge-sm font-bold text-[10px] px-2 py-0.5 shrink-0 border-0 text-white"
+          <span class="badge badge-sm font-bold text-base px-2 py-0.5 shrink-0 border-0 text-white"
             :class="item.isActive ? 'bg-green-500' : 'bg-red-500'">
             {{ item.isActive ? 'Active' : 'Inactive' }}
           </span>
@@ -482,18 +482,18 @@ function formatCurrency(val: number | string | undefined | null): string {
 
         <!-- Fee Banner -->
         <div class="flex items-center justify-between rounded-xl px-3 py-2 border text-xs"
-          :class="Number(item.settingValue) === 0 ? 'bg-purple-50/60 border-purple-100' : 'bg-slate-50 border-slate-100'">
+          :class="Number(item.settingValue) === 0 ? 'bg-color-light border-color-soft' : 'bg-slate-50 border-slate-100'">
           <span class="text-slate-500 font-medium">Shipping Fee:</span>
 
           <div v-if="Number(item.settingValue) === 0" class="flex items-center gap-1.5">
             <span
-              class="badge badge-sm bg-purple-600 text-white font-extrabold text-[10px] px-2 py-0.5 border-0 shadow-2xs">
-              FREE SHIPPING
+              class="badge badge-sm bg-color text-white font-semibold text-xs px-2 py-0.5 border-0">
+              FREE
             </span>
-            <span class="font-extrabold text-sm text-purple-700">$0.00</span>
+            <span class="font-bold text-sm text-color tabular-nums">$0.00</span>
           </div>
 
-          <div v-else class="flex items-center gap-1 text-slate-800 font-extrabold text-sm">
+          <div v-else class="flex items-center gap-1 text-slate-800 font-bold text-sm tabular-nums">
             <span>{{ formatCurrency(item.settingValue) }}</span>
           </div>
         </div>
@@ -504,7 +504,7 @@ function formatCurrency(val: number | string | undefined | null): string {
           <label class="flex items-center gap-2 cursor-pointer select-none">
             <input type="checkbox" :checked="item.isActive" @change="toggleActive(item.id, $event)"
               class="toggle toggle-success toggle-xs cursor-pointer" aria-label="Toggle method status" />
-            <span class="text-[11px] font-bold" :class="item.isActive ? 'text-green-500' : 'text-slate-400'">
+            <span class="text-base font-bold" :class="item.isActive ? 'text-green-500' : 'text-slate-400'">
               {{ item.isActive ? 'Active' : 'Disabled' }}
             </span>
           </label>
@@ -515,7 +515,7 @@ function formatCurrency(val: number | string | undefined | null): string {
               class="btn btn-ghost btn-xs rounded-lg text-slate-600 hover:text-green-500 hover:bg-green-50 px-2.5 gap-1"
               title="Edit Method">
               <SquarePen class="w-3.5 h-3.5 text-amber-500" aria-hidden="true" />
-              <span class="text-[11px]">Edit</span>
+              <span class="text-base">Edit</span>
             </button>
 
             <button @click="handleDelete(item)" type="button" aria-label="trash"
@@ -602,13 +602,13 @@ function formatCurrency(val: number | string | undefined | null): string {
               <td class="py-3.5 px-4">
                 <div class="flex items-center gap-3">
                   <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border"
-                    :class="Number(row.settingValue) === 0 ? 'bg-purple-50 text-purple-600 border-purple-100' : 'bg-emerald-50 text-green-500 border-green-100'">
-                    <Sparkles aria-hidden="true" v-if="Number(row.settingValue) === 0" class="w-4 h-4" />
+                    :class="Number(row.settingValue) === 0 ? 'bg-color-light text-color border-color-soft' : 'bg-emerald-50 text-green-500 border-green-100'">
+                    <Tag aria-hidden="true" v-if="Number(row.settingValue) === 0" class="w-4 h-4" />
                     <Truck aria-hidden="true" v-else class="w-4 h-4" />
                   </div>
                   <div>
                     <span class="font-bold text-slate-800 text-sm block">{{ row.settingKey }}</span>
-                    <span v-if="Number(row.settingValue) === 0" class="text-[10px] text-purple-600 font-semibold">
+                    <span v-if="Number(row.settingValue) === 0" class="text-xs text-color font-medium">
                       Eligible for 0-charge orders
                     </span>
                   </div>
@@ -618,8 +618,8 @@ function formatCurrency(val: number | string | undefined | null): string {
               <!-- Shipping Fee -->
               <td class="py-3.5 px-4">
                 <span v-if="Number(row.settingValue) === 0"
-                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-purple-50 text-purple-700 border border-purple-200 text-xs font-extrabold">
-                  <Sparkles class="w-3 h-3 text-purple-500" aria-hidden="true"/>
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-color-light text-color border border-color-soft text-xs font-semibold tabular-nums">
+                  <Tag class="w-3 h-3" aria-hidden="true"/>
                   FREE ($0.00)
                 </span>
                 <span v-else class="inline-flex items-center gap-0.5 font-bold text-slate-800 text-sm">
@@ -744,7 +744,7 @@ function formatCurrency(val: number | string | undefined | null): string {
     <!-- CREATE & EDIT MODAL (Mobile Bottom-Sheet & Desktop Centered Dialog) -->
     <div v-if="isModalOpen" class="modal modal-open modal-bottom sm:modal-middle z-50">
       <div
-        class="modal-box w-full max-sm:max-w-full max-sm:rounded-t-[28px] max-sm:rounded-b-none max-sm:p-4 max-sm:pb-8 sm:rounded-3xl sm:max-w-md bg-white text-slate-800 relative shadow-2xl border border-slate-100">
+        class="modal-box w-full max-sm:max-w-full max-sm:rounded-t-2xl max-sm:rounded-b-none max-sm:p-4 max-sm:pb-8 sm:rounded-xl sm:max-w-md bg-white text-slate-800 relative shadow-lg border border-slate-200">
         <!-- Mobile drag handle indicator -->
         <div class="sm:hidden w-12 h-1 bg-slate-300 rounded-full mx-auto mb-3"></div>
 
@@ -760,7 +760,7 @@ function formatCurrency(val: number | string | undefined | null): string {
             <Truck aria-hidden="true" class="w-5 h-5" />
           </div>
           <div>
-            <h3 class="font-extrabold text-lg text-slate-800">
+            <h3 class="font-bold text-lg text-slate-800">
               {{ isEditMode ? 'Edit Delivery Method' : 'Create Delivery Method' }}
             </h3>
             <p class="text-xs text-slate-400">
@@ -771,7 +771,7 @@ function formatCurrency(val: number | string | undefined | null): string {
 
         <!-- Quick Presets -->
         <div class="mb-4">
-          <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-1.5">
+          <label class="text-base font-bold text-slate-500 uppercase tracking-wider block mb-1.5">
             Quick Presets
           </label>
           <div class="flex flex-wrap gap-1.5">
@@ -796,7 +796,7 @@ function formatCurrency(val: number | string | undefined | null): string {
                 class="input input-bordered input-sm sm:input-md w-full rounded-md text-xs sm:text-sm bg-white border border-slate-200 focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500"
                 required />
             </div>
-            <span class="text-[10px] text-slate-400 mt-1">This name will be displayed during customer checkout</span>
+            <span class="text-base text-slate-400 mt-1">This name will be displayed during customer checkout</span>
           </div>
 
           <!-- Setting Value (Fee in USD) -->
@@ -806,7 +806,7 @@ function formatCurrency(val: number | string | undefined | null): string {
                 <span class="label-text text-xs font-bold text-slate-700">Shipping Fee (USD) *</span>
               </label>
               <button type="button" @click="formSettingValue = 0.0"
-                class="text-[11px] font-bold text-green-500 hover:underline cursor-pointer">
+                class="text-base font-bold text-green-500 hover:underline cursor-pointer">
                 Set Free ($0.00)
               </button>
             </div>
@@ -820,8 +820,8 @@ function formatCurrency(val: number | string | undefined | null): string {
                 required />
             </div>
             <div v-if="Number(formSettingValue) === 0"
-              class="mt-1.5 p-2 bg-purple-50 border border-purple-200 rounded-lg flex items-center gap-1.5 text-purple-700 text-[11px] font-semibold">
-              <Sparkles aria-hidden="true" class="w-3.5 h-3.5 shrink-0" />
+              class="mt-1.5 p-2 bg-color-light border border-color-soft rounded-lg flex items-center gap-1.5 text-color text-xs font-medium">
+              <Tag aria-hidden="true" class="w-3.5 h-3.5 shrink-0" />
               <span>Free Shipping: Customers selecting this option will not be charged.</span>
             </div>
           </div>

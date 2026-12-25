@@ -66,13 +66,10 @@ function camelToTitleCase(str: string): string {
     .trim()
 }
 
+import type { DiffField, FormattedValue } from '../types/audit'
+
 function isIsoDate(str: string): boolean {
   return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(str)
-}
-
-interface FormattedValue {
-  type: 'boolean' | 'price' | 'quantity' | 'date' | 'image' | 'tags' | 'badge' | 'role' | 'masked' | 'empty' | 'text'
-  display: any
 }
 
 function formatFieldValue(key: string, val: any): FormattedValue {
@@ -171,17 +168,6 @@ function formatFieldValue(key: string, val: any): FormattedValue {
   }
 
   return { type: 'text', display: String(val) }
-}
-
-interface DiffField {
-  key: string
-  label: string
-  oldVal: any
-  newVal: any
-  oldFormatted: FormattedValue
-  newFormatted: FormattedValue
-  isChanged: boolean
-  status: 'added' | 'removed' | 'modified' | 'unchanged'
 }
 
 const diffFields = computed<DiffField[]>(() => {
@@ -311,9 +297,9 @@ function actionTextColor(action: string | undefined): string {
                   {{ log.auditActions }}
                 </span>
               </div>
-              <p class="text-[11px] text-base-content/60 truncate flex items-center gap-1.5 mt-0.5">
+              <p class="text-base text-base-content/60 truncate flex items-center gap-1.5 mt-0.5">
                 <span
-                  class="rounded bg-indigo-50 dark:bg-indigo-950/40 px-1.5 py-0.2 font-semibold text-indigo-500 text-[10px]">
+                  class="rounded bg-indigo-50 dark:bg-indigo-950/40 px-1.5 py-0.2 font-semibold text-indigo-500 text-base">
                   {{ log.module }}
                 </span>
                 <span>•</span>
@@ -335,7 +321,7 @@ function actionTextColor(action: string | undefined): string {
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <!-- Actor -->
             <div class="p-2.5 bg-base-200/40 rounded-xl border border-base-200/60 flex flex-col min-w-0">
-              <span class="text-[10px] sm:text-[11px] font-medium text-base-content/50 flex items-center gap-1">
+              <span class="text-base sm:text-base font-medium text-base-content/50 flex items-center gap-1">
                 <User aria-hidden="true" :size="11" class="text-base-content/40" />
                 Actor
               </span>
@@ -346,7 +332,7 @@ function actionTextColor(action: string | undefined): string {
 
             <!-- Timestamp -->
             <div class="p-2.5 bg-base-200/40 rounded-xl border border-base-200/60 flex flex-col min-w-0">
-              <span class="text-[10px] sm:text-[11px] font-medium text-base-content/50 flex items-center gap-1">
+              <span class="text-base sm:text-base font-medium text-base-content/50 flex items-center gap-1">
                 <Clock aria-hidden="true" :size="11" class="text-base-content/40" />
                 Time
               </span>
@@ -359,7 +345,7 @@ function actionTextColor(action: string | undefined): string {
             <!-- Entity ID -->
             <div class="p-2.5 bg-base-200/40 rounded-xl border border-base-200/60 flex flex-col min-w-0 relative group">
               <div class="flex items-center justify-between">
-                <span class="text-[10px] sm:text-[11px] font-medium text-base-content/50 flex items-center gap-1">
+                <span class="text-base sm:text-base font-medium text-base-content/50 flex items-center gap-1">
                   <Hash aria-hidden="true" :size="11" class="text-base-content/40" />
                   Entity ID
                 </span>
@@ -378,7 +364,7 @@ function actionTextColor(action: string | undefined): string {
 
             <!-- IP Address -->
             <div class="p-2.5 bg-base-200/40 rounded-xl border border-base-200/60 flex flex-col min-w-0">
-              <span class="text-[10px] sm:text-[11px] font-medium text-base-content/50 flex items-center gap-1">
+              <span class="text-base sm:text-base font-medium text-base-content/50 flex items-center gap-1">
                 <Globe :size="11" class="text-base-content/40" aria-hidden="true" />
                 IP Address
               </span>
@@ -395,7 +381,7 @@ function actionTextColor(action: string | undefined): string {
               <FileText aria-hidden="true" :size="13" />
             </div>
             <div class="min-w-0 flex-1">
-              <p class="text-[10px] font-bold text-base-content/50 uppercase tracking-wide">Event Summary</p>
+              <p class="text-base font-bold text-base-content/50 uppercase tracking-wide">Event Summary</p>
               <p class="text-xs sm:text-sm font-semibold text-base-content mt-0.5 leading-relaxed">
                 {{ log.description || 'System action recorded.' }}
               </p>
@@ -410,14 +396,14 @@ function actionTextColor(action: string | undefined): string {
                   Field Modifications
                 </h4>
                 <span
-                  class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400">
+                  class="px-2 py-0.5 rounded-full text-base font-bold bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400">
                   {{ changedCount }} updated
                 </span>
               </div>
 
               <!-- Filter only changes toggle -->
               <button type="button" @click="showOnlyChanges = !showOnlyChanges"
-                class="text-[11px] font-semibold text-green-500 hover:underline cursor-pointer">
+                class="text-base font-semibold text-green-500 hover:underline cursor-pointer">
                 {{ showOnlyChanges ? 'Show all fields' : 'Show only changed' }}
               </button>
             </div>
@@ -429,7 +415,7 @@ function actionTextColor(action: string | undefined): string {
                 <div class="flex items-center justify-between mb-1.5">
                   <span class="text-xs font-bold text-base-content">{{ f.label }}</span>
                   <span v-if="f.isChanged"
-                    class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">
+                    class="px-1.5 py-0.2 rounded text-base font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">
                     Changed
                   </span>
                 </div>
@@ -438,15 +424,15 @@ function actionTextColor(action: string | undefined): string {
                 <div v-if="f.isChanged" class="flex items-center gap-2 text-xs flex-wrap">
                   <!-- Previous Value -->
                   <div class="flex items-center gap-1 line-through text-rose-500 font-medium">
-                    <span class="text-[10px] text-base-content/40 uppercase">Was:</span>
+                    <span class="text-base text-base-content/40 uppercase">Was:</span>
                     <span>{{ f.oldFormatted.display }}</span>
                   </div>
                   <ArrowRight aria-hidden="true" :size="12" class="text-base-content/40 shrink-0" />
                   <!-- New Value -->
                   <div class="flex items-center gap-1 text-green-500 font-bold">
-                    <span class="text-[10px] text-base-content/40 uppercase">Now:</span>
+                    <span class="text-base text-base-content/40 uppercase">Now:</span>
                     <span v-if="f.newFormatted.type === 'boolean'"
-                      class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-800">
+                      class="px-2 py-0.5 rounded-full text-base bg-emerald-100 text-emerald-800">
                       {{ f.newFormatted.display }}
                     </span>
                     <span v-else>{{ f.newFormatted.display }}</span>
@@ -463,7 +449,7 @@ function actionTextColor(action: string | undefined): string {
             <!-- Desktop Diff Table -->
             <div class="hidden sm:block border border-base-200 rounded-2xl overflow-hidden bg-base-100">
               <table class="table table-sm w-full text-xs">
-                <thead class="bg-base-200/50 text-base-content/70 text-[11px]">
+                <thead class="bg-base-200/50 text-base-content/70 text-base">
                   <tr>
                     <th class="w-1/3">Field</th>
                     <th class="w-1/3">Previous Value (Old)</th>
@@ -487,7 +473,7 @@ function actionTextColor(action: string | undefined): string {
                     <td>
                       <!-- Boolean Tag -->
                       <span v-if="f.newFormatted.type === 'boolean'"
-                        class="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                        class="px-2 py-0.5 rounded-full text-base font-bold"
                         :class="f.newFormatted.display === 'Active' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'">
                         {{ f.newFormatted.display }}
                       </span>
@@ -516,12 +502,12 @@ function actionTextColor(action: string | undefined): string {
               <div v-for="attr in singleAttributes" :key="attr.key"
                 class="p-2.5 rounded-md border border-base-200/70 bg-base-100 flex items-center justify-between gap-2">
                 <div class="min-w-0 pr-2">
-                  <p class="text-[10px] font-bold text-base-content/50 uppercase tracking-tight">{{ attr.label }}</p>
+                  <p class="text-base font-bold text-base-content/50 uppercase tracking-tight">{{ attr.label }}</p>
 
                   <!-- Formatted Value Display -->
                   <!-- 1. Boolean -->
                   <span v-if="attr.formatted.type === 'boolean'"
-                    class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold"
+                    class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-base font-bold"
                     :class="attr.formatted.display === 'Active' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'">
                     {{ attr.formatted.display }}
                   </span>
@@ -541,7 +527,7 @@ function actionTextColor(action: string | undefined): string {
                   <!-- 4. Tags Array (e.g. Colours) -->
                   <div v-else-if="attr.formatted.type === 'tags'" class="flex flex-wrap gap-1 mt-1">
                     <span v-for="(t, idx) in attr.formatted.display" :key="idx"
-                      class="px-2 py-0.2 rounded-md bg-base-200 text-base-content text-[10px] font-semibold">
+                      class="px-2 py-0.2 rounded-md bg-base-200 text-base-content text-base font-semibold">
                       {{ t }}
                     </span>
                   </div>
@@ -550,7 +536,7 @@ function actionTextColor(action: string | undefined): string {
                   <div v-else-if="attr.formatted.type === 'image'" class="flex items-center gap-2 mt-1">
                     <img :src="attr.formatted.display" class="w-8 h-8 rounded-lg object-cover border border-base-300"
                       alt="Thumbnail" />
-                    <span class="text-[11px] text-base-content/60 truncate max-w-xs">{{ attr.formatted.display }}</span>
+                    <span class="text-base text-base-content/60 truncate max-w-xs">{{ attr.formatted.display }}</span>
                   </div>
 
                   <!-- 6. General Text -->
@@ -569,7 +555,7 @@ function actionTextColor(action: string | undefined): string {
               <Shield aria-hidden="true" :size="20" />
             </div>
             <p class="text-xs font-bold text-base-content">No data payload recorded</p>
-            <p class="text-[11px] text-base-content/50 mt-0.5">This system event did not require saving entity state
+            <p class="text-base text-base-content/50 mt-0.5">This system event did not require saving entity state
               changes.</p>
           </div>
         </div>

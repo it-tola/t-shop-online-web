@@ -3,6 +3,7 @@ import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import type { CategoryResponse } from '../types/category'
 import * as categoryService from '../services/categoryService'
 import { LayoutGrid, Search, X } from 'lucide-vue-next'
+import { getOptimizedCloudinaryImageUrl } from './cloudinaryImage'
 
 const props = withDefaults(
   defineProps<{
@@ -109,9 +110,10 @@ defineExpose({ openModal, closeModal, isModalOpen })
   <section class="w-full border border-slate-200 rounded-md bg-gray-50">
     <!-- Header -->
     <header class="flex items-center justify-between px-4 pb-4">
-      <h2 v-if="props.categories?.length || apiCategories.length" class="text-[16px] font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">Shop by category</h2>
+      <h2 v-if="props.categories?.length || apiCategories.length"
+        class="text-[16px] font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">Shop by category</h2>
       <button type="button"
-        class="text-[14px] font-medium text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition-colors py-2"
+        class="text-base font-medium text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition-colors py-2"
         @click="openModal">
         See all
       </button>
@@ -141,7 +143,9 @@ defineExpose({ openModal, closeModal, isModalOpen })
         :class="{ 'cat-active': selectedId === cat.id }" :aria-pressed="selectedId === cat.id" :title="cat.name"
         @click="emit('select', cat.id)">
         <span class="icon">
-          <img v-if="cat.imageUrl" :src="cat.imageUrl" alt="" loading="lazy" width="96" height="96" class="h-11 w-11 object-contain" />
+          <img v-if="cat.imageUrl" :src="getOptimizedCloudinaryImageUrl(cat.imageUrl, 96)" :alt="cat.name"
+            loading="lazy" fetchpriority="low" decoding="async" width="96" height="96"
+            class="h-11 w-11 object-contain" />
           <span v-else class="flex h-11 w-11 items-center justify-center text-[16px] font-semibold text-neutral-400">
             {{ cat.name.charAt(0).toUpperCase() }}
           </span>
@@ -156,7 +160,7 @@ defineExpose({ openModal, closeModal, isModalOpen })
         <div v-if="isModalOpen" class="fixed inset-0 z-9999 flex items-end sm:items-center justify-center bg-black/40"
           @click.self="closeModal">
           <div role="dialog" aria-modal="true" aria-label="All categories"
-            class="panel flex max-h-[85dvh] w-full flex-col rounded-t-2xl bg-gray-50 text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 sm:max-w-md sm:rounded-2xl sm:border sm:border-neutral-200/70 sm:shadow-xl sm:shadow-black/10 dark:sm:border-white/10">
+            class="panel flex max-h-[85dvh] w-full flex-col rounded-t-2xl bg-gray-50 text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 sm:max-w-md sm:rounded-2xl sm:border sm:border-neutral-200/70 sm:shadow-lg dark:sm:border-white/10">
             <div class="px-4 pt-3 pb-3 sm:px-5 sm:pt-5" @touchstart.passive="onTouchStart" @touchend="onTouchEnd">
               <div class="mx-auto mb-3 h-1 w-9 rounded-md bg-neutral-300 dark:bg-neutral-700 sm:hidden" />
               <div class="flex items-center justify-between gap-3">
@@ -175,7 +179,7 @@ defineExpose({ openModal, closeModal, isModalOpen })
               class="mx-4 sm:mx-5 flex items-center gap-2.5 rounded-md border border-neutral-200/80 bg-neutral-50 px-3.5 focus-within:border-neutral-300 focus-within:ring-2 focus-within:ring-green-600 dark:border-white/10 dark:bg-white/4">
               <Search aria-hidden="true" :size="16" class="shrink-0 text-neutral-400" stroke-width="2" />
               <input v-model="query" type="search" placeholder="Search categories" aria-label="Search categories"
-                class="h-11 w-full bg-transparent text-[15px] text-neutral-900 outline-none placeholder:text-neutral-400 dark:text-neutral-100 sm:text-sm" />
+                class="h-11 w-full bg-transparent text-base text-neutral-900 outline-none placeholder:text-neutral-400 dark:text-neutral-100 sm:text-sm" />
             </label>
 
             <div class="overflow-y-auto px-3 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
@@ -191,8 +195,8 @@ defineExpose({ openModal, closeModal, isModalOpen })
                 <button v-for="cat in results" :key="cat.id" type="button" class="cat"
                   :class="{ 'cat-active': selectedId === cat.id }" @click="selectFromModal(cat.id)">
                   <span class="icon">
-                    <img v-if="cat.imageUrl" :src="cat.imageUrl" alt="" loading="lazy"
-                      class="h-11 w-11 object-contain" />
+                    <img v-if="cat.imageUrl" :src="getOptimizedCloudinaryImageUrl(cat.imageUrl, 96)" :alt="cat.name"
+                      loading="lazy" fetchpriority="low" decoding="async" class="h-11 w-11 object-contain" />
                     <span v-else
                       class="flex h-11 w-11 items-center justify-center text-[16px] font-semibold text-neutral-400">
                       {{ cat.name.charAt(0).toUpperCase() }}
@@ -247,7 +251,7 @@ defineExpose({ openModal, closeModal, isModalOpen })
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-size: 0.75rem;
+  font-size: 1rem;
   font-weight: 500;
   letter-spacing: -0.01em;
   color: rgb(64 64 64);

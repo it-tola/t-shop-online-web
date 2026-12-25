@@ -53,18 +53,9 @@ const TAX_RATE = 0.0
 const discountLabel = `${Math.round(DISCOUNT_RATE * 100)}%`
 const taxLabel = `${Math.round(TAX_RATE * 100)}%`
 
-// Item in the sales report list
-interface ScannedSaleItem {
-  id: string
-  productId: string
-  name: string
-  barcode: string
-  status: string
-  price: number
-  quantity: number
-  thumbnail?: string
-}
+import type { ScannedSaleItem } from '../types/ui'
 
+// Item in the sales report list
 const scannedItems = ref<ScannedSaleItem[]>([])
 const lastScannedItem = ref<ScannedSaleItem | null>(null)
 
@@ -988,7 +979,7 @@ onUnmounted(() => {
             Barcode POS & Sales Checkout
           </h2>
         </div>
-        <p class="text-[14px] text-slate-400 dark:text-slate-400">Scan barcodes to create itemized sale report, charge
+        <p class="text-base text-slate-400 dark:text-slate-400">Scan barcodes to create itemized sale report, charge
           payment, and print customer receipt.</p>
       </div>
     </div>
@@ -1040,7 +1031,7 @@ onUnmounted(() => {
 
               <!-- Animated Laser Scan Line -->
               <div
-                class="absolute left-2 right-2 h-0.5 bg-linear-to-r from-transparent via-green-500 to-transparent laser-line ">
+                class="absolute left-2 right-2 h-0.5 bg-green-500 laser-line">
               </div>
             </div>
 
@@ -1048,7 +1039,7 @@ onUnmounted(() => {
             <div v-if="!isCameraRunning" class="text-center p-6 space-y-2 z-10 text-slate-400">
               <Camera aria-hidden="true" class="w-10 h-10 mx-auto text-slate-500" />
               <p class="text-xs text-white font-bold">Camera is paused</p>
-              <p class="text-[11px] text-slate-400">
+              <p class="text-base text-slate-400">
                 {{ cameraError || 'Tap "Start Camera" above to resume real-time scanning' }}
               </p>
               <button type="button" aria-label="activate" @click="startCamera" class="btn border-none btn-md bg-green-500 text-white rounded-md mt-2 px-6">
@@ -1059,7 +1050,7 @@ onUnmounted(() => {
             <!-- Top Bar Overlay inside Camera -->
             <div class="absolute top-3 inset-x-3 flex items-center justify-between z-20 pointer-events-auto">
               <div
-                class="flex items-center gap-2 bg-slate-900/80 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10 text-[11px] text-white">
+                class="flex items-center gap-2 bg-slate-900/80 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10 text-base text-white">
                 <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
                 <span>Scanning Live</span>
               </div>
@@ -1084,14 +1075,14 @@ onUnmounted(() => {
 
         <!-- 2. MANUAL BARCODE SEARCH (GUN OR KEYBOARD) -->
         <div
-          class="card bg-white dark:bg-[#111318] border border-slate-200/80 dark:border-white/5 p-4 rounded-md space-y-3 shrink-0 transition-colors duration-300">
+          class="card bg-gray-50 dark:bg-[#111318] border border-slate-200/80 dark:border-white/5 p-4 rounded-md space-y-3 shrink-0 transition-colors duration-300">
           <div class="flex items-center justify-between">
             <div
               class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">
               <QrCode aria-hidden="true" class="w-4 h-4 text-green-500" />
               <span>Barcode Gun / Manual Search</span>
             </div>
-            <span class="text-[11px] text-slate-400 dark:text-slate-500">Press Enter</span>
+            <span class="text-base text-slate-400 dark:text-slate-500">Press Enter</span>
           </div>
 
           <div class="flex items-center gap-2">
@@ -1102,7 +1093,7 @@ onUnmounted(() => {
               </span>
               <input aria-label="Barcode" v-model="barcodeInput" @keyup.enter="submitManualBarcode" type="text"
                 placeholder="e.g. 8935430162627"
-                class="input input-md w-full pl-8 rounded-md text-[14px] bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:border-green-500 focus:outline-2 focus:outline-offset-0 focus:outline-green-500 focus-within:outline-green-500"
+                class="input input-md w-full pl-8 rounded-md text-base bg-gray-50 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:border-green-500 focus:outline-2 focus:outline-offset-0 focus:outline-green-500 focus-within:outline-green-500"
                 :disabled="isSearching" />
             </div>
 
@@ -1120,12 +1111,12 @@ onUnmounted(() => {
           class="card bg-green-50/70 dark:bg-green-950/30 border border-green-200 dark:border-green-800/40 p-3.5 rounded-md flex items-center justify-between gap-3 shrink-0 transition-colors">
           <div class="flex items-center gap-3 min-w-0">
             <div
-              class="w-9 h-9 rounded-md bg-white dark:bg-white/10 border border-green-200 dark:border-green-800/40 flex items-center justify-center font-bold text-green-700 dark:text-green-400 shrink-0">
+              class="w-9 h-9 rounded-md bg-gray-50 dark:bg-white/10 border border-green-200 dark:border-green-800/40 flex items-center justify-center font-bold text-green-700 dark:text-green-400 shrink-0">
               <Check aria-hidden="true" class="w-5 h-5" />
             </div>
             <div class="min-w-0">
               <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{{ lastScannedItem.name }}</p>
-              <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Barcode: {{ lastScannedItem.barcode
+              <p class="text-base font-mono text-slate-500 dark:text-slate-400">Barcode: {{ lastScannedItem.barcode
               }} · ${{ lastScannedItem.price.toFixed(2) }}</p>
             </div>
           </div>
@@ -1137,7 +1128,7 @@ onUnmounted(() => {
 
       <!-- RIGHT COLUMN: Clean Scanned Report List & Checkout Summary (7 cols) -->
       <div
-        class="lg:w-7/12 flex flex-col h-full bg-white dark:bg-[#111318] border border-slate-200/80 dark:border-white/5 rounded-md overflow-hidden transition-colors duration-300">
+        class="lg:w-7/12 flex flex-col h-full bg-gray-50 dark:bg-[#111318] border border-slate-200/80 dark:border-white/5 rounded-md overflow-hidden transition-colors duration-300">
 
         <!-- List Header -->
         <div
@@ -1169,7 +1160,7 @@ onUnmounted(() => {
               <Scan aria-hidden="true" class="w-6 h-6" />
             </div>
             <p class="text-[16px] font-bold text-slate-700 dark:text-slate-200">No products scanned yet</p>
-            <p class="text-[14px] text-slate-400 dark:text-slate-500 max-w-xs">
+            <p class="text-base text-slate-400 dark:text-slate-500 max-w-xs">
               Hold product barcode in front of the camera or enter barcode number to look up and add items.
             </p>
           </div>
@@ -1179,7 +1170,7 @@ onUnmounted(() => {
             class="p-4 bg-slate-50/70 dark:bg-white/3 border border-slate-200/60 dark:border-white/5 rounded-md hover:border-slate-300 dark:hover:border-white/15 hover:bg-slate-100/70 dark:hover:bg-white/6 transition-colors flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0 flex-1">
               <span
-                class="w-6 h-6 rounded-md bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 font-mono text-xs flex items-center justify-center font-bold shrink-0">
+                class="w-6 h-6 rounded-md bg-gray-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 font-mono text-xs flex items-center justify-center font-bold shrink-0">
                 {{ idx + 1 }}
               </span>
 
@@ -1187,7 +1178,7 @@ onUnmounted(() => {
                 <p class="text-[16px] font-bold text-slate-800 dark:text-slate-100 truncate">{{ item.name }}</p>
                 <div class="flex items-center gap-2 mt-0.5">
                   <span
-                    class="badge bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400">
+                    class="badge bg-gray-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400">
                     #{{ item.barcode }}
                   </span>
                   <span class="text-[16px] text-slate-400 dark:text-slate-500">
@@ -1201,7 +1192,7 @@ onUnmounted(() => {
             <div class="flex items-center gap-3 shrink-0">
               <!-- Stepper -->
               <div
-                class="flex items-center bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-1 py-0.5">
+                class="flex items-center bg-gray-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-1 py-0.5">
                 <button type="button" aria-label="minus" @click="updateItemQuantity(idx, -1)"
                   class="w-6 h-6 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors">
                   <Minus class="w-3 h-3" aria-hidden="true"/>
@@ -1247,7 +1238,7 @@ onUnmounted(() => {
               <span>+${{ tax.toFixed(2) }}</span>
             </div>
             <div
-              class="flex justify-between text-base font-extrabold text-slate-900 dark:text-slate-100 pt-2 border-t border-slate-200 dark:border-white/10">
+              class="flex justify-between text-base font-bold text-slate-900 dark:text-slate-100 pt-2 border-t border-slate-200 dark:border-white/10 tabular-nums">
               <span class="font-sans">Grand Total:</span>
               <span>${{ grandTotal.toFixed(2) }}</span>
             </div>
@@ -1270,7 +1261,7 @@ onUnmounted(() => {
   <!-- PAYMENT MODAL (Cash, KHQR, Card, ABA PayWay) -->
   <div v-if="isPaymentModalOpen" class="modal modal-open no-print">
     <div
-      class="modal-box max-w-xl bg-white dark:bg-[#161a23] dark:border dark:border-white/10 p-6 rounded-md relative space-y-4 text-slate-800 dark:text-slate-100 transition-colors duration-300">
+      class="modal-box max-w-xl bg-gray-50 dark:bg-[#161a23] dark:border dark:border-white/10 p-6 rounded-md relative space-y-4 text-slate-800 dark:text-slate-100 transition-colors duration-300">
       <button @click="closePaymentModal" type="button"
         class="btn btn-sm btn-circle btn-ghost absolute right-4 top-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
         aria-label="Close">
@@ -1280,14 +1271,14 @@ onUnmounted(() => {
       <!-- Header -->
       <div class="text-center space-y-1">
         <p class="text-xs uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider">Checkout Payment</p>
-        <h3 class="text-3xl font-extrabold text-slate-900 dark:text-slate-50">
+        <h3 class="text-3xl font-bold text-slate-900 dark:text-slate-50 tabular-nums">
           ${{ grandTotal.toFixed(2) }} <span class="text-xs text-slate-400 dark:text-slate-500 font-sans">USD</span>
         </h3>
-        <p class="text-[14px] text-green-500 dark:text-green-400 font-semibold">
-          ≈ {{ grandTotalKHR.toLocaleString() }} ៛ <span class="text-[14px] text-slate-400 dark:text-slate-500">(Rate:
+        <p class="text-base text-green-500 dark:text-green-400 font-semibold">
+          ≈ {{ grandTotalKHR.toLocaleString() }} ៛ <span class="text-base text-slate-400 dark:text-slate-500">(Rate:
             1$ = 4,100៛)</span>
         </p>
-        <p class="text-[14px] text-slate-500 dark:text-slate-400">
+        <p class="text-base text-slate-500 dark:text-slate-400">
           {{ totalUnitsCount }} item(s) scanned · Ref: {{ activeOrderId.substring(0, 16) }}
         </p>
       </div>
@@ -1296,21 +1287,21 @@ onUnmounted(() => {
       <div class="grid grid-cols-3 gap-2 bg-slate-100 dark:bg-white/5 p-1 rounded-md">
         <button type="button" @click="selectTab('CASH')" aria-label="cash"
           class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
-          :class="selectedPaymentMethod === 'CASH' ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">
+          :class="selectedPaymentMethod === 'CASH' ? 'bg-gray-50 dark:bg-white/15 text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">
           <Banknote class="w-4 h-4 text-green-500 dark:text-green-400"  aria-hidden="true"/>
           <span>Cash</span>
         </button>
 
         <button type="button" @click="selectTab('KHQR')" aria-label="kkhqr"
           class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
-          :class="selectedPaymentMethod === 'KHQR' ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">
+          :class="selectedPaymentMethod === 'KHQR' ? 'bg-gray-50 dark:bg-white/15 text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">
           <QrCode class="w-4 h-4 text-red-600 dark:text-red-400" aria-hidden="true" />
           <span>ABA KHQR</span>
         </button>
 
         <button type="button" @click="selectTab('CARD')" aria-label="cash"
           class="py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
-          :class="selectedPaymentMethod === 'CARD' ? 'bg-white dark:bg-white/15 text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">
+          :class="selectedPaymentMethod === 'CARD' ? 'bg-gray-50 dark:bg-white/15 text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'">
           <CreditCard class="w-4 h-4 text-blue-600 dark:text-blue-400"aria-hidden="true" />
           <span>Card</span>
         </button>
@@ -1321,11 +1312,11 @@ onUnmounted(() => {
         <!-- <div class="form-control">
             <label class="label pb-1 flex justify-between">
               <span class="label-text text-xs font-bold text-slate-600 dark:text-slate-300">Cash Received ($ USD)</span>
-              <span class="text-[11px] text-slate-400 dark:text-slate-500 font-mono">≈ {{ Math.round((cashReceived || 0)
+              <span class="text-base text-slate-400 dark:text-slate-500 font-mono">≈ {{ Math.round((cashReceived || 0)
                 * KHR_RATE).toLocaleString() }} ៛</span>
             </label>
             <input v-model.number="cashReceived" type="number" step="0.01" placeholder="0.00"
-              class="input input-bordered w-full rounded-md font-mono text-[16px] font-bold bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white focus:border-success" />
+              class="input input-bordered w-full rounded-md font-mono text-[16px] font-bold bg-gray-50 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white focus:border-success" />
           </div> -->
 
         <!-- Quick Cash Chips -->
@@ -1342,7 +1333,7 @@ onUnmounted(() => {
             class="p-3 bg-green-100 dark:bg-green-950/40 border border-green-200 dark:border-green-800/40 rounded-md flex items-center justify-between">
             <div>
               <span class="text-xs font-bold text-emerald-800 dark:text-emerald-300 block">Change Due:</span>
-              <span class="text-[14px] text-green-600 dark:text-green-400 font-mono">{{
+              <span class="text-base text-green-600 dark:text-green-400 font-mono">{{
                 changeDueKHR.toLocaleString() }} ៛</span>
             </div>
             <span class="font-mono text-[16px] font-extrabold text-green-700 dark:text-green-400">
@@ -1354,7 +1345,7 @@ onUnmounted(() => {
       <!-- BAKONG KHQR METHOD -->
       <div v-else-if="selectedPaymentMethod === 'KHQR'" class="text-center space-y-3">
         <div
-          class="bg-white dark:bg-white/4 rounded-md border border-slate-200 dark:border-white/10 flex flex-col items-center justify-center relative overflow-hidden">
+          class="bg-gray-50 dark:bg-white/4 rounded-md border border-slate-200 dark:border-white/10 flex flex-col items-center justify-center relative overflow-hidden">
           <!-- Official Red KHQR Header -->
           <div
             class="w-full py-2.5 px-4 bg-[#E1251B] text-white flex items-center justify-between text-base font-bold relative">
@@ -1371,7 +1362,7 @@ onUnmounted(() => {
           <!-- Merchant & Amount above Dashed Divider -->
           <div class="w-full px-4 py-3 border-b-2 border-dashed border-slate-200 dark:border-white/10 text-left">
             <p class="text-base font-semibold text-slate-600 dark:text-slate-300">Tola Retail POS</p>
-            <p class="text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">
+            <p class="text-xl font-bold text-slate-900 dark:text-white tabular-nums">
               ${{ grandTotal.toFixed(2) }}
               <span class="text-base font-medium text-slate-500 dark:text-slate-400">({{
                 grandTotalKHR.toLocaleString() }} ៛)</span>
@@ -1384,11 +1375,11 @@ onUnmounted(() => {
               <RefreshCw class="w-8 h-8 text-green-500 animate-spin"aria-hidden="true" />
               <span class="text-base text-slate-500 dark:text-slate-400 font-medium">Generating Bakong KHQR...</span>
             </div>
-            <div v-else class="relative w-48 h-48 rounded-xl border border-slate-100 bg-white p-2">
+            <div v-else class="relative w-48 h-48 rounded-xl border border-slate-100 bg-gray-50 p-2">
               <img v-if="khqrDataUrl" :src="khqrDataUrl" alt="KHQR Code" class="w-full h-full object-contain" />
               <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
                 <div
-                  class="w-9 h-9 rounded-full bg-slate-900 border-2 border-white text-white font-extrabold text-base flex items-center justify-center">
+                  class="w-9 h-9 rounded-full bg-slate-900 border-2 border-white text-white font-bold text-base flex items-center justify-center">
                   $
                 </div>
               </div>
@@ -1415,7 +1406,7 @@ onUnmounted(() => {
           <label class="label pb-1"><span class="label-text text-xs font-bold text-slate-600 dark:text-slate-300">Card
               Reference / Auth No</span></label>
           <input aria-label="Card reference or authorization number" v-model="cardRefNo" type="text" placeholder="e.g. AUTH-982412"
-            class="input input-bordered input-md w-full rounded-md text-[16px] ring-green-500 bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white" />
+            class="input input-bordered input-md w-full rounded-md text-[16px] ring-green-500 bg-gray-50 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white" />
         </div>
 
         <div
@@ -1430,20 +1421,20 @@ onUnmounted(() => {
             <label class="label pb-1"><span
                 class="label-text text-[16px] font-bold text-slate-600 dark:text-slate-300">Customer Name</span></label>
             <input v-model="customerName" type="text" placeholder="Walk-in Customer"
-              class="input input-md input-bordered w-full rounded-md text-[14px] bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white" />
+              class="input input-md input-bordered w-full rounded-md text-base bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white" />
           </div>
           <div class="form-control">
             <label class="label pb-1"><span
                 class="label-text text-[16px] font-bold text-slate-600 dark:text-slate-300">Customer
                 Phone</span></label>
             <input v-model="customerPhone" type="text" placeholder="e.g. 012345678"
-              class="input input-md input-bordered w-full rounded-md text-[14px] bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white" />
+              class="input input-md input-bordered w-full rounded-md text-base bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white" />
           </div>
         </div> -->
 
       <!-- Confirm Button -->
       <button type="button" aria-label="Confirm payment" @click="confirmPayment()" :disabled="!isPaymentValid || isSubmittingPayment"
-        class="btn bg-green-500 hover:bg-green-600 text-white w-full rounded-md text-[14px] gap-2 disabled:opacity-100">
+        class="btn bg-green-500 hover:bg-green-600 text-white w-full rounded-md text-base gap-2 disabled:opacity-100">
         <CheckCircle2 class="w-4 h-4" aria-hidden="true"/>
         <span>{{ isSubmittingPayment ? 'Recording cash payment…' : 'Confirm Payment & Print Receipt' }}</span>
       </button>
@@ -1458,14 +1449,14 @@ onUnmounted(() => {
 
         <!-- Top Actions Bar (Hidden when printing) -->
         <div class="no-print flex items-center justify-between border-b border-slate-100 dark:border-white/10 pb-3">
-          <h3 class="font-bold text-[14px] text-slate-700 dark:text-slate-100 flex items-center gap-2">
+          <h3 class="font-bold text-base text-slate-700 dark:text-slate-100 flex items-center gap-2">
             <Receipt aria-hidden="true" class="w-5 h-5 rounded-md text-green-500" />
             <span>Sales Receipt / Transcript</span>
           </h3>
 
           <div class="flex items-center gap-2">
             <button @click="printReceipt" aria-label="recipt" type="button"
-              class="btn btn-md bg-green-500 hover:bg-green-600 text-white text-[14px] rounded-md gap-1.5">
+              class="btn btn-md bg-green-500 hover:bg-green-600 text-white text-base rounded-md gap-1.5">
               <Printer class="w-3.5 h-3.5"aria-hidden="true" />
               <span>Print Receipt</span>
             </button>
@@ -1478,30 +1469,30 @@ onUnmounted(() => {
 
         <!-- CLEAN PRINTABLE RECEIPT (#printable-receipt) -->
         <div id="printable-receipt"
-          class="receipt-paper text-[16px] text-slate-800 bg-white p-4 rounded-md border border-slate-200/80 space-y-3">
+          class="receipt-paper text-[16px] text-slate-800 bg-gray-50 p-4 rounded-md border border-slate-200/80 space-y-3">
 
           <!-- Store Header -->
           <div class="receipt-header flex items-center gap-3 border-b border-dashed border-slate-300 pb-3">
             <!-- Verification QR (top-left): scan to view this receipt -->
             <div class="shrink-0 flex flex-col items-center">
               <img v-if="receiptQrDataUrl" :src="receiptQrDataUrl" alt="Scan to verify receipt" class="receipt-qr" />
-              <!-- <span class="text-[10px] text-slate-500 leading-tight pt-0.5">Scan to verify</span> -->
+              <!-- <span class="text-base text-slate-500 leading-tight pt-0.5">Scan to verify</span> -->
             </div>
             <div class="flex-1 text-center space-y-0.5">
               <h2 class="font-bold uppercase tracking-wider text-slate-700">TSTORE KH</h2>
-              <p class="text-[14px] text-slate-500">Tel: +855 887 991 349 · Phnom Penh</p>
+              <p class="text-base text-slate-500">Tel: +855 887 991 349 · Phnom Penh</p>
             </div>
           </div>
 
           <!-- Invoice Metadata -->
-          <div class="space-y-1 text-[14px] border-b border-dashed border-slate-300 pb-2.5">
+          <div class="space-y-1 text-base border-b border-dashed border-slate-300 pb-2.5">
             <div class="flex justify-between">
               <span class="text-slate-500">Transcript No:</span>
               <span class="font-bold">{{ invoiceNumber }}</span>
             </div>
             <div v-if="recordedTranId" class="flex justify-between">
               <span class="text-slate-500">Transaction ID:</span>
-              <span class="font-bold font-mono text-[14px]">{{ recordedTranId }}</span>
+              <span class="font-bold font-mono text-base">{{ recordedTranId }}</span>
             </div>
             <div class="flex justify-between">
               <span class="text-slate-500">Date:</span>
@@ -1520,7 +1511,7 @@ onUnmounted(() => {
 
           <!-- Scanned Products Table -->
           <div class="border-b border-dashed border-slate-300 pb-2.5">
-            <table class="w-full text-[14px]">
+            <table class="w-full text-base">
               <thead>
                 <tr class="border-b border-slate-200 text-slate-500">
                   <th class="text-left py-1">Item / Barcode</th>
@@ -1533,7 +1524,7 @@ onUnmounted(() => {
                 <tr v-for="item in printableItems" :key="item.id" class="py-1">
                   <td class="py-1 pr-1">
                     <div class="font-bold text-slate-900">{{ item.name }}</div>
-                    <div class="text-[12px] text-slate-400">#{{ item.barcode }}</div>
+                    <div class="text-base text-slate-400">#{{ item.barcode }}</div>
                   </td>
                   <td class="text-center py-1">{{ item.quantity }}</td>
                   <td class="text-right py-1">${{ item.price.toFixed(2) }}</td>
@@ -1546,7 +1537,7 @@ onUnmounted(() => {
           </div>
 
           <!-- Financial Breakdown -->
-          <div class="space-y-1 text-[14px] border-b border-dashed border-slate-300 pb-2.5">
+          <div class="space-y-1 text-base border-b border-dashed border-slate-300 pb-2.5">
             <div class="flex justify-between">
               <span class="text-slate-500">Subtotal:</span>
               <span>${{ printableTotals.subtotal.toFixed(2) }}</span>
@@ -1559,18 +1550,18 @@ onUnmounted(() => {
               <span class="text-slate-500">Tax ({{ taxLabel }}):</span>
               <span>+${{ printableTotals.tax.toFixed(2) }}</span>
             </div>
-            <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-1 border-t border-slate-200">
+            <div class="flex justify-between text-sm font-bold text-slate-900 pt-1 border-t border-slate-200 tabular-nums">
               <span>TOTAL PAID:</span>
               <span class="text-right">
                 <div>${{ printableTotals.grandTotal.toFixed(2) }} USD</div>
-                <div class="text-[12px] text-green-500 font-normal">≈ {{ (printableTotals.grandTotal *
+                <div class="text-base text-green-500 font-normal">≈ {{ (printableTotals.grandTotal *
                   KHR_RATE).toLocaleString() }} ៛</div>
               </span>
             </div>
           </div>
 
           <!-- Payment Details -->
-          <!-- <div class="space-y-1 text-[14px] border-b border-dashed border-slate-300 pb-2.5">
+          <!-- <div class="space-y-1 text-base border-b border-dashed border-slate-300 pb-2.5">
             <div class="flex justify-between">
               <span class="text-slate-500">Payment Method:</span>
               <span class="font-bold uppercase">{{ recordedPaymentMethod }}</span>
@@ -1587,14 +1578,14 @@ onUnmounted(() => {
 
           <!-- Footer -->
           <div
-            class="flex flex-col items-center text-center space-y-2 pt-4 pb-4 px-6 bg-white font-sans text-slate-800 max-w-md mx-auto">
+            class="flex flex-col items-center text-center space-y-2 pt-4 pb-4 px-6 bg-gray-50 font-sans text-slate-800 max-w-md mx-auto">
             <!-- Thank You Message -->
-            <p class="text-[14px] text-slate-700 font-bold tracking-wide uppercase">
+            <p class="text-base text-slate-700 font-bold tracking-wide uppercase">
               THANK YOU FOR YOUR PURCHASE!
             </p>
 
             <!-- Return Policy -->
-            <p class="text-[11px] text-slate-500 font-medium">
+            <p class="text-base text-slate-500 font-medium">
               Please keep receipt for warranty & returns within 7 days.
             </p>
 
@@ -1603,7 +1594,7 @@ onUnmounted(() => {
               <svg ref="barcodeSvg" class="receipt-barcode" role="img" aria-label="Receipt Barcode"></svg>
 
               <!-- Invoice Number -->
-              <div class="font-mono text-[11px] text-slate-500 tracking-widest pt-1.5 font-semibold">
+              <div class="font-mono text-base text-slate-500 tracking-widest pt-1.5 font-semibold">
                 {{ invoiceNumber }}
               </div>
             </div>
@@ -1617,13 +1608,13 @@ onUnmounted(() => {
         <!-- Bottom Actions (Hidden when printing) -->
         <div class="no-print flex items-center justify-between pt-2">
           <button type="button" @click="startNewSale"
-            class="btn btn-outline border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 btn-md rounded-md text-[14px] gap-1.5">
+            class="btn btn-outline border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 btn-md rounded-md text-base gap-1.5">
             <Plus aria-hidden="true" class="w-3.5 h-3.5" />
             <span>New Sale</span>
           </button>
 
           <button type="button" aria-label="printer" @click="printReceipt"
-            class="btn bg-green-500 hover:bg-green-600 text-white btn-md rounded-md px-4 text-[14px] gap-1.5">
+            class="btn bg-green-500 hover:bg-green-600 text-white btn-md rounded-md px-4 text-base gap-1.5">
             <Printer class="w-3.5 h-3.5" aria-hidden="true"/>
             <span>Print Receipt</span>
           </button>
@@ -1708,7 +1699,7 @@ onUnmounted(() => {
 }
 
 #printable-receipt.thermal * {
-  font-size: 9px !important;
+  font-size: 16px !important;
   line-height: 1.3 !important;
   color: #000 !important;
   letter-spacing: normal !important;

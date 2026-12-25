@@ -4,13 +4,14 @@
 		<!-- Header -->
 		<div class="mb-6 flex flex-col sm:flex-row gap-2 justify-between items-start sm:items-center">
 			<h1 class="font-semibold text-xl text-base-content">All Colours</h1>
-			<button type="button" class="btn bg-brand-green text-white btn-sm gap-2 hover:bg-brand-green/90 cursor-pointer"
+			<button type="button"
+				class="btn bg-brand-green text-white btn-sm gap-2 hover:bg-brand-green/90 cursor-pointer"
 				aria-label="Add colour" @click="toggleForm">
 				<Plus :size="16" aria-hidden="true" /> Add Colour
 			</button>
 		</div>
 
-		<div class="card bg-base-100 border border-base-200 shadow-sm">
+		<div class="border border-base-200 bg-white">
 
 			<!-- Form -->
 			<div class="card-body p-6" :class="{ hidden: !isActiveForm }">
@@ -88,7 +89,7 @@
 								<td>
 									<span
 										class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
-										:class="colour.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">
+										:class="colour.isActive ? 'bg-green-200 text-slate-800' : 'bg-red-100 text-red-800'">
 										{{ colour.isActive ? 'Active' : 'Inactive' }}
 									</span>
 								</td>
@@ -96,11 +97,13 @@
 								<td>{{ colour.updatedAt }}</td>
 								<td class="whitespace-nowrap">
 									<div class="flex items-center gap-2">
-										<button type="button" aria-label="Edit" title="កែប្រែ" @click="startEdit(colour)"
+										<button type="button" aria-label="Edit" title="កែប្រែ"
+											@click="startEdit(colour)"
 											class="bg-warning text-white w-8 h-8 shrink-0 rounded hover:bg-warning/80 transition-colors flex items-center justify-center cursor-pointer">
 											<SquarePen :size="14" aria-hidden="true" />
 										</button>
-										<button type="button" aria-label="Delete" title="លុប" @click="handleDelete(colour)"
+										<button type="button" aria-label="Delete" title="លុប"
+											@click="handleDelete(colour)"
 											class="bg-red-500 text-white w-8 h-8 shrink-0 rounded hover:bg-red-600 transition-colors flex items-center justify-center cursor-pointer">
 											<Trash :size="14" aria-hidden="true" />
 										</button>
@@ -130,9 +133,8 @@
 							<div class="space-y-0.5 grow">
 								<div class="truncate font-medium first-letter:uppercase">{{ item.name }}</div>
 								<div class="truncate text-gray-500">
-									<span
-										class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[14px]"
-										:class="item.isActive ? 'bg-green-200 text-green-800' : 'bg-red-100 text-red-800'">
+									<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-base"
+										:class="item.isActive ? 'bg-green-200 text-slate-500' : 'bg-red-100 text-red-800'">
 										{{ item.isActive ? 'Active' : 'Inactive' }}
 									</span>
 								</div>

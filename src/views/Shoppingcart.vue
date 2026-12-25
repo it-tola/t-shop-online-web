@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, nextTick, onBeforeUnmount, watch } from 'vue'
-import { Trash, Truck, Bike, Lock, ShieldCheck, CircleOff } from 'lucide-vue-next'
+import { Trash, Truck, Bike, Lock, ShieldCheck, CircleOff, CreditCard } from 'lucide-vue-next'
 import image from "../assets/tola-store.webp"
 import { useRouter, useRoute } from 'vue-router'
 import { useHead } from "@vueuse/head"
@@ -177,12 +177,7 @@ const navigate = (path: string): void => {
 const currency = (n: number) =>
 	new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n)
 
-interface ShippingForm {
-	firstName: string
-	lastName: string
-	address: string
-	phone: string
-}
+import type { ShippingForm } from '../types/ui'
 
 const shipping = ref<ShippingForm>({
 	firstName: firstName.value,
@@ -350,7 +345,7 @@ const regeneratePaymentQr = async () => {
 			icon: 'error',
 			title: 'Could not create a new QR code',
 			text: error?.message || 'Please try again in a moment.',
-			confirmButtonColor: '#16a34a',
+			confirmButtonColor: '#15803d',
 		})
 	}
 }
@@ -460,7 +455,7 @@ const handlePlaceOrder = async () => {
 					icon: 'warning',
 					title: 'Insufficient App Wallet Balance',
 					text: `Your balance is $${walletStore.formattedBalance}. Please top up your wallet or pay with Bakong KHQR.`,
-					confirmButtonColor: '#16a34a',
+					confirmButtonColor: '#15803d',
 					confirmButtonText: 'Top Up Wallet',
 					showCancelButton: true,
 				}).then((res) => {
@@ -634,7 +629,8 @@ const handlePlaceOrder = async () => {
 						<CircleOff aria-hidden="true" class="w-8 h-8" />
 					</div>
 					<p class="font-bold text-lg text-slate-800">Your bag is empty</p>
-					<p class="text-base text-slate-500 max-w-sm">No items currently in your shopping cart. Browse products
+					<p class="text-base text-slate-500 max-w-sm">No items currently in your shopping cart. Browse
+						products
 						to add items.</p>
 					<button type="button" @click="router.push('/inventory')" aria-label="explore product"
 						class="mt-2 px-6 py-3 rounded-xl bg-green-600 text-white text-base font-bold hover:bg-green-700 transition cursor-pointer">
@@ -643,7 +639,7 @@ const handlePlaceOrder = async () => {
 				</div>
 
 				<!-- Items List -->
-				<section v-else class="w-full bg-white rounded-2xl border border-slate-100 p-5 sm:p-6">
+				<section v-else class="w-full bg-gray-50 rounded-md border border-slate-100 p-5 sm:p-6">
 					<div class="w-full">
 						<div class="flex items-center justify-between mb-4">
 							<h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
@@ -665,8 +661,8 @@ const handlePlaceOrder = async () => {
 								class="w-full flex gap-3 sm:gap-4 items-center rounded-xl border border-slate-100 bg-slate-50/50 p-3 sm:p-4 hover:bg-slate-50 transition">
 								<div
 									class="h-20 w-20 sm:h-24 sm:w-24 rounded-xl overflow-hidden bg-white border border-slate-200 shrink-0">
-									<img loading="lazy" :src="item.thumbnail" :alt="item.productName"
-										class="w-full h-full object-cover" />
+									<img fetchpriority="high" decoding="async" :src="item.thumbnail"
+										:alt="item.productName" class="w-full h-full object-cover" />
 								</div>
 
 								<div class="flex-1 min-w-0">
@@ -715,9 +711,10 @@ const handlePlaceOrder = async () => {
 
 						<!-- Desktop Checkout Button -->
 						<div v-if="!showCheckoutForm" class="mt-5 justify-end pb-1 hidden sm:flex">
-							<button type="button" aria-label="check out" :disabled="addToCartData.length === 0" @click="goToCheckout"
-								class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-green-500 px-6 py-3.5 text-base font-bold text-white transition active:scale-[0.98] hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer">
-								<Lock aria-hidden="true" class="h-5 w-5" />
+							<button type="button" aria-label="check out" :disabled="addToCartData.length === 0"
+								@click="goToCheckout"
+								class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-md bg-green-500 px-6 py-3.5 text-base font-bold text-white transition active:scale-[0.98] hover:bg-green-600 disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer">
+								<CreditCard aria-hidden="true" class="h-5 w-5" />
 								Proceed to Checkout
 							</button>
 						</div>
@@ -725,10 +722,9 @@ const handlePlaceOrder = async () => {
 				</section>
 
 				<!-- Shipping address -->
-				<section v-if="showCheckoutForm"
-					class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+				<section v-if="showCheckoutForm" class="rounded-md border border-slate-200 bg-gray-50 p-5 sm:p-6">
 					<h2 class="mb-4 flex items-center gap-2 text-lg font-bold text-slate-900">
-						<Truck aria-hidden="true" class="h-5 w-5 text-green-600" />
+						<Truck aria-hidden="true" class="h-5 w-5 text-green-500" />
 						Shipping address
 					</h2>
 
@@ -756,19 +752,16 @@ const handlePlaceOrder = async () => {
 						</div>
 
 						<div class="sm:col-span-2">
-							<MiniLocationMap
-								v-model="shipping.address"
-								@selectLocation="(loc) => shipping.address = loc.address"
-							/>
+							<MiniLocationMap v-model="shipping.address"
+								@selectLocation="(loc) => shipping.address = loc.address" />
 						</div>
 					</div>
 				</section>
 
 				<!-- Delivery method -->
-				<section v-if="showCheckoutForm"
-					class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+				<section v-if="showCheckoutForm" class="rounded-md border border-slate-200 bg-white p-5 sm:p-6">
 					<h2 class="mb-4 flex items-center gap-2 text-lg font-bold text-slate-900">
-						<Bike aria-hidden="true" class="h-5 w-5 text-green-600" />
+						<Bike aria-hidden="true" class="h-5 w-5 text-green-500" />
 						Delivery method
 					</h2>
 
@@ -800,10 +793,11 @@ const handlePlaceOrder = async () => {
 			<!-- Right column: summary + payment -->
 			<div v-if="showCheckoutForm" class="space-y-4">
 				<!-- Order summary -->
-				<section class="rounded-2xl border border-slate-200 bg-white p-6">
+				<section class="rounded-md border border-slate-200 bg-gray-50 p-6">
 					<div class="flex items-center justify-between mb-4">
 						<h2 class="text-lg font-bold text-slate-900">Order summary</h2>
-						<span class="text-base font-semibold px-3 py-0.5 rounded-full bg-green-50 text-green-600 border border-green-200">
+						<span
+							class="text-base font-semibold px-3 py-0.5 rounded-full bg-green-50 text-green-600 border border-green-200">
 							{{ addToCartData.length }} items
 						</span>
 					</div>
@@ -812,14 +806,14 @@ const handlePlaceOrder = async () => {
 					<div class="mb-4 space-y-2.5 max-h-56 overflow-y-auto pr-1">
 						<div v-for="item in addToCartData" :key="item.id || item.cartItemId || item.productId"
 							class="flex items-center gap-3 rounded-xl bg-slate-50 p-3 border border-slate-100">
-							<img loading="lazy" :src="item.thumbnail" :alt="item.productName"
+							<img fetchpriority="high" decoding="async" :src="item.thumbnail" :alt="item.productName"
 								class="h-14 w-14 rounded-lg object-cover bg-white border border-slate-200 shrink-0" />
 							<div class="flex-1 min-w-0 text-base">
 								<p class="font-bold text-slate-900 line-clamp-1">{{ item.productName }}</p>
 								<p class="text-slate-600">Qty: <span class="font-semibold text-slate-800">{{
 									item.quantity }}</span> &bull; {{ currency(item.salePrice) }}</p>
 							</div>
-							<span class="text-base font-bold text-green-600 shrink-0">
+							<span class="text-base font-bold text-green-500 shrink-0">
 								{{ currency((item.salePrice || 0) * item.quantity) }}
 							</span>
 						</div>
@@ -832,7 +826,8 @@ const handlePlaceOrder = async () => {
 						</div>
 						<div class="flex justify-between text-slate-600">
 							<dt>Shipping</dt>
-							<dd class="text-slate-800 font-medium">{{ shippingCost === 0 ? 'Free' : currency(shippingCost) }}</dd>
+							<dd class="text-slate-800 font-medium">{{ shippingCost === 0 ? 'Free' :
+								currency(shippingCost) }}</dd>
 						</div>
 					</dl>
 
@@ -849,18 +844,19 @@ const handlePlaceOrder = async () => {
 							Apply
 						</button>
 					</div>
-					<p v-if="promoApplied" class="-mt-2 mb-3 text-base text-green-600 font-medium">Promo code applied</p>
+					<p v-if="promoApplied" class="-mt-2 mb-3 text-base text-green-600 font-medium">Promo code applied
+					</p>
 
 					<div class="my-4 border-t border-slate-100"></div>
 
 					<div class="flex items-center justify-between">
 						<span class="text-lg font-bold text-slate-900">Total</span>
-						<span class="text-2xl font-extrabold text-green-500">{{ currency(total) }}</span>
+						<span class="text-2xl font-bold text-color tabular-nums">{{ currency(total) }}</span>
 					</div>
 				</section>
 
 				<!-- Payment details -->
-				<section class="rounded-2xl border border-slate-200 bg-white p-6">
+				<section class="rounded-md border border-slate-200 bg-white p-6">
 					<div class="flex items-center justify-between mb-4">
 						<h2 class="text-lg font-bold text-slate-900">Payment Method</h2>
 						<button type="button" @click="router.push('/TopUpWallet')"
@@ -868,44 +864,40 @@ const handlePlaceOrder = async () => {
 							Top Up Wallet
 						</button>
 					</div>
-
-					<div class="rounded-2xl border border-dashed border-green-200 bg-green-50/30 p-4 space-y-3">
+					<div class="rounded-md border border-dashed border-green-200 bg-green-50/30 p-4 space-y-3">
 						<button v-for="option in walletOptions" :key="option.id" type="button"
 							@click="selectedWallet = option.id"
-							class="flex w-full items-center justify-between rounded-2xl border-2 px-4 py-3.5 transition cursor-pointer"
+							class="flex w-full items-center justify-between rounded-md border-2 px-4 py-3.5 transition cursor-pointer"
 							:class="selectedWallet === option.id
-								? 'border-green-500 bg-green-500 text-white shadow-md shadow-green-600/20'
-								: 'border-green-600/30 bg-white hover:border-green-600'">
+								? 'border-color bg-green-50 ring-1 ring-green-600/20'
+								: 'border-slate-200 bg-white hover:border-color-soft'">
 							<div class="flex items-center gap-3 text-left">
 								<span
-									class="flex h-11 w-11 flex-none items-center justify-center rounded-xl text-base font-extrabold leading-none"
-									:class="selectedWallet === option.id ? 'bg-white text-green-500' : [option.logoBg, option.logoTextColor]">
+									class="flex h-11 w-11 flex-none items-center justify-center rounded-xl text-xs font-bold leading-none"
+									:class="[option.logoBg, option.logoTextColor]">
 									{{ option.logoText }}
 								</span>
 								<span>
-									<span class="block text-base font-bold"
-										:class="selectedWallet === option.id ? 'text-white' : 'text-slate-900'">
+									<span class="block text-base font-bold text-slate-900">
 										{{ option.name }}
 									</span>
-									<span class="block text-base font-medium"
-										:class="selectedWallet === option.id ? 'text-green-50' : 'text-slate-600'">
+									<span class="block text-base font-medium text-slate-600">
 										{{ option.description }}
 									</span>
 								</span>
 							</div>
 
 							<span class="flex h-5 w-5 flex-none items-center justify-center rounded-full border-2"
-								:class="selectedWallet === option.id ? 'border-white' : 'border-green-600/50'">
+								:class="selectedWallet === option.id ? 'border-green-600' : 'border-green-600/50'">
 								<span v-if="selectedWallet === option.id"
-									class="h-2.5 w-2.5 rounded-full bg-white"></span>
+									class="h-2.5 w-2.5 rounded-full bg-green-600"></span>
 							</span>
 						</button>
 					</div>
-
 					<button type="button" :disabled="isPlacingOrder || addToCartData.length === 0"
 						@click="handlePlaceOrder"
-						class="mt-5 hidden w-full items-center justify-center gap-2 rounded-xl bg-green-600 py-3.5 text-base font-bold text-white transition hover:bg-green-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70 sm:flex cursor-pointer">
-						<Lock class="h-5 w-5" aria-hidden="true" />
+						class="mt-5 hidden w-full items-center justify-center gap-2 rounded-md bg-green-500 py-3.5 text-base font-bold text-white transition hover:bg-green-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70 sm:flex cursor-pointer">
+						<CreditCard class="h-5 w-5" aria-hidden="true" />
 						{{ paymentCtaLabel }}
 					</button>
 
@@ -920,14 +912,10 @@ const handlePlaceOrder = async () => {
 	</div>
 
 	<ImagegenerateQrCode ref="qrModalRef" :qr-string="qrData?.qr" :qr-image="qrData?.qrImage" :amount="total"
-		:order-id="createdOrderId || ''"
-		:label="qrData?.label || 'Tola Retail'"
-		:transaction-id="qrData?.transactionId" :deeplink="qrData?.deeplink"
-		:payment-method="qrData?.paymentMethod || (isAbaSelected ? 'ABA' : 'BAKONG')"
-		:md5="qrData?.md5 || ''"
-		:is-preview-fallback="Boolean(qrData?.isPreviewFallback)"
-		:can-regenerate="!isInAppWalletSelected"
-		@regenerate="regeneratePaymentQr"
+		:order-id="createdOrderId || ''" :label="qrData?.label || 'Tola Retail'" :transaction-id="qrData?.transactionId"
+		:deeplink="qrData?.deeplink" :payment-method="qrData?.paymentMethod || (isAbaSelected ? 'ABA' : 'BAKONG')"
+		:md5="qrData?.md5 || ''" :is-preview-fallback="Boolean(qrData?.isPreviewFallback)"
+		:can-regenerate="!isInAppWalletSelected" @regenerate="regeneratePaymentQr"
 		@payment-success="handlePaymentSuccess" />
 
 	<!-- Sticky Mobile Bottom Checkout Bar -->
@@ -935,7 +923,7 @@ const handlePlaceOrder = async () => {
 		class="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3 z-30 flex items-center justify-between pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
 		<div>
 			<span class="text-base text-slate-600 block font-medium">Total ({{ addToCartData.length }} items)</span>
-			<span class="text-xl font-black text-green-600 leading-tight">{{ currency(total) }}</span>
+			<span class="text-xl font-bold text-color leading-tight tabular-nums">{{ currency(total) }}</span>
 		</div>
 
 		<button v-if="!showCheckoutForm" type="button" @click="goToCheckout"
@@ -946,7 +934,7 @@ const handlePlaceOrder = async () => {
 
 		<button v-else type="button" :disabled="isPlacingOrder" @click="handlePlaceOrder"
 			class="px-5 py-3 rounded-xl bg-green-500 text-white font-bold text-base hover:bg-green-600 active:scale-95 flex items-center gap-2 transition disabled:opacity-60 cursor-pointer">
-			<Lock class="w-5 h-5" aria-hidden="true"/>
+			<Lock class="w-5 h-5" aria-hidden="true" />
 			<span>{{ paymentCtaLabel }}</span>
 		</button>
 	</div>

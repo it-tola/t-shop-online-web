@@ -4,7 +4,7 @@
       <ion-buttons slot="start">
         <ion-back-button default-href="/profile" text="" class="text-green-600"></ion-back-button>
       </ion-buttons>
-      <ion-title class="text-lg font-bold text-slate-900">Account &amp; Security</ion-title>
+      <ion-title class="text-lg font-bold text-slate-900">{{ t('accountSecurity.title') }}</ion-title>
     </ion-toolbar>
   </ion-header>
 
@@ -27,12 +27,12 @@
             <ShieldCheck aria-hidden="true" class="w-7 h-7 text-white" />
           </div>
           <div>
-            <p class="text-base text-green-100 font-medium">Security Protection</p>
+            <p class="text-base text-green-100 font-medium">{{ t('accountSecurity.protection') }}</p>
             <h2 class="text-xl font-bold text-white leading-snug">{{ securityScoreLabel }}</h2>
           </div>
         </div>
         <span class="px-3.5 py-1.5 rounded-md bg-white text-green-600 text-base font-bold shrink-0">
-          {{ activeSecurityCount }}/4 Active
+          {{ t('accountSecurity.activeCount', { count: activeSecurityCount }) }}
         </span>
       </div>
 
@@ -40,12 +40,12 @@
         <div class="flex items-center gap-2.5">
           <Wallet aria-hidden="true" class="w-5 h-5 text-green-100 shrink-0" />
           <span class="text-base text-green-50 font-medium">
-            App Wallet: <strong class="text-white">${{ walletStore.formattedBalance }}</strong>
+            {{ t('accountSecurity.appWallet') }} <strong class="text-white">${{ walletStore.formattedBalance }}</strong>
           </span>
         </div>
-        <button type="button" aria-label="topUp" @click="router.push('/TopUpWallet')"
+        <button type="button" :aria-label="t('accountSecurity.topUpBakong')" @click="router.push('/TopUpWallet')"
           class="px-4 py-2 rounded-md bg-white hover:bg-green-50 text-green-600 text-base font-bold transition cursor-pointer">
-          Top Up &amp; Bakong
+          {{ t('accountSecurity.topUpBakong') }}
         </button>
       </div>
     </section>
@@ -53,23 +53,20 @@
     <!-- Account credentials header -->
     <div>
       <h3 class="text-base font-bold uppercase tracking-wider text-slate-600 px-1 mb-2.5">
-        Account Credentials
+        {{ t('accountSecurity.credentials') }}
       </h3>
 
       <!-- Account credentials card -->
       <div class="w-full bg-white rounded-md border border-slate-200 overflow-hidden flex flex-col">
         <!-- My Profile -->
-        <button type="button" aria-label="badge" @click="router.push('/profile')"
+        <button type="button" :aria-label="t('accountSecurity.myProfile')" @click="router.push('/profile')"
           class="row group w-full px-4 py-4 flex items-center justify-between text-left hover:bg-green-50/40 transition-colors min-h-16 cursor-pointer">
           <div class="flex items-center gap-3.5 min-w-0">
-            <span
-              class="material-symbols-outlined text-[24px] text-slate-500 group-hover:text-green-600 transition-colors">
-              badge
-            </span>
-            <span class="text-base font-bold text-slate-900">My Profile</span>
+            <BadgeCheck aria-hidden="true" class="w-6 h-6 text-slate-500 group-hover:text-green-600 transition-colors" />
+            <span class="text-base font-bold text-slate-900">{{ t('accountSecurity.myProfile') }}</span>
           </div>
           <div class="flex items-center gap-2.5 shrink-0">
-            <img alt="Your profile photo" class="w-9 h-9 rounded-full object-cover shadow-2xs border border-slate-200"
+            <img :alt="t('accountSecurity.profilePhoto')" class="w-9 h-9 rounded-full object-cover shadow-2xs border border-slate-200"
               :src="userAvatar" />
             <span class="text-base text-slate-600 font-medium hidden sm:inline">{{ username }}</span>
             <ChevronRight aria-hidden="true" class="w-5 h-5 text-slate-400 group-hover:text-green-600" />
@@ -79,10 +76,10 @@
         <!-- Username (read-only) -->
         <div class="row w-full px-4 py-4 flex items-center justify-between gap-3 min-h-16">
           <div class="flex items-center gap-3.5 min-w-0">
-            <span class="material-symbols-outlined text-[24px] text-slate-500">alternate_email</span>
+            <AtSign aria-hidden="true" class="w-6 h-6 text-slate-500" />
             <div class="flex flex-col">
-              <span class="text-base font-bold text-slate-900">Username</span>
-              <span class="text-base text-slate-500">Unique identifier</span>
+              <span class="text-base font-bold text-slate-900">{{ t('accountSecurity.username') }}</span>
+              <span class="text-base text-slate-500">{{ t('accountSecurity.uniqueIdentifier') }}</span>
             </div>
           </div>
           <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-md shrink-0">
@@ -92,13 +89,11 @@
         </div>
 
         <!-- Phone / email / social / password -->
-        <button aria-label="credentialRow" v-for="row in credentialRows" :key="row.id" type="button" @click="handleRowClick(row.id)"
+        <button v-for="row in credentialRows" :key="row.id" type="button" @click="handleRowClick(row.id)"
           class="row group w-full px-4 py-4 flex items-center justify-between gap-3 text-left hover:bg-green-50/40 transition-colors min-h-16 cursor-pointer">
           <div class="flex items-center gap-3.5 min-w-0">
-            <span
-              class="material-symbols-outlined text-[24px] text-slate-500 group-hover:text-green-600 transition-colors">
-              {{ row.icon }}
-            </span>
+            <component :is="credentialIconMap[row.icon]" aria-hidden="true"
+              class="w-6 h-6 text-slate-500 group-hover:text-green-600 transition-colors" />
             <div class="flex flex-col min-w-0">
               <span class="text-base font-bold text-slate-900">{{ row.title }}</span>
               <span v-if="row.subtitle" class="text-base text-slate-500 truncate">{{ row.subtitle }}</span>
@@ -112,7 +107,7 @@
             <span v-if="row.verified"
               class="bg-green-50 text-green-500 border border-green-200 text-base font-bold px-3 py-1 rounded-full flex items-center gap-1">
               <CheckCircle2 aria-hidden="true" class="w-4 h-4 text-green-500" />
-              Verified
+              {{ t('accountSecurity.verified') }}
             </span>
             <ChevronRight aria-hidden="true" class="w-5 h-5 text-slate-400 group-hover:text-green-600" />
           </div>
@@ -123,20 +118,20 @@
     <!-- Security & Payment Controls -->
     <div>
       <h3 class="text-base font-bold uppercase tracking-wider text-slate-600 px-1 mb-2.5">
-        Security &amp; Payment Protection
+        {{ t('accountSecurity.securityPaymentProtection') }}
       </h3>
 
       <div class="w-full bg-white rounded-md border border-slate-200 overflow-hidden flex flex-col">
         <div v-for="row in toggleRows" :key="row.id"
           class="row w-full px-4 py-4 flex items-center justify-between gap-4 min-h-18">
           <div class="flex items-start gap-3.5 min-w-0 pr-2">
-            <span class="material-symbols-outlined text-[24px] text-green-600 mt-0.5">{{ row.icon }}</span>
+            <component :is="toggleIconMap[row.icon]" aria-hidden="true" class="w-6 h-6 text-green-600 mt-0.5" />
             <div class="flex flex-col">
-              <span class="text-base font-bold text-slate-900">{{ row.title }}</span>
-              <span class="text-base text-slate-500 leading-snug">{{ row.subtitle }}</span>
+              <span class="text-base font-bold text-slate-900">{{ t(row.titleKey) }}</span>
+              <span class="text-base text-slate-500 leading-snug">{{ t(row.subtitleKey) }}</span>
             </div>
           </div>
-          <button type="button" role="switch" :aria-checked="row.enabled" :aria-label="row.toastLabel"
+          <button type="button" role="switch" :aria-checked="row.enabled" :aria-label="t(row.toastLabelKey)"
             class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600"
             :class="row.enabled ? 'bg-green-600' : 'bg-slate-300'" @click="toggle(row)">
             <span class="inline-block h-5 w-5 transform rounded-full bg-white transition duration-200 shadow-xs"
@@ -152,24 +147,24 @@
     class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
     <div class="relative w-full max-w-md bg-white rounded-md p-6 flex flex-col border border-slate-100">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-xl font-bold text-slate-900">Change Password</h3>
+        <h3 class="text-xl font-bold text-slate-900">{{ t('accountSecurity.changePassword') }}</h3>
         <button type="button" @click="showPasswordModal = false"
           class="w-9 h-9 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-100 text-base font-bold cursor-pointer"
-          aria-label="Close modal">
+          :aria-label="t('accountSecurity.closeModal')">
           ✕
         </button>
       </div>
 
       <form @submit.prevent="submitChangePassword" class="flex flex-col gap-4">
         <div>
-          <label class="text-base font-semibold text-slate-700 block mb-1.5">Current Password</label>
+          <label class="text-base font-semibold text-slate-700 block mb-1.5">{{ t('accountSecurity.currentPassword') }}</label>
           <div class="relative">
-            <input aria-label="Current password" v-model="pwdForm.currentPassword" :type="showCurrentPwd ? 'text' : 'password'" required
+            <input :aria-label="t('accountSecurity.currentPassword')" v-model="pwdForm.currentPassword" :type="showCurrentPwd ? 'text' : 'password'" required
               class="w-full text-base px-3.5 py-2.5 pr-11 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-green-600 focus:ring-2 focus:ring-green-600/20 focus:outline-none text-slate-900"
-              placeholder="Enter current password" />
+              :placeholder="t('accountSecurity.enterCurrentPassword')" />
             <button type="button" @click="showCurrentPwd = !showCurrentPwd"
               class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-green-600 cursor-pointer"
-              aria-label="Toggle current password visibility" :aria-pressed="showCurrentPwd">
+              :aria-label="t('accountSecurity.toggleCurrentPasswordVisibility')" :aria-pressed="showCurrentPwd">
               <EyeOff aria-hidden="true" v-if="showCurrentPwd" class="w-5 h-5" />
               <Eye aria-hidden="true" v-else class="w-5 h-5" />
             </button>
@@ -177,14 +172,14 @@
         </div>
 
         <div>
-          <label class="text-base font-semibold text-slate-700 block mb-1.5">New Password</label>
+          <label class="text-base font-semibold text-slate-700 block mb-1.5">{{ t('accountSecurity.newPassword') }}</label>
           <div class="relative">
-            <input aria-label="New password" v-model="pwdForm.newPassword" :type="showNewPwd ? 'text' : 'password'" required minlength="6"
+            <input :aria-label="t('accountSecurity.newPassword')" v-model="pwdForm.newPassword" :type="showNewPwd ? 'text' : 'password'" required minlength="6"
               class="w-full text-base px-3.5 py-2.5 pr-11 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-green-600 focus:ring-2 focus:ring-green-600/20 focus:outline-none text-slate-900"
-              placeholder="At least 6 characters" />
+              :placeholder="t('accountSecurity.atLeastSixCharacters')" />
             <button type="button" @click="showNewPwd = !showNewPwd"
               class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-green-600 cursor-pointer"
-              aria-label="Toggle new password visibility" :aria-pressed="showNewPwd">
+              :aria-label="t('accountSecurity.toggleNewPasswordVisibility')" :aria-pressed="showNewPwd">
               <EyeOff aria-hidden="true" v-if="showNewPwd" class="w-5 h-5" />
               <Eye aria-hidden="true" v-else class="w-5 h-5" />
             </button>
@@ -192,20 +187,20 @@
         </div>
 
         <div>
-          <label class="text-base font-semibold text-slate-700 block mb-1.5">Confirm New Password</label>
-          <input aria-label="Confirm new password" v-model="pwdForm.confirmPassword" :type="showNewPwd ? 'text' : 'password'" required minlength="6"
+          <label class="text-base font-semibold text-slate-700 block mb-1.5">{{ t('accountSecurity.confirmNewPassword') }}</label>
+          <input :aria-label="t('accountSecurity.confirmNewPassword')" v-model="pwdForm.confirmPassword" :type="showNewPwd ? 'text' : 'password'" required minlength="6"
             class="w-full text-base px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-green-600 focus:ring-2 focus:ring-green-600/20 focus:outline-none text-slate-900"
-            placeholder="Confirm new password" />
+            :placeholder="t('accountSecurity.confirmNewPasswordPlaceholder')" />
         </div>
 
         <div class="flex items-center justify-end gap-3 mt-2">
           <button type="button" @click="showPasswordModal = false"
             class="px-4 py-2.5 text-base font-semibold text-slate-700 hover:bg-slate-100 rounded-xl transition cursor-pointer">
-            Cancel
+            {{ t('accountSecurity.cancel') }}
           </button>
           <button type="submit" :disabled="isSubmittingPwd"
             class="px-5 py-2.5 text-base font-semibold bg-green-600 hover:bg-green-700 text-white rounded-xl transition disabled:opacity-50 cursor-pointer">
-            {{ isSubmittingPwd ? 'Saving...' : 'Update Password' }}
+            {{ isSubmittingPwd ? t('accountSecurity.saving') : t('accountSecurity.updatePassword') }}
           </button>
         </div>
       </form>
@@ -215,40 +210,40 @@
   <!-- Change Email Modal -->
   <div v-if="showEmailModal"
     class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-    <div class="relative w-full max-w-md bg-white rounded-2xl shadow-xl p-6 flex flex-col border border-slate-100">
+    <div class="relative w-full max-w-md bg-white rounded-xl shadow-lg p-6 flex flex-col border border-slate-200">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-xl font-bold text-slate-900">Change Email Address</h3>
+        <h3 class="text-xl font-bold text-slate-900">{{ t('accountSecurity.changeEmailAddress') }}</h3>
         <button type="button" @click="showEmailModal = false"
           class="w-9 h-9 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-100 text-base font-bold cursor-pointer"
-          aria-label="Close modal">
+          :aria-label="t('accountSecurity.closeModal')">
           ✕
         </button>
       </div>
 
       <form @submit.prevent="submitChangeEmail" class="flex flex-col gap-4">
         <div>
-          <label class="text-base font-semibold text-slate-700 block mb-1.5">New Email Address</label>
+          <label class="text-base font-semibold text-slate-700 block mb-1.5">{{ t('accountSecurity.newEmailAddress') }}</label>
           <div class="flex gap-2">
-            <input aria-label="New email address" v-model="emailForm.newEmail" type="email" required
+            <input :aria-label="t('accountSecurity.newEmailAddress')" v-model="emailForm.newEmail" type="email" required
               class="w-full text-base px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-green-600 focus:ring-2 focus:ring-green-600/20 focus:outline-none text-slate-900"
               placeholder="newemail@example.com" />
             <button type="button" @click="sendChangeEmailOtp" :disabled="isSendingEmailOtp || !emailForm.newEmail"
               class="shrink-0 text-base font-semibold bg-green-50 text-green-600 border border-green-200 hover:bg-green-100 px-3.5 py-2.5 rounded-xl transition disabled:opacity-50 cursor-pointer">
-              {{ isSendingEmailOtp ? 'Sending...' : 'Send OTP' }}
+              {{ isSendingEmailOtp ? t('accountSecurity.sending') : t('accountSecurity.sendOtp') }}
             </button>
           </div>
         </div>
 
         <div>
-          <label class="text-base font-semibold text-slate-700 block mb-1.5">Current Password</label>
-          <input aria-label="Current password" v-model="emailForm.password" type="password" required
+          <label class="text-base font-semibold text-slate-700 block mb-1.5">{{ t('accountSecurity.currentPassword') }}</label>
+          <input :aria-label="t('accountSecurity.currentPassword')" v-model="emailForm.password" type="password" required
             class="w-full text-base px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-green-600 focus:ring-2 focus:ring-green-600/20 focus:outline-none text-slate-900"
-            placeholder="Verify with password" />
+            :placeholder="t('accountSecurity.verifyWithPassword')" />
         </div>
 
         <div>
-          <label class="text-base font-semibold text-slate-700 block mb-1.5">6-Digit Email OTP</label>
-          <input aria-label="6-digit email verification code" v-model="emailForm.otpCode" type="text" maxlength="6" required
+          <label class="text-base font-semibold text-slate-700 block mb-1.5">{{ t('accountSecurity.emailOtp') }}</label>
+          <input :aria-label="t('accountSecurity.emailOtp')" v-model="emailForm.otpCode" type="text" maxlength="6" required
             class="w-full text-base px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-green-600 focus:ring-2 focus:ring-green-600/20 focus:outline-none tracking-widest text-center font-bold text-slate-900"
             placeholder="123456" />
         </div>
@@ -256,11 +251,11 @@
         <div class="flex items-center justify-end gap-3 mt-2">
           <button type="button" @click="showEmailModal = false"
             class="px-4 py-2.5 text-base font-semibold text-slate-700 hover:bg-slate-100 rounded-xl transition cursor-pointer">
-            Cancel
+            {{ t('accountSecurity.cancel') }}
           </button>
           <button type="submit" :disabled="isSubmittingEmail"
             class="px-5 py-2.5 text-base font-semibold bg-green-600 hover:bg-green-700 text-white rounded-xl transition disabled:opacity-50 cursor-pointer">
-            {{ isSubmittingEmail ? 'Updating...' : 'Update Email' }}
+            {{ isSubmittingEmail ? t('accountSecurity.updating') : t('accountSecurity.updateEmail') }}
           </button>
         </div>
       </form>
@@ -271,7 +266,9 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive, ref } from 'vue'
+import type { Component } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import {
   IonHeader,
   IonToolbar,
@@ -279,12 +276,30 @@ import {
   IonBackButton,
   IonTitle,
 } from '@ionic/vue'
-import { ShieldCheck, Wallet, Eye, EyeOff, Lock, CheckCircle2, ChevronRight } from 'lucide-vue-next'
+import {
+  AtSign,
+  BadgeCheck,
+  Bolt,
+  CheckCircle2,
+  ChevronRight,
+  CreditCard,
+  Eye,
+  EyeOff,
+  Fingerprint,
+  KeyRound,
+  Lock,
+  Mail,
+  Share2,
+  ShieldCheck,
+  Smartphone,
+  Wallet,
+} from 'lucide-vue-next'
 import { useAuthStore } from '../stores/auth.store'
 import { useWalletStore } from '../stores/wallet.store'
 import { sendEmailOtp } from '../services/authService'
 
 const router = useRouter()
+const { t } = useI18n()
 const authStore = useAuthStore()
 const walletStore = useWalletStore()
 
@@ -321,15 +336,15 @@ function handleRowClick(rowId: string) {
     emailForm.otpCode = ''
     showEmailModal.value = true
   } else if (rowId === 'phone') {
-    showToast('Phone updates are synced via checkout & profile settings')
+    showToast(t('accountSecurity.phoneUpdatesMessage'))
   } else if (rowId === 'provider' || rowId === 'social') {
-    showToast('Account provider is verified and active')
+    showToast(t('accountSecurity.providerVerified'))
   }
 }
 
 async function submitChangePassword() {
   if (pwdForm.newPassword !== pwdForm.confirmPassword) {
-    showToast('New passwords do not match')
+    showToast(t('accountSecurity.passwordsDoNotMatch'))
     return
   }
   isSubmittingPwd.value = true
@@ -339,10 +354,10 @@ async function submitChangePassword() {
       newPassword: pwdForm.newPassword,
       confirmPassword: pwdForm.confirmPassword,
     })
-    showToast('Password updated successfully!')
+    showToast(t('accountSecurity.passwordUpdated'))
     showPasswordModal.value = false
   } catch (err: any) {
-    showToast(err?.message || 'Failed to update password')
+    showToast(err?.message || t('accountSecurity.passwordUpdateFailed'))
   } finally {
     isSubmittingPwd.value = false
   }
@@ -350,15 +365,15 @@ async function submitChangePassword() {
 
 async function sendChangeEmailOtp() {
   if (!emailForm.newEmail || !emailForm.newEmail.includes('@')) {
-    showToast('Please enter a valid new email address')
+    showToast(t('accountSecurity.invalidEmail'))
     return
   }
   isSendingEmailOtp.value = true
   try {
     await sendEmailOtp(emailForm.newEmail)
-    showToast(`OTP sent to ${emailForm.newEmail}`)
+    showToast(t('accountSecurity.otpSent', { email: emailForm.newEmail }))
   } catch (err: any) {
-    showToast(err?.message || 'Failed to send OTP code')
+    showToast(err?.message || t('accountSecurity.otpSendFailed'))
   } finally {
     isSendingEmailOtp.value = false
   }
@@ -366,7 +381,7 @@ async function sendChangeEmailOtp() {
 
 async function submitChangeEmail() {
   if (!emailForm.newEmail || !emailForm.password || !emailForm.otpCode) {
-    showToast('Please fill in all email change fields')
+    showToast(t('accountSecurity.emailFieldsRequired'))
     return
   }
   isSubmittingEmail.value = true
@@ -376,35 +391,32 @@ async function submitChangeEmail() {
       password: emailForm.password,
       otpCode: emailForm.otpCode,
     })
-    showToast('Email updated successfully!')
+    showToast(t('accountSecurity.emailUpdated'))
     showEmailModal.value = false
     if (authStore.user) {
       authStore.user.email = emailForm.newEmail
     }
   } catch (err: any) {
-    showToast(err?.message || 'Failed to update email')
+    showToast(err?.message || t('accountSecurity.emailUpdateFailed'))
   } finally {
     isSubmittingEmail.value = false
   }
 }
 
-interface CredentialRow {
-  id: string
-  icon: string
-  title: string
-  subtitle?: string
-  value?: string
-  valueMuted?: boolean
-  verified?: boolean
+import type { CredentialRow, ToggleRow } from '../types/ui'
+
+const credentialIconMap: Record<CredentialRow['icon'], Component> = {
+  security: ShieldCheck,
+  smartphone: Smartphone,
+  mail: Mail,
+  hub: Share2,
+  password: KeyRound,
 }
 
-interface ToggleRow {
-  id: 'bio' | 'seamless' | 'walletPin'
-  icon: string
-  title: string
-  subtitle: string
-  toastLabel: string
-  enabled: boolean
+const toggleIconMap: Record<ToggleRow['icon'], Component> = {
+  fingerprint: Fingerprint,
+  bolt: Bolt,
+  payments: CreditCard,
 }
 
 const SECURITY_PREFS_KEY = 'shopkh_security_prefs_v1'
@@ -446,7 +458,9 @@ const isGoogleProvider = computed(() => {
 
 const credentialRows = computed<CredentialRow[]>(() => {
   const p = authStore.user?.phoneNumber
-  const phoneVal = p && p.length > 7 ? `${p.slice(0, 4)} •••• ${p.slice(-4)}` : (isGoogleProvider.value ? 'Not configured' : '+855 88 •••• 1349')
+  const phoneVal = p && p.length > 7
+    ? `${p.slice(0, 4)} •••• ${p.slice(-4)}`
+    : (isGoogleProvider.value ? t('accountSecurity.notConfigured') : '+855 88 •••• 1349')
 
   const e = authStore.user?.email || 'sarah.tan@gmail.com'
   let emailVal = e
@@ -455,14 +469,16 @@ const credentialRows = computed<CredentialRow[]>(() => {
     emailVal = `${n.slice(0, 1)}••••••${n.slice(-1)}@${d}`
   }
 
-  const socialStatus = isGoogleProvider.value ? 'Google Connected' : (authStore.user?.provider || 'Google Linked')
+  const socialStatus = isGoogleProvider.value
+    ? t('accountSecurity.googleConnected')
+    : (authStore.user?.provider || t('accountSecurity.googleLinked'))
 
   return [
-    { id: 'provider', icon: 'security', title: 'Login Provider', value: isGoogleProvider.value ? 'Google Account' : (authStore.user?.provider || 'Password / Direct'), verified: true },
-    { id: 'phone', icon: 'smartphone', title: 'Phone Number', value: phoneVal, verified: Boolean(p) },
-    { id: 'email', icon: 'mail', title: 'Email Address', value: emailVal, verified: true },
-    { id: 'social', icon: 'hub', title: 'Social Media Accounts', value: socialStatus, verified: isGoogleProvider.value },
-    { id: 'password', icon: 'password', title: 'Password & Recovery', subtitle: isGoogleProvider.value ? 'Protected by Google OAuth' : 'Update password securely' },
+    { id: 'provider', icon: 'security', title: t('accountSecurity.loginProvider'), value: isGoogleProvider.value ? t('accountSecurity.googleAccount') : (authStore.user?.provider || t('accountSecurity.passwordDirect')), verified: true },
+    { id: 'phone', icon: 'smartphone', title: t('accountSecurity.phoneNumber'), value: phoneVal, verified: Boolean(p) },
+    { id: 'email', icon: 'mail', title: t('accountSecurity.emailAddress'), value: emailVal, verified: true },
+    { id: 'social', icon: 'hub', title: t('accountSecurity.socialMediaAccounts'), value: socialStatus, verified: isGoogleProvider.value },
+    { id: 'password', icon: 'password', title: t('accountSecurity.passwordRecovery'), subtitle: isGoogleProvider.value ? t('accountSecurity.protectedByGoogle') : t('accountSecurity.updatePasswordSecurely') },
   ]
 })
 
@@ -470,25 +486,25 @@ const toggleRows = reactive<ToggleRow[]>([
   {
     id: 'bio',
     icon: 'fingerprint',
-    title: 'Biometric Login',
-    subtitle: 'Quickly authenticate payments & login',
-    toastLabel: 'Biometric authentication',
+    titleKey: 'accountSecurity.biometricLogin',
+    subtitleKey: 'accountSecurity.biometricSubtitle',
+    toastLabelKey: 'accountSecurity.biometricAuthentication',
     enabled: initialPrefs.bio,
   },
   {
     id: 'seamless',
     icon: 'bolt',
-    title: 'Quick Login (Seamless)',
-    subtitle: 'Stay logged in on trusted personal device',
-    toastLabel: 'Seamless login',
+    titleKey: 'accountSecurity.quickLogin',
+    subtitleKey: 'accountSecurity.quickLoginSubtitle',
+    toastLabelKey: 'accountSecurity.seamlessLogin',
     enabled: initialPrefs.seamless,
   },
   {
     id: 'walletPin',
     icon: 'payments',
-    title: 'App Wallet & Bakong Payment Lock',
-    subtitle: 'Confirm before spending In-App Wallet or topping up',
-    toastLabel: 'Wallet payment security lock',
+    titleKey: 'accountSecurity.walletLock',
+    subtitleKey: 'accountSecurity.walletLockSubtitle',
+    toastLabelKey: 'accountSecurity.walletPaymentSecurityLock',
     enabled: walletStore.requirePinForPayment,
   },
 ])
@@ -500,9 +516,9 @@ const activeSecurityCount = computed(() => {
 })
 
 const securityScoreLabel = computed(() => {
-  if (activeSecurityCount.value >= 4) return 'Maximum Protection'
-  if (activeSecurityCount.value >= 3) return 'Strong Protection'
-  return 'Standard Protection'
+  if (activeSecurityCount.value >= 4) return t('accountSecurity.maximumProtection')
+  if (activeSecurityCount.value >= 3) return t('accountSecurity.strongProtection')
+  return t('accountSecurity.standardProtection')
 })
 
 /* ---------- Toast ---------- */
@@ -540,7 +556,10 @@ function toggle(row: ToggleRow): void {
       // ignore storage errors
     }
   }
-  showToast(`${row.toastLabel} ${row.enabled ? 'enabled' : 'disabled'}`)
+  showToast(t('accountSecurity.toggleUpdated', {
+    preference: t(row.toastLabelKey),
+    state: t(row.enabled ? 'accountSecurity.enabled' : 'accountSecurity.disabled'),
+  }))
 }
 </script>
 

@@ -31,7 +31,7 @@
 
     <!-- Form Card (Add / Edit Category with File Upload) -->
     <div v-show="isActiveForm"
-      class="card bg-gray-50 dark:bg-[#111318] border border-slate-100 dark:border-white/5 rounded-md overflow-hidden transition-all">
+      class="card bg-white dark:bg-[#111318] border border-slate-100 dark:border-white/5 rounded-md overflow-hidden transition-all">
       <div class="card-body p-4 sm:p-6">
 
         <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 dark:border-white/5">
@@ -72,7 +72,7 @@
                 class="input input-md w-full rounded-md bg-slate-50/80 dark:bg-white/5 border-slate-200 dark:border-white/10 dark:text-slate-100 focus:border-green-500 focus:ring-1 focus:ring-green-600 text-[16px] sm:text-sm"
                 :class="{ 'input-error': errors.name }" />
               <label v-if="errors.name" class="label pt-1 pb-0">
-                <span class="label-text-alt text-error text-[11px]">{{ errors.name }}</span>
+                <span class="label-text-alt text-error text-base">{{ errors.name }}</span>
               </label>
             </div>
 
@@ -87,7 +87,7 @@
                 class="input input-md w-full rounded-md bg-slate-50/80 dark:bg-white/5 border-slate-200 dark:border-white/10 dark:text-slate-100 focus:border-green-500 focus:ring-1 focus:ring-green-600 text-[16px] sm:text-sm"
                 :class="{ 'input-error': errors.slug }" />
               <label v-if="errors.slug" class="label pt-1 pb-0">
-                <span class="label-text-alt text-error text-[11px]">{{ errors.slug }}</span>
+                <span class="label-text-alt text-error text-base">{{ errors.slug }}</span>
               </label>
             </div>
 
@@ -103,7 +103,7 @@
                 class="input input-md w-full rounded-md bg-slate-50/80 dark:bg-white/5 border-slate-200 dark:border-white/10 dark:text-slate-100 focus:border-green-500 focus:ring-1 focus:ring-green-600 text-[16px] sm:text-sm"
                 :class="{ 'input-error': errors.description }" />
               <label v-if="errors.description" class="label pt-1 pb-0">
-                <span class="label-text-alt text-error text-[11px]">{{ errors.description }}</span>
+                <span class="label-text-alt text-error text-base">{{ errors.description }}</span>
               </label>
             </div>
 
@@ -139,7 +139,7 @@
                       {{ isEditing && form.imageUrl ? 'New File' : 'Ready to Upload' }}
                     </span>
                   </div>
-                  <p class="text-[11px] text-slate-400 dark:text-slate-500 font-mono mt-0.5">
+                  <p class="text-base text-slate-400 dark:text-slate-500 font-mono mt-0.5">
                     {{ fileInfo?.size || 'Image File' }}
                   </p>
                 </div>
@@ -173,7 +173,7 @@
                     <span
                       class="badge badge-xs bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300 border-0 font-medium">Existing</span>
                   </div>
-                  <p class="text-[11px] text-slate-400 dark:text-slate-500 truncate max-w-sm font-mono mt-0.5">
+                  <p class="text-base text-slate-400 dark:text-slate-500 truncate max-w-sm font-mono mt-0.5">
                     {{ form.imageUrl }}
                   </p>
                 </div>
@@ -197,14 +197,14 @@
                 <p class="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">
                   Click to browse image file or drag and drop
                 </p>
-                <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
+                <p class="text-base text-slate-400 dark:text-slate-500 mt-0.5">
                   Supports WEBP, PNG, JPG, JPEG or GIF (Max 10MB)
                 </p>
               </div>
             </div>
 
             <label v-if="errors.image" class="label pt-1 pb-0">
-              <span class="label-text-alt text-error text-[11px]">{{ errors.image }}</span>
+              <span class="label-text-alt text-error text-base">{{ errors.image }}</span>
             </label>
           </div>
 
@@ -260,7 +260,7 @@
       <div
         class="flex items-center gap-1.5 bg-gray-50 dark:bg-white/5 rounded-md px-2.5 py-1 sm:py-0 border border-slate-200 dark:border-white/10 shrink-0">
         <Filter aria-hidden="true" class="w-3.5 h-3.5 text-slate-400 shrink-0 hidden sm:block" />
-        <!-- <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">Status:</span> -->
+        <!-- <span class="text-base font-semibold text-slate-500 dark:text-slate-400 shrink-0">Status:</span> -->
         <select aria-label="Filter categories by status" v-model="selectedStatus"
           class="select select-ghost select-md sm:select-sm font-medium text-[16px] focus:outline-none bg-transparent dark:text-slate-200">
           <option value="All">All Categories</option>
@@ -319,7 +319,7 @@
                   class="relative w-11 h-11 rounded-xl overflow-hidden bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shrink-0 cursor-pointer hover:opacity-85 transition group"
                   @click="openImageZoom(category)">
                   <img v-if="category.imageUrl" :src="category.imageUrl" :alt="category.name" fetchpriority="high"
-                    class="w-full h-full object-cover" loading="lazy" />
+                    class="w-full h-full object-cover" decoding="async" />
                   <div v-else
                     class="w-full h-full flex items-center justify-center text-slate-300 dark:text-slate-600 bg-slate-50 dark:bg-white/5">
                     <ImageIcon aria-hidden="true" :size="18" />
@@ -355,7 +355,7 @@
 
               <!-- Status -->
               <td>
-                <span class="text-[14px] px-2.5 py-1.5 rounded-md border-0"
+                <span class="text-base px-2.5 py-1.5 rounded-md border-0"
                   :class="category.isActive ? 'badge-ghost text-green-500' : 'badge-ghost text-red-500 dark:text-red-500'">
                   {{ category.isActive ? 'Active' : 'Inactive' }}
                 </span>
@@ -417,7 +417,7 @@
             class="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shrink-0"
             @click="openImageZoom(item)">
             <img v-if="item.imageUrl" :src="item.imageUrl" :alt="item.name" class="w-full h-full object-cover" fetchpriority="high"
-              loading="lazy" />
+              decoding="async" />
             <div v-else class="w-full h-full flex items-center justify-center text-slate-300 dark:text-slate-600">
               <ImageIcon aria-hidden="true" :size="20" />
             </div>
@@ -428,7 +428,7 @@
               <h3 class="font-bold text-sm text-slate-800 dark:text-slate-100 truncate">
                 {{ item.name }}
               </h3>
-              <span class="badge badge-xs text-[14px] px-2 py-0.5 border-0"
+              <span class="badge badge-xs text-base px-2 py-0.5 border-0"
                 :class="item.isActive ? 'badge-ghost text-green-500' : 'badge-ghost text-red-500'">
                 {{ item.isActive ? 'Active' : 'Inactive' }}
               </span>
@@ -446,7 +446,7 @@
 
         <!-- Footer / Action Row -->
         <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-white/5">
-          <span class="text-[14px] text-slate-400 font-mono">
+          <span class="text-base text-slate-400 font-mono">
             {{ formatDate(item.createdAt) }}
           </span>
 
@@ -454,7 +454,7 @@
             <button @click="editCategory(item)" type="button" aria-label="Edit Category"
               class="btn btn-ghost btn-xs text-slate-500 dark:text-slate-300 hover:text-yellow-500 px-2" title="Edit">
               <SquarePen :size="14" aria-hidden="true"/>
-              <span class="text-[14px]">Edit</span>
+              <span class="text-base">Edit</span>
             </button>
 
             <button @click="handleDelete(item)" type="button" aria-label="Delete Category"

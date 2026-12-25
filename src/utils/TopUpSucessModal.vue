@@ -1,16 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { CheckCircle2 } from 'lucide-vue-next'
+import type { TopUpSuccessModalProps } from '../types/props'
 
-interface Props {
-	addedAmount: number
-	newBalance: number
-	transactionId: string
-	dateTime: string
-	paymentMethod?: string
-}
-
-withDefaults(defineProps<Props>(), {
+withDefaults(defineProps<TopUpSuccessModalProps>(), {
 	addedAmount: 105,
 	newBalance: 355.75,
 	transactionId: 'TXN-99284-WALLET',
@@ -49,24 +42,14 @@ function money(n: number) {
 </script>
 
 <template>
-	<dialog ref="dialogRef" class="modal font-['Inter','Kantumruy_Pro',sans-serif]">
+	<dialog ref="dialogRef" class="modal">
 		<div
-			class="modal-box relative max-w-md rounded-3xl bg-linear-to-b from-green-50 via-white to-white p-0 overflow-hidden shadow-2xl border border-green-200 font-['Inter','Kantumruy_Pro',sans-serif]">
-			<!-- decorative accents in green-600 palette -->
-			<span class="absolute left-4 bottom-24 h-2.5 w-2.5 rounded-full bg-green-300/60"></span>
-			<span class="absolute left-10 bottom-10 h-3 w-3 rounded-full bg-green-400/50"></span>
-			<span class="absolute left-2 bottom-2 h-4 w-4 rounded-full bg-green-200/70"></span>
-			<span class="absolute right-8 bottom-16 h-2.5 w-2.5 rotate-45 bg-green-300/60"></span>
-			<span class="absolute right-3 bottom-4 h-3 w-3 rotate-45 bg-green-400/50"></span>
-
-			<div class="relative px-6 pt-9 pb-7 text-center">
+			class="modal-box relative max-w-md rounded-2xl bg-white p-0 overflow-hidden shadow-lg border border-slate-200">
+			<div class="relative px-6 pt-8 pb-7 text-center">
 				<!-- success icon -->
 				<div
-					class="mx-auto mb-5 flex h-24 w-24 items-center justify-center rounded-full bg-white shadow-lg shadow-green-600/10">
-					<div
-						class="flex h-18 w-18 items-center justify-center rounded-full border border-green-200 bg-green-50">
-						<CheckCircle2 aria-hidden="true" class="h-10 w-10 text-green-600" />
-					</div>
+					class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-color-light border border-color-soft">
+					<CheckCircle2 aria-hidden="true" class="h-9 w-9 text-color" />
 				</div>
 
 				<h2 class="text-2xl font-bold text-slate-900">Top Up Successful</h2>
@@ -102,11 +85,11 @@ function money(n: number) {
 
 				<div class="mt-7 space-y-3">
 					<button type="button" @click="onContinueShopping"
-						class="w-full py-3.5 px-5 rounded-2xl text-base font-bold text-white bg-green-600 hover:bg-green-700 shadow-md shadow-green-600/20 active:scale-[0.99] transition-all cursor-pointer">
+						class="w-full py-3.5 px-5 rounded-xl text-base font-semibold text-white bg-color hover-bg-color active:scale-[0.99] transition-colors cursor-pointer">
 						Use Balance &amp; Shop
 					</button>
 					<button type="button" @click="onViewTransaction"
-						class="w-full py-3.5 px-5 rounded-2xl text-base font-semibold border border-green-600/30 text-green-600 bg-white hover:bg-green-50 active:scale-[0.99] transition-all cursor-pointer">
+						class="w-full py-3.5 px-5 rounded-xl text-base font-semibold border border-color-soft text-color bg-white hover:bg-color-light active:scale-[0.99] transition-colors cursor-pointer">
 						View Wallet Activity
 					</button>
 				</div>

@@ -97,7 +97,7 @@ const goBack = () => {
       <div v-for="product in productFilterResponse" :key="product.id" @click="goToProduct(product.id)"
         class="cursor-pointer bg-white border border-slate-100 rounded-xl overflow-hidden hover:shadow-md transition-shadow">
         <div class="aspect-square bg-slate-50">
-          <img fetchpriority="high" :src="product.thumbnail" :alt="product.name" loading="lazy"
+          <img fetchpriority="high" :src="product.thumbnail" :alt="product.name" decoding="async"
             class="w-full h-full object-cover" />
         </div>
         <div class="p-3">

@@ -1,42 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
-        http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
         <loc>https://tolaretail.vercel.app/</loc>
-        <lastmod>2026-12-21</lastmod>
-        <changefreq>daily</changefreq>
-        <priority>1.0</priority>
+        <lastmod>2026-12-25</lastmod>
     </url>
     <url>
         <loc>https://tolaretail.vercel.app/inventory</loc>
-        <lastmod>2026-12-21</lastmod>
-        <changefreq>daily</changefreq>
-        <priority>0.9</priority>
+        <lastmod>2026-12-25</lastmod>
     </url>
     <url>
         <loc>https://tolaretail.vercel.app/prices</loc>
-        <lastmod>2026-12-21</lastmod>
-        <changefreq>daily</changefreq>
-        <priority>0.8</priority>
+        <lastmod>2026-12-25</lastmod>
     </url>
     <url>
-        <loc>https://tolaretail.vercel.app/search</loc>
-        <lastmod>2026-12-21</lastmod>
-        <changefreq>weekly</changefreq>
-        <priority>0.8</priority>
+        <loc>https://tolaretail.vercel.app/product-detail/8de5dd5a-452a-491b-ae92-f0f7ddd2219f</loc>
+        <lastmod>2026-12-25</lastmod>
     </url>
     <url>
-        <loc>https://tolaretail.vercel.app/ai</loc>
-        <lastmod>2026-12-21</lastmod>
-        <changefreq>monthly</changefreq>
-        <priority>0.7</priority>
+        <loc>https://tolaretail.vercel.app/product-detail/4feffdf4-92a2-4948-9360-a221140635f7</loc>
+        <lastmod>2026-12-24</lastmod>
     </url>
     <url>
-        <loc>https://tolaretail.vercel.app/register</loc>
-        <lastmod>2026-12-21</lastmod>
-        <changefreq>monthly</changefreq>
-        <priority>0.6</priority>
+        <loc>https://tolaretail.vercel.app/product-detail/802607c2-11ea-48c0-9f04-8878465137e1</loc>
+        <lastmod>2026-12-24</lastmod>
     </url>
 </urlset>

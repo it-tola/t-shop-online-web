@@ -16,7 +16,7 @@
 				<div>
 					<div class="flex items-center gap-2">
 						<h1 class="font-bold text-base sm:text-xl text-base-content tracking-tight">Import Products</h1>
-						<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand-green/10 text-brand-green">
+						<span class="px-2 py-0.5 rounded-full text-base font-bold bg-brand-green/10 text-brand-green">
 							{{ totalElements }}
 						</span>
 					</div>
@@ -77,7 +77,7 @@
 								</label>
 								<div class="relative">
 									<select aria-label="Select product" v-model="form.productId"
-										class="select select-bordered select-md w-full rounded-xl text-xs sm:text-sm focus:border-green-500 focus:outline-none"
+										class="select select-bordered select-md w-full rounded-md text-[16px] sm:text-sm focus:border-green-500 focus:outline-none"
 										:class="{ 'select-error': errors.productId }">
 										<option value="" disabled selected>ជ្រើសរើសទំនិញ (Select Product)</option>
 										<option v-for="item in productResponse" :key="item.id" :value="item.id">
@@ -86,7 +86,7 @@
 									</select>
 								</div>
 								<label v-if="errors.productId" class="label pt-1 pb-0">
-									<span class="label-text-alt text-error text-[11px] font-medium">{{ errors.productId
+									<span class="label-text-alt text-error text-base font-medium">{{ errors.productId
 									}}</span>
 								</label>
 							</div>
@@ -113,7 +113,7 @@
 									</select>
 								</div>
 								<label v-if="errors.supplierId" class="label pt-1 pb-0">
-									<span class="label-text-alt text-error text-[11px] font-medium">{{ errors.supplierId
+									<span class="label-text-alt text-error text-base font-medium">{{ errors.supplierId
 									}}</span>
 								</label>
 							</div>
@@ -133,11 +133,11 @@
 									</div>
 									<input aria-label="Import Price" v-model.number="form.importPrice" type="number"
 										min="0" step="0.01" placeholder="0.00"
-										class="input input-bordered input-md w-full pl-9 rounded-xl text-xs sm:text-sm focus:border-green-500 focus:outline-none"
+										class="input input-bordered input-md w-full pl-9 rounded-md text-xs sm:text-sm focus:border-green-500 focus:outline-none"
 										:class="{ 'input-error': errors.importPrice }" />
 								</div>
 								<label v-if="errors.importPrice" class="label pt-1 pb-0">
-									<span class="label-text-alt text-error text-[11px] font-medium">{{
+									<span class="label-text-alt text-error text-base font-medium">{{
 										errors.importPrice }}</span>
 								</label>
 							</div>
@@ -157,11 +157,11 @@
 									</div>
 									<input aria-label="Stock Quantity" v-model.number="form.stockQuantity" type="number"
 										min="0" step="1" placeholder="0"
-										class="input input-bordered input-md w-full pl-9 rounded-xl text-xs sm:text-sm focus:border-brand-green-500 focus:outline-none"
+										class="input input-bordered input-md w-full pl-9 rounded-md text-xs sm:text-sm focus:border-brand-green-500 focus:outline-none"
 										:class="{ 'input-error': errors.stockQuantity }" />
 								</div>
 								<label v-if="errors.stockQuantity" class="label pt-1 pb-0">
-									<span class="label-text-alt text-error text-[11px] font-medium">{{
+									<span class="label-text-alt text-error text-base font-medium">{{
 										errors.stockQuantity }}</span>
 								</label>
 							</div>
@@ -169,7 +169,7 @@
 
 						<!-- Batch Estimation Summary Banner -->
 						<div v-if="form.importPrice > 0 || form.stockQuantity > 0"
-							class="p-3 bg-brand-green/10 border border-brand-green/25 rounded-xl flex items-center justify-between gap-2">
+							class="p-3 bg-brand-green/10 border border-brand-green/25 rounded-md flex items-center justify-between gap-2">
 							<div class="flex items-center gap-2">
 								<CircleDollarSign aria-hidden="true" :size="18" class="text-brand-green-500 shrink-0" />
 								<span class="text-xs font-medium text-base-content">
@@ -184,12 +184,12 @@
 						<!-- Action Buttons -->
 						<div class="flex items-center justify-end gap-2.5 pt-3 border-t border-base-200">
 							<button type="button" aria-label="cancle"
-								class="btn btn-ghost btn-sm sm:btn-md rounded-xl text-xs font-semibold text-base-content/70 hover:bg-base-200 touch-manipulation cursor-pointer"
+								class="btn btn-ghost btn-sm sm:btn-md rounded-md text-xs font-semibold text-base-content/70 hover:bg-base-200 touch-manipulation cursor-pointer"
 								@click="resetForm(); isActiveForm = false">
 								Cancel
 							</button>
 							<button type="submit" :disabled="isSubmitting" aria-label="upload"
-								class="btn bg-green-500 hover:bg-green-500/90 text-white btn-sm sm:btn-md rounded-xl text-xs sm:text-sm font-semibold gap-2 active:scale-95 touch-manipulation cursor-pointer border-0 disabled:opacity-60">
+								class="btn bg-green-500 hover:bg-green-500/90 text-white btn-sm sm:btn-md rounded-md text-xs sm:text-sm font-semibold gap-2 active:scale-95 touch-manipulation cursor-pointer border-0 disabled:opacity-60">
 								<CloudUpload :size="16" aria-hidden="true" />
 								<span>{{ isSubmitting ? 'Saving...' : (editingId ? 'Update Record' : 'Save Import')
 								}}</span>
@@ -202,13 +202,13 @@
 
 		<!-- Search & Filter Controls -->
 		<div
-			class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-base-100 p-2.5 sm:p-3 rounded-2xl border border-base-200/80 shadow-xs">
+			class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-base-100 p-2.5 sm:p-3 rounded-md border border-base-200/80 shadow-xs">
 			<!-- Search Bar -->
 			<div class="relative flex-1 min-w-0">
 				<Search aria-hidden="true" :size="16"
 					class="absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40 pointer-events-none" />
 				<input aria-label="Search products or suppliers" v-model="searchQuery" type="text" placeholder="Search by product or supplier..."
-					class="input input-bordered input-sm sm:input-md w-full pl-9 pr-8 text-xs sm:text-sm rounded-xl focus:border-brand-green-500 focus:outline-none" />
+					class="input input-bordered input-sm sm:input-md w-full pl-9 pr-8 text-xs sm:text-sm rounded-md focus:border-brand-green-500 focus:outline-none" />
 				<button v-if="searchQuery" type="button" @click="searchQuery = ''"
 					class="absolute right-2.5 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-base-content p-1"
 					aria-label="Clear search">
@@ -220,7 +220,7 @@
 			<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
 				<button type="button" v-for="filter in filterOptions" :key="filter.value"
 					@click="statusFilter = filter.value" aria-label="flitter"
-					class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer touch-manipulation active:scale-95"
+					class="px-3.5 py-1.5 rounded-md text-xs font-bold transition-all shrink-0 cursor-pointer touch-manipulation active:scale-95"
 					:class="statusFilter === filter.value
 						? 'bg-brand-green-500 text-white shadow-2xs'
 						: 'bg-base-200/80 text-base-content/70 hover:bg-base-200'">
@@ -251,7 +251,7 @@
 
 			<!-- Empty State -->
 			<div v-else-if="filteredData.length === 0"
-				class="text-center py-12 px-4 bg-base-100 rounded-2xl border border-base-200/80 shadow-xs">
+				class="text-center py-12 px-4 bg-base-100 rounded-md border border-base-200/80 shadow-xs">
 				<div
 					class="w-14 h-14 rounded-2xl bg-brand-green/10 text-brand-green-500 flex items-center justify-center mx-auto mb-3">
 					<Package aria-hidden="true" :size="28" />
@@ -272,13 +272,13 @@
 
 			<!-- Mobile Cards List -->
 			<div v-else v-for="(item, index) in filteredData" :key="item.id ?? index"
-				class="bg-base-100 rounded-2xl p-3.5 shadow-xs border border-base-200/80 flex flex-col gap-3 transition-all hover:border-brand-green/40">
+				class="bg-base-100 rounded-md p-3.5 border border-base-200/80 flex flex-col gap-3 transition-all hover:border-brand-green/40">
 
 				<!-- Top Row: Product Name, Number & Status Badge -->
 				<div class="flex items-start justify-between gap-2">
 					<div class="flex items-start gap-2.5 min-w-0">
 						<div
-							class="w-9 h-9 rounded-xl bg-brand-green/10 text-brand-green-500 flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+							class="w-9 h-9 rounded-md bg-brand-green/10 text-brand-green-500 flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
 							<Package aria-hidden="true" :size="18" />
 						</div>
 						<div class="min-w-0 flex-1">
@@ -286,7 +286,7 @@
 								:title="item.productName">
 								{{ item.productName }}
 							</h3>
-							<div class="flex items-center gap-1.5 text-[11px] text-base-content/60 mt-0.5">
+							<div class="flex items-center gap-1.5 text-base text-base-content/60 mt-0.5">
 								<span class="font-mono text-base-content/40">#{{ (currentPage - 1) * pageSize + index +
 									1 }}</span>
 								<span>•</span>
@@ -300,7 +300,7 @@
 
 					<!-- Status Badge: App brand color #14A44D for active, red-500 for inactive -->
 					<span
-						class="badge badge-sm rounded-full px-2.5 py-1 text-[11px] font-bold text-white border-0 shrink-0"
+						class="badge badge-sm rounded-full px-2.5 py-1 text-base font-bold text-white border-0 shrink-0"
 						:class="item.isActive ? 'bg-brand-green-500' : 'bg-red-500'">
 						{{ item.isActive ? 'Active' : 'Inactive' }}
 					</span>
@@ -313,14 +313,14 @@
 						<User aria-hidden="true" :size="14" class="text-base-content/50 shrink-0" />
 						<span class="font-medium text-base-content truncate">{{ item.supplierName }}</span>
 						<span
-							class="text-[10px] font-semibold uppercase px-1.5 py-0.2 rounded-md bg-base-100 border border-base-200 text-base-content/70 shrink-0">
+							class="text-base font-semibold uppercase px-1.5 py-0.2 rounded-md bg-base-100 border border-base-200 text-base-content/70 shrink-0">
 							{{ item.supplierGender == 0 ? "Female" : "Male" }}
 						</span>
 					</div>
 
 					<!-- Direct Phone Link in brand green -->
 					<a v-if="item.supplierPhoneNumber" :href="'tel:' + item.supplierPhoneNumber"
-						class="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-green-500 hover:underline shrink-0 ml-2"
+						class="inline-flex items-center gap-1 text-base font-semibold text-brand-green-500 hover:underline shrink-0 ml-2"
 						:title="'Call ' + item.supplierPhoneNumber">
 						<Phone aria-hidden="true" :size="12" />
 						<span class="font-mono">{{ item.supplierPhoneNumber }}</span>
@@ -331,34 +331,34 @@
 				<div class="grid grid-cols-3 gap-2">
 					<!-- Unit Price -->
 					<div class="bg-base-200/30 rounded-xl p-2 border border-base-200/60 flex flex-col">
-						<span class="text-[10px] font-medium text-base-content/60 truncate flex items-center gap-1">
+						<span class="text-base font-medium text-base-content/60 truncate flex items-center gap-1">
 							<DollarSign aria-hidden="true" :size="11" class="text-brand-green-500" />
 							Unit Price
 						</span>
-						<span class="text-xs sm:text-sm font-extrabold text-base-content mt-0.5 truncate">
+						<span class="text-xs sm:text-sm font-bold text-base-content mt-0.5 truncate tabular-nums">
 							{{ formatCurrency(item.importPrice) }}
 						</span>
 					</div>
 
 					<!-- Quantity -->
 					<div class="bg-base-200/30 rounded-md p-2 border border-base-200/60 flex flex-col">
-						<span class="text-[10px] font-medium text-base-content/60 truncate flex items-center gap-1">
+						<span class="text-base font-medium text-base-content/60 truncate flex items-center gap-1">
 							<Layers aria-hidden="true" :size="11" />
 							Quantity
 						</span>
-						<span class="text-xs sm:text-sm font-extrabold text-base-content mt-0.5 truncate">
+						<span class="text-xs sm:text-sm font-bold text-base-content mt-0.5 truncate tabular-nums">
 							{{ item.stockQuantity?.toLocaleString() ?? 0 }} <span
-								class="text-[10px] font-normal text-base-content/50">pcs</span>
+								class="text-base font-normal text-base-content/50">pcs</span>
 						</span>
 					</div>
 
 					<!-- Total Cost in Brand Green -->
 					<div class="bg-brand-green/10 rounded-md p-2 border border-brand-green/25 flex flex-col">
-						<span class="text-[10px] font-bold text-brand-green-500 truncate flex items-center gap-1">
+						<span class="text-base font-bold text-brand-green-500 truncate flex items-center gap-1">
 							<CircleDollarSign aria-hidden="true" :size="11" />
 							Total Cost
 						</span>
-						<span class="text-xs sm:text-sm font-black text-brand-green-500 mt-0.5 truncate">
+						<span class="text-xs sm:text-sm font-bold text-brand-green-500 mt-0.5 truncate tabular-nums">
 							{{ formatCurrency((item.importPrice ?? 0) * (item.stockQuantity ?? 0)) }}
 						</span>
 					</div>
@@ -431,7 +431,7 @@
 								<div class="flex items-center gap-1.5">
 									<span class="font-medium">{{ item.supplierName }}</span>
 									<span
-										class="text-[10px] px-1 py-0.2 rounded bg-base-200 text-base-content/60 font-semibold uppercase">
+										class="text-base px-1 py-0.2 rounded bg-base-200 text-base-content/60 font-semibold uppercase">
 										{{ item.supplierGender == 0 ? "F" : "M" }}
 									</span>
 								</div>
@@ -439,7 +439,7 @@
 							<td class="font-mono text-base-content/80">{{ item.supplierPhoneNumber || '-' }}</td>
 							<td class="font-semibold text-base-content">{{ formatCurrency(item.importPrice) }}</td>
 							<td class="font-bold text-base-content">{{ item.stockQuantity?.toLocaleString() }} pcs</td>
-							<td class="font-extrabold text-brand-green-500">
+							<td class="font-bold text-brand-green-500 tabular-nums">
 								{{ formatCurrency((item.importPrice ?? 0) * (item.stockQuantity ?? 0)) }}
 							</td>
 							<td>
@@ -475,22 +475,22 @@
 
 		<!-- RESPONSIVE PAGINATION: Clean on Mobile & Desktop           -->
 		<div
-			class="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 sm:px-4 bg-base-100 rounded-2xl border border-base-200/80 shadow-xs">
-			<p class="text-xs text-base-content/60 text-center sm:text-left">
+			class="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 sm:px-4 bg-gray-50 rounded-md border border-base-200/80">
+			<p class="text-base text-base-content/60 text-center sm:text-left">
 				Showing <span class="font-bold text-base-content">{{ filteredData.length }}</span> of <span
 					class="font-bold text-base-content">{{ totalElements }}</span> total records
 			</p>
 
 			<div class="flex items-center gap-1 sm:gap-1.5">
 				<button type="button" aria-label="Previous Page"
-					class="btn btn-sm btn-ghost rounded-xl text-base-content/70 hover:bg-base-200 px-2 sm:px-3 gap-1 touch-manipulation disabled:opacity-40"
+					class="btn btn-sm btn-ghost rounded-md text-base-content/70 hover:bg-base-200 px-2 sm:px-3 gap-1 touch-manipulation disabled:opacity-40"
 					:disabled="currentPage === 1 || isLoading" @click="goToPage(currentPage - 1)">
 					<ChevronLeft :size="16"aria-hidden="true" />
-					<span class="hidden sm:inline text-xs font-semibold">Prev</span>
+					<span class="hidden sm:inline text-base font-semibold">Prev</span>
 				</button>
 
 				<!-- Mobile Compact Page Indicator -->
-				<span class="sm:hidden px-3 py-1 text-xs font-bold bg-brand-green/10 text-brand-green-500 rounded-xl">
+				<span class="sm:hidden px-3 py-1 text-base font-bold bg-brand-green/10 text-brand-green-500 rounded-xl">
 					{{ currentPage }} / {{ totalPages }}
 				</span>
 
@@ -499,7 +499,7 @@
 					<button type="button" aria-label="loading" v-for="page in displayedPages" :key="page"
 						@click="typeof page === 'number' && goToPage(page)"
 						:disabled="isLoading || typeof page !== 'number'"
-						class="w-8 h-8 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center"
+						class="w-8 h-8 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center justify-center"
 						:class="currentPage === page
 							? 'bg-brand-green-500 text-white shadow-2xs'
 							: 'text-base-content/70 hover:bg-base-200'">
@@ -508,7 +508,7 @@
 				</div>
 
 				<button type="button" aria-label="Next Page"
-					class="btn btn-sm btn-ghost rounded-xl text-base-content/70 hover:bg-base-200 px-2 sm:px-3 gap-1 touch-manipulation disabled:opacity-40"
+					class="btn btn-sm btn-ghost rounded-md text-base-content/70 hover:bg-base-200 px-2 sm:px-3 gap-1 touch-manipulation disabled:opacity-40"
 					:disabled="currentPage === totalPages || isLoading" @click="goToPage(currentPage + 1)">
 					<span class="hidden sm:inline text-xs font-semibold">Next</span>
 					<ChevronRight :size="16"aria-hidden="true" />
@@ -737,7 +737,7 @@ const removeItem = async (id: string) => {
 		text: 'This action will remove the record from inventory imports.',
 		icon: 'warning',
 		showCancelButton: true,
-		confirmButtonColor: '#14A44D',
+		confirmButtonColor: '#15803d',
 		cancelButtonColor: '#ef4444',
 		confirmButtonText: 'Yes, delete it',
 		cancelButtonText: 'Cancel'

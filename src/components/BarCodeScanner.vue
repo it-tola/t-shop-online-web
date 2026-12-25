@@ -2,7 +2,8 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getAllProduct } from '../services/productService'
-import { submitBarcodeScan, type BarcodeScanRequest } from '../services/barcodeService'
+import { submitBarcodeScan } from '../services/barcodeService'
+import type { BarcodeScanRequest } from '../types/barcode'
 import type { ProductResponse } from '../types/Product'
 import {
   Camera,
@@ -22,7 +23,6 @@ import {
   AlertCircle,
   Copy,
   Send,
-  Sparkles,
   X,
   ChevronDown
 } from 'lucide-vue-next'
@@ -481,7 +481,7 @@ onUnmounted(() => {
     <!-- Toast Notification -->
     <div v-if="toastMessage" class="toast toast-top toast-end z-50">
       <div
-        class="alert alert-info bg-slate-900 text-white shadow-xl text-sm py-2 px-4 rounded-xl flex items-center gap-2">
+        class="alert alert-info bg-slate-900 text-white shadow-lg text-sm py-2 px-4 rounded-xl flex items-center gap-2">
         <Check aria-hidden="true" class="w-4 h-4 text-emerald-400" />
         <span>{{ toastMessage }}</span>
       </div>
@@ -496,14 +496,14 @@ onUnmounted(() => {
         </button>
         <div>
           <div class="flex items-center gap-2.5">
-            <h1 class="text-[16px] sm:text-3xl font-extrabold text-slate-800 tracking-tight">
+            <h1 class="text-base sm:text-2xl font-bold text-slate-800 tracking-tight">
               Product Barcode Scanner
             </h1>
-            <!-- <span class="badge badge-sm bg-emerald-50 text-emerald-700 border-emerald-200 font-mono text-[11px] font-semibold">
+            <!-- <span class="badge badge-sm bg-emerald-50 text-emerald-700 border-emerald-200 font-mono text-base font-semibold">
               POST /barCodeScan
             </span> -->
           </div>
-          <p class="text-slate-500 text-[14px] mt-0.5">
+          <p class="text-slate-500 text-base mt-0.5">
             Scan multiple barcodes via camera or input codes manually to assign them to products.
           </p>
         </div>
@@ -528,7 +528,7 @@ onUnmounted(() => {
       <div class="lg:col-span-7 space-y-4">
 
         <!-- CAMERA VIEWPORT -->
-        <div class="card bg-slate-900 border border-slate-800 overflow-hidden rounded-3xl relative">
+        <div class="card bg-slate-900 border border-slate-800 overflow-hidden rounded-xl relative">
 
           <!-- Viewport Box -->
           <div id="camera-container"
@@ -542,7 +542,7 @@ onUnmounted(() => {
             <div v-if="!isRunning"
               class="flex flex-col items-center justify-center text-slate-400 p-6 text-center space-y-3 z-10">
               <div
-                class="w-16 h-16 rounded-3xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-300 shadow-inner">
+                class="w-16 h-16 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-300">
                 <Camera class="w-8 h-8" aria-hidden="true" />
               </div>
               <div>
@@ -566,7 +566,7 @@ onUnmounted(() => {
               <!-- Reticle Scanner Box -->
               <div
                 class="relative w-64 sm:w-80 h-44 sm:h-52 rounded-md border transition-all duration-200 z-10 pointer-events-none flex items-center justify-center"
-                :class="scanSuccessFlash ? 'border-green-500 bg-green-500' : 'border-white/30 shadow-[0_0_15px_rgba(0,0,0,0.5)]'">
+                :class="scanSuccessFlash ? 'border-green-500 bg-green-500/20' : 'border-white/40'">
                 <!-- Glowing Corners -->
                 <span
                   class="absolute -top-1 -left-1 w-7 h-7 border-t-4 border-l-4 rounded-tl-xl border-green-500"></span>
@@ -579,7 +579,7 @@ onUnmounted(() => {
 
                 <!-- Animated Laser Scan Line -->
                 <div
-                  class="absolute left-2 right-2 h-0.5 bg-linear-to-r from-transparent via-green-500 to-transparent laser-line shadow-[0_0_8px_#34d399]">
+                  class="absolute left-2 right-2 h-0.5 bg-green-500 laser-line">
                 </div>
 
                 <!-- Center Crosshair Target -->
@@ -640,19 +640,19 @@ onUnmounted(() => {
         </div>
 
         <!-- MANUAL BARCODE ENTRY BOX -->
-        <div class="card bg-white border border-slate-100 shadow-sm p-4 rounded-md space-y-3">
+        <div class="card bg-gray-50 border border-slate-100 shadow-sm p-4 rounded-md space-y-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2 text-xs font-bold text-slate-700 uppercase tracking-wider">
               <QrCode aria-hidden="true" class="w-4 h-4 text-slate-500" />
               <span>Manual Barcode Input</span>
             </div>
-            <span class="text-[14px] text-slate-400">Can't scan? Type code directly</span>
+            <span class="text-base text-slate-400">Can't scan? Type code directly</span>
           </div>
 
           <div class="flex items-center gap-2">
             <input aria-label="Barcode" v-model="manualBarcodeInput" @keyup.enter="handleManualAdd" type="text"
               placeholder="e.g. CA-001 or AC-002"
-              class="input input-sm sm:input-md input-bordered w-full rounded-md text-[14px] focus:border-success focus:ring-1 focus:ring-success" />
+              class="input input-sm sm:input-md input-bordered w-full rounded-md text-base focus:border-success focus:ring-1 focus:ring-success" />
             <button @click="handleManualAdd" type="button" aria-label="Add Barcode"
               class="btn btn-md sm:btn-md bg-green-500 hover:bg-green-600 text-white rounded-md gap-1.5 px-4">
               <Plus class="w-4 h-4" aria-hidden="true" />
@@ -667,7 +667,7 @@ onUnmounted(() => {
       <div class="lg:col-span-5 space-y-4">
 
         <!-- 1. PRODUCT SELECTOR CARD -->
-        <div class="card bg-white border border-slate-100 p-6 rounded-md space-y-4">
+        <div class="card bg-gray-50 border border-slate-100 p-6 rounded-md space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <div class="flex items-center gap-2 text-sm font-bold text-slate-800">
               <Package aria-hidden="true" class="w-4 h-4 text-green-500" />
@@ -684,7 +684,7 @@ onUnmounted(() => {
               class="border border-slate-200 hover:border-slate-300 rounded-md p-3 bg-slate-50/60 cursor-pointer flex items-center justify-between gap-3 transition-colors">
               <div v-if="selectedProduct" class="flex items-center gap-3 min-w-0">
                 <div
-                  class="w-10 h-10 rounded-xl bg-white border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
+                  class="w-10 h-10 rounded-xl bg-gray-50 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
                   <img
                     v-if="selectedProduct.thumbnail || (selectedProduct.productImages && selectedProduct.productImages[0]?.url)"
                     :src="selectedProduct.thumbnail || selectedProduct.productImages[0]?.url"
@@ -705,7 +705,7 @@ onUnmounted(() => {
 
             <!-- Dropdown Menu -->
             <div v-if="isProductDropdownOpen"
-              class="absolute top-full left-0 right-0 mt-2 bg-white border border-slate-100 rounded-2xl shadow-xl z-50 p-2 space-y-2 max-h-72 overflow-y-auto">
+              class="absolute top-full left-0 right-0 mt-2 bg-white border border-slate-200 rounded-xl shadow-lg z-50 p-2 space-y-2 max-h-72 overflow-y-auto">
               <div class="relative">
                 <Search aria-hidden="true" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                 <input aria-label="Search products by name or ID" v-model="productSearchQuery" type="text" placeholder="Search product by name or ID..."
@@ -724,7 +724,7 @@ onUnmounted(() => {
                   </div>
                   <div class="min-w-0 flex-1">
                     <p class="text-xs font-bold text-slate-800 truncate">{{ p.name }}</p>
-                    <p class="text-[10px] text-slate-400 font-mono truncate">{{ p.id }}</p>
+                    <p class="text-base text-slate-400 font-mono truncate">{{ p.id }}</p>
                   </div>
                   <Check aria-hidden="true" v-if="p.id === selectedProductId" class="w-4 h-4 text-emerald-600 shrink-0" />
                 </div>
@@ -738,7 +738,7 @@ onUnmounted(() => {
 
           <!-- Or Manual Product ID input -->
           <div class="pt-1 hidden">
-            <div class="flex items-center justify-between text-[14px] text-slate-400 mb-1">
+            <div class="flex items-center justify-between text-base text-slate-400 mb-1">
               <span>Product ID (UUID):</span>
               <button type="button" aria-label="Clear Product ID" v-if="selectedProductId" @click="selectedProductId = ''" class="text-primary hover:underline">
                 Clear
@@ -750,7 +750,7 @@ onUnmounted(() => {
         </div>
 
         <!-- 2. SCANNED BARCODES QUEUE CARD -->
-        <div class="card bg-white border border-slate-100 p-6 rounded-md space-y-4">
+        <div class="card bg-gray-50 border border-slate-100 p-6 rounded-md space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <div class="flex items-center gap-2">
               <span class="text-sm font-bold text-slate-800">Scanned Barcodes</span>
@@ -772,7 +772,7 @@ onUnmounted(() => {
             class="py-8 px-4 border-2 border-dashed border-slate-100 rounded-2xl flex flex-col items-center justify-center text-center space-y-2 text-slate-400">
             <QrCode aria-hidden="true" class="w-8 h-8 text-slate-300" />
             <p class="text-sm font-medium text-slate-600">No barcodes scanned yet</p>
-            <p class="text-[14px] text-slate-400">
+            <p class="text-base text-slate-400">
               Point camera at product barcodes or enter them above.
             </p>
           </div>
@@ -783,7 +783,7 @@ onUnmounted(() => {
               class="flex items-center justify-between p-2.5 bg-slate-50 border border-slate-100 rounded-xl hover:border-slate-200 transition-colors group">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span
-                  class="w-5 h-5 rounded-full bg-green-100 text-emerald-700 text-[14px] flex items-center justify-center font-bold shrink-0">
+                  class="w-5 h-5 rounded-full bg-green-100 text-emerald-700 text-base flex items-center justify-center font-bold shrink-0">
                   {{ idx + 1 }}
                 </span>
                 <span class="font-mono text-xs font-bold text-slate-800 truncate">{{ code }}</span>
@@ -799,7 +799,7 @@ onUnmounted(() => {
           <!-- SUBMIT ACTION BUTTON -->
           <div class="pt-2">
             <button @click="handleSubmit" type="submit" aria-label="Handle submit" :disabled="isSubmitting || !selectedProductId || barcodeList.length === 0"
-              class="btn bg-green-500 hover:bg-green-600 text-white w-full rounded-md hover:shadow-green-500/25 transition-all text-sm gap-2">
+              class="btn bg-color hover-bg-color text-white w-full rounded-md transition-colors text-sm gap-2">
               <RefreshCw aria-hidden="true" v-if="isSubmitting" class="w-4 h-4 animate-spin" />
               <Send v-else class="w-4 h-4" aria-hidden="true" />
               <span>
@@ -815,7 +815,7 @@ onUnmounted(() => {
             </div>
           </div>
         </div>
-        <!-- <div class="collapse collapse-arrow bg-white border border-slate-100 shadow-sm rounded-3xl">
+        <!-- <div class="collapse collapse-arrow bg-gray-50 border border-slate-100 shadow-sm rounded-3xl">
           <input type="checkbox" />
           <div class="collapse-title text-xs font-bold text-slate-700 flex items-center gap-2">
             <Sparkles aria-hidden="true" class="w-3.5 h-3.5 text-[#14A44D]" />
@@ -823,37 +823,37 @@ onUnmounted(() => {
           </div>
           <div class="collapse-content text-xs space-y-2">
             <div class="flex items-center justify-between pb-1">
-              <span class="text-[11px] text-slate-400 font-mono">POST {{ route.path ? '/barCodeScan' : '' }}</span>
+              <span class="text-base text-slate-400 font-mono">POST {{ route.path ? '/barCodeScan' : '' }}</span>
               <button @click="copyPayload" class="btn btn-ghost btn-xs text-slate-500 hover:text-primary gap-1">
                 <Check aria-hidden="true" v-if="copied" class="w-3 h-3 text-emerald-500" />
                 <Copy aria-hidden="true" v-else class="w-3 h-3" />
                 <span>{{ copied ? 'Copied' : 'Copy JSON' }}</span>
               </button>
             </div>
-            <pre class="p-3 bg-slate-900 text-emerald-300 rounded-xl text-[11px] font-mono overflow-x-auto select-all">{{ JSON.stringify(payloadPreview, null, 2) }}</pre>
+            <pre class="p-3 bg-slate-900 text-emerald-300 rounded-xl text-base font-mono overflow-x-auto select-all">{{ JSON.stringify(payloadPreview, null, 2) }}</pre>
           </div>
         </div> -->
       </div>
     </div>
     <!-- SUCCESS MODAL -->
     <div v-if="submitSuccess" class="modal modal-open">
-      <div class="modal-box max-w-sm bg-white p-6 rounded-3xl text-center space-y-4 shadow-2xl">
+      <div class="modal-box max-w-sm bg-white p-6 rounded-xl text-center space-y-4 shadow-lg border border-slate-200">
         <div
-          class="w-16 h-16 rounded-full bg-green-400 text-green-500 flex items-center justify-center mx-auto shadow-inner">
+          class="w-14 h-14 rounded-full bg-color-light text-color flex items-center justify-center mx-auto">
           <CheckCircle2 class="w-8 h-8" aria-hidden="true" />
         </div>
 
         <div>
-          <h3 class="font-extrabold text-lg text-slate-800">Scan Complete!</h3>
+          <h3 class="font-bold text-lg text-slate-800">Scan Complete</h3>
           <p class="text-xs text-slate-500 mt-1">
             {{ submitMessage || 'Barcodes have been successfully assigned to the product.' }}
           </p>
         </div>
 
         <div class="p-3 bg-slate-50 rounded-2xl border border-slate-100 text-left space-y-1">
-          <p class="text-[11px] text-slate-400 font-bold uppercase">Submitted Barcodes:</p>
+          <p class="text-base text-slate-400 font-bold uppercase">Submitted Barcodes:</p>
           <div class="flex flex-wrap gap-1">
-            <span v-for="b in barcodeList" :key="b" class="badge badge-sm font-mono bg-white border border-slate-200">
+            <span v-for="b in barcodeList" :key="b" class="badge badge-sm font-mono bg-gray-50 border border-slate-200">
               {{ b }}
             </span>
           </div>

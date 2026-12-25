@@ -11,15 +11,7 @@ import { useQrPaymentStore } from '../stores/requestQrPayment'
 import { payWayService } from '../services/abaService'
 import type { RequestQrPaymentRequest } from '../types/generateQrRequest'
 import type { PayWayPurchaseRequest } from '../types/aba'
-
-interface TopUpMethod {
-	id: 'bakong' | 'aba' | 'in_app'
-	name: string
-	detail: string
-	badgeText: string
-	badgeBg: string
-	recommended?: boolean
-}
+import type { TopUpMethod } from '../types/ui'
 
 const router = useRouter()
 const walletStore = useWalletStore()
@@ -147,7 +139,7 @@ async function handleTopUp() {
 			text: `Add $${money(totalReceived.value)} to your In-App Wallet (${walletStore.walletId}) via ${paymentMethods.find((m) => m.id === selectedPayment.value)?.name
 				}?`,
 			showCancelButton: true,
-			confirmButtonColor: '#16a34a',
+			confirmButtonColor: '#15803d',
 			cancelButtonColor: '#64748b',
 			confirmButtonText: 'Continue',
 			cancelButtonText: 'Cancel',
@@ -308,11 +300,11 @@ function scrollToActivity() {
 				<div class="lg:col-span-6 space-y-5">
 					<!-- In-App Wallet Balance Card -->
 					<div
-						class="rounded-3xl bg-green-600 p-6 text-white shadow-xl shadow-green-600/20 relative overflow-hidden">
+						class="rounded-2xl bg-color p-6 text-white shadow-sm relative overflow-hidden">
 						<div class="flex flex-wrap justify-between items-start gap-3">
 							<div>
 								<p class="text-green-100 text-base font-medium">In-App Wallet Balance</p>
-								<p class="text-4xl font-extrabold mt-1 tracking-tight">${{ walletStore.formattedBalance
+								<p class="text-4xl font-bold mt-1 tracking-tight tabular-nums">${{ walletStore.formattedBalance
 									}}</p>
 							</div>
 							<div
@@ -357,7 +349,7 @@ function scrollToActivity() {
 							@click="selectPreset(preset)"
 							class="px-5 py-2.5 rounded-full text-base font-bold transition-all shadow-xs cursor-pointer"
 							:class="amount === preset
-								? 'bg-green-600 text-white shadow-green-600/20'
+								? 'bg-color text-white'
 								: 'bg-white border border-slate-200 text-slate-800 hover:border-green-600 hover:text-green-600'">
 							${{ preset }}
 						</button>
@@ -427,14 +419,14 @@ function scrollToActivity() {
 							</div>
 							<div class="border-t border-slate-100 pt-3 flex justify-between items-center">
 								<span class="text-lg font-bold text-slate-900">Total Added to Wallet</span>
-								<span class="text-2xl font-extrabold text-green-600">${{ money(totalReceived) }}</span>
+								<span class="text-2xl font-bold text-color tabular-nums">${{ money(totalReceived) }}</span>
 							</div>
 						</div>
 
 						<!-- Action Buttons -->
 						<div class="space-y-3">
 							<button type="button" @click="handleTopUp" :disabled="isProcessing" aria-label="handle topup"
-								class="w-full rounded-2xl py-4 px-5 text-lg font-bold text-white bg-green-500 hover:bg-green-600 shadow-lg shadow-green-600/20 transition-all active:scale-[0.99] flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60">
+								class="w-full rounded-xl py-4 px-5 text-base font-bold text-white bg-color hover-bg-color transition-colors active:scale-[0.99] flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60">
 								<QrCode v-if="selectedPayment === 'bakong'" class="w-6 h-6" aria-hidden="true" />
 								<Wallet v-else class="w-6 h-6"aria-hidden="true" />
 								<span>
