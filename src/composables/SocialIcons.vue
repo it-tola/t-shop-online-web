@@ -179,7 +179,7 @@ const nativeGoogleSignIn = async () => {
     /* border-radius: 20px; */
     background: #fff;
     color: #3c4043;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
     /* font-family: inherit; */
     cursor: pointer;

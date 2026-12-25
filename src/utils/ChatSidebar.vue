@@ -65,7 +65,7 @@ function getInitials(name: string): string {
           ការសន្ទនា (Conversations)
         </h2>
       </div>
-      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-green-500">
+      <span class="text-base font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-green-500">
         {{ conversations.length }}
       </span>
     </div>
@@ -79,13 +79,13 @@ function getInitials(name: string): string {
           v-model="searchQuery"
           type="search"
           placeholder="ស្វែងរកអតិថិជន... (Search)"
-          class="w-full pl-9 pr-3 py-1.5 text-[14px] bg-slate-50 border border-slate-200 rounded-lg text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-green-500 focus:bg-white transition-all"
+          class="w-full pl-9 pr-3 py-1.5 text-base bg-slate-50 border border-slate-200 rounded-lg text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-green-500 focus:bg-white transition-all"
         />
       </div>
     </div>
 
     <!-- Filter Pills for Admin -->
-    <div class="flex gap-1 px-3 py-2 border-b border-slate-100 bg-slate-50/50 text-[11px]">
+    <div class="flex gap-1 px-3 py-2 border-b border-slate-100 bg-slate-50/50 text-base">
       <button aria-label="view all"
         type="button"
         @click="filterTab = 'all'"
@@ -152,7 +152,7 @@ function getInitials(name: string): string {
               >
                 {{ c.name }}
               </p>
-              <span class="shrink-0 text-[10px] text-slate-400 font-mono">
+              <span class="shrink-0 text-base text-slate-400 font-mono">
                 {{ formatTime(c.createdAt) }}
               </span>
             </div>

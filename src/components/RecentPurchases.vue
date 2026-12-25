@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import type { ReportOrderProduct } from '../types/orderProduct'
 import { useOrderIteamStore } from '../stores/OrderIteam.store'
-import { User, ChevronRight, X, Package, Check, CreditCard, Calendar, Hash, Tag, ArrowRight } from 'lucide-vue-next'
+import { User, ChevronRight, X, Package, ArrowRight } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import type { SkeletonColumn } from '../types/types'
 
@@ -167,7 +167,7 @@ const orderColumns = ref<SkeletonColumn[]>([
     <div class="flex items-center justify-between mb-4">
       <div>
         <h2 class="font-bold text-slate-800 dark:text-slate-100 text-base sm:text-lg">Recent Purchases</h2>
-        <p class="text-[11px] text-slate-400 dark:text-slate-500">Latest customer orders and transactions</p>
+        <p class="text-base text-slate-400 dark:text-slate-500">Latest customer orders and transactions</p>
       </div>
       <button @click="navigate('/report-order-product')" type="button" aria-label="view all"
         class="text-xs text-green-500 dark:text-green-500 font-bold hover:text-green-600 dark:hover:text-green-500 transition-colors hover:cursor-pointer flex items-center gap-1 bg-green-50 dark:bg-green-950/30 px-3 py-1.5 rounded-md border border-green-500 dark:border-green-800/30">
@@ -182,34 +182,34 @@ const orderColumns = ref<SkeletonColumn[]>([
         <thead>
           <tr class="border-b border-slate-100 dark:border-white/5">
             <th
-              class="text-left px-4 pb-3 text-[14px] font-semibold text-slate-500 dark:text-slate-600 uppercase tracking-wide whitespace-nowrap">
+              class="text-left px-4 pb-3 text-base font-semibold text-slate-500 dark:text-slate-600 uppercase tracking-wide whitespace-nowrap">
               Date</th>
             <th
-              class="text-left px-4 pb-3 text-[14px] font-semibold text-slate-500 dark:text-slate-600 uppercase tracking-wide whitespace-nowrap">
+              class="text-left px-4 pb-3 text-base font-semibold text-slate-500 dark:text-slate-600 uppercase tracking-wide whitespace-nowrap">
               Thumbnail</th>
             <th
-              class="text-left px-4 pb-3 text-[14px] font-semibold text-slate-500 dark:text-slate-600 uppercase tracking-wide whitespace-nowrap">
+              class="text-left px-4 pb-3 text-base font-semibold text-slate-500 dark:text-slate-600 uppercase tracking-wide whitespace-nowrap">
               Order No</th>
             <th
-              class="text-left px-4 pb-3 text-[14px] font-semibold text-slate-500 dark:text-slate-600 uppercase tracking-wide whitespace-nowrap">
+              class="text-left px-4 pb-3 text-base font-semibold text-slate-500 dark:text-slate-600 uppercase tracking-wide whitespace-nowrap">
               Product Name</th>
             <th
-              class="text-left px-4 pb-3 text-[14px] font-semibold text-slate-500 dark:text-slate-600 uppercase tracking-wide">
+              class="text-left px-4 pb-3 text-base font-semibold text-slate-500 dark:text-slate-600 uppercase tracking-wide">
               Order Status</th>
             <th
-              class="text-left px-4 pb-3 text-[14px] font-semibold text-slate-500 dark:text-slate-600 uppercase tracking-wide">
+              class="text-left px-4 pb-3 text-base font-semibold text-slate-500 dark:text-slate-600 uppercase tracking-wide">
               Payment</th>
             <th
-              class="text-left px-4 pb-3 text-[14px] font-semibold text-slate-500 dark:text-slate-600 uppercase tracking-wide">
+              class="text-left px-4 pb-3 text-base font-semibold text-slate-500 dark:text-slate-600 uppercase tracking-wide">
               Payment Status</th>
             <th
-              class="text-left px-4 pb-3 text-[14px] font-semibold text-slate-500 dark:text-slate-600 uppercase tracking-wide">
+              class="text-left px-4 pb-3 text-base font-semibold text-slate-500 dark:text-slate-600 uppercase tracking-wide">
               Total</th>
             <th
-              class="text-left px-4 pb-3 text-[14px] font-semibold text-slate-500 dark:text-slate-600 uppercase tracking-wide">
+              class="text-left px-4 pb-3 text-base font-semibold text-slate-500 dark:text-slate-600 uppercase tracking-wide">
               Qty</th>
             <th
-              class="text-left px-4 pb-3 text-[14px] font-semibold text-slate-500 dark:text-slate-600 uppercase tracking-wide">
+              class="text-left px-4 pb-3 text-base font-semibold text-slate-500 dark:text-slate-600 uppercase tracking-wide">
               Customer</th>
           </tr>
         </thead>
@@ -224,45 +224,45 @@ const orderColumns = ref<SkeletonColumn[]>([
               .slice(0, 5)" :key="row.orderId + (row.productId || '')" @click="openModal(row)"
               class="border-b border-slate-50 dark:border-white/5 hover:bg-slate-50/80 dark:hover:bg-white/3 transition-colors group cursor-pointer"
               title="Click to view full purchase details">
-              <td class="px-4 py-3.5 text-slate-500 dark:text-slate-400 text-[14px] whitespace-nowrap">{{
+              <td class="px-4 py-3.5 text-slate-500 dark:text-slate-400 text-base whitespace-nowrap">{{
                 row.orderDate }}</td>
               <td class="px-4 py-3.5">
                 <img v-if="row.imageUrl" fetchpriority="high" class="w-10 h-10 object-cover" :src="row.imageUrl"
                   :alt="row.productName" />
               </td>
-              <td class="px-4 py-3.5 text-slate-600 dark:text-slate-300 text-[14px] font-bold">#{{ row.orderNumber
+              <td class="px-4 py-3.5 text-slate-600 dark:text-slate-300 text-base font-bold">#{{ row.orderNumber
                 }}</td>
               <td class="px-4 py-3.5 max-w-50">
                 <div class="text-slate-800 dark:text-slate-100 font-semibold truncate">{{ row.productName }}</div>
                 <div class="flex items-center gap-1 mt-0.5 flex-wrap">
                   <span v-if="row.brandName"
-                    class="text-[9px] font-bold text-green-500 dark:text-green-500 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.2 rounded uppercase">
+                    class="text-base font-bold text-green-500 dark:text-green-500 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.2 rounded uppercase">
                     {{ row.brandName }}
                   </span>
                   <span v-if="row.categoryName"
-                    class="text-[9px] font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-white/10 px-1.5 py-0.2 rounded">
+                    class="text-base font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-white/10 px-1.5 py-0.2 rounded">
                     {{ row.categoryName }}
                   </span>
                 </div>
               </td>
               <td class="px-4 py-3.5">
-                <span class="inline-flex items-center gap-1.5 text-[14px] font-semibold px-2.5 py-1 rounded-md border"
+                <span class="inline-flex items-center gap-1.5 text-base font-semibold px-2.5 py-1 rounded-md border"
                   :class="statusClass(row.orderStatus)">
                   <span class="w-1.5 h-1.5 rounded-md" :class="statusDot(row.orderStatus)"></span>
                   {{ row.orderStatus }}
                 </span>
               </td>
-              <td class="px-4 py-3.5 text-slate-700 dark:text-slate-300 text-[14px]">{{
+              <td class="px-4 py-3.5 text-slate-700 dark:text-slate-300 text-base">{{
                 row.paymentMethodName ||
                 row.paymentMethod || '—' }}</td>
               <td class="px-4 py-3.5">
-                <span class="inline-flex items-center gap-1.5 text-[14px] font-semibold px-2 py-0.5 rounded-md border"
+                <span class="inline-flex items-center gap-1.5 text-base font-semibold px-2 py-0.5 rounded-md border"
                   :class="statusClass(row.paymentStatus || 'UNPAID')">
                   <span class="w-1.5 h-1.5 rounded-md" :class="statusDot(row.paymentStatus || 'UNPAID')"></span>
                   {{ row.paymentStatus || 'UNPAID' }}
                 </span>
               </td>
-              <td class="px-4 py-3.5 font-bold text-green-500 dark:text-green-500 font-mono text-[14px]">${{
+              <td class="px-4 py-3.5 font-bold text-green-500 dark:text-green-500 font-mono text-base">${{
                 formatMoney(row.totalPrice) }}</td>
               <td class="px-4 py-3.5 text-slate-700 dark:text-slate-300 font-semibold text-xs">{{ row.quantity }}</td>
               <td class="px-4 py-3.5 text-slate-700 dark:text-slate-300 text-xs font-medium max-w-30 truncate">{{
@@ -310,10 +310,10 @@ const orderColumns = ref<SkeletonColumn[]>([
           <div class="flex items-center justify-between pb-2 border-b border-slate-100/80">
             <div class="flex items-center gap-1.5 min-w-0">
               <span class="text-xs font-mono font-bold text-slate-900">#{{ row.orderNumber }}</span>
-              <span class="text-[11px] text-slate-400 font-mono truncate">• {{ row.orderDate }}</span>
+              <span class="text-base text-slate-400 font-mono truncate">• {{ row.orderDate }}</span>
             </div>
             <span
-              class="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full border shrink-0"
+              class="inline-flex items-center gap-1 text-base font-bold px-2.5 py-0.5 rounded-full border shrink-0"
               :class="getProductStatusMeta(row.orderStatus).badgeClasses">
               <span class="w-1.5 h-1.5 rounded-full" :class="getProductStatusMeta(row.orderStatus).dotClass"></span>
               {{ row.orderStatus }}
@@ -337,16 +337,16 @@ const orderColumns = ref<SkeletonColumn[]>([
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span v-if="row.brandName"
-                  class="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded uppercase">
+                  class="text-base font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded uppercase">
                   {{ row.brandName }}
                 </span>
                 <span v-if="row.categoryName"
-                  class="text-[9px] font-medium text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
+                  class="text-base font-medium text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
                   {{ row.categoryName }}
                 </span>
                 <span v-if="!row.brandName && !row.categoryName"
-                  class="text-[9px] font-bold tracking-wider text-emerald-600 uppercase">Product</span>
-                <span class="text-[10px] text-slate-400 font-medium">• Status & Info</span>
+                  class="text-base font-bold tracking-wider text-emerald-600 uppercase">Product</span>
+                <span class="text-base text-slate-400 font-medium">• Status & Info</span>
               </div>
 
               <p class="text-xs font-bold text-slate-900 truncate leading-snug mt-1">
@@ -354,20 +354,20 @@ const orderColumns = ref<SkeletonColumn[]>([
               </p>
 
               <div class="flex items-center gap-2 mt-1">
-                <span class="text-xs font-extrabold text-green-500">
+                <span class="text-xs font-bold text-color tabular-nums">
                   ${{ formatMoney(row.totalPrice) }}
                 </span>
-                <span class="text-[11px] text-slate-400 font-medium">
+                <span class="text-base text-slate-400 font-medium">
                   &middot; Qty {{ row.quantity }}
                 </span>
               </div>
 
               <!-- Customer & Payment row -->
-              <div class="flex items-center gap-1.5 mt-1.5 text-[11px] text-slate-500 truncate">
+              <div class="flex items-center gap-1.5 mt-1.5 text-base text-slate-500 truncate">
                 <User aria-hidden="true" class="w-3 h-3 text-slate-400 shrink-0" />
                 <span class="truncate font-medium">{{ row.username || 'Customer' }}</span>
                 <span class="text-slate-300">•</span>
-                <span class="text-slate-600 font-mono text-[10px]">{{ row.paymentMethodName || row.paymentMethod || '—'
+                <span class="text-slate-600 font-mono text-base">{{ row.paymentMethodName || row.paymentMethod || '—'
                   }}</span>
               </div>
             </div>
@@ -377,8 +377,8 @@ const orderColumns = ref<SkeletonColumn[]>([
           </div>
 
           <!-- Card Footer: Payment status & View Details CTA -->
-          <div class="pt-2 flex items-center justify-between text-[11px] border-t border-slate-50">
-            <span class="inline-flex items-center gap-1 text-[11px] text-slate-500">
+          <div class="pt-2 flex items-center justify-between text-base border-t border-slate-50">
+            <span class="inline-flex items-center gap-1 text-base text-slate-500">
               Payment:
               <span class="font-bold font-mono"
                 :class="(row.paymentStatus || '').toUpperCase() === 'PAID' ? 'text-green-500' : 'text-slate-600'">
@@ -397,7 +397,7 @@ const orderColumns = ref<SkeletonColumn[]>([
       <div v-else class="text-center py-10 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
         <Package aria-hidden="true" class="w-8 h-8 text-slate-300 mx-auto mb-2" />
         <p class="text-xs font-bold text-slate-600">No purchases found</p>
-        <p class="text-[11px] text-slate-400 mt-0.5">Recent purchases will appear here as orders come in</p>
+        <p class="text-base text-slate-400 mt-0.5">Recent purchases will appear here as orders come in</p>
       </div>
     </div>
 
@@ -413,12 +413,12 @@ const orderColumns = ref<SkeletonColumn[]>([
       class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 dark:bg-black/75 backdrop-blur-xs"
       @click.self="closeModal">
       <div
-        class="w-full sm:max-w-xl bg-white dark:bg-slate-900 dark:ring-1 dark:ring-white/10 dark:scheme-dark rounded-t-3xl sm:rounded-md overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-200">
+        class="w-full sm:max-w-xl bg-white dark:bg-slate-900 dark:ring-1 dark:ring-white/10 dark:scheme-dark rounded-t-2xl sm:rounded-xl overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-200">
         <!-- Modal Header -->
         <div
           class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900 shrink-0">
           <div>
-            <p class="text-[10px] font-bold uppercase tracking-wider text-green-600 dark:text-green-400">Order
+            <p class="text-base font-bold uppercase tracking-wider text-green-600 dark:text-green-400">Order
               Product
             </p>
             <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">Status & Information</h3>
@@ -447,11 +447,11 @@ const orderColumns = ref<SkeletonColumn[]>([
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 flex-wrap mb-1">
                 <span v-if="selectedPurchase.brandName"
-                  class="text-[10px] font-bold text-emerald-700 bg-emerald-50 dark:text-green-300 dark:bg-green-500/15 px-2 py-0.5 rounded uppercase">
+                  class="text-base font-bold text-emerald-700 bg-emerald-50 dark:text-green-300 dark:bg-green-500/15 px-2 py-0.5 rounded uppercase">
                   {{ selectedPurchase.brandName }}
                 </span>
                 <span v-if="selectedPurchase.categoryName"
-                  class="text-[10px] font-medium text-slate-600 bg-slate-100 dark:text-slate-300 dark:bg-slate-700 px-2 py-0.5 rounded">
+                  class="text-base font-medium text-slate-600 bg-slate-100 dark:text-slate-300 dark:bg-slate-700 px-2 py-0.5 rounded">
                   {{ selectedPurchase.categoryName }}
                 </span>
               </div>
@@ -462,7 +462,7 @@ const orderColumns = ref<SkeletonColumn[]>([
                 <span class="text-xs font-bold text-green-600 dark:text-green-400">
                   ${{ formatMoney(selectedPurchase.totalPrice) }}
                 </span>
-                <span class="text-[11px] text-slate-400 font-medium">
+                <span class="text-base text-slate-400 font-medium">
                   Qty: {{ selectedPurchase.quantity }}
                 </span>
               </div>
@@ -473,10 +473,10 @@ const orderColumns = ref<SkeletonColumn[]>([
           <div class="p-3.5 rounded-md border flex flex-col gap-1.5"
             :class="getProductStatusMeta(selectedPurchase.orderStatus).badgeClasses">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold uppercase tracking-wide">
+              <span class="text-xs font-bold uppercase tracking-wide">
                 {{ getProductStatusMeta(selectedPurchase.orderStatus).title }}
               </span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/90 dark:bg-white/10 shadow-2xs">
+              <span class="text-base font-bold px-2 py-0.5 rounded-full bg-white/90 dark:bg-white/10 shadow-2xs">
                 {{ selectedPurchase.orderStatus }}
               </span>
             </div>
@@ -487,14 +487,14 @@ const orderColumns = ref<SkeletonColumn[]>([
 
           <!-- 4-Stage Progress Tracker -->
           <div class="py-1">
-            <p class="text-[14px] font-bold uppercase tracking-wider text-slate-400 mb-2">Order Progress</p>
+            <p class="text-base font-bold uppercase tracking-wider text-slate-400 mb-2">Order Progress</p>
             <div class="grid grid-cols-4 gap-1.5 text-center">
               <div v-for="(st, idx) in ['Confirmed', 'Processing', 'Shipping', 'Delivered']" :key="st"
                 class="flex flex-col items-center gap-1">
                 <div class="w-full h-1.5 rounded-full transition-colors"
                   :class="idx + 1 <= getProductStatusMeta(selectedPurchase.orderStatus).step ? 'bg-green-500' : 'bg-slate-200 dark:bg-slate-700'">
                 </div>
-                <span class="text-[9px] font-semibold truncate"
+                <span class="text-base font-semibold truncate"
                   :class="idx + 1 <= getProductStatusMeta(selectedPurchase.orderStatus).step ? 'text-green-600 dark:text-green-400' : 'text-slate-400 dark:text-slate-500'">
                   {{ st }}
                 </span>
@@ -504,7 +504,7 @@ const orderColumns = ref<SkeletonColumn[]>([
 
           <!-- Order Information Breakdown -->
           <div class="space-y-1.5 pt-1">
-            <p class="text-[14px] font-bold uppercase tracking-wider text-slate-400">Order Details</p>
+            <p class="text-base font-bold uppercase tracking-wider text-slate-400">Order Details</p>
             <!-- <div
               class="bg-slate-50/80 dark:bg-slate-800/60 rounded-md p-6 border border-slate-100 dark:border-slate-700/60 divide-y divide-slate-100 dark:divide-slate-700/60"> -->
               <div class="flex items-center justify-between gap-3 py-1.5">
@@ -550,7 +550,7 @@ const orderColumns = ref<SkeletonColumn[]>([
               </div>
               <div class="flex items-center justify-between gap-3 py-1.5">
                 <span class="text-slate-500 dark:text-slate-400 font-medium">Total Amount</span>
-                <span class="text-lg font-extrabold text-slate-900 dark:text-white">${{
+                <span class="text-lg font-bold text-slate-900 dark:text-white tabular-nums">${{
                   formatMoney(selectedPurchase.totalPrice) }}</span>
               </div>
             <!-- </div> -->

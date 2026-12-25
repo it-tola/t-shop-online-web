@@ -4,21 +4,10 @@ import { Trash2Icon, ImagePlusIcon, CloudUpload, CopyIcon, CheckIcon } from 'luc
 import { useProductStore } from '../stores/product.store'
 import { useImportProductResponse } from '../stores/importProduct.store'
 import Swal from 'sweetalert2'
+import type { AssetItem } from '../types/ui'
 
 const ImageIcon = {
   template: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5a2 2 0 0 0-2.8 0L5 19"/></svg>`
-}
-
-interface AssetItem {
-  id: string
-  name: string
-  progress: number
-  status: 'uploading' | 'waiting' | 'done' | 'error'
-  previewUrl?: string
-  imageId?: string
-  url?: string
-  label: string
-  file: File
 }
 
 const maxFiles = 50
@@ -304,7 +293,7 @@ async function handleCreate() {
               <div class="flex items-center gap-2">
                 <div
                   class="w-8 h-8 rounded-md overflow-hidden bg-base-200 shrink-0 flex items-center justify-center">
-                  <img loading="lazy" v-if="asset.previewUrl" fetchpriority="high" :src="asset.previewUrl" :alt="asset.label || asset.name"
+                  <img v-if="asset.previewUrl" fetchpriority="high" decoding="async" :src="asset.previewUrl" :alt="asset.label || asset.name"
                     class="w-full h-full object-cover" />
                   <ImageIcon v-else class="w-4 h-4 text-base-content/40" />
                 </div>
@@ -335,7 +324,7 @@ async function handleCreate() {
 
               <div v-if="asset.status === 'done'" class="space-y-1.5 pl-10">
                 <div class="flex items-center gap-1.5">
-                  <span class="text-[10px] font-mono text-base-content/50 truncate">{{ asset.imageId }}</span>
+                  <span class="text-base font-mono text-base-content/50 truncate">{{ asset.imageId }}</span>
                   <button aria-label="Copy image ID" type="button" class="btn btn-ghost btn-xs btn-circle"
                     :class="copiedId === asset.imageId && 'text-success'" @click="copyId(asset.imageId!)">
                     <CheckIcon v-if="copiedId === asset.imageId" class="w-3 h-3" aria-hidden="true" />

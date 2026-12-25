@@ -13,14 +13,14 @@ export default defineConfig(({ mode }) => {
   const candidates = [
     env.VITE_API_PROXY_TARGET,
     env.VITE_API_BASE_URL,
-    'https://skincarestoreapi.onrender.com',
+    'https://tolaretail.duckdns.org',
   ]
   const rawTarget =
     candidates.find((val) => {
       if (!val || val.startsWith('/')) return false
       // Port 8080 is the local Spring Boot API used during development.
       return !/^https?:\/\/(localhost|127\.0\.0\.1):3000(\/|$)/i.test(val.trim())
-    }) || 'https://skincarestoreapi.onrender.com'
+    }) || 'https://tolaretail.duckdns.org'
   const backendTarget = rawTarget
     .replace(/\/api(\/v\d+)?\/?$/, '')
     .replace(/\/+$/, '')
@@ -97,20 +97,6 @@ export default defineConfig(({ mode }) => {
         output: {
           manualChunks(id) {
             if (id.includes('node_modules')) {
-              if (
-                id.includes('@ionic') ||
-                id.includes('ionicons')
-              ) {
-                return 'vendor-ionic'
-              }
-
-              if (
-                id.includes('chart.js') ||
-                id.includes('vue-chartjs')
-              ) {
-                return 'vendor-charts'
-              }
-
               if (id.includes('sweetalert2')) {
                 return 'vendor-swal'
               }

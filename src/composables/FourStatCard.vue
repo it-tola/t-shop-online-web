@@ -30,7 +30,7 @@ defineProps<{ stat: Stat }>()
       </svg>
     </div>
     <div class="min-w-0 flex-1">
-      <p class="text-[10px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate" :title="stat.label">{{
+      <p class="text-base sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate" :title="stat.label">{{
         stat.label }}</p>
       <p class="text-xs sm:text-xl font-semibold text-slate-900 dark:text-slate-100 truncate">{{ stat.value }}</p>
     </div>

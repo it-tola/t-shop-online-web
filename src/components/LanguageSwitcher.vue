@@ -140,7 +140,7 @@ const emit = defineEmits<{ close: [] }>()
 }
 
 .lang-subtitle {
-  font-size: 12px;
+  font-size: 16px;
   color: #64748b;
   margin: 0;
 }
@@ -217,13 +217,13 @@ const emit = defineEmits<{ close: [] }>()
 }
 
 .lang-name {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   color: #0f172a;
 }
 
 .lang-sub {
-  font-size: 12px;
+  font-size: 16px;
   color: #94a3b8;
   margin-top: 1px;
 }

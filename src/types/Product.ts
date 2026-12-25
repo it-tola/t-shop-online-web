@@ -96,3 +96,18 @@ export interface FormErrors
 	description: String
 	image: File | null;
 }
+
+export interface ProductFormState
+{
+	brandId: string;
+	name: string;
+	categoryId: string;
+	colourIds: string[];
+	description: string;
+	availableStock: number | string;
+	salePrice: number | string;
+	discountPrice: number | string;
+	thumbnail: string;
+	image: File | null;
+	isActive: boolean;
+}

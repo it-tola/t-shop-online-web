@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
+import type { TurnstileWidgetProps } from '../types/props'
 
 declare global {
   interface Window {
@@ -29,16 +30,7 @@ declare global {
   }
 }
 
-interface Props {
-  siteKey?: string
-  action?: string
-  cData?: string
-  theme?: 'auto' | 'light' | 'dark'
-  size?: 'normal' | 'flexible' | 'compact'
-  tabindex?: number
-}
-
-const props = withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<TurnstileWidgetProps>(), {
   siteKey: '',
   theme: 'auto',
   size: 'normal',
@@ -56,10 +48,10 @@ const containerRef = ref<HTMLDivElement | null>(null)
 const widgetId = ref<string | null>(null)
 const errorMsg = ref<string>('')
 const isVerifying = ref(false)
-let pollTimer: ReturnType<typeof setInterval> | null = null
 let lastResetTime = 0
 let consecutiveErrors = 0
 const MAX_CONSECUTIVE_ERRORS = 3
+let turnstileScriptPromise: Promise<void> | null = null
 
 const resolvedSiteKey =
   props.siteKey ||
@@ -147,10 +139,6 @@ function reset() {
 }
 
 function remove() {
-  if (pollTimer) {
-    clearInterval(pollTimer)
-    pollTimer = null
-  }
   if (widgetId.value !== null && window.turnstile) {
     try {
       window.turnstile.remove(widgetId.value)
@@ -169,25 +157,38 @@ function getResponse(): string {
   return ''
 }
 
+function loadTurnstileScript(): Promise<void> {
+  if (window.turnstile) return Promise.resolve()
+  if (turnstileScriptPromise) return turnstileScriptPromise
+
+  const script = document.createElement('script')
+  script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+  script.async = true
+  script.defer = true
+  turnstileScriptPromise = new Promise<void>((resolve, reject) => {
+    script.onload = () => {
+      if (window.turnstile) resolve()
+      else reject(new Error('Cloudflare Turnstile loaded without exposing its API.'))
+    }
+    script.onerror = () => reject(new Error('Failed to load Cloudflare Turnstile.'))
+    document.head.appendChild(script)
+  }).catch((error: unknown) => {
+    script.remove()
+    turnstileScriptPromise = null
+    throw error
+  })
+
+  return turnstileScriptPromise
+}
+
 onMounted(() => {
-  if (window.turnstile) {
-    renderWidget()
-  } else {
-    // Poll for up to 10 seconds waiting for turnstile script to load
-    let elapsed = 0
-    pollTimer = setInterval(() => {
-      elapsed += 100
-      if (window.turnstile) {
-        if (pollTimer) clearInterval(pollTimer)
-        pollTimer = null
-        renderWidget()
-      } else if (elapsed >= 10000) {
-        if (pollTimer) clearInterval(pollTimer)
-        pollTimer = null
-        console.warn('[Cloudflare Turnstile] Script timed out loading.')
-      }
-    }, 100)
-  }
+  loadTurnstileScript()
+    .then(renderWidget)
+    .catch((error: unknown) => {
+      errorMsg.value = 'Security verification could not load. Please refresh and try again.'
+      console.error('[Cloudflare Turnstile] Script load failed:', error)
+      emit('error', error)
+    })
 })
 
 onBeforeUnmount(() => {
@@ -220,7 +221,7 @@ defineExpose({
       <button
         type="button"
         @click="retryManual"
-        class="text-[11px] text-[#22c55e] hover:underline flex items-center gap-1 font-medium cursor-pointer"
+        class="text-base text-[#22c55e] hover:underline flex items-center gap-1 font-medium cursor-pointer"
       >
         <svg aria-hidden="true" class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />

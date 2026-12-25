@@ -135,7 +135,7 @@ onBeforeUnmount(() => {
 
         <div class="relative shrink-0">
           <div v-if="authStore.isAdmin"
-            class="h-10 w-10 rounded-full flex items-center justify-center text-[14px] text-white bg-linear-to-tr from-green-500 to-green-700 shadow-xs">
+            class="h-10 w-10 rounded-full flex items-center justify-center text-base text-white bg-color">
             {{ initials }}
           </div>
           <img v-else :src="Logo" alt="Store Logo"
@@ -145,11 +145,11 @@ onBeforeUnmount(() => {
 
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <p class="truncate text-[14px] text-slate-800">
+            <p class="truncate text-base text-slate-800">
               {{ authStore.isAdmin ? (currentConvo?.requesterName || 'អតិថិជន (Customer)') : 'ផ្នែកសេវាកម្មអតិថិជន (TLK Support)' }}
             </p>
             <span v-if="authStore.isAdmin && currentConvo?.status"
-              class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[12px] font-bold border"
+              class="hidden sm:inline-block px-2 py-0.5 rounded-full text-base font-bold border"
               :class="getStatusBadgeClass(currentConvo.status)">
               {{ currentConvo.status }}
             </span>
@@ -178,7 +178,7 @@ onBeforeUnmount(() => {
       class="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-4 overscroll-contain no-scrollbar">
       <div class="flex justify-center">
         <span
-          class="rounded-full bg-slate-200/60 px-3 py-0.5 text-[10px] font-medium text-slate-500 uppercase tracking-wide">
+          class="rounded-full bg-slate-200/60 px-3 py-0.5 text-base font-medium text-slate-500 uppercase tracking-wide">
           {{ new Date().toLocaleDateString('km-KH', { weekday: 'short', month: 'short', day: 'numeric' }) }}
         </span>
       </div>

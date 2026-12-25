@@ -131,16 +131,16 @@ function goToProductDetail(product: AddFavouriteResponse) {
 					<div class="flex flex-col h-full">
 						<div class="space-y-1 grow">
 							<div class="relative h-40 w-full rounded overflow-hidden bg-stone-100">
-								<img loading="lazy" :src="p.thumbnail" :alt="p.productName"
+								<img decoding="async" fetchpriority="high" :src="p.thumbnail" :alt="p.productName"
 									class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105" />
 
 								<!-- Status / Sale badge -->
 								<span v-if="p.availbleStock == 0"
-									class="absolute top-1.5 left-1.5 bg-stone-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">
+									class="absolute top-1.5 left-1.5 bg-stone-800 text-white text-base font-semibold uppercase px-1.5 py-0.5 rounded-sm">
 									Sold out
 								</span>
 								<span v-else-if="!p.isActive"
-									class="absolute top-1.5 left-1.5 bg-blue-800 text-white text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm">
+									class="absolute top-1.5 left-1.5 bg-blue-800 text-white text-base font-semibold uppercase px-1.5 py-0.5 rounded-sm">
 									Sale
 								</span>
 
@@ -174,7 +174,7 @@ function goToProductDetail(product: AddFavouriteResponse) {
 
 						<div class="mt-1">
 							<button type="button" v-if="!p.isActive" @click.stop="addToCart(p.id)"
-								class="w-full flex items-center justify-center gap-1 bg-color text-white text-[10px] font-semibold uppercase px-1 py-1 rounded hover:bg-emerald-700 transition-colors">
+								class="w-full flex items-center justify-center gap-1 bg-color text-white text-base font-semibold uppercase px-1 py-1 rounded hover:bg-emerald-700 transition-colors">
 								<template v-if="addedToCart.has(p.id)">
 									<Check :size="12" aria-hidden="true"/> Added
 								</template>
@@ -183,7 +183,7 @@ function goToProductDetail(product: AddFavouriteResponse) {
 								</template>
 							</button>
 							<button type="button" aria-label="sold out" v-else disabled
-								class="w-full flex items-center justify-center gap-1 bg-stone-200 text-stone-400 text-[10px] font-semibold uppercase px-1 py-1 rounded cursor-not-allowed">
+								class="w-full flex items-center justify-center gap-1 bg-stone-200 text-stone-400 text-base font-semibold uppercase px-1 py-1 rounded cursor-not-allowed">
 								Sold out
 							</button>
 						</div>

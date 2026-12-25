@@ -37,25 +37,25 @@
     <!-- Period KPI Pills -->
     <div v-if="currentRecords.length" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
       <div class="p-2.5 rounded-md bg-slate-50/70 dark:bg-white/2 border-none dark:border-white/5">
-        <p class="text-[11px] font-medium text-slate-400 dark:text-slate-500">Period Revenue</p>
+        <p class="text-base font-medium text-slate-400 dark:text-slate-500">Period Revenue</p>
         <p class="text-sm font-bold text-slate-800 dark:text-slate-100 mt-0.5">
           ${{ monthStats.totalRevenue.toFixed(2) }}
         </p>
       </div>
       <div class="p-2.5 rounded-md bg-slate-50/70 dark:bg-white/2 border-none dark:border-white/5">
-        <p class="text-[11px] font-medium text-slate-400 dark:text-slate-500">Active Dates</p>
+        <p class="text-base font-medium text-slate-400 dark:text-slate-500">Active Dates</p>
         <p class="text-sm font-bold text-slate-800 dark:text-slate-100 mt-0.5">
           {{ monthStats.activeDays }} {{ monthStats.activeDays === 1 ? 'day' : 'days' }}
         </p>
       </div>
       <div class="p-2.5 rounded-md bg-slate-50/70 dark:bg-white/2 border-none dark:border-white/5">
-        <p class="text-[11px] font-medium text-slate-400 dark:text-slate-500">Paid Orders</p>
+        <p class="text-base font-medium text-slate-400 dark:text-slate-500">Paid Orders</p>
         <p class="text-sm font-bold text-slate-800 dark:text-slate-100 mt-0.5">
           {{ monthStats.totalOrders }}
         </p>
       </div>
       <div class="p-2.5 rounded-md bg-slate-50/70 dark:bg-white/2 border-none dark:border-white/5">
-        <p class="text-[11px] font-medium text-slate-400 dark:text-slate-500">Avg. / Active Day</p>
+        <p class="text-base font-medium text-slate-400 dark:text-slate-500">Avg. / Active Day</p>
         <p class="text-sm font-bold text-slate-800 dark:text-slate-100 mt-0.5">
           ${{ monthStats.avgRevenuePerDay.toFixed(2) }}
         </p>
@@ -94,18 +94,18 @@
           <div class="flex items-center gap-2">
             <h4 class="text-[16px] font-semibold text-slate-800 dark:text-slate-100">Date Report</h4>
             <span v-if="currentRecords.length"
-              class="px-2 py-0.5 text-[14px] font-medium rounded-md bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300">
+              class="px-2 py-0.5 text-base font-medium rounded-md bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300">
               {{ currentRecords.length }} {{ currentRecords.length === 1 ? 'recorded date' : 'recorded dates' }}
             </span>
           </div>
-          <p class="text-[14px] text-slate-400 dark:text-slate-500 mt-0.5">
+          <p class="text-base text-slate-400 dark:text-slate-500 mt-0.5">
             Daily revenue performance and order volume breakdown
           </p>
         </div>
 
         <!-- Sort toggle button -->
         <button v-if="currentRecords.length > 1" @click="sortDesc = !sortDesc" type="button"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[14px] font-medium rounded-md border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors self-start sm:self-auto cursor-pointer">
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 text-base font-medium rounded-md border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors self-start sm:self-auto cursor-pointer">
           <ArrowUpDown aria-hidden="true" class="w-3.5 h-3.5" />
           <span>{{ sortDesc ? 'Newest first' : 'Oldest first' }}</span>
         </button>
@@ -134,13 +134,13 @@
         >
           <div class="flex items-center gap-3.5 min-w-0">
             <div class="flex flex-col items-center justify-center w-12 h-13 rounded-xl border border-brand-200/60 dark:border-brand-500/20 bg-brand-50/80 dark:bg-brand-500/10 shrink-0">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
+              <span class="text-base font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
                 {{ record.monthShort }}
               </span>
-              <span class="text-base font-extrabold text-slate-800 dark:text-slate-100 leading-tight">
+              <span class="text-base font-bold text-slate-800 dark:text-slate-100 leading-tight">
                 {{ record.dayNumber }}
               </span>
-              <span class="text-[9px] font-medium text-slate-400 dark:text-slate-500">
+              <span class="text-base font-medium text-slate-400 dark:text-slate-500">
                 {{ record.shortDay }}
               </span>
             </div>
@@ -154,12 +154,12 @@
               </div>
 
               <div class="flex items-center gap-2 mt-1">
-                <span class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                <span class="inline-flex items-center gap-1 text-base font-medium text-slate-600 dark:text-slate-300">
                   <ShoppingBag class="w-3 h-3 text-indigo-500 dark:text-indigo-400" />
                   {{ record.ordersCount }} {{ record.ordersCount === 1 ? 'order' : 'orders' }}
                 </span>
                 <span class="text-slate-300 dark:text-white/20">•</span>
-                <span class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                <span class="inline-flex items-center gap-1 text-base font-medium text-slate-600 dark:text-slate-300">
                   <Package class="w-3 h-3 text-sky-500 dark:text-sky-400" />
                   {{ record.itemsCount }} {{ record.itemsCount === 1 ? 'item' : 'items' }}
                 </span>
@@ -168,11 +168,11 @@
               <div class="flex items-center gap-2 mt-2 w-32 sm:w-40">
                 <div class="flex-1 h-1.5 rounded-full bg-slate-200/70 dark:bg-white/10 overflow-hidden">
                   <div
-                    class="h-full rounded-full bg-gradient-to-r from-blue-500 via-indigo-500 to-pink-500 transition-all duration-500"
+                    class="h-full rounded-full bg-color transition-all duration-500"
                     :style="{ width: `${Math.min(100, Math.max(8, record.percentOfTotal))}%` }"
                   />
                 </div>
-                <span class="text-[10px] font-medium text-slate-400 dark:text-slate-500 shrink-0">
+                <span class="text-base font-medium text-slate-400 dark:text-slate-500 shrink-0">
                   {{ record.percentOfTotal.toFixed(0) }}%
                 </span>
               </div>
@@ -183,8 +183,8 @@
             <p class="text-base font-bold text-slate-900 dark:text-white tracking-tight">
               ${{ record.amount.toFixed(2) }}
             </p>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 mt-1 text-[10px] font-semibold rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200/80 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 mt-1 text-base font-semibold rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200/80 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
               PAID
             </span>
           </div>
@@ -218,19 +218,7 @@ import {
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Filler);
 
-export interface DailyReportItem {
-  dateKey: string;        // "YYYY-MM-DD"
-  label: string;          // "Nov 16"
-  fullDate: string;       // "Nov 16, 2026"
-  dayName: string;        // "Monday"
-  shortDay: string;       // "Mon"
-  monthShort: string;     // "Nov"
-  dayNumber: number;      // 16
-  amount: number;         // 45.00
-  ordersCount: number;    // unique orders count
-  itemsCount: number;     // total products quantity count
-  percentOfTotal: number; // percentage of month's total revenue
-}
+import type { DailyReportItem } from '../types/ui';
 
 const orderStore = useOrderIteamStore();
 const loading = ref(false);
@@ -416,37 +404,25 @@ function buildDataset() {
       {
         label: 'Market Cap Revenue',
         data,
-        borderWidth: 3,
-        pointRadius: records.length === 1 ? 6 : 4,
-        pointHoverRadius: 7,
-        pointHoverBackgroundColor: '#C900BD',
+        borderWidth: 2.5,
+        pointRadius: records.length === 1 ? 5 : 3.5,
+        pointHoverRadius: 6,
+        pointBackgroundColor: '#15803d',
+        pointHoverBackgroundColor: '#166534',
         pointHoverBorderColor: '#ffffff',
         pointHoverBorderWidth: 2,
-        tension: 0.35,
+        tension: 0.3,
         fill: true,
         backgroundColor: (context: ScriptableContext<'line'>) => {
           const chart = context.chart;
           const { ctx, chartArea } = chart;
           if (!chartArea) return 'transparent';
           const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-          gradient.addColorStop(0, 'rgba(201, 0, 189, 0.22)');
-          gradient.addColorStop(0.5, 'rgba(34, 76, 209, 0.08)');
-          gradient.addColorStop(1, 'rgba(11, 132, 206, 0.0)');
+          gradient.addColorStop(0, 'rgba(21, 128, 61, 0.16)');
+          gradient.addColorStop(1, 'rgba(21, 128, 61, 0.0)');
           return gradient;
         },
-        borderColor: (context: ScriptableContext<'line'>) => {
-          const chart = context.chart;
-          const { ctx, chartArea } = chart;
-          if (!chartArea) return '#0B84CE';
-
-          const gradient = ctx.createLinearGradient(chartArea.left, 0, chartArea.right, 0);
-          gradient.addColorStop(0, '#0B84CE');
-          gradient.addColorStop(0.25, '#224CD1');
-          gradient.addColorStop(0.5, '#7107C6');
-          gradient.addColorStop(0.75, '#C900BD');
-          gradient.addColorStop(1, '#D80155');
-          return gradient;
-        },
+        borderColor: '#15803d',
       },
     ],
   };

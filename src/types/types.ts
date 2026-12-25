@@ -19,27 +19,6 @@ export interface Message
   status?: 'sent' | 'read'
 }
 
-export interface Seller
-{
-  name: string
-  avatar: string
-  rating: number
-  reviewCount: number
-  verified: boolean
-  email: string
-  phone: string
-  location: string
-  distance: string
-}
-
-export interface Listing
-{
-  title: string
-  price: number
-  thumbnail: string
-}
-
-
 export interface Category {
   id: string
   label: string

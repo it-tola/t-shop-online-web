@@ -19,26 +19,11 @@ import type { ChatMessageDto, ChatSession } from '../types/AiChat'
 
 /*  Types                                                             */
 
-type MessageRole = 'user' | 'assistant'
-
-interface Message {
-  id: string
-  role: MessageRole
-  content: string
-  timestamp: Date
-  isStreaming?: boolean
-}
-
-interface AttachedFile {
-  name: string
-  size: number
-}
-
-interface NavItem {
-  id: string
-  label: string
-  icon: () => VNode
-}
+import type {
+  AiChatAttachedFile as AttachedFile,
+  AiChatMessage as Message,
+  AiChatNavItem as NavItem,
+} from '../types/AiChat'
 
 /*  Constants                                                         */
 
@@ -559,23 +544,23 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
 
     <!-- Sidebar -->
     <aside id="ai-navigation-menu" :class="[
-      'fixed inset-y-0 left-0 z-50 w-16 bg-white border-r border-slate-200/60 flex flex-col justify-between py-5 px-2 transition-transform duration-300 ease-out md:translate-x-0 md:static shrink-0',
-      isMobileMenuOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full md:shadow-none',
+      'fixed inset-y-0 left-0 z-50 w-16 bg-white border-r border-slate-200 flex flex-col justify-between py-5 px-2 transition-transform duration-300 ease-out md:translate-x-0 md:static shrink-0',
+      isMobileMenuOpen ? 'translate-x-0 shadow-lg' : '-translate-x-full md:shadow-none',
     ]">
       <!-- Top Nav -->
       <nav class="flex flex-col items-center gap-2" aria-label="Primary navigation">
         <button type="button" v-for="item in topNavItems" :key="item.id" :class="[
-          'relative p-2.5 rounded-xl transition-all duration-200 group flex items-center justify-center',
+          'relative p-2.5 rounded-xl transition-colors group flex items-center justify-center',
           activeNav === item.id
-            ? 'text-purple-600 bg-purple-50/80 font-medium'
-            : 'text-slate-400 hover:text-slate-600 hover:bg-slate-100/70',
+            ? 'text-color bg-color-light font-medium'
+            : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100',
         ]" :title="item.label" :aria-current="activeNav === item.id ? 'page' : undefined"
           @click="item.id === 'chat' ? startNewChat() : item.id === 'history' ? openHistory() : activeNav = item.id">
-          <component :is="item.icon" class="w-5 h-5 transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
+          <component :is="item.icon" class="w-5 h-5" aria-hidden="true" />
           <span v-if="activeNav === item.id"
-            class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-purple-600 rounded-r-full" />
+            class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-color rounded-r-full" />
           <span
-            class="absolute left-14 bg-slate-800 text-white text-[10px] font-medium px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50 hidden md:block">
+            class="absolute left-14 bg-slate-800 text-white text-xs font-medium px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50 hidden md:block">
             {{ item.label }}
           </span>
         </button>
@@ -584,14 +569,14 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
       <!-- Bottom Nav -->
       <nav class="flex flex-col items-center gap-2 pt-4 border-t border-slate-100" aria-label="Secondary navigation">
         <button type="button" aria-label="nav" v-for="item in bottomNavItems" :key="item.id" :class="[
-          'relative p-2.5 rounded-xl transition-all duration-200 group flex items-center justify-center',
+          'relative p-2.5 rounded-xl transition-colors group flex items-center justify-center',
           activeNav === item.id
-            ? 'text-purple-600 bg-purple-50/80'
-            : 'text-slate-400 hover:text-slate-600 hover:bg-slate-100/70',
+            ? 'text-color bg-color-light'
+            : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100',
         ]" :title="item.label" @click="activeNav = item.id">
-          <component :is="item.icon" class="w-5 h-5 transition-transform duration-200 group-hover:scale-110" aria-hidden="true"/>
+          <component :is="item.icon" class="w-5 h-5" aria-hidden="true"/>
           <span
-            class="absolute left-14 bg-slate-800 text-white text-[10px] font-medium px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50 hidden md:block">
+            class="absolute left-14 bg-slate-800 text-white text-xs font-medium px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50 hidden md:block">
             {{ item.label }}
           </span>
         </button>
@@ -614,14 +599,14 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
               <h1 class="text-xl font-semibold text-slate-900">Chat history</h1>
               <p class="text-sm text-slate-500 mt-1">Your recent conversations</p>
             </div>
-            <button type="button" aria-label="startNewchart" class="btn btn-sm rounded-lg bg-purple-600 text-white border-0 hover:bg-purple-700"
+            <button type="button" aria-label="startNewchart" class="btn btn-sm rounded-lg bg-color text-white border-0 hover-bg-color"
               @click="startNewChat">New chat</button>
           </div>
           <div v-if="aiChatStore.historyLoading" class="py-12 text-center text-sm text-slate-500" role="status">Loading
             conversations…</div>
           <div v-else-if="aiChatStore.sessions.length" class="space-y-2">
             <button type="button" aria-label="session" v-for="session in aiChatStore.sessions" :key="session.id"
-              class="w-full text-left p-4 rounded-xl bg-white border border-slate-200 hover:border-purple-300 hover:bg-purple-50/40 transition-colors"
+              class="w-full text-left p-4 rounded-xl bg-white border border-slate-200 hover:border-color-soft hover:bg-color-light transition-colors"
               @click="selectHistorySession(session)">
               <span class="block font-medium text-sm text-slate-800 truncate">{{ session.title || 'New conversation'
               }}</span>
@@ -644,10 +629,10 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
       <!-- Loading State -->
       <div v-else-if="isLoadingSession" class="flex-1 flex items-center justify-center" role="status"
         aria-label="Loading chat history">
-        <div class="flex gap-1.5">
-          <span class="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style="animation-delay: 0ms" />
-          <span class="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style="animation-delay: 150ms" />
-          <span class="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style="animation-delay: 300ms" />
+        <div class="flex gap-1.5" aria-hidden="true">
+          <span class="w-2 h-2 bg-green-600/70 rounded-full animate-pulse" style="animation-delay: 0ms" />
+          <span class="w-2 h-2 bg-green-600/70 rounded-full animate-pulse" style="animation-delay: 150ms" />
+          <span class="w-2 h-2 bg-green-600/70 rounded-full animate-pulse" style="animation-delay: 300ms" />
         </div>
       </div>
 
@@ -661,7 +646,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
             <div class="flex items-end gap-2 mb-4" :class="msg.role === 'user' ? 'justify-end' : 'justify-start'">
               <!-- AI Avatar -->
               <div v-if="msg.role !== 'user'"
-                class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-linear-to-br from-purple-500 to-indigo-600 text-white">
+                class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-color text-white">
                 <!-- AI SVG -->
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
                   stroke="currentColor" stroke-width="2">
@@ -674,7 +659,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
               <!-- <div class="min-w-0 max-w-[80%] sm:max-w-[70%] rounded-xl px-4 py-3 bg-white border border-slate-200 shadow-sm">
                 <p class="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{{ msg.content }}</p>
 
-                <div class="text-[10px] mt-2 opacity-60" :class="msg.role === 'user' ? 'text-right' : 'text-left'">
+                <div class="text-xs mt-2 opacity-60" :class="msg.role === 'user' ? 'text-right' : 'text-left'">
                   {{ formatTime(msg.timestamp) }}
                 </div>
               </div> -->
@@ -682,14 +667,14 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
                 class="min-w-0 max-w-[80%] sm:max-w-[70%] overflow-hidden rounded-xl px-4 py-3 bg-white border border-slate-200 shadow-sm">
                 <p class="whitespace-pre-wrap wrap-break-word break-all">{{ msg.content }}</p>
 
-                <div class="text-[10px] mt-2 opacity-60" :class="msg.role === 'user' ? 'text-right' : 'text-left'">
+                <div class="text-xs mt-2 opacity-60" :class="msg.role === 'user' ? 'text-right' : 'text-left'">
                   {{ formatTime(msg.timestamp) }}
                 </div>
               </div>
 
               <!-- User Avatar -->
               <div v-if="msg.role === 'user'"
-                class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-linear-to-br from-slate-700 to-slate-900 text-white">
+                class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-slate-800 text-white">
                 <img v-if="profileAvatar && failedAvatarUrl !== profileAvatar" :src="profileAvatar"
                   :alt="`${fullName} profile`" class="w-full h-full rounded-full object-cover"
                   @error="handleAvatarError" />
@@ -707,18 +692,18 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
         <!-- Typing Indicator -->
         <div v-if="isProcessing && !typingMessageId" class="flex gap-3" aria-label="AI is typing">
           <div
-            class="w-8 h-8 rounded-full bg-linear-to-br from-purple-500 to-indigo-600 flex items-center justify-center shrink-0 shadow-sm">
+            class="w-8 h-8 rounded-full bg-color flex items-center justify-center shrink-0">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none"
               stroke="currentColor" stroke-width="2">
               <path
                 d="m12 3-1.9 5.8a2 2 0 0 1-1.28 1.28L3 12l5.8 1.9a2 2 0 0 1 1.28 1.28L12 21l1.9-5.8a2 2 0 0 1 1.28-1.28L21 12l-5.8-1.9a2 2 0 0 1-1.28-1.28Z" />
             </svg>
           </div>
-          <div class="bg-white border border-slate-200/80 rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm">
+          <div class="bg-white border border-slate-200/80 rounded-2xl rounded-tl-sm px-4 py-3 shadow-xs">
             <div class="flex gap-1.5">
-              <span class="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style="animation-delay: 0ms" />
-              <span class="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style="animation-delay: 150ms" />
-              <span class="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style="animation-delay: 300ms" />
+              <span class="w-2 h-2 bg-green-600/70 rounded-full animate-pulse" style="animation-delay: 0ms" />
+              <span class="w-2 h-2 bg-green-600/70 rounded-full animate-pulse" style="animation-delay: 150ms" />
+              <span class="w-2 h-2 bg-green-600/70 rounded-full animate-pulse" style="animation-delay: 300ms" />
             </div>
           </div>
         </div>
@@ -736,20 +721,20 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
         </div>
 
         <div class="w-full shrink-0 max-w-2xl">
-          <p class="text-[11px] font-bold text-slate-400 tracking-wider uppercase mb-3 px-1">
+          <p class="text-base font-bold text-slate-400 tracking-wider uppercase mb-3 px-1">
             Get Started with an example below
           </p>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button type="button" aria-label="prmotion" v-for="(prompt, index) in EXAMPLE_PROMPTS" :key="index"
-              class="bg-white hover:bg-purple-50/40 border border-slate-200/70 hover:border-purple-200 rounded-xl p-4 flex flex-col justify-between h-28 cursor-pointer transition-all duration-200 shadow-xs hover:shadow-md hover:-translate-y-0.5 group text-left"
+              class="bg-white hover:bg-slate-50 border border-slate-200 hover:border-color-soft rounded-xl p-4 flex flex-col justify-between h-28 cursor-pointer transition-colors group text-left"
               @click="selectExample(prompt)">
               <p
                 class="text-xs text-slate-600 font-medium leading-relaxed group-hover:text-slate-900 transition-colors">
                 {{ prompt }}
               </p>
               <div
-                class="flex items-center justify-between text-slate-400 group-hover:text-purple-600 transition-colors pt-2">
+                class="flex items-center justify-between text-slate-500 group-hover:text-color transition-colors pt-2">
                 <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none"
                   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M8 6 2 12l6 6" />
@@ -770,7 +755,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
 
       <!-- Input Area -->
       <div
-        class="shrink-0 p-3 sm:p-4 md:p-6 lg:p-8 bg-linear-to-t from-slate-50/60 to-transparent fixed bottom-0 left-0 right-0 md:relative z-20 md:z-auto md:bg-transparent">
+        class="shrink-0 p-3 sm:p-4 md:p-6 lg:p-8 fixed bottom-0 left-0 right-0 md:relative z-20 md:z-auto">
         <!-- Error Banner -->
         <Transition name="fade">
           <div v-if="errorMessage"
@@ -787,10 +772,10 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
         </Transition>
 
         <div
-          class="max-w-4xl mx-auto w-full bg-white rounded-2xl border border-slate-200/80 shadow-xl shadow-slate-200/50 p-4 transition-all duration-200 mb-16"
-          :class="{ 'ring-2 ring-purple-500/20': messageInput.length > 0 }">
+          class="max-w-4xl mx-auto w-full bg-white rounded-xl border border-slate-200 shadow-sm p-4 transition-colors mb-16"
+          :class="{ 'border-color': messageInput.length > 0 }">
           <div class="flex items-start gap-3 mb-3">
-            <div class="p-1 text-purple-600 mt-0.5 shrink-0">
+            <div class="p-1 text-color mt-0.5 shrink-0">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path
@@ -808,14 +793,14 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
           <!-- File Attachments -->
           <div v-if="attachedFiles.length > 0" class="flex flex-wrap gap-2 mb-3">
             <div v-for="(file, idx) in attachedFiles" :key="file.name + idx"
-              class="flex items-center gap-2 bg-purple-50 text-purple-700 text-xs px-3 py-1.5 rounded-lg">
+              class="flex items-center gap-2 bg-color-light text-color text-xs px-3 py-1.5 rounded-lg">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2">
                 <path
                   d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
               </svg>
               <span class="font-medium truncate max-w-30">{{ file.name }}</span>
-              <button type="button" class="hover:text-purple-900 transition-colors" aria-label="Remove file" @click="removeFile(idx)">
+              <button type="button" class="hover:opacity-75 transition-opacity" aria-label="Remove file" @click="removeFile(idx)">
                 <svg aria-hidden="true" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M18 6 6 18" />
                   <path d="m6 6 12 12" />
@@ -860,12 +845,12 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
                 </label>
 
                 <ul tabindex="0"
-                  class="dropdown-content z-10 menu p-1.5 shadow-xl bg-white rounded-xl w-44 border border-slate-100 text-xs mb-1">
+                  class="dropdown-content z-10 menu p-1.5 shadow-lg bg-white rounded-xl w-44 border border-slate-200 text-xs mb-1">
                   <li v-for="style in WRITING_STYLES" :key="style">
                     <a :class="[
                       'rounded-lg py-2',
                       selectedStyle === style
-                        ? 'bg-purple-50 text-purple-600 font-medium'
+                        ? 'bg-color-light text-color font-medium'
                         : 'hover:bg-slate-50',
                     ]" @click="selectedStyle = style">
                       {{ style }}
@@ -875,7 +860,7 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
               </div>
 
               <!-- Character count -->
-              <span v-if="messageInput.length > 0" class="text-[10px] text-slate-400 tabular-nums shrink-0">
+              <span v-if="messageInput.length > 0" class="text-xs text-slate-500 tabular-nums shrink-0">
                 {{ messageInput.length }}
               </span>
             </div>
@@ -897,8 +882,8 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
                 :class="[
                   'btn btn-sm btn-square rounded-xl transition-all duration-200 border-none shadow-sm shrink-0',
                   !isSendDisabled
-                    ? 'bg-green-500 hover:bg-green-600 text-white shadow-green-500/20 hover:scale-105 active:scale-95'
-                    : 'bg-slate-100 text-slate-300 cursor-not-allowed',
+                    ? 'bg-color hover-bg-color text-white active:scale-95'
+                    : 'bg-slate-100 text-slate-400 cursor-not-allowed',
                 ]" @click="handleSubmit">
                 <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
                   stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -973,8 +958,8 @@ watch(messageInput, adjustTextareaHeight, { flush: 'post' })
   }
 }
 
-.animate-bounce {
-  animation: bounce 1.4s infinite ease-in-out both;
+.animate-pulse {
+  animation: pulse 1.2s ease-in-out infinite;
 }
 
 @keyframes bounce {

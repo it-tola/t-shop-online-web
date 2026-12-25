@@ -22,39 +22,13 @@ const session = useAuthStore()
 
 const bannerUrl = 'https://i.pinimg.com/736x/15/42/96/15429691dabd8081a21903547fb9939f.jpg'
 
-interface TimelineStep {
-	label: string
-	description: string
-	timestamp?: string
-	done: boolean
-	active?: boolean
-}
-
-interface DetailCard {
-	label: string
-	value: string
-	icon: unknown
-}
-
-interface OrderItem {
-	productId: string
-	productName: string
-	imageUrl: string
-	totalPrice: number
-	quantity: number
-	initials: string
-	categoryName?: string
-	brandName?: string
-}
-
-interface OrderView {
-	id: string
-	statusTitle: string
-	statusDescription: string
-	timeline: TimelineStep[]
-	items: OrderItem[]
-	details: DetailCard[]
-}
+import type {
+	DetailCard,
+	OrderView,
+	OrderViewItem as OrderItem,
+	ProductStatusInfo,
+	TimelineStep,
+} from '../types/orderProduct'
 
 /*  Reactive State                                                     */
 
@@ -345,22 +319,6 @@ function getStatusDescription(status: OrderStatus | null): string {
 
 /*  Product Status & Information Modal Handler                         */
 
-interface ProductStatusInfo {
-	productId: string
-	productName: string
-	imageUrl: string
-	quantity: number
-	totalPrice: number
-	orderNumber: string
-	orderStatus: OrderStatus
-	paymentStatus: string | null
-	paymentMethodName: string | null
-	orderDate: string
-	username: string
-	categoryName?: string
-	brandName?: string
-}
-
 const isProductInfoModalOpen = ref(false)
 const selectedProductInfo = ref<ProductStatusInfo | null>(null)
 const showOrderItems = ref(false)
@@ -621,7 +579,7 @@ const customerAvatarFailed = ref(false)
 					{{ customerInitials }}
 				</div>
 				<div class="flex-1 min-w-0">
-					<p class="text-[9px] text-slate-400 font-medium uppercase tracking-wider">Customer</p>
+					<p class="text-base text-slate-400 font-medium uppercase tracking-wider">Customer</p>
 					<p class="text-xs font-bold text-green-700 truncate leading-tight">{{ customerName }}</p>
 				</div>
 
@@ -669,7 +627,7 @@ const customerAvatarFailed = ref(false)
 		class="flex-1 overflow-y-auto px-4 pt-6 pb-28 space-y-5 md:grid md:grid-cols-[1.1fr_1fr] md:gap-8 md:space-y-0 md:px-8 no-scrollbar">
 		<div>
 			<span
-				class="inline-flex items-center gap-1 rounded-full text-[10px] font-bold px-2.5 py-1 uppercase tracking-wider"
+				class="inline-flex items-center gap-1 rounded-full text-base font-bold px-2.5 py-1 uppercase tracking-wider"
 				:class="statusMeta.badgeClasses">
 				<component :is="statusMeta.badgeIcon" class="h-3 w-3" />
 				{{ statusMeta.badgeText }}
@@ -700,7 +658,7 @@ const customerAvatarFailed = ref(false)
 						:class="step.done ? 'text-slate-500' : step.active ? 'text-slate-500' : 'text-slate-400'">
 						{{ step.description }}
 					</p>
-					<p v-if="step.timestamp" class="text-[10px] font-mono mt-0.5 font-semibold text-slate-400"
+					<p v-if="step.timestamp" class="text-base font-mono mt-0.5 font-semibold text-slate-400"
 						:class="{ 'text-green-600': step.done && !step.active, 'text-amber-600': step.active }">
 						{{ step.timestamp }}
 					</p>
@@ -712,7 +670,7 @@ const customerAvatarFailed = ref(false)
 		<div class="space-y-3">
 			<!-- Delivery Info Banner (only show values supplied by the order/profile) -->
 			<div v-if="showDeliveryInfo" class="bg-white border border-slate-100 rounded-md p-4 space-y-2">
-				<p class="text-[9px] font-bold tracking-wider text-indigo-600 uppercase">Delivery Info</p>
+				<p class="text-base font-bold tracking-wider text-indigo-600 uppercase">Delivery Info</p>
 				<div v-if="deliveryAddress" class="flex items-center gap-2">
 					<MapPin aria-hidden="true" class="h-3.5 w-3.5 text-slate-400 shrink-0" />
 					<p class="text-xs text-slate-700">{{ deliveryAddress }}</p>
@@ -735,7 +693,7 @@ const customerAvatarFailed = ref(false)
 					<span class="h-7 w-7 rounded-lg bg-green-50/50 flex items-center justify-center">
 						<component :is="detail.icon" class="h-3.5 w-3.5 text-green-600" aria-hidden="true" />
 					</span>
-					<p class="text-[10px] text-slate-400 mt-2 leading-tight uppercase font-medium tracking-wide">
+					<p class="text-base text-slate-400 mt-2 leading-tight uppercase font-medium tracking-wide">
 						{{ detail.label }}
 					</p>
 					<p class="text-xs font-bold text-slate-800 mt-0.5 truncate leading-tight">
@@ -749,7 +707,7 @@ const customerAvatarFailed = ref(false)
 
 			<!-- Show the selected order's products only after tapping its item count -->
 			<div v-if="showOrderItems" id="order-items-panel" class="space-y-2">
-				<p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">All ordered products ·
+				<p class="text-base font-semibold uppercase tracking-wider text-slate-400">All ordered products ·
 					select
 					one to view its order details</p>
 				<button v-for="({ item, row }, index) in visibleOrderItems"
@@ -760,7 +718,7 @@ const customerAvatarFailed = ref(false)
 						class="h-10 w-10 rounded-lg object-cover bg-slate-50" />
 					<span class="flex-1 min-w-0">
 						<span class="block text-xs font-bold text-slate-800 truncate">{{ item.productName }}</span>
-						<span class="block text-[11px] text-slate-400">Order #{{ row.orderNumber }} · Qty {{
+						<span class="block text-base text-slate-400">Order #{{ row.orderNumber }} · Qty {{
 							item.quantity
 							}} · ${{ money(item.totalPrice) }}</span>
 					</span>
@@ -775,7 +733,7 @@ const customerAvatarFailed = ref(false)
 		class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-100 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden z-30 shadow-lg">
 		<ul class="flex items-stretch justify-between">
 			<li v-for="tab in tabs" :key="tab.name" class="flex-1">
-				<button class="w-full flex flex-col items-center gap-0.5 py-1 text-[10px] font-medium transition"
+				<button class="w-full flex flex-col items-center gap-0.5 py-1 text-base font-medium transition"
 					:class="tab.active ? 'text-green-600' : 'text-slate-400'">
 					<component :is="tab.icon" class="h-4.5 w-4.5" />
 					{{ tab.name }}
@@ -793,7 +751,7 @@ const customerAvatarFailed = ref(false)
 				class="fixed inset-0 z-120 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
 				@click.self="closeProductInfoModal">
 				<div
-					class="w-full sm:max-w-2xl bg-white rounded-t-3xl sm:rounded-md border border-slate-100 overflow-hidden flex flex-col max-h-[90vh] animate-slide-up">
+					class="w-full sm:max-w-2xl bg-white rounded-t-2xl sm:rounded-xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh] animate-slide-up">
 					<!-- Modal Header -->
 					<div
 						class="px-6 pt-3.5 pb-3 border-b border-slate-100 flex items-center justify-between shrink-0 bg-slate-50/60">
@@ -824,11 +782,11 @@ const customerAvatarFailed = ref(false)
 							<div class="min-w-0 flex-1">
 								<div class="flex items-center gap-1.5 flex-wrap mb-1">
 									<span v-if="selectedProductInfo.brandName"
-										class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded uppercase">
+										class="text-base font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded uppercase">
 										{{ selectedProductInfo.brandName }}
 									</span>
 									<span v-if="selectedProductInfo.categoryName"
-										class="text-[10px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
+										class="text-base font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
 										{{ selectedProductInfo.categoryName }}
 									</span>
 								</div>
@@ -839,7 +797,7 @@ const customerAvatarFailed = ref(false)
 									<span class="text-xs font-bold text-green-500">
 										${{ money(selectedProductInfo.totalPrice) }}
 									</span>
-									<span class="text-[11px] text-slate-400 font-medium">
+									<span class="text-base text-slate-400 font-medium">
 										Qty: {{ selectedProductInfo.quantity }}
 									</span>
 								</div>
@@ -850,10 +808,10 @@ const customerAvatarFailed = ref(false)
 						<div class="p-3.5 rounded-md border flex flex-col gap-1.5"
 							:class="getProductStatusMeta(selectedProductInfo.orderStatus).badgeClasses">
 							<div class="flex items-center justify-between">
-								<span class="text-xs font-extrabold uppercase tracking-wide">
+								<span class="text-xs font-bold uppercase tracking-wide">
 									{{ getProductStatusMeta(selectedProductInfo.orderStatus).title }}
 								</span>
-								<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/90 shadow-2xs">
+								<span class="text-base font-bold px-2 py-0.5 rounded-full bg-white/90 shadow-2xs">
 									{{ selectedProductInfo.orderStatus }}
 								</span>
 							</div>
@@ -872,7 +830,7 @@ const customerAvatarFailed = ref(false)
 									<div class="w-full h-2 rounded-md transition-colors"
 										:class="idx + 1 <= getProductStatusMeta(selectedProductInfo.orderStatus).step ? 'bg-green-500' : 'bg-slate-200'">
 									</div>
-									<span class="text-[14px] font-semibold truncate"
+									<span class="text-base font-semibold truncate"
 										:class="idx + 1 <= getProductStatusMeta(selectedProductInfo.orderStatus).step ? 'text-green-500' : 'text-slate-400'">
 										{{ st }}
 									</span>
@@ -932,7 +890,7 @@ const customerAvatarFailed = ref(false)
 								</div>
 								<div class="flex items-center justify-between py-1.5">
 									<span class="text-slate-500 font-medium">Subtotal</span>
-									<span class="text-lg font-extrabold text-slate-900">${{
+									<span class="text-lg font-bold text-slate-900 tabular-nums">${{
 										money(selectedProductInfo.totalPrice) }}</span>
 								</div>
 							</div>
