@@ -86,3 +86,24 @@ export interface ContactFormState {
 	subject: string
 	message: string
 }
+
+export interface AboutStatItem {
+	value: string
+	label: string
+}
+
+export interface AboutPillarItem {
+	id: string
+	title: string
+	subtitle: string
+	description: string
+	icon: 'verified' | 'spa' | 'shipping' | 'support'
+}
+
+export interface AboutCategoryCard {
+	id: string
+	title: string
+	subtitle: string
+	to: string
+	icon: 'spa' | 'devices'
+}

@@ -748,9 +748,9 @@ const emit = defineEmits(['submit'])
 </script>
 
 <template>
-	<section class="product-detail-page mx-auto w-full max-w-7xl px-4 pb-24 pt-0 sm:px-6 lg:px-8 lg:pb-10 lg:pt-8">
+	<section class="product-detail-page w-full min-w-0 overflow-x-clip px-2 pb-24 pt-0 md:px-0 lg:pb-10 lg:pt-8">
 		<div class="product-overview grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-10">
-			<div>
+			<div class="min-w-0">
 				<div class="relative group">
 					<div ref="galleryContainerRef"
 						class="product-gallery no-scrollbar flex overflow-x-auto snap-x snap-mandatory scroll-smooth rounded-md aspect-square w-full max-h-[72vh] bg-neutral-100"
@@ -1147,33 +1147,34 @@ const emit = defineEmits(['submit'])
 
 		<div
 			class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-stone-200 flex items-stretch h-16 shadow-[0_-2px_10px_rgba(0,0,0,0.06)]">
-			<button type="button" class="flex flex-col items-center justify-center w-14 gap-0.5 text-stone-600">
+			<button type="button" class="flex shrink-0 flex-col items-center justify-center px-2.5 gap-0.5 text-stone-600">
 				<Store aria-hidden="true" :size="18" />
-				<span class="text-base">Store</span>
+				<span class="text-base leading-tight">Store</span>
 			</button>
 			<button @click="router.push('/chart')" type="button"
-				class="flex flex-col items-center justify-center w-14 gap-0.5 text-stone-600">
+				class="flex shrink-0 flex-col items-center justify-center px-2.5 gap-0.5 text-stone-600">
 				<MessageCircle aria-hidden="true" :size="18" />
-				<span class="text-base">Chat</span>
-			</button>
-			<button type="button" class="flex flex-col items-center justify-center w-14 gap-0.5 text-stone-600">
-				<Heart aria-hidden="true" :size="18" :fill="isWishlisted ? 'currentColor' : 'none'"
-					:class="isWishlisted ? 'text-red-600' : ''" />
-				<span class="text-base">Wishlist</span>
-			</button>
-			<button type="button" @click=" addToCart(currentProduct?.id)"
-				class="flex flex-col items-center justify-center w-14 gap-0.5 text-stone-600 relative">
-				<ShoppingCart aria-hidden="true" :size="18" />
-				<span class="text-base"> Cart</span>
-				<span v-if="addedToCart.size"
-					class="absolute top-1.5 right-2.5 bg-red-600 text-base rounded-full h-4 w-4 flex items-center justify-center">{{
-						addedToCart.size }}</span>
+				<span class="text-base leading-tight">Chat</span>
 			</button>
 			<button type="button" @click="toggleWishlist"
-				class="flex-1 bg-green-500 hover:bg-green-600 text-white flex flex-col items-center justify-center gap-0"
+				class="flex shrink-0 flex-col items-center justify-center px-2.5 gap-0.5 text-stone-600">
+				<Heart aria-hidden="true" :size="18" :fill="isWishlisted ? 'currentColor' : 'none'"
+					:class="isWishlisted ? 'text-red-600' : ''" />
+				<span class="text-base leading-tight">Save</span>
+			</button>
+			<button type="button" @click="addToCart(currentProduct?.id)"
+				class="flex shrink-0 flex-col items-center justify-center px-2.5 gap-0.5 text-stone-600 relative">
+				<ShoppingCart aria-hidden="true" :size="18" />
+				<span class="text-base leading-tight">Cart</span>
+				<span v-if="addedToCart.size"
+					class="absolute top-1 right-1 bg-red-600 text-white text-base leading-none rounded-full min-w-5 h-5 px-1 flex items-center justify-center">{{
+						addedToCart.size }}</span>
+			</button>
+			<button type="button" @click="addToCart(currentProduct?.id)"
+				class="flex-1 min-w-0 bg-green-500 hover:bg-green-600 text-white flex flex-col items-center justify-center px-2 gap-0"
 				:disabled="isAdding || currentProduct?.availableStock === 0">
-				<span class="text-sm font-bold">{{ isAdding ? 'Adding…' : `From $${currentProduct?.salePrice}` }}</span>
-				<span class="text-base font-medium opacity-90">New Users Exclusive</span>
+				<span class="text-base font-bold truncate max-w-full">{{ isAdding ? 'Adding…' : `From $${currentProduct?.salePrice}` }}</span>
+				<span class="text-base font-medium opacity-90 truncate max-w-full">Buy now</span>
 			</button>
 		</div>
 	</section>
@@ -1227,10 +1228,12 @@ const emit = defineEmits(['submit'])
 <style scoped>
 .product-overview>div:first-child {
 	grid-column: span 7 / span 7;
+	min-width: 0;
 }
 
 .product-purchase-panel {
 	grid-column: span 5 / span 5;
+	min-width: 0;
 	gap: 1rem;
 }
 

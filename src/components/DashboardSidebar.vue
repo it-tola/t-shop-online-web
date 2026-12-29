@@ -125,8 +125,10 @@ computed(() => {
             <img v-if="userAvatar && !avatarFailed" :src="userAvatar" :alt="userName || 'User profile'"
               class="w-8 h-8 rounded-full object-cover shrink-0" @error="avatarFailed = true" />
             <div v-else
-              class="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center font-bold text-xs shadow-sm shrink-0" aria-hidden="true">
-              {{ userName ? userName.split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase() : currentWorkspace.charAt(0) }}
+              class="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center font-bold text-xs shadow-sm shrink-0"
+              aria-hidden="true">
+              {{userName ? userName.split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase() :
+                currentWorkspace.charAt(0) }}
             </div>
             <div class="flex flex-col overflow-hidden">
               <span
@@ -171,10 +173,10 @@ computed(() => {
       <div class="flex-1 overflow-y-auto no-scrollbar px-3 mt-1 flex flex-col gap-3">
         <div v-for="(group, gIdx) in navGroups" :key="gIdx" class="flex flex-col gap-0.5">
           <!-- Group Heading -->
-          <span v-if="group.heading"
+          <!-- <span v-if="group.heading"
             class="px-2.5 mb-1 mt-1 text-base font-bold tracking-widest text-slate-400 dark:text-slate-600 uppercase">
             {{ group.heading }}
-          </span>
+          </span> -->
 
           <!-- Nav Items -->
           <div v-for="item in group.items" :key="item.id" class="flex flex-col w-full">
@@ -241,14 +243,15 @@ computed(() => {
         <button @click="toggleTheme" type="button" aria-label="toggle-theme"
           class="w-full flex items-center gap-2.5 px-2.5 py-1.75 rounded-[8px] cursor-pointer transition-all duration-150 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-800 dark:hover:text-slate-200 mb-1">
           <component :is="isDark ? Sun : Moon" class="w-4 h-4 shrink-0 text-slate-400 dark:text-slate-500"
-            :stroke-width="1.5" aria-hidden="true"/>
+            :stroke-width="1.5" aria-hidden="true" />
           <span class="text-base font-medium">{{ isDark ? 'Light Mode' : 'Dark Mode' }}</span>
         </button>
 
         <!-- Sidebar Toggle (collapse) -->
         <button @click="emit('toggle')" type="button" aria-label="Collapse sidebar"
           class="w-full flex items-center gap-2.5 px-2.5 py-1.75 rounded-[8px] cursor-pointer transition-all duration-150 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-800 dark:hover:text-slate-200">
-          <PanelLeftClose aria-hidden="true" class="w-4 h-4 shrink-0 text-slate-400 dark:text-slate-500" :stroke-width="1.5" />
+          <PanelLeftClose aria-hidden="true" class="w-4 h-4 shrink-0 text-slate-400 dark:text-slate-500"
+            :stroke-width="1.5" />
           <span class="text-base font-medium">Collapse</span>
         </button>
       </div>
