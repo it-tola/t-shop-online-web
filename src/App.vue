@@ -171,8 +171,8 @@ onUnmounted(async () => {
 <template>
   <!-- Wait for initial route + auth guard before rendering any layout shell (prevents dashboard flash on refresh) -->
   <div v-if="!initialRouteReady"
-    class="min-h-dvh w-full flex flex-col items-center justify-center gap-3 bg-gray-50 text-slate-500"
-    role="status" aria-live="polite">
+    class="min-h-dvh w-full flex flex-col items-center justify-center gap-3 bg-gray-50 text-slate-500" role="status"
+    aria-live="polite">
     <span class="loading loading-spinner loading-md text-green-600" />
     <p class="text-sm font-medium">Loading…</p>
   </div>
