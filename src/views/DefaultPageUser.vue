@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, provide, onMounted, watch } from 'vue'
-import { ArrowLeft, Share2, ShoppingCart, Bell, Search, MessageSquare } from 'lucide-vue-next'
+import { ArrowLeft, Share2, ShoppingCart, Search } from 'lucide-vue-next'
 import {
 	IonContent,
 	IonRefresher,
@@ -19,6 +19,7 @@ import MotionTransition from '../components/MotionTransition.vue'
 // @ts-ignore Vue single-file components are compiled by the Vue/Vite plugin.
 import NavbarApp from '../utils/NavbarApp.vue'
 import DesktopFooter from '@/utils/DesktopFooter.vue'
+import UserHeaderActions from '@/components/UserHeaderActions.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -141,8 +142,8 @@ const navigateToSearch = (search: string) => {
 <template>
 	<div class="h-screen w-full bg-slate-50/50 flex flex-col font-sans subpixel-antialiased overflow-hidden">
 		<div class="fixed top-0 left-0 right-0 z-50 bg-color px-4 py-3.5 md:px-8 shadow-md shadow-emerald-900/5">
-			<!-- Normal header: inventory/orders/prices/ai/profile/me pages -->
-			<div v-if="showMainHeader" class="max-w-7xl mx-auto flex items-center gap-4">
+			<!-- Normal header (always shown on desktop, and on non-product-detail pages on mobile) -->
+			<div :class="[showMainHeader ? 'flex' : 'hidden md:flex', 'max-w-7xl mx-auto items-center gap-4']">
 				<div
 					class="hidden lg:flex flex-1 items-center gap-2.5 max-w-105 bg-white/10 backdrop-blur-md rounded-md px-4 py-2 transition-all">
 					<Search aria-hidden="true"
@@ -151,37 +152,10 @@ const navigateToSearch = (search: string) => {
 						:placeholder="t('header.searchPlaceholder')" @input="onSearchInput"
 						class="flex-1 border-none outline-none text-sm text-white bg-transparent" />
 				</div>
-				<div class="flex items-center gap-4 ml-auto">
-					<!-- Mobile search button — type=button prevents accidental form submit on Android -->
-					<button type="button"
-						class="lg:hidden text-white hover:opacity-85 transition p-1.5 hover:bg-white/10 rounded-lg touch-manipulation"
-						@click="openModal" aria-label="Open product search">
-						<Search aria-hidden="true" class="w-6 h-6" />
-					</button>
-					<button type="button"
-						class="relative text-white p-1.5 hover:bg-white/10 rounded-md transition-transform active:scale-95 touch-manipulation"
-						@click="navigateTo('/add-to-cart')">
-						<ShoppingCart aria-hidden="true" class="w-6 h-6" />
-						<span
-							class="absolute -top-0.5 -right-0.5 min-w-4.5 h-4.5 px-1 flex items-center justify-center bg-rose-600 text-white text-base rounded-full font-semibold shadow-sm">
-							{{ count }}
-						</span>
-					</button>
-					<button v-if="!authStore.isAdmin || authStore.canUseSupportChat" type="button"
-						aria-label="Support Chat"
-						class="relative text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95 touch-manipulation"
-						@click="navigateTo('/chart')">
-						<MessageSquare aria-hidden="true" class="w-6 h-6" />
-					</button>
-					<button type="button" aria-label="Orders & Notifications"
-						class="relative text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95 touch-manipulation"
-						@click="navigateTo('/orders')">
-						<Bell aria-hidden="true" class="w-6 h-6" />
-					</button>
-				</div>
+				<UserHeaderActions :cart-count="count" @open-search="openModal" />
 			</div>
-			<!-- Product detail header: back + share + cart -->
-			<div v-else class="max-w-7xl mx-auto flex items-center gap-4">
+			<!-- Mobile product detail header: back + share + cart -->
+			<div v-if="!showMainHeader" class="flex md:hidden max-w-7xl mx-auto items-center gap-4">
 				<button type="button"
 					class="text-white p-1.5 hover:bg-white/10 rounded-lg transition-transform active:scale-95 touch-manipulation"
 					@click="router.back()" aria-label="Go back">
@@ -200,7 +174,7 @@ const navigateToSearch = (search: string) => {
 						@click="navigateTo('/add-to-cart')">
 						<ShoppingCart aria-hidden="true" class="w-6 h-6" />
 						<span
-							class="absolute -top-0.5 -right-0.5 min-w-4.5 h-4.5 px-1 flex items-center justify-center bg-rose-600 text-white text-base rounded-full font-semibold shadow-sm">
+							class="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 flex items-center justify-center bg-rose-600 text-white text-base leading-none rounded-full font-semibold shadow-sm">
 							{{ count }}
 						</span>
 					</button>

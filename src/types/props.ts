@@ -126,3 +126,7 @@ export interface SkeletonGridConfig {
 	xStep: number
 	yStep: number
 }
+
+export interface UserHeaderActionsProps {
+	cartCount: number
+}
