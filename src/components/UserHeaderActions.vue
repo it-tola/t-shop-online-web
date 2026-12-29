@@ -20,14 +20,14 @@ const showSupportChat = computed(() => !authStore.isAdmin || authStore.canUseSup
 const navLinks = [
 	{ id: 'home', label: 'Home', to: '/inventory' },
 	{ id: 'shop', label: 'Shop', to: '/inventory?view=categories' },
-	{ id: 'about', label: 'About', to: '/profile-setting' },
+	{ id: 'about', label: 'About', to: '/about' },
 	{ id: 'contact', label: 'Contact', to: '/contact' },
 ]
 
 function isLinkActive(id: string): boolean {
 	if (id === 'home') return route.path === '/inventory' && !route.query.view
 	if (id === 'shop') return route.path === '/inventory' && route.query.view === 'categories'
-	if (id === 'about') return route.path === '/profile-setting'
+	if (id === 'about') return route.path === '/about'
 	if (id === 'contact') return route.path === '/contact'
 	return false
 }
@@ -107,8 +107,8 @@ function navigateTo(path: string) {
 			class="hidden md:inline-flex items-center justify-center rounded-full bg-white px-5 py-1.5 text-base font-semibold text-brand-green shadow-sm transition-colors hover:bg-green-50 cursor-pointer whitespace-nowrap touch-manipulation">
 			Sign in
 		</button>
-		<button v-else type="button" @click="navigateTo('/profile')"
-			class="hidden md:inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-base font-semibold text-white transition-colors hover:bg-white/25 cursor-pointer whitespace-nowrap touch-manipulation">
+		<button v-else type="button" @click="navigateTo('/profile-setting')"
+			class="hidden md:inline-flex items-center gap-2 rounded-full bg-green-600 px-3.5 py-1.5 text-base font-semibold text-white transition-colors hover:bg-green-700 cursor-pointer whitespace-nowrap touch-manipulation">
 			<img v-if="authStore.userAvatar || authStore.user?.avatar"
 				:src="(authStore.userAvatar || authStore.user?.avatar) as string" :alt="displayName"
 				class="h-6 w-6 rounded-full object-cover" />

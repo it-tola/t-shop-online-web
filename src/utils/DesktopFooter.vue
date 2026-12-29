@@ -73,7 +73,7 @@ function navigateTo(path: string) {
                     <h3 class="text-xs font-bold tracking-[0.14em] uppercase text-slate-900">COMPANY</h3>
                     <ul class="space-y-2.5 text-sm text-slate-500">
                         <li>
-                            <button type="button" @click="navigateTo('/profile')"
+                            <button type="button" @click="navigateTo('/about')"
                                 class="hover:text-green-700 transition-colors cursor-pointer">
                                 About Us
                             </button>
