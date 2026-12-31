@@ -34,7 +34,40 @@ const qrImage = ref<string>('')
 const QR_TIMEOUT_SECONDS = 900
 const timeLeft = ref(QR_TIMEOUT_SECONDS)
 let timer: ReturnType<typeof setInterval> | null = null
-let pollingTimer: ReturnType<typeof setInterval> | null = null
+let pollingTimer: ReturnType<typeof setTimeout> | null = null
+let consecutiveUnavailableCount = 0
+const NORMAL_POLL_MS = 4000
+const MAX_BACKOFF_MS = 30000
+const MAX_UNAVAILABLE_RETRIES = 5
+
+function isBakongUnavailable(source: any): boolean {
+	if (!source) return false
+	const status = Number(source?.status ?? source?.response?.status)
+	if (status === 408 || status === 502 || status === 503 || status === 504 || status === 0) return true
+	if (String(source?.errorCode ?? '') === '20') return true
+	const text = `${source?.error ?? ''} ${source?.message ?? ''} ${source?.responseMessage ?? ''}`
+	return /503|errorCode"?\s*:\s*20|temporarily unavailable|currently unavailable|timeout|timed out|upstream|unavailable/i.test(text)
+}
+
+function scheduleNextPoll(delayMs = NORMAL_POLL_MS) {
+	stopPolling()
+	if (isPaid.value || paymentExpired.value || !isOpen.value) return
+	pollingTimer = setTimeout(async () => {
+		await checkPaymentStatus(true)
+	}, delayMs)
+}
+
+function handleBakongUnavailable() {
+	consecutiveUnavailableCount++
+	if (consecutiveUnavailableCount >= MAX_UNAVAILABLE_RETRIES) {
+		checkError.value = 'Bakong verification service is temporarily unavailable. Please wait a moment and tap Verify Payment Status.'
+		stopPolling()
+		return
+	}
+	const delay = Math.min(NORMAL_POLL_MS * 2 ** consecutiveUnavailableCount, MAX_BACKOFF_MS)
+	checkError.value = `Bakong verification is temporarily unavailable. Retrying automatically in ${Math.round(delay / 1000)}s…`
+	scheduleNextPoll(delay)
+}
 
 const isChecking = ref(false)
 const isPaid = ref(false)
@@ -159,7 +192,7 @@ const completePaidState = (payload: any) => {
 	emit('payment-success', payload)
 }
 
-const checkPaymentStatus = async () => {
+const checkPaymentStatus = async (isAutoPoll = false) => {
 	if (props.isPreviewFallback || (!props.md5 && !props.transactionId && !props.orderId)) {
 		isChecking.value = true
 		setTimeout(() => {
@@ -192,24 +225,44 @@ const checkPaymentStatus = async () => {
 		}
 		if (pollInFlight) return false
 
+		if (!isAutoPoll) {
+			consecutiveUnavailableCount = 0
+		}
 		pollInFlight = true
 		isChecking.value = true
-		checkError.value = ''
+		if (consecutiveUnavailableCount === 0) {
+			checkError.value = ''
+		}
 		try {
 			const res = await checkBakongPayment(md5)
 			if (res?.error) {
-				checkError.value = res.error
+				if (isBakongUnavailable(res)) {
+					handleBakongUnavailable()
+					return false
+				}
+				checkError.value = 'Could not verify payment right now. Please tap Verify Payment Status again.'
 				stopPolling()
 				return false
 			}
 			const data = res?.data
 			if (String(res?.responseCode) === '0' && data != null) {
+				consecutiveUnavailableCount = 0
 				completePaidState(data ?? res)
 				return true
 			}
+			if (isBakongUnavailable(res)) {
+				handleBakongUnavailable()
+				return false
+			}
+			consecutiveUnavailableCount = 0
 			checkError.value = 'Payment not settled yet. Please scan and complete transfer, then verify again.'
+			if (isAutoPoll) scheduleNextPoll(NORMAL_POLL_MS)
 			return false
-		} catch {
+		} catch (err: any) {
+			if (isBakongUnavailable(err)) {
+				handleBakongUnavailable()
+				return false
+			}
 			checkError.value = 'Could not reach server verification. Please tap Verify Payment Status again.'
 			stopPolling()
 			return false
@@ -286,15 +339,13 @@ const downloadApprovalReceipt = () => {
 }
 
 const startPolling = () => {
-	stopPolling()
-	pollingTimer = setInterval(() => {
-		checkPaymentStatus()
-	}, 4000)
+	consecutiveUnavailableCount = 0
+	scheduleNextPoll(NORMAL_POLL_MS)
 }
 
 const stopPolling = () => {
 	if (pollingTimer) {
-		clearInterval(pollingTimer)
+		clearTimeout(pollingTimer)
 		pollingTimer = null
 	}
 }
@@ -521,7 +572,7 @@ defineExpose({ openModal, closeModal, checkPaymentStatus })
 							</div>
 
 							<!-- Primary Verify Payment Status CTA -->
-							<button type="button" aria-label="refresh" @click="checkPaymentStatus" :disabled="isChecking || paymentExpired"
+							<button type="button" aria-label="refresh" @click="checkPaymentStatus(false)" :disabled="isChecking || paymentExpired"
 								class="mt-5 w-full py-3.5 px-5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-base font-bold flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.99] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
 								<RefreshCw :class="['w-5 h-5', isChecking ? 'animate-spin' : '']" aria-hidden="true" />
 								<span>{{ isChecking ? 'Verifying Payment...' : 'Verify Payment Status' }}</span>

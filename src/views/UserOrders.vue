@@ -162,7 +162,52 @@ const customerAvatar = computed(() => session.userAvatar || session.user?.avatar
 const customerInitials = computed(() => getInitials(customerName.value) || 'GU')
 const orderNumber = computed(() => firstRow.value?.orderNumber)
 const orderStatus = computed<OrderStatus | null>(() => firstRow.value?.orderStatus ?? null)
-const paymentStatus = computed(() => firstRow.value?.paymentStatus ?? null)
+const paymentStatus = computed(() => {
+	const raw = firstRow.value?.paymentStatus
+	return raw ? String(raw).trim().toUpperCase() : null
+})
+
+function excludePendingPayments(rows: ReportOrderProduct[] = []): ReportOrderProduct[] {
+	return rows.filter(
+		(row) => String(row.paymentStatus || '').trim().toUpperCase() !== 'PENDING',
+	)
+}
+
+function paymentBadgeClass(status?: string | null): string {
+	switch (String(status || '').trim().toUpperCase()) {
+		case 'PAID': return 'bg-emerald-50 text-emerald-700'
+		case 'PROCESSING': return 'bg-indigo-50 text-indigo-700'
+		case 'FAILED':
+		case 'CANCELLED': return 'bg-red-50 text-red-700'
+		case 'REFUNDED': return 'bg-purple-50 text-purple-700'
+		case 'PENDING': return 'bg-amber-50 text-amber-700'
+		default: return 'bg-slate-100 text-slate-600'
+	}
+}
+
+function paymentTextClass(status?: string | null): string {
+	switch (String(status || '').trim().toUpperCase()) {
+		case 'PAID': return 'text-emerald-700'
+		case 'PROCESSING': return 'text-indigo-700'
+		case 'FAILED':
+		case 'CANCELLED': return 'text-red-700'
+		case 'REFUNDED': return 'text-purple-700'
+		case 'PENDING': return 'text-amber-700'
+		default: return 'text-slate-600'
+	}
+}
+
+function paymentDotClass(status?: string | null): string {
+	switch (String(status || '').trim().toUpperCase()) {
+		case 'PAID': return 'bg-green-500'
+		case 'PROCESSING': return 'bg-indigo-500'
+		case 'FAILED':
+		case 'CANCELLED': return 'bg-red-500'
+		case 'REFUNDED': return 'bg-purple-500'
+		case 'PENDING': return 'bg-amber-500'
+		default: return 'bg-slate-400'
+	}
+}
 const paymentMethodName = computed(() => firstRow.value?.paymentMethodName ?? firstRow.value?.paymentMethod ?? null)
 const orderDate = computed(() => firstRow.value?.orderDate)
 
@@ -428,9 +473,9 @@ const order = computed<OrderView>(() => {
 		{ label: 'Order Date', value: formatDate(orderDate.value), icon: Clock },
 		{
 			label: 'Payment',
-			value: paymentMethodName.value
-				? `${paymentMethodName.value}${paymentStatus.value ? ` · ${paymentStatus.value}` : ''}`
-				: 'Not selected',
+			value: paymentMethodName.value && paymentStatus.value
+				? `${paymentMethodName.value} · ${paymentStatus.value}`
+				: paymentStatus.value || paymentMethodName.value || '—',
 			icon: DollarSign,
 		},
 	]
@@ -509,7 +554,7 @@ onMounted(async () => {
 			} else if (userId) {
 				// Re-fetch to ensure fresh data
 				orderItemStore.handleGetReportOrderByuserId(userId).then((res) => {
-					allRows.value = res.data ?? []
+					allRows.value = excludePendingPayments(res.data ?? [])
 				})
 			}
 		}
@@ -524,7 +569,7 @@ onMounted(async () => {
 	isLoading.value = true
 	try {
 		const result = await orderItemStore.handleGetReportOrderByuserId(userId)
-		allRows.value = result.data
+		allRows.value = excludePendingPayments(result.data)
 	} catch (err) {
 		console.error("Failed to load order report:", err)
 		allRows.value = []
@@ -720,7 +765,13 @@ const customerAvatarFailed = ref(false)
 						<span class="block text-xs font-bold text-slate-800 truncate">{{ item.productName }}</span>
 						<span class="block text-base text-slate-400">Order #{{ row.orderNumber }} · Qty {{
 							item.quantity
-							}} · ${{ money(item.totalPrice) }}</span>
+						}} · ${{ money(item.totalPrice) }}</span>
+						<span
+							class="mt-1 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-base font-semibold"
+							:class="paymentBadgeClass(row.paymentStatus)">
+							<span class="h-1.5 w-1.5 rounded-full" :class="paymentDotClass(row.paymentStatus)" />
+							Payment {{ (row.paymentStatus || 'UNPAID').toUpperCase() }}
+						</span>
 					</span>
 					<ChevronRight aria-hidden="true" class="h-4 w-4 text-slate-400 shrink-0" />
 				</button>
@@ -876,11 +927,11 @@ const customerAvatarFailed = ref(false)
 								</div>
 								<div class="flex items-center justify-between py-1.5">
 									<span class="text-slate-500 font-medium">Payment Status</span>
-									<span class="inline-flex items-center gap-1 font-bold"
-										:class="(selectedProductInfo.paymentStatus || '').toUpperCase() === 'PAID' ? 'text-emerald-700' : 'text-slate-600'">
+									<span class="inline-flex items-center gap-1.5 font-bold"
+										:class="paymentTextClass(selectedProductInfo.paymentStatus)">
 										<span class="w-1.5 h-1.5 rounded-full"
-											:class="(selectedProductInfo.paymentStatus || '').toUpperCase() === 'PAID' ? 'bg-green-500' : 'bg-slate-400'"></span>
-										{{ selectedProductInfo.paymentStatus || 'UNPAID' }}
+											:class="paymentDotClass(selectedProductInfo.paymentStatus)"></span>
+										{{ (selectedProductInfo.paymentStatus || 'UNPAID').toUpperCase() }}
 									</span>
 								</div>
 								<div class="flex items-center justify-between py-1.5">

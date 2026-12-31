@@ -1,7 +1,12 @@
-import { defineStore } from "pinia"
-import type { AuthUser, Role, AppRole } from "../types/user"
-import type { LoginRequest, RegisterRequest, ChangePasswordRequest, ChangeEmailRequest } from "../types/auth"
-import * as AuthService from "../services/authService"
+import { defineStore } from "pinia";
+import type { AuthUser, Role, AppRole } from "../types/user";
+import type {
+  LoginRequest,
+  RegisterRequest,
+  ChangePasswordRequest,
+  ChangeEmailRequest,
+} from "../types/auth";
+import * as AuthService from "../services/authService";
 import {
   normalizeRole,
   isStaffRole,
@@ -15,9 +20,9 @@ import {
   isUser,
   hasAnyRole,
   toAppRole,
-} from "../utils/security"
+} from "../utils/security";
 
-const LEGACY_SESSION_KEY = "auth_session"
+const LEGACY_SESSION_KEY = "auth_session";
 
 /**
  * Completely purges all auth, token, and session keys from local & session storage.
@@ -35,29 +40,34 @@ export function purgeAuthStorage(): void {
       "cart_items",
       "fcm_token",
       "pending_admin_user",
-    ]
+    ];
 
     keysToRemove.forEach((key) => {
-      localStorage.removeItem(key)
-      sessionStorage.removeItem(key)
-    })
+      localStorage.removeItem(key);
+      sessionStorage.removeItem(key);
+    });
 
     // Remove any user-specific dynamic keys (order_statuses_*, chat_known_msgs_*)
-    const toDelete: string[] = []
+    const toDelete: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i)
-      if (k && (k.startsWith("order_statuses_") || k.startsWith("chat_known_msgs_") || k.startsWith("admin:"))) {
-        toDelete.push(k)
+      const k = localStorage.key(i);
+      if (
+        k &&
+        (k.startsWith("order_statuses_") ||
+          k.startsWith("chat_known_msgs_") ||
+          k.startsWith("admin:"))
+      ) {
+        toDelete.push(k);
       }
     }
-    toDelete.forEach((k) => localStorage.removeItem(k))
+    toDelete.forEach((k) => localStorage.removeItem(k));
   } catch (err) {
-    console.warn("[Auth] Failed to purge storage on logout:", err)
+    console.warn("[Auth] Failed to purge storage on logout:", err);
   }
 }
 
 // In-flight singleton promise to avoid duplicate concurrent initialization calls
-let initPromise: Promise<void> | null = null
+let initPromise: Promise<void> | null = null;
 
 export const useAuthStore = defineStore("auth", {
   state: () => ({
@@ -84,8 +94,10 @@ export const useAuthStore = defineStore("auth", {
     isLoggedIn: (state): boolean => state.isAuthenticated && !!state.user,
 
     canUseSupportChat: (state): boolean => {
-      const roles = state.user?.roles?.length ? state.user.roles : state.user?.role
-      return isAdmin(roles)
+      const roles = state.user?.roles?.length
+        ? state.user.roles
+        : state.user?.role;
+      return isAdmin(roles);
     },
 
     /**
@@ -97,8 +109,8 @@ export const useAuthStore = defineStore("auth", {
      * Primary user ID, checking both id and userId fields.
      */
     userId: (state): string => {
-      const u = state.user as any
-      return u?.id || u?.userId || ""
+      const u = state.user as any;
+      return u?.id || u?.userId || "";
     },
 
     /**
@@ -111,16 +123,16 @@ export const useAuthStore = defineStore("auth", {
      */
     roles: (state): Role[] => {
       if (state.user?.roles && state.user.roles.length > 0) {
-        return state.user.roles
+        return state.user.roles;
       }
-      return state.user?.role ? [state.user.role] : []
+      return state.user?.role ? [state.user.role] : [];
     },
 
     /**
      * Standardized role name without ROLE_ prefix (e.g. 'ADMIN', 'SALE').
      */
     normalizedRole: (state): AppRole | null => {
-      return toAppRole(state.user?.role)
+      return toAppRole(state.user?.role);
     },
 
     /**
@@ -128,35 +140,67 @@ export const useAuthStore = defineStore("auth", {
      * Supports all 7 staff roles: SUPER_ADMIN, ADMIN, SUPERVISOR, MANAGER, AUDIT, DBA, SALE.
      */
     isAdmin: (state): boolean => {
-      return isStaffRole(state.user?.roles && state.user.roles.length > 0 ? state.user.roles : state.user?.role)
+      return isStaffRole(
+        state.user?.roles && state.user.roles.length > 0
+          ? state.user.roles
+          : state.user?.role,
+      );
     },
 
     isSuperAdmin: (state): boolean => {
-      return isSuperAdmin(state.user?.roles && state.user.roles.length > 0 ? state.user.roles : state.user?.role)
+      return isSuperAdmin(
+        state.user?.roles && state.user.roles.length > 0
+          ? state.user.roles
+          : state.user?.role,
+      );
     },
 
     isManager: (state): boolean => {
-      return isManager(state.user?.roles && state.user.roles.length > 0 ? state.user.roles : state.user?.role)
+      return isManager(
+        state.user?.roles && state.user.roles.length > 0
+          ? state.user.roles
+          : state.user?.role,
+      );
     },
 
     isSupervisor: (state): boolean => {
-      return isSupervisor(state.user?.roles && state.user.roles.length > 0 ? state.user.roles : state.user?.role)
+      return isSupervisor(
+        state.user?.roles && state.user.roles.length > 0
+          ? state.user.roles
+          : state.user?.role,
+      );
     },
 
     isSale: (state): boolean => {
-      return isSale(state.user?.roles && state.user.roles.length > 0 ? state.user.roles : state.user?.role)
+      return isSale(
+        state.user?.roles && state.user.roles.length > 0
+          ? state.user.roles
+          : state.user?.role,
+      );
     },
 
     isAudit: (state): boolean => {
-      return isAudit(state.user?.roles && state.user.roles.length > 0 ? state.user.roles : state.user?.role)
+      return isAudit(
+        state.user?.roles && state.user.roles.length > 0
+          ? state.user.roles
+          : state.user?.role,
+      );
     },
 
     isDba: (state): boolean => {
-      return isDba(state.user?.roles && state.user.roles.length > 0 ? state.user.roles : state.user?.role)
+      return isDba(
+        state.user?.roles && state.user.roles.length > 0
+          ? state.user.roles
+          : state.user?.role,
+      );
     },
 
     isUser: (state): boolean => {
-      return isUser(state.user?.roles && state.user.roles.length > 0 ? state.user.roles : state.user?.role)
+      return isUser(
+        state.user?.roles && state.user.roles.length > 0
+          ? state.user.roles
+          : state.user?.role,
+      );
     },
 
     /**
@@ -164,11 +208,12 @@ export const useAuthStore = defineStore("auth", {
      */
     hasRole: (state) => {
       return (roles: Array<string | Role>, adminInherits = true): boolean => {
-        const candidate = state.user?.roles && state.user.roles.length > 0
-          ? state.user.roles
-          : state.user?.role
-        return hasAnyRole(candidate, roles, adminInherits)
-      }
+        const candidate =
+          state.user?.roles && state.user.roles.length > 0
+            ? state.user.roles
+            : state.user?.role;
+        return hasAnyRole(candidate, roles, adminInherits);
+      };
     },
 
     /**
@@ -188,23 +233,23 @@ export const useAuthStore = defineStore("auth", {
      */
     setUser(user: AuthUser | null) {
       if (!user) {
-        this.clearUserState()
-        return
+        this.clearUserState();
+        return;
       }
 
-      const id = String(user.id || user.userId || "")
-      const previousId = this.user?.id || this.user?.userId
-      if (previousId && previousId !== id) this.clearAiChatState()
-      const normalizedRole = normalizeRole(user.role) || ("ROLE_USER" as Role)
+      const id = String(user.id || user.userId || "");
+      const previousId = this.user?.id || this.user?.userId;
+      if (previousId && previousId !== id) this.clearAiChatState();
+      const normalizedRole = normalizeRole(user.role) || ("ROLE_USER" as Role);
 
-      let roles: Role[] = []
+      let roles: Role[] = [];
       if (Array.isArray(user.roles)) {
         roles = user.roles
           .map((r) => normalizeRole(r))
-          .filter((r): r is Role => r !== null)
+          .filter((r): r is Role => r !== null);
       }
       if (roles.length === 0) {
-        roles = [normalizedRole]
+        roles = [normalizedRole];
       }
 
       this.user = {
@@ -213,34 +258,34 @@ export const useAuthStore = defineStore("auth", {
         userId: id,
         role: normalizedRole,
         roles,
-      }
+      };
 
-      this.isAuthenticated = true
-      this.phoneNumber = user.phoneNumber ?? null
-      this.userAvatar = user.avatar ?? null
-      this.isOtpVerified = user.isOtpVerified ?? true
-      this.authReady = true
+      this.isAuthenticated = true;
+      this.phoneNumber = user.phoneNumber ?? null;
+      this.userAvatar = user.avatar ?? null;
+      this.isOtpVerified = user.isOtpVerified ?? true;
+      this.authReady = true;
     },
 
     /**
      * Updates in-memory JWT tokens for ROLE_USER (never saved to localStorage).
      */
     setTokens(accessToken?: string | null, refreshToken?: string | null) {
-      this.userAccessToken = accessToken || null
-      this.userRefreshToken = refreshToken || null
+      this.userAccessToken = accessToken || null;
+      this.userRefreshToken = refreshToken || null;
     },
 
     setPendingOtpIdentifier(identifier?: string | null) {
-      this.pendingOtpIdentifier = identifier || null
+      this.pendingOtpIdentifier = identifier || null;
     },
 
     /**
      * Legacy adapter method for existing components.
      */
     setAuth(user: any, accessToken?: string, refreshToken?: string) {
-      this.setUser(user)
+      this.setUser(user);
       if (accessToken || refreshToken) {
-        this.setTokens(accessToken, refreshToken)
+        this.setTokens(accessToken, refreshToken);
       }
     },
 
@@ -248,29 +293,29 @@ export const useAuthStore = defineStore("auth", {
      * Clears user state in memory without calling backend logout.
      */
     clearUserState() {
-      this.clearAiChatState()
-      this.user = null
-      this.isAuthenticated = false
-      this.phoneNumber = null
-      this.userAvatar = null
-      this.isOtpVerified = false
-      this.authReady = true
-      this.isLoading = false
-      this.mfaRequired = false
-      this.mfaSessionToken = null
-      this.pendingAdminUser = null
-      this.userAccessToken = null
-      this.userRefreshToken = null
-      this.pendingOtpIdentifier = null
+      this.clearAiChatState();
+      this.user = null;
+      this.isAuthenticated = false;
+      this.phoneNumber = null;
+      this.userAvatar = null;
+      this.isOtpVerified = false;
+      this.authReady = true;
+      this.isLoading = false;
+      this.mfaRequired = false;
+      this.mfaSessionToken = null;
+      this.pendingAdminUser = null;
+      this.userAccessToken = null;
+      this.userRefreshToken = null;
+      this.pendingOtpIdentifier = null;
 
       // Purge any auth, token, or session keys from browser storage
-      purgeAuthStorage()
+      purgeAuthStorage();
     },
 
     clearAiChatState() {
       void import("./aiChat.store")
         .then(({ useAiChatStore }) => useAiChatStore().clear())
-        .catch(() => {})
+        .catch(() => {});
     },
 
     /**
@@ -278,28 +323,28 @@ export const useAuthStore = defineStore("auth", {
      * De-duplicates concurrent calls and handles unauthenticated state gracefully.
      */
     async initAuth(): Promise<void> {
-      if (this.authReady) return
-      if (initPromise) return initPromise
+      if (this.authReady) return;
+      if (initPromise) return initPromise;
 
       initPromise = (async () => {
-        this.isLoading = true
+        this.isLoading = true;
         try {
           // Immediately wipe any old or legacy tokens from localStorage on startup
-          purgeAuthStorage()
+          purgeAuthStorage();
 
           // Call GET /api/v1/auth/me using HttpOnly session cookie
-          await AuthService.fetchMe()
+          await AuthService.fetchMe();
         } catch {
           // Not logged in or session expired
-          this.clearUserState()
+          this.clearUserState();
         } finally {
-          this.authReady = true
-          this.isLoading = false
-          initPromise = null
+          this.authReady = true;
+          this.isLoading = false;
+          initPromise = null;
         }
-      })()
+      })();
 
-      return initPromise
+      return initPromise;
     },
 
     /**
@@ -307,10 +352,10 @@ export const useAuthStore = defineStore("auth", {
      */
     async fetchCurrentUser(): Promise<AuthUser | null> {
       try {
-        return await AuthService.fetchMe()
+        return await AuthService.fetchMe();
       } catch {
-        this.clearUserState()
-        return null
+        this.clearUserState();
+        return null;
       }
     },
 
@@ -318,17 +363,17 @@ export const useAuthStore = defineStore("auth", {
      * Performs login using backend session/hybrid authentication.
      */
     async login(request: LoginRequest): Promise<AuthService.LoginResult> {
-      const res = await AuthService.login(request)
+      const res = await AuthService.login(request);
       if (res.mfaRequired) {
-        this.mfaRequired = true
-        this.mfaSessionToken = res.mfaSessionToken || null
-        this.pendingAdminUser = res
+        this.mfaRequired = true;
+        this.mfaSessionToken = res.mfaSessionToken || null;
+        this.pendingAdminUser = res;
       } else {
-        this.mfaRequired = false
-        this.mfaSessionToken = null
-        this.pendingAdminUser = null
+        this.mfaRequired = false;
+        this.mfaSessionToken = null;
+        this.pendingAdminUser = null;
       }
-      return res
+      return res;
     },
 
     /**
@@ -336,41 +381,45 @@ export const useAuthStore = defineStore("auth", {
      */
     async verifyAdminMfa(code: string, deviceName?: string): Promise<AuthUser> {
       if (!this.mfaSessionToken) {
-        throw new Error("No active MFA session found. Please log in again.")
+        throw new Error("No active MFA session found. Please log in again.");
       }
-      const user = await AuthService.verifyAdminMfa(this.mfaSessionToken, code, deviceName)
-      this.mfaRequired = false
-      this.mfaSessionToken = null
-      this.pendingAdminUser = null
-      return user
+      const user = await AuthService.verifyAdminMfa(
+        this.mfaSessionToken,
+        code,
+        deviceName,
+      );
+      this.mfaRequired = false;
+      this.mfaSessionToken = null;
+      this.pendingAdminUser = null;
+      return user;
     },
 
     /**
      * Refreshes JWT access token for ROLE_USER.
      */
     async refreshToken(token?: string) {
-      return await AuthService.refreshToken(token)
+      return await AuthService.refreshToken(token);
     },
 
     /**
      * Authorizes sensitive actions for 5 minutes.
      */
     async reAuthenticate(password: string) {
-      return await AuthService.reAuthenticate(password)
+      return await AuthService.reAuthenticate(password);
     },
 
     /**
      * Changes user password.
      */
     async changePassword(payload: ChangePasswordRequest) {
-      return await AuthService.changePassword(payload)
+      return await AuthService.changePassword(payload);
     },
 
     /**
      * Changes user email using password and OTP code.
      */
     async changeEmail(payload: ChangeEmailRequest) {
-      return await AuthService.changeEmail(payload)
+      return await AuthService.changeEmail(payload);
     },
 
     /**
@@ -378,11 +427,11 @@ export const useAuthStore = defineStore("auth", {
      */
     async logout(): Promise<void> {
       try {
-        await AuthService.logout()
+        await AuthService.logout();
       } catch (err) {
-        console.warn("[Auth] Logout request warning:", err)
+        console.warn("[Auth] Logout request warning:", err);
       } finally {
-        this.clearUserState()
+        this.clearUserState();
       }
     },
 
@@ -401,66 +450,76 @@ export const useAuthStore = defineStore("auth", {
     },
 
     async loginWithGoogle(googleToken: string) {
-      const data = await AuthService.googleSignIn(googleToken)
-      const rawUser = ((data as any)?.data || data) as any
+      const data = await AuthService.googleSignIn(googleToken);
+      const rawUser = ((data as any)?.data || data) as any;
       const user: AuthUser = {
-        id: String(rawUser.userId || rawUser.id || ''),
-        userId: String(rawUser.userId || rawUser.id || ''),
-        firstName: rawUser.firstName || '',
+        id: String(rawUser.userId || rawUser.id || ""),
+        userId: String(rawUser.userId || rawUser.id || ""),
+        firstName: rawUser.firstName || "",
         lastName: rawUser.lastName || null,
         phoneNumber: rawUser.phoneNumber || null,
-        email: rawUser.email || '',
-        gender: typeof rawUser.gender === 'number' ? rawUser.gender : 0,
+        email: rawUser.email || "",
+        gender: typeof rawUser.gender === "number" ? rawUser.gender : 0,
         role: normalizeRole(rawUser.role) || ("ROLE_USER" as Role),
         roles: rawUser.roles
-          ? rawUser.roles.map((r: any) => normalizeRole(typeof r === 'string' ? r : r?.name || r?.authority)).filter(Boolean)
+          ? rawUser.roles
+              .map((r: any) =>
+                normalizeRole(
+                  typeof r === "string" ? r : r?.name || r?.authority,
+                ),
+              )
+              .filter(Boolean)
           : [normalizeRole(rawUser.role) || ("ROLE_USER" as Role)],
         isOtpVerified: true,
         avatar: rawUser.avatar || null,
-        provider: rawUser.provider || 'GOOGLE',
-      }
+        provider: rawUser.provider || "GOOGLE",
+      };
 
-      this.setUser(user)
+      this.setUser(user);
       if (rawUser?.accessToken) {
-        this.setTokens(rawUser.accessToken, rawUser.refreshToken)
+        this.setTokens(rawUser.accessToken, rawUser.refreshToken);
       }
-      return data?.message || 'Signed in with Google'
+      return data?.message || "Signed in with Google";
     },
 
     async fetchAllUsers(page: number = 0, size: number = 10) {
-      return await AuthService.fetchAllUsers(page, size)
+      return await AuthService.fetchAllUsers(page, size);
     },
 
     async register(request: RegisterRequest) {
-      return await AuthService.register(request)
+      return await AuthService.register(request);
     },
 
     async sendOtp(identifier: string, turnstileToken?: string) {
-      return await AuthService.sendOtp(identifier, turnstileToken)
+      return await AuthService.sendOtp(identifier, turnstileToken);
     },
 
     async sendEmailOtp(email: string, turnstileToken?: string) {
-      return await AuthService.sendEmailOtp(email, turnstileToken)
+      return await AuthService.sendEmailOtp(email, turnstileToken);
     },
 
     async sendPhoneOtp(phoneNumber: string, turnstileToken?: string) {
-      return await AuthService.sendPhoneOtp(phoneNumber, turnstileToken)
+      return await AuthService.sendPhoneOtp(phoneNumber, turnstileToken);
     },
 
     async verifyOtp(identifier: string, code: string, deviceName?: string) {
-      return await AuthService.verifyOtp(identifier, code, deviceName)
+      return await AuthService.verifyOtp(identifier, code, deviceName);
     },
 
     async verifyEmailOtp(email: string, code: string, deviceName?: string) {
-      return await AuthService.verifyEmailOtp(email, code, deviceName)
+      return await AuthService.verifyEmailOtp(email, code, deviceName);
     },
 
-    async verifyPhoneOtp(phoneNumber: string, code: string, deviceName?: string) {
-      return await AuthService.verifyPhoneOtp(phoneNumber, code, deviceName)
+    async verifyPhoneOtp(
+      phoneNumber: string,
+      code: string,
+      deviceName?: string,
+    ) {
+      return await AuthService.verifyPhoneOtp(phoneNumber, code, deviceName);
     },
 
     async findUser(email: string) {
-      return await AuthService.findUserByEmail(email)
+      return await AuthService.findUserByEmail(email);
     },
   },
-})
+});

@@ -141,7 +141,10 @@ const navigateToSearch = (search: string) => {
 
 <template>
 	<div class="h-screen w-full bg-slate-50/50 flex flex-col font-sans subpixel-antialiased overflow-hidden">
-		<div class="fixed top-0 left-0 right-0 z-50 bg-color px-4 py-3.5 md:px-8 shadow-md shadow-emerald-900/5">
+		<header
+			class="fixed top-0 left-0 right-0 z-50 bg-color px-4 pb-3.5 md:px-8 shadow-md shadow-emerald-900/5"
+			style="padding-top: calc(env(safe-area-inset-top, 0px) + 0.875rem);"
+		>
 			<!-- Normal header (always shown on desktop, and on non-product-detail pages on mobile) -->
 			<div :class="[showMainHeader ? 'flex' : 'hidden md:flex', 'max-w-7xl mx-auto items-center gap-4']">
 				<div
@@ -180,7 +183,7 @@ const navigateToSearch = (search: string) => {
 					</button>
 				</div>
 			</div>
-		</div>
+		</header>
 
 		<ion-content class="flex-1 w-full" :scroll-y="!isViewportLocked" style="--background: transparent;">
 			<ion-refresher slot="fixed" :disabled="isViewportLocked" @ionRefresh="handleRefresh($event)">
@@ -188,11 +191,17 @@ const navigateToSearch = (search: string) => {
 			</ion-refresher>
 
 			<div :class="[isViewportLocked ? 'h-full w-full flex flex-col' : 'min-h-full w-full flex flex-col']">
-				<main class="relative flex flex-col w-full min-h-0 flex-1" :class="[
-					isViewportLocked
-						? 'h-[calc(100dvh-68px-64px)] overflow-hidden mt-17 mb-16'
-						: 'pt-17 pb-20 md:pb-0'
-				]">
+				<main
+					class="relative flex flex-col w-full min-h-0 flex-1"
+					:class="[
+						isViewportLocked
+							? 'overflow-hidden mb-16'
+							: 'pb-20 md:pb-0'
+					]"
+					:style="isViewportLocked
+						? 'margin-top: calc(env(safe-area-inset-top, 0px) + 4.25rem); height: calc(100dvh - 4.25rem - 4rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));'
+						: 'padding-top: calc(env(safe-area-inset-top, 0px) + 4.25rem);'"
+				>
 					<div class="w-full max-w-7xl mx-auto px-1 md:px-8 flex flex-col flex-1 min-h-0"
 						:class="[isViewportLocked ? 'h-full' : '']">
 						<router-view v-slot="{ Component }">

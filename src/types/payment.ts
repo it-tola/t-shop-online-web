@@ -1,14 +1,20 @@
-export type PaymentMethod = 'BAKONG' | 'ABA';
-export type PaymentStatus = 'PENDING' | 'PROCESSING' | 'PAID' | 'FAILED' | 'CANCELLED' | 'REFUNDED';
+export type PaymentMethod = "BAKONG" | "ABA";
+export type PaymentStatus =
+  | "PENDING"
+  | "PROCESSING"
+  | "PAID"
+  | "FAILED"
+  | "CANCELLED"
+  | "REFUNDED";
 
 export interface BakongQrRequest {
   orderId: string;
   amount: number;
   transactionId: string;
-  currency: 'USD' | 'KHR';
+  currency: "USD" | "KHR";
   email?: string;
   userName?: string;
-  payMethod: 'BAKONG';
+  payMethod: "BAKONG";
 }
 
 export interface BakongQrResponse {
@@ -16,7 +22,7 @@ export interface BakongQrResponse {
   md5: string;
   amount: number;
   transactionId: string;
-  paymentMethod: 'BAKONG';
+  paymentMethod: "BAKONG";
   error?: string;
 }
 
@@ -42,20 +48,20 @@ export interface CashPaymentResult {
   total: number;
   cashReceived: number;
   changeReturned: number;
-  status: 'PAID';
+  status: "PAID";
   paidDate: string;
-  paymentMethod: 'CASH';
+  paymentMethod: "CASH";
 }
 
 export interface PayWayQrRequest {
   orderId: string;
   amount: number;
-  currency: 'USD' | 'KHR';
+  currency: "USD" | "KHR";
   firstName: string;
   lastName: string;
   email: string;
   phone?: string;
-  paymentMethod: 'ABA';
+  paymentMethod: "ABA";
 }
 
 export interface PayWayQrResponse {

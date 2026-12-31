@@ -15,6 +15,11 @@ const config: CapacitorConfig = {
     CapacitorCookies: {
       enabled: true,
     },
+    StatusBar: {
+      overlaysWebView: false,
+      style: 'DARK',
+      backgroundColor: '#15803d',
+    },
   },
 };
 export default config;

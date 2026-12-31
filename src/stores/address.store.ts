@@ -1,5 +1,9 @@
 import { defineStore } from "pinia";
-import type { CreateAddressRequest, UpdateAddressRequest, AddressResponse } from "../types/address";
+import type {
+  CreateAddressRequest,
+  UpdateAddressRequest,
+  AddressResponse,
+} from "../types/address";
 import * as addressService from "../services/addressService";
 
 export const useAddressStore = defineStore("address", {
@@ -13,7 +17,8 @@ export const useAddressStore = defineStore("address", {
   }),
 
   getters: {
-    hasAddress: (state) => Boolean(state.currentAddress && state.currentAddress.trim().length > 0),
+    hasAddress: (state) =>
+      Boolean(state.currentAddress && state.currentAddress.trim().length > 0),
     latestAddressId: (state) => state.activeAddressRecord?.id || "",
     isLocationReady: (state) => Boolean(state.activeAddressRecord?.id),
     phoneNumber: (state) => state.activeAddressRecord?.phoneNumber || "",
@@ -116,12 +121,17 @@ export const useAddressStore = defineStore("address", {
               userId: request.userId,
               phoneNumber: request.phoneNumber?.trim() || undefined,
             };
-            const response = await addressService.updateAddress(existingId, updatePayload);
+            const response = await addressService.updateAddress(
+              existingId,
+              updatePayload,
+            );
             const record = response?.data;
             if (record) {
               this.activeAddressRecord = record;
               this.currentAddress = record.address || request.address;
-              const idx = this.addressList.findIndex((item) => item.id === existingId);
+              const idx = this.addressList.findIndex(
+                (item) => item.id === existingId,
+              );
               if (idx !== -1) {
                 this.addressList[idx] = record;
               } else {
@@ -138,17 +148,32 @@ export const useAddressStore = defineStore("address", {
             }
 
             if (typeof localStorage !== "undefined") {
-              localStorage.setItem("user_last_shipping_address", this.currentAddress.trim());
+              localStorage.setItem(
+                "user_last_shipping_address",
+                this.currentAddress.trim(),
+              );
             }
 
-            return record || { id: existingId, address: request.address, userId: request.userId, phoneNumber: request.phoneNumber };
+            return (
+              record || {
+                id: existingId,
+                address: request.address,
+                userId: request.userId,
+                phoneNumber: request.phoneNumber,
+              }
+            );
           } catch (updateErr: any) {
             // If address ID not found on server (404), fall through to create a new one
-            const isNotFound = updateErr?.status === 404 || String(updateErr?.message).includes("404");
+            const isNotFound =
+              updateErr?.status === 404 ||
+              String(updateErr?.message).includes("404");
             if (!isNotFound) {
               throw updateErr;
             }
-            console.warn("Address ID not found on server during PUT, creating new address:", updateErr);
+            console.warn(
+              "Address ID not found on server during PUT, creating new address:",
+              updateErr,
+            );
           }
         }
 
@@ -171,16 +196,28 @@ export const useAddressStore = defineStore("address", {
         }
 
         if (typeof localStorage !== "undefined") {
-          localStorage.setItem("user_last_shipping_address", this.currentAddress.trim());
+          localStorage.setItem(
+            "user_last_shipping_address",
+            this.currentAddress.trim(),
+          );
         }
 
-        return record || { address: request.address, userId: request.userId, phoneNumber: request.phoneNumber };
+        return (
+          record || {
+            address: request.address,
+            userId: request.userId,
+            phoneNumber: request.phoneNumber,
+          }
+        );
       } catch (err: any) {
         console.warn("Failed to save or update address in backend:", err);
         this.error = err?.message || "Failed to save address";
         this.currentAddress = request.address;
         if (typeof localStorage !== "undefined") {
-          localStorage.setItem("user_last_shipping_address", request.address.trim());
+          localStorage.setItem(
+            "user_last_shipping_address",
+            request.address.trim(),
+          );
         }
         throw err;
       } finally {

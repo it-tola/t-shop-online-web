@@ -99,8 +99,7 @@
 								@input="loginErrors.password = ''"
 								class="bg-transparent outline-none border-none text-sm text-gray-700 w-full placeholder:text-gray-400" />
 							<button type="button" @click="showLoginPassword = !showLoginPassword"
-								aria-label="toggle password visibility"
-								:aria-pressed="showLoginPassword"
+								aria-label="toggle password visibility" :aria-pressed="showLoginPassword"
 								class="shrink-0 text-gray-400 hover:text-green-500 transition-colors">
 								<component :is="showLoginPassword ? EyeOff : Eye" :size="18" aria-hidden="true" />
 							</button>
@@ -216,8 +215,7 @@
 								@input="registerErrors.password = ''"
 								class="bg-transparent outline-none border-none text-[16px] text-gray-700 w-full placeholder:text-gray-400" />
 							<button type="button" @click="showRegisterPassword = !showRegisterPassword"
-								aria-label="toggle password visibility"
-								:aria-pressed="showRegisterPassword"
+								aria-label="toggle password visibility" :aria-pressed="showRegisterPassword"
 								class="shrink-0 text-gray-400 hover:text-green-600 transition-colors">
 								<component :is="showRegisterPassword ? EyeOff : Eye" :size="17" aria-hidden="true" />
 							</button>
@@ -278,8 +276,7 @@
 			<div
 				class="relative w-full max-w-md bg-white rounded-xl shadow-lg border border-slate-200 p-6 sm:p-8 flex flex-col items-center text-center animate-in fade-in zoom-in-95 duration-200">
 				<!-- Shield Icon -->
-				<div
-					class="w-12 h-12 bg-color-light rounded-lg flex items-center justify-center text-color mb-4">
+				<div class="w-12 h-12 bg-color-light rounded-lg flex items-center justify-center text-color mb-4">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
 						stroke-linejoin="round" class="w-7 h-7">
 						<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -294,8 +291,8 @@
 
 				<!-- 6-digit OTP Input -->
 				<div class="w-full mb-6">
-					<input aria-label="Verification code" type="text" maxlength="6" inputmode="numeric" placeholder="••••••" v-model="mfaCode"
-						@keyup.enter="handleMfaVerify"
+					<input aria-label="Verification code" type="text" maxlength="6" inputmode="numeric"
+						placeholder="••••••" v-model="mfaCode" @keyup.enter="handleMfaVerify"
 						class="w-full text-center text-2xl tracking-[0.5em] font-bold py-3 px-4 rounded-md border border-slate-300 bg-slate-50 focus:bg-white focus:border-green-500 focus:ring-2 focus:ring-green-600 outline-none transition"
 						autofocus />
 				</div>

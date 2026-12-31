@@ -1,72 +1,73 @@
-import type { Component } from 'vue'
+import type { Component } from "vue";
 
 export interface StatCard {
-	label: string
-	value: number
-	decimals?: number
-	prefix?: Component
-	change: number
-	icon: Component
-	trend: 'up' | 'down'
+  label: string;
+  value: number;
+  decimals?: number;
+  prefix?: Component;
+  change: number;
+  icon: Component;
+  trend: "up" | "down";
 }
 
 export interface SalesDataPoint {
-	day: string
-	value: number
+  day: string;
+  value: number;
 }
 
 export interface CountrySale {
-	country: string
-	percent: number
-	color: string
+  country: string;
+  percent: number;
+  color: string;
 }
 
 export interface Purchase {
-	date: string
-	purchaseNo: string
-	product: string
-	price: string
-	status: 'Paid' | 'Pending' | 'Cancelled'
+  date: string;
+  purchaseNo: string;
+  product: string;
+  price: string;
+  status: "Paid" | "Pending" | "Cancelled";
 }
 
-
 export interface ErrorResponse {
-	message: string;
-	status: number;
-	error: any;
+  message: string;
+  status: number;
+  error: any;
 }
 
 export interface AuthResponses {
+  userId: string;
 
-	userId: string
+  email: string;
 
-	email: string
+  phoneNumber: string | null;
 
-	phoneNumber: string | null
+  firstName: string;
 
-	firstName: string
+  lastName: string | null;
 
-	lastName: string | null
+  avatar: string | null;
 
-	avatar: string | null
+  role: string;
 
-	role: string
+  status: string;
 
-	status: string
+  accessToken: string;
 
-	accessToken: string
-
-	refreshToken: string
-
+  refreshToken: string;
 }
 
-export type ProfileTab = 'Order History' | 'Wishlist' | 'Reviews' | 'Activity Log'
+export type ProfileTab =
+  | "Order History"
+  | "Wishlist"
+  | "Reviews"
+  | "Activity Log";
 
-export type OrderStatus = 'Shipped' | 'Delivered' | 'Processing' | 'Cancelled'
+export type OrderStatus = "Shipped" | "Delivered" | "Processing" | "Cancelled";
 
 export interface Order {
-	id: string
-	date: string
-	status: OrderStatus
-	total: number
+  id: string;
+  date: string;
+  status: OrderStatus;
+  total: number;
 }

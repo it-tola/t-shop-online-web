@@ -48,7 +48,7 @@ onBeforeUnmount(() => {
             <button class="btn secondary" @click="store.cancel()">Cancel</button>
         </div>
 
-        <p v-if="status === 'paid'" class="ok">✅ Payment received. Thank you!</p>
+        <p v-if="status === 'paid'" class="ok"> Payment received. Thank you!</p>
 
         <p v-if="status === 'timeout'" class="warn">
             We haven't received a confirmation yet. If you already paid, check your order in a moment.
