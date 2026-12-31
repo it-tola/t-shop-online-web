@@ -45,7 +45,8 @@ function onSearchInput(event: Event) {
 
 <template>
 	<header
-		class="bg-gray-50 dark:bg-[#111318]/95 backdrop-blur-md px-4 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 shrink-0 border-b border-slate-100 dark:border-white/5 z-30 transition-colors duration-300">
+		class="bg-gray-50 dark:bg-[#111318]/95 backdrop-blur-md px-4 sm:px-6 pb-2.5 sm:pb-3 flex items-center justify-between gap-2 shrink-0 border-b border-slate-100 dark:border-white/5 z-30 transition-colors duration-300"
+		style="padding-top: calc(env(safe-area-inset-top, 0px) + 0.625rem);">
 		<!-- Mobile hamburger drawer toggle -->
 		<button type="button" aria-label="Open navigation menu" :aria-expanded="isSidebarOpen"
 			aria-controls="admin-sidebar-drawer"

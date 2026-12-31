@@ -107,20 +107,17 @@ const cards = computed(() => Array.from({ length: config.value.numCards }))
 
 <template>
   <div class="w-full max-w-4xl mx-auto p-4 animate-frame-in space-y-4">
-    
+
     <!-- Set Location Bar -->
     <div class="flex items-center justify-between bg-white border border-gray-100 p-3 rounded-md">
       <div class="flex items-center gap-2">
         <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Location:</span>
         <span class="text-xs font-bold text-gray-800">{{ selectedLocation }}</span>
       </div>
-      
+
       <div class="relative">
-        <select aria-label="Change location"
-          @change="handleLocationChange"
-          :value="selectedLocation"
-          class="text-xs bg-gray-50 border border-gray-200 text-gray-700 font-medium py-1.5 px-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition cursor-pointer"
-        >
+        <select aria-label="Change location" @change="handleLocationChange" :value="selectedLocation"
+          class="text-xs bg-gray-50 border border-gray-200 text-gray-700 font-medium py-1.5 px-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition cursor-pointer">
           <option v-for="loc in locations" :key="loc" :value="loc">
             Change to {{ loc }}
           </option>
@@ -129,16 +126,10 @@ const cards = computed(() => Array.from({ length: config.value.numCards }))
     </div>
 
     <!-- Cards Grid -->
-    <div 
-      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 transition-opacity duration-300"
-      :class="isChangingLocation ? 'opacity-30' : 'opacity-100'"
-    >
-      <div
-        v-for="(_, i) in cards"
-        :key="i"
-        :style="{ animationDelay: `${i * 0.1}s` }"
-        class="bg-white border border-gray-100 rounded-xl shadow-xs p-4 animate-card-in transition-all duration-200 hover:scale-[1.02] hover:shadow-md"
-      >
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 transition-opacity duration-300"
+      :class="isChangingLocation ? 'opacity-30' : 'opacity-100'">
+      <div v-for="(_, i) in cards" :key="i" :style="{ animationDelay: `${i * 0.1}s` }"
+        class="bg-white border border-gray-100 rounded-xl shadow-xs p-4 animate-card-in transition-all duration-200 hover:scale-[1.02] hover:shadow-md">
         <div class="h-32 bg-gray-200 rounded-md mb-3 animate-shimmer" />
         <!-- <div class="h-3 w-3/4 bg-gray-200 rounded mb-2 animate-shimmer" /> -->
         <div class="h-3 w-1/2 bg-gray-200 rounded animate-shimmer" />
@@ -150,20 +141,51 @@ const cards = computed(() => Array.from({ length: config.value.numCards }))
 
 <style scoped>
 @keyframes frame-in {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
-.animate-frame-in { animation: frame-in 0.5s ease-out forwards; }
+
+.animate-frame-in {
+  animation: frame-in 0.5s ease-out forwards;
+}
 
 @keyframes card-in {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
-.animate-card-in { animation: card-in 0.4s ease-out forwards; opacity: 0; }
+
+.animate-card-in {
+  animation: card-in 0.4s ease-out forwards;
+  opacity: 0;
+}
 
 @keyframes shimmer {
-  0%, 100% { background-color: #f3f4f6; }
-  50% { background-color: #e5e7eb; }
+
+  0%,
+  100% {
+    background-color: #f3f4f6;
+  }
+
+  50% {
+    background-color: #e5e7eb;
+  }
 }
-.animate-shimmer { animation: shimmer 1.5s ease-in-out infinite; }
+
+.animate-shimmer {
+  animation: shimmer 1.5s ease-in-out infinite;
+}
 </style>

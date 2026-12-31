@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { shallowRef, ref, computed, onMounted, onActivated, onBeforeUnmount, nextTick, watch } from 'vue'
-import { ShoppingCart, Check, Heart, LayoutGrid, LogIn } from 'lucide-vue-next'
+import { ShoppingCart, Check, Heart, LayoutGrid, LogIn, RefreshCw, WifiOff, X } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import type { ProductResponse } from '../types/Product'
 import { useCartStore } from '../stores/cartStore'
@@ -145,7 +145,19 @@ async function loadProducts(reset = false) {
             hasNextPage.value = false
             return
         }
-        loadError.value = err.message ?? 'Could not load products.'
+        const rawMsg = typeof err?.message === 'string' ? err.message.trim() : ''
+        const isTimeout =
+            !rawMsg ||
+            rawMsg === '[object Object]' ||
+            err?.status === 0 ||
+            err?.status === 408 ||
+            err?.status === 502 ||
+            err?.status === 503 ||
+            err?.status === 504 ||
+            /fetch|network|timeout|upstream|unavailable/i.test(rawMsg)
+        loadError.value = isTimeout
+            ? 'Connection timed out. Please try again in a moment.'
+            : rawMsg
         hasNextPage.value = false
     } finally {
         isLoading.value = false
@@ -317,20 +329,42 @@ function goToProductDetail(id: string) {
                 @select="handleCategorySelect" />
 
             <transition name="toast">
-                <div v-if="loadError" role="alert"
-                    class="fixed inset-x-3 z-50 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 mt-15 shadow-lg"
-                    style="top: max(env(safe-area-inset-top), 12px);">
-                    <div class="flex-1 min-w-0">
-                        <p class="text-sm font-medium text-red-800 leading-snug">{{ loadError }}</p>
-                        <button type="button" class="mt-1 text-sm font-semibold text-red-700 active:text-red-900"
-                            @click="loadAll">
-                            Tap to retry
+                <div v-if="loadError" role="alert" aria-live="assertive"
+                    class="fixed left-4 right-4 sm:left-auto sm:right-6 sm:w-full sm:max-w-md z-50 rounded-2xl border border-slate-200 bg-white/95 backdrop-blur-md p-4 shadow-xl shadow-slate-900/10"
+                    style="top: calc(max(env(safe-area-inset-top), 0px) + 76px);">
+                    <div class="flex items-start gap-3.5">
+                        <span
+                            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-inset ring-amber-200/70">
+                            <WifiOff :size="20" aria-hidden="true" />
+                        </span>
+
+                        <div class="flex-1 min-w-0">
+                            <p class="text-base font-bold text-slate-900 leading-snug">
+                                {{ loadError.toLowerCase().includes('timed out') ? 'Connection timed out' : 'Unable to load products' }}
+                            </p>
+                            <p class="mt-0.5 text-base text-slate-600 leading-relaxed wrap-break-words">
+                                {{ loadError }}
+                            </p>
+
+                            <div class="mt-3 flex items-center gap-2.5">
+                                <button type="button" :disabled="isLoading" @click="loadAll"
+                                    class="inline-flex items-center justify-center gap-1.5 rounded-md bg-color hover-bg-color px-4 py-2 text-base font-semibold text-white transition-colors active:scale-95 disabled:opacity-60 cursor-pointer touch-manipulation">
+                                    <RefreshCw :size="16" :class="isLoading && 'animate-spin'" aria-hidden="true" />
+                                    <span>{{ isLoading ? 'Retrying…' : 'Retry' }}</span>
+                                </button>
+
+                                <button type="button" @click="loadError = null"
+                                    class="rounded-md px-3 py-2 text-base font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer touch-manipulation">
+                                    Dismiss
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="button" @click="loadError = null" aria-label="Dismiss error message"
+                            class="-mr-1 -mt-1 shrink-0 rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors cursor-pointer touch-manipulation">
+                            <X :size="18" aria-hidden="true" />
                         </button>
                     </div>
-                    <button type="button" class="-mr-1 -mt-1 p-2 text-red-400 active:text-red-600"
-                        @click="loadError = null" aria-label="Dismiss">
-                        ✕
-                    </button>
                 </div>
             </transition>
 
@@ -385,14 +419,13 @@ function goToProductDetail(id: string) {
                                 class="absolute top-1.5 left-1.5 text-white text-base font-semibold uppercase px-1.5 py-0.5 rounded-sm"
                                 :class="p.availableStock <= 0 ? 'bg-stone-800' : 'bg-blue-800'">
                                 {{ p.availableStock <= 0 ? 'Sold out' : 'Sale' }} </span>
-                                    <button type="button" @click.stop="handleAddFavourite(p.id)"
-                                        :aria-label="wishlisted.has(p.id) ? 'Remove from wishlist' : 'Add to wishlist'"
-                                        :aria-pressed="wishlisted.has(p.id)"
-                                        class="absolute top-1.5 right-1.5 h-6 w-6 rounded-full bg-white/90 flex items-center justify-center shadow-sm hover:bg-white transition z-10">
-                                        <Heart :size="12" aria-hidden="true"
-                                            :fill="wishlisted.has(p.id) ? 'currentColor' : 'none'"
-                                            class="text-stone-900" />
-                                    </button>
+                            <button type="button" @click.stop="handleAddFavourite(p.id)"
+                                :aria-label="wishlisted.has(p.id) ? 'Remove from wishlist' : 'Add to wishlist'"
+                                :aria-pressed="wishlisted.has(p.id)"
+                                class="absolute top-1.5 right-1.5 h-6 w-6 rounded-full bg-white/90 flex items-center justify-center shadow-sm hover:bg-white transition z-10">
+                                <Heart :size="12" aria-hidden="true"
+                                    :fill="wishlisted.has(p.id) ? 'currentColor' : 'none'" class="text-stone-900" />
+                            </button>
                         </div>
 
                         <p class="text-base font-semibold tracking-wide text-stone-500 uppercase truncate">

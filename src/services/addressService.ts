@@ -1,6 +1,10 @@
 import { api } from "./api";
 import type { SingleResponse } from "../types/auth";
-import type { CreateAddressRequest, UpdateAddressRequest, AddressResponse } from "../types/address";
+import type {
+  CreateAddressRequest,
+  UpdateAddressRequest,
+  AddressResponse,
+} from "../types/address";
 
 /**
  * Create customer address (Simple Plain JSON, NO encryption)
@@ -9,7 +13,7 @@ import type { CreateAddressRequest, UpdateAddressRequest, AddressResponse } from
  * Response: { id: UUID, address: string, createdAt: LocalDate, uppdatedAt: LocalDate, userId: UUID }
  */
 export async function createAddress(
-  request: CreateAddressRequest
+  request: CreateAddressRequest,
 ): Promise<SingleResponse<AddressResponse>> {
   return await api<SingleResponse<AddressResponse>>("/address", {
     method: "POST",
@@ -25,7 +29,7 @@ export async function createAddress(
  */
 export async function updateAddress(
   id: string,
-  request: UpdateAddressRequest
+  request: UpdateAddressRequest,
 ): Promise<SingleResponse<AddressResponse>> {
   const cleanId = encodeURIComponent(String(id || "").trim());
   if (!cleanId) {
@@ -43,7 +47,7 @@ export async function updateAddress(
  * Endpoint: GET /address/{userId}
  */
 export async function getAddressByUserId(
-  userId: string
+  userId: string,
 ): Promise<SingleResponse<AddressResponse | AddressResponse[]>> {
   const cleanId = encodeURIComponent(String(userId || "").trim());
   if (!cleanId) {
@@ -54,7 +58,7 @@ export async function getAddressByUserId(
     `/address/${cleanId}`,
     {
       method: "GET",
-    }
+    },
   );
 }
 
@@ -62,8 +66,13 @@ export async function getAddressByUserId(
  * Fallback to fetch address for current authenticated user (Simple Plain JSON, NO encryption)
  * Endpoint: GET /address
  */
-export async function getCurrentUserAddress(): Promise<SingleResponse<AddressResponse | AddressResponse[]>> {
-  return await api<SingleResponse<AddressResponse | AddressResponse[]>>("/address", {
-    method: "GET",
-  });
+export async function getCurrentUserAddress(): Promise<
+  SingleResponse<AddressResponse | AddressResponse[]>
+> {
+  return await api<SingleResponse<AddressResponse | AddressResponse[]>>(
+    "/address",
+    {
+      method: "GET",
+    },
+  );
 }

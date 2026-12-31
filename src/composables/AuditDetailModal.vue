@@ -311,7 +311,7 @@ function actionTextColor(action: string | undefined): string {
           <!-- Close Button -->
           <button type="button" aria-label="Close modal" @click="emit('close')"
             class="btn btn-sm btn-circle btn-ghost text-base-content/60 hover:text-base-content touch-manipulation cursor-pointer">
-            <X :size="18" aria-hidden="true"/>
+            <X :size="18" aria-hidden="true" />
           </button>
         </div>
 
@@ -353,7 +353,7 @@ function actionTextColor(action: string | undefined): string {
                   class="text-base-content/40 hover:text-green-600 p-0.5 transition" title="Copy ID"
                   aria-label="Copy ID">
                   <Check v-if="copiedField === 'entityId'" :size="11" class="text-green-500" aria-hidden="true" />
-                  <Copy v-else :size="11"aria-hidden="true" />
+                  <Copy v-else :size="11" aria-hidden="true" />
                 </button>
               </div>
               <span class="text-xs font-mono font-bold text-base-content mt-0.5 truncate"

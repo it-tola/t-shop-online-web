@@ -21,6 +21,15 @@ app.use(i18n)
 app.use(IonicVue)
 
 if (Capacitor.isNativePlatform()) {
+    try {
+        const { StatusBar, Style } = await import("@capacitor/status-bar")
+        await StatusBar.setOverlaysWebView({ overlay: false })
+        await StatusBar.setBackgroundColor({ color: "#15803d" })
+        await StatusBar.setStyle({ style: Style.Dark })
+    } catch (err) {
+        console.warn("[StatusBar] Failed to configure status bar:", err)
+    }
+
     const webClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID_WEB
     if (webClientId) {
         try {

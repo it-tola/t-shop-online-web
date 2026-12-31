@@ -135,22 +135,16 @@ const stats = computed(() => [
     <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div>
         <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">Audit Logs</h1>
-        <p class="mt-1 text-xs sm:text-sm text-slate-500">Monitor and review system activity and administrative actions.</p>
+        <p class="mt-1 text-xs sm:text-sm text-slate-500">Monitor and review system activity and administrative actions.
+        </p>
       </div>
       <div class="flex shrink-0 gap-3">
-        <button
-          aria-label="exportLogs"
-          @click="exportLogs"
-          class="inline-flex items-center gap-2 rounded-md border border-green-600 bg-white px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-green-500 transition-colors hover:bg-emerald-50 cursor-pointer"
-        >
+        <button aria-label="exportLogs" @click="exportLogs"
+          class="inline-flex items-center gap-2 rounded-md border border-green-600 bg-white px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-green-500 transition-colors hover:bg-emerald-50 cursor-pointer">
           Export
         </button>
-        <button
-          aria-label="refresh"
-          @click="refresh"
-          :disabled="auditStore.loading"
-          class="inline-flex items-center gap-2 rounded-md bg-green-500 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-white shadow-sm transition-colors hover:bg-green-600 disabled:opacity-50 cursor-pointer"
-        >
+        <button aria-label="refresh" @click="refresh" :disabled="auditStore.loading"
+          class="inline-flex items-center gap-2 rounded-md bg-green-500 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-white shadow-sm transition-colors hover:bg-green-600 disabled:opacity-50 cursor-pointer">
           Refresh
         </button>
       </div>
@@ -166,7 +160,8 @@ const stats = computed(() => [
       <div class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between">
         <SearchInput v-model="search" />
         <span class="text-xs text-slate-500">
-          Showing <strong class="text-slate-800">{{ mappedEntries.length }}</strong> of {{ auditStore.totalElements }} records
+          Showing <strong class="text-slate-800">{{ mappedEntries.length }}</strong> of {{ auditStore.totalElements }}
+          records
         </span>
       </div>
 
@@ -180,21 +175,13 @@ const stats = computed(() => [
       <AuditTable v-else :entries="mappedEntries" @view="viewDetails" />
 
       <!-- Pagination Bar -->
-      <PaginationBar
-        v-if="!auditStore.loading && auditStore.totalElements > 0"
-        :meta="paginationMeta"
+      <PaginationBar v-if="!auditStore.loading && auditStore.totalElements > 0" :meta="paginationMeta"
         :showing-from="auditStore.auditLogs.length ? auditStore.currentPage * auditStore.pageSize + 1 : 0"
         :showing-to="Math.min((auditStore.currentPage + 1) * auditStore.pageSize, auditStore.totalElements)"
-        @prev="auditStore.prevPage"
-        @next="auditStore.nextPage"
-      />
+        @prev="auditStore.prevPage" @next="auditStore.nextPage" />
     </div>
 
     <!-- Audit Detail Modal Component -->
-    <AuditDetailModal
-      :is-open="isDetailModalOpen"
-      :log="selectedLog"
-      @close="closeDetailModal"
-    />
+    <AuditDetailModal :is-open="isDetailModalOpen" :log="selectedLog" @close="closeDetailModal" />
   </div>
 </template>

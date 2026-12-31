@@ -1146,7 +1146,9 @@ const emit = defineEmits(['submit'])
 		</div>
 
 		<div
-			class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-stone-200 flex items-stretch h-16 shadow-[0_-2px_10px_rgba(0,0,0,0.06)]">
+			class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-stone-200 flex items-stretch shadow-[0_-2px_10px_rgba(0,0,0,0.06)]"
+			style="min-height: 4rem; padding-bottom: env(safe-area-inset-bottom, 0px);"
+		>
 			<button type="button" class="flex shrink-0 flex-col items-center justify-center px-2.5 gap-0.5 text-stone-600">
 				<Store aria-hidden="true" :size="18" />
 				<span class="text-base leading-tight">Store</span>
