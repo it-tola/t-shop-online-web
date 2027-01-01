@@ -11,6 +11,9 @@
 			</button>
 		</div>
 
+		<!-- Analysis Stat Cards -->
+		<AnalysisStatCards :items="analysisStats" class="mb-6" />
+
 		<div class="border border-base-200 bg-white">
 
 			<!-- Form -->
@@ -165,11 +168,13 @@
 <script setup lang="ts">
 import { reactive, ref, computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
-import { Plus, CloudUpload, SquarePen, Trash, Info } from 'lucide-vue-next'
+import { Plus, CloudUpload, SquarePen, Trash, Info, Palette, CircleCheck, Ban, CalendarPlus } from 'lucide-vue-next'
 import Swal from 'sweetalert2'
 import { useColourStore } from '../stores/colour.store.ts'
 import type { ColourRequest, ColourResponse } from '../types/colours.ts'
+import type { AnalysisStatItem } from '../types/ui'
 import SkealatonTable from '../utils/SkealatonTable.vue'
+import AnalysisStatCards from './AnalysisStatCards.vue'
 
 type ColourItem = ColourResponse
 type FormErrors = Record<keyof ColourRequest, string>
@@ -177,6 +182,23 @@ type FormErrors = Record<keyof ColourRequest, string>
 const colourStore = useColourStore()
 const { colourResponse } = storeToRefs(colourStore)
 const colourList = computed<ColourItem[]>(() => colourResponse.value)
+
+const analysisStats = computed<AnalysisStatItem[]>(() => {
+	const list = colourList.value ?? []
+	const now = new Date()
+	const active = list.filter((c) => c.isActive).length
+	const inactive = list.length - active
+	const thisMonth = list.filter((c) => {
+		const d = new Date(c.createdAt)
+		return !Number.isNaN(d.getTime()) && d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()
+	}).length
+	return [
+		{ id: 'total', label: 'Colours', value: list.length, subtitle: 'Recorded colours', icon: Palette, tone: 'primary' },
+		{ id: 'active', label: 'Active', value: active, subtitle: 'Available options', subtitleTone: 'success', icon: CircleCheck, tone: 'success' },
+		{ id: 'inactive', label: 'Inactive', value: inactive, subtitle: 'Disabled colours', icon: Ban, tone: 'warning' },
+		{ id: 'recent', label: 'This month', value: thisMonth, subtitle: 'Recently added', icon: CalendarPlus, tone: 'info' },
+	]
+})
 
 const isActiveForm = ref(false)
 const isLoading = ref(false)

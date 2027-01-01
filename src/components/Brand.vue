@@ -10,6 +10,9 @@
 			</button>
 		</div>
 
+		<!-- Analysis Stat Cards -->
+		<AnalysisStatCards :items="analysisStats" class="mb-6" />
+
 		<!-- Form Card -->
 		<div class="card bg-base-100 border border-base-200 shadow-sm" :class="{ hidden: !isActiveForm }">
 			<div class="card-body p-6">
@@ -194,16 +197,34 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
-import { Plus, CloudUpload, SquarePen, Trash, Info, Eye } from 'lucide-vue-next'
+import { computed, reactive, ref } from 'vue'
+import { Plus, CloudUpload, SquarePen, Trash, Info, Eye, Tag, CircleCheck, Ban, CalendarPlus } from 'lucide-vue-next'
 import type { BrandRequest, BrandResponse, FormErrors } from '../types/brand';
+import type { AnalysisStatItem } from '../types/ui';
 import { create, retrievedData } from '../services/brandService';
 import Swal from 'sweetalert2';
 import SkealatonMore from '../utils/SkealatonMore.vue';
 import type { SkeletonColumn } from '../types/types.ts';
+import AnalysisStatCards from './AnalysisStatCards.vue';
 const isActiveForm = ref(false);
 const data = reactive<BrandResponse[]>([])
 const isLoading = ref(false)
+
+const analysisStats = computed<AnalysisStatItem[]>(() => {
+	const now = new Date()
+	const active = data.filter((b) => b.isActive).length
+	const inactive = data.length - active
+	const thisMonth = data.filter((b) => {
+		const d = new Date(b.createdAt)
+		return !Number.isNaN(d.getTime()) && d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()
+	}).length
+	return [
+		{ id: 'total', label: 'Brands', value: data.length, subtitle: 'Recorded brands', icon: Tag, tone: 'primary' },
+		{ id: 'active', label: 'Active', value: active, subtitle: 'Visible in catalog', subtitleTone: 'success', icon: CircleCheck, tone: 'success' },
+		{ id: 'inactive', label: 'Inactive', value: inactive, subtitle: 'Hidden brands', icon: Ban, tone: 'warning' },
+		{ id: 'recent', label: 'This month', value: thisMonth, subtitle: 'Recently added', icon: CalendarPlus, tone: 'info' },
+	]
+})
 
 
 const form = reactive<BrandRequest>({

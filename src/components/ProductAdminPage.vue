@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { reactive, ref, onMounted, computed, watch } from 'vue'
-import { Plus, CloudUpload, SquarePen, Trash, Info, BadgeDollarSign, Search, Eye, X, Save } from 'lucide-vue-next'
+import { Plus, CloudUpload, SquarePen, Trash, Info, BadgeDollarSign, Search, Eye, X, Save, Package, CircleCheck, Ban, AlertTriangle } from 'lucide-vue-next'
 import type { ProductRequest, ProductResponse, FormErrors, ProductDto } from '../types/Product';
+import type { AnalysisStatItem } from '../types/ui';
 import { getAllProduct, retrievedProduct, updateProductStatus, createProduct, updateProduct } from '../services/productService';
 import { uploadProductImages } from '../services/importProductService';
-import StatCard from './ThreeStatCard.vue';
-import { CircleDollarSign, DollarSign, Users } from 'lucide-vue-next';
-import type { StatCard as StatCardType } from '../types'
+import AnalysisStatCards from './AnalysisStatCards.vue';
 import { getCategory } from '../services/categoryService.ts';
 import { retrievedData } from '../services/brandService.ts';
 import type { BrandResponse } from '../types/brand';
@@ -479,31 +478,18 @@ const handleImageChange = (event: Event) => {
 		form.image = target.files[0];
 	}
 };
-const stats = computed<StatCardType[]>(() => [
-	{
-		label: 'Total Products',
-		value: productResponse.value.length,
-		prefix: DollarSign,
-		change: 15,
-		icon: CircleDollarSign,
-		trend: 'up'
-	},
-	{
-		label: 'Total Product Active',
-		value: productResponse.value.filter(p => p.isActive).length,
-		prefix: DollarSign,
-		change: 12,
-		icon: CircleDollarSign,
-		trend: 'up'
-	},
-	{
-		label: 'Total Product Inactive',
-		value: productResponse.value.filter(p => !p.isActive).length,
-		change: -10,
-		icon: Users,
-		trend: 'down'
-	},
-])
+const analysisStats = computed<AnalysisStatItem[]>(() => {
+	const list = productResponse.value
+	const active = list.filter(p => p.isActive).length
+	const inactive = list.length - active
+	const outOfStock = list.filter(p => (p.availableStock ?? 0) <= 0).length
+	return [
+		{ id: 'products', label: 'Products', value: list.length, subtitle: 'Catalog items', icon: Package, tone: 'primary' },
+		{ id: 'active', label: 'Active', value: active, subtitle: 'Available to sell', subtitleTone: 'success', icon: CircleCheck, tone: 'success' },
+		{ id: 'inactive', label: 'Inactive', value: inactive, subtitle: 'Hidden products', icon: Ban, tone: 'warning' },
+		{ id: 'outOfStock', label: 'Out of stock', value: outOfStock, subtitle: 'Needs restock', icon: AlertTriangle, tone: 'info' },
+	]
+})
 
 const productColumns: SkeletonColumn[] = [
 	{ class: 'h-4 w-6' },           // No
@@ -524,9 +510,7 @@ const productColumns: SkeletonColumn[] = [
 </script>
 <template>
 	<div class="p-4 animate-fade-in animation-delay-1700">
-		<div class="grid grid-cols-3 gap-2 sm:gap-4 px-1 sm:px-2 pb-2">
-			<StatCard v-for="(stat, i) in stats" :key="stat.label" :stat="stat" :delay="i * 80" />
-		</div>
+		<AnalysisStatCards :items="analysisStats" class="mb-4" />
 		<!-- Header -->
 		<div class="mb-6 flex flex-col sm:flex-row gap-2 justify-between items-start sm:items-center">
 			<div>

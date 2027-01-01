@@ -10,12 +10,15 @@
       </button>
     </div>
 
+    <!-- Analysis Stat Cards -->
+    <AnalysisStatCards :items="analysisStats" class="mb-6" />
+
     <!-- Form Card -->
     <div class="card bg-base-100 border border-base-200 shadow-sm" :class="{ hidden: !isActiveForm }">
       <div class="card-body p-6">
 
         <div class="flex items-center gap-2 mb-6 pb-4 border-b border-base-200">
-          <div class="w-8 h-8 rounded-lg bg-green-500/10 text-green-500 flex items-center justify-center">
+          <div class="w-8 h-8 rounded-lg bg-green-500 text-green-500 flex items-center justify-center">
             <Info aria-hidden="true" :size="16" />
           </div>
           <div>
@@ -177,14 +180,16 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
-import { Plus, CloudUpload, SquarePen, Trash, Info } from 'lucide-vue-next'
+import { computed, onMounted, reactive, ref } from 'vue'
+import { Plus, CloudUpload, SquarePen, Trash, Info, Users, CircleCheck, Ban, CalendarPlus } from 'lucide-vue-next'
 import type { SupplierRequest, SupplierReponse, FormErrors } from '../types/Supplier'
+import type { AnalysisStatItem } from '../types/ui'
 import * as supplierService from '../services/supplierService'
 import type { SingleResponse } from '../types/auth'
 import Swal from 'sweetalert2'
 import AnimatedLoadingSkeleton from '../utils/AnimatedLoadingSkeleton.vue'
 import SkealatonTable from '../utils/SkealatonTable.vue'
+import AnalysisStatCards from './AnalysisStatCards.vue'
 
 const isActiveForm = ref(false)
 const isLoading = ref(false)
@@ -202,6 +207,23 @@ const errors = reactive<FormErrors>({
 })
 
 const retrievedSupplier = ref<SingleResponse<SupplierReponse[]> | null>(null)
+
+const analysisStats = computed<AnalysisStatItem[]>(() => {
+  const list = retrievedSupplier.value?.data ?? []
+  const now = new Date()
+  const active = list.filter((s) => s.isActive).length
+  const inactive = list.length - active
+  const thisMonth = list.filter((s) => {
+    const d = new Date(s.createdAt)
+    return !Number.isNaN(d.getTime()) && d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()
+  }).length
+  return [
+    { id: 'total', label: 'Suppliers', value: list.length, subtitle: 'Recorded suppliers', icon: Users, tone: 'primary' },
+    { id: 'active', label: 'Active', value: active, subtitle: 'Ready for orders', subtitleTone: 'success', icon: CircleCheck, tone: 'success' },
+    { id: 'inactive', label: 'Inactive', value: inactive, subtitle: 'Disabled suppliers', icon: Ban, tone: 'warning' },
+    { id: 'recent', label: 'This month', value: thisMonth, subtitle: 'Recently added', icon: CalendarPlus, tone: 'info' },
+  ]
+})
 
 onMounted(async () => {
   isLoading.value = true

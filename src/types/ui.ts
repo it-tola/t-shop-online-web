@@ -107,3 +107,20 @@ export interface AboutCategoryCard {
   to: string;
   icon: "spa" | "devices";
 }
+
+export type AnalysisStatTone =
+  | "primary"
+  | "success"
+  | "info"
+  | "warning"
+  | "error";
+
+export interface AnalysisStatItem {
+  id?: string;
+  label: string;
+  value: string | number;
+  subtitle?: string;
+  subtitleTone?: AnalysisStatTone;
+  icon: import("vue").Component;
+  tone?: AnalysisStatTone;
+}

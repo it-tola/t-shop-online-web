@@ -231,9 +231,9 @@
       </div>
     </div>
 
-    <!-- Stats Grid: STRICTLY 1 ROW on both Mobile & Desktop -->
-    <div class="grid grid-cols-3 gap-2 sm:gap-4" :class="{ 'opacity-60 pointer-events-none': isActiveForm }">
-      <StatCard v-for="(stat, i) in stats" :key="stat.label" :stat="stat" :delay="i * 80" />
+    <!-- Analysis Stat Cards -->
+    <div :class="{ 'opacity-60 pointer-events-none': isActiveForm }">
+      <AnalysisStatCards :items="analysisStats" />
     </div>
 
     <!-- Filters & Search Bar -->
@@ -511,7 +511,7 @@ import {
   Info,
   Layers,
   CheckCircle2,
-  Folder,
+  Ban,
   Image as ImageIcon,
   UploadCloud,
   X,
@@ -524,8 +524,8 @@ import type { CategoryRequest, FormErrors, CategoryResponse } from '../types/cat
 import * as categoryService from '../services/categoryService'
 import Swal from 'sweetalert2'
 import type { SingleResponse } from '../types/auth'
-import StatCard from './ThreeStatCard.vue'
-import type { StatCard as StatCardType } from '../types'
+import type { AnalysisStatItem } from '../types/ui'
+import AnalysisStatCards from './AnalysisStatCards.vue'
 import AnimatedLoadingSkeleton from '../utils/AnimatedLoadingSkeleton.vue'
 import SkealatonTable from '../utils/SkealatonTable.vue'
 
@@ -546,29 +546,18 @@ const selectedStatus = ref<string>('All')
 const zoomImageUrl = ref<string | null>(null)
 const zoomCategoryName = ref<string>('')
 
-const stats = ref<StatCardType[]>([
-  {
-    label: 'Total Categories',
-    value: 0,
-    change: 10,
-    icon: Layers,
-    trend: 'up'
-  },
-  {
-    label: 'Active Categories',
-    value: 0,
-    change: 12,
-    icon: CheckCircle2,
-    trend: 'up'
-  },
-  {
-    label: 'Inactive Categories',
-    value: 0,
-    change: 0,
-    icon: Folder,
-    trend: 'down'
-  }
-])
+const analysisStats = computed<AnalysisStatItem[]>(() => {
+  const list = retrievedCategory.value?.data ?? []
+  const active = list.filter(item => item.isActive).length
+  const inactive = list.length - active
+  const withImage = list.filter(item => Boolean(item.imageUrl)).length
+  return [
+    { id: 'categories', label: 'Categories', value: list.length, subtitle: 'Catalog groups', icon: Layers, tone: 'primary' },
+    { id: 'active', label: 'Active', value: active, subtitle: 'Visible to shoppers', subtitleTone: 'success', icon: CheckCircle2, tone: 'success' },
+    { id: 'inactive', label: 'Inactive', value: inactive, subtitle: 'Hidden categories', icon: Ban, tone: 'warning' },
+    { id: 'withImage', label: 'With image', value: withImage, subtitle: 'Has cover photo', icon: ImageIcon, tone: 'info' },
+  ]
+})
 
 const form = reactive<CategoryRequest>({
   name: '',
@@ -690,14 +679,6 @@ const loadCategories = async () => {
     const res = await categoryService.getAllCategory()
     if (res?.data) {
       retrievedCategory.value = res
-
-      const total = res.data.length
-      const active = res.data.filter(item => item.isActive).length
-      const inactive = res.data.filter(item => !item.isActive).length
-
-      stats.value[0].value = total
-      stats.value[1].value = active
-      stats.value[2].value = inactive
     }
   } catch (error) {
     console.error('Failed to load categories:', error)
@@ -831,10 +812,6 @@ const toggleActive = async (id: string, event: Event) => {
       retrievedCategory.value.data = retrievedCategory.value.data.map(c =>
         c.id === id ? { ...c, isActive: !c.isActive } : c
       )
-      const active = retrievedCategory.value.data.filter(item => item.isActive).length
-      const inactive = retrievedCategory.value.data.filter(item => !item.isActive).length
-      stats.value[1].value = active
-      stats.value[2].value = inactive
     }
     Swal.fire({
       toast: true,

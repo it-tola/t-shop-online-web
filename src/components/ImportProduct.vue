@@ -1,9 +1,7 @@
 <template>
 	<div class="px-2.5 sm:px-4 py-3 sm:py-5  mx-auto space-y-4 sm:space-y-6 animate-fade-in">
-		<!-- Stat Cards -->
-		<div class="grid grid-cols-3 gap-2 sm:gap-4">
-			<StatCard v-for="(stat, i) in stats" :key="stat.label" :stat="stat" :delay="i * 80" />
-		</div>
+		<!-- Analysis Stat Cards -->
+		<AnalysisStatCards :items="analysisStats" />
 
 		<!-- Page Header & Action Bar -->
 		<div
@@ -526,9 +524,8 @@ import {
 	SquarePen,
 	Trash,
 	Info,
-	CircleDollarSign,
-	DollarSign,
-	Users,
+	CircleCheck,
+	Ban,
 	Package,
 	Phone,
 	Calendar,
@@ -540,6 +537,7 @@ import {
 	User
 } from 'lucide-vue-next'
 import type { ImportProductRequest, ImportProductResponse, FormImportProductErrors } from '@/types/importProduct.ts'
+import type { AnalysisStatItem } from '../types/ui'
 import { create, deletedImportProduct, updateImportProduct } from '../services/importProductService.ts'
 import type { ProductResponse } from '../types/Product.ts'
 import Swal from 'sweetalert2'
@@ -547,8 +545,7 @@ import * as SupplierService from '../services/supplierService.ts'
 import type { SingleResponse } from '../types/auth.ts'
 import type { SupplierReponse } from '../types/Supplier.ts'
 import { retrievedProduct } from '../services/productService.ts'
-import type { StatCard as StatCardType } from '../types'
-import StatCard from './ThreeStatCard.vue'
+import AnalysisStatCards from './AnalysisStatCards.vue'
 import { useImportProductResponse } from '../stores/importProduct.store.ts'
 import SkealatonMore from '../utils/SkealatonMore.vue'
 import type { SkeletonColumn } from '../types/types.ts'
@@ -583,34 +580,23 @@ onUnmounted(() => {
 	isMounted.value = false
 })
 
-// Compact, clean stats for both mobile and desktop
-const stats = computed<StatCardType[]>(() => {
+// Analysis stat cards matching HistoryTransaction design
+const analysisStats = computed<AnalysisStatItem[]>(() => {
 	const list = importProductResponse.importProductResponse ?? []
+	const active = list.filter((item: ImportProductResponse) => item.isActive).length
+	const inactive = list.length - active
+	const totalUnits = list.reduce((sum: number, item: ImportProductResponse) => sum + (Number(item.stockQuantity) || 0), 0)
+	const totalCost = list.reduce(
+		(sum: number, item: ImportProductResponse) => sum + (Number(item.importPrice) || 0) * (Number(item.stockQuantity) || 0),
+		0,
+	)
+	const formattedCost = totalCost.toLocaleString(undefined, { style: 'currency', currency: 'USD' })
 
 	return [
-		{
-			label: 'Total Imports',
-			value: totalElements.value,
-			prefix: DollarSign,
-			change: 15,
-			icon: CircleDollarSign,
-			trend: 'up'
-		},
-		{
-			label: 'Active',
-			value: list.filter((item: ImportProductResponse) => item.isActive).length,
-			prefix: DollarSign,
-			change: 12,
-			icon: CircleDollarSign,
-			trend: 'up'
-		},
-		{
-			label: 'Inactive',
-			value: list.filter((item: ImportProductResponse) => !item.isActive).length,
-			change: -10,
-			icon: Users,
-			trend: 'down'
-		},
+		{ id: 'imports', label: 'Imports', value: totalElements.value, subtitle: 'Import batches', icon: Layers, tone: 'primary' },
+		{ id: 'active', label: 'Active', value: active, subtitle: `${formattedCost} spent`, subtitleTone: 'success', icon: CircleCheck, tone: 'success' },
+		{ id: 'inactive', label: 'Inactive', value: inactive, subtitle: 'Disabled records', icon: Ban, tone: 'warning' },
+		{ id: 'units', label: 'Units', value: totalUnits.toLocaleString(), subtitle: 'Loaded stock', icon: Package, tone: 'info' },
 	]
 })
 

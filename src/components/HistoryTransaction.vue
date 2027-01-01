@@ -3,6 +3,8 @@ import { computed, onMounted, ref } from 'vue'
 import { Download, RefreshCw, Search, CreditCard, CircleCheck, Clock3, RotateCcw, ReceiptText } from 'lucide-vue-next'
 import { useOrderIteamStore } from '../stores/OrderIteam.store'
 import type { ReportOrderProduct } from '../types/orderProduct'
+import type { AnalysisStatItem } from '../types/ui'
+import AnalysisStatCards from './AnalysisStatCards.vue'
 
 const store = useOrderIteamStore()
 const loading = ref(false)
@@ -34,6 +36,41 @@ const paid = computed(() => records.value.filter(row => row.status === 'PAID'))
 const pending = computed(() => records.value.filter(row => ['PENDING', 'UNPAID', 'PROCESSING'].includes(row.status)))
 const refunded = computed(() => records.value.filter(row => row.status === 'REFUNDED'))
 const paidTotal = computed(() => paid.value.reduce((total, row) => total + row.amount, 0))
+const analysisStats = computed<AnalysisStatItem[]>(() => [
+    {
+        id: 'transactions',
+        label: 'Transactions',
+        value: records.value.length,
+        subtitle: 'Recorded orders',
+        icon: ReceiptText,
+        tone: 'primary',
+    },
+    {
+        id: 'paid',
+        label: 'Paid',
+        value: paid.value.length,
+        subtitle: `${money(paidTotal.value)} collected`,
+        subtitleTone: 'success',
+        icon: CircleCheck,
+        tone: 'success',
+    },
+    {
+        id: 'pending',
+        label: 'Pending',
+        value: pending.value.length,
+        subtitle: 'Awaiting payment',
+        icon: Clock3,
+        tone: 'info',
+    },
+    {
+        id: 'refunded',
+        label: 'Refunded',
+        value: refunded.value.length,
+        subtitle: 'Payment status',
+        icon: RotateCcw,
+        tone: 'warning',
+    },
+])
 const money = (value: number) => value.toLocaleString(undefined, { style: 'currency', currency: 'USD' })
 function dateLabel(value: string) { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString() }
 function statusClass(status: string) {
@@ -81,96 +118,54 @@ onMounted(refresh)
                 </button>
             </div>
         </header>
-        <div class="grid min-w-0 grid-cols-4 gap-1.5 sm:gap-2 md:gap-4">
-            <section
-                class="flex items-center justify-center gap-2 text-center md:justify-between md:text-left rounded-lg border border-outline-variant bg-white p-2 md:p-5">
-                <div class="min-w-0">
-                    <p class="font-label text-base md:text-label-md text-on-surface-variant">Transactions</p>
-                    <p class="mt-1 font-headline text-headline-lg font-bold">{{ records.length }}</p>
-                    <p class="hidden md:block text-body-sm text-on-surface-variant">Recorded orders</p>
-                </div>
-                <span
-                    class="hidden md:flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-container text-primary">
-                    <ReceiptText aria-hidden="true" class="h-5 w-5" />
-                </span>
-            </section>
-
-            <section
-                class="flex items-center justify-center gap-2 text-center md:justify-between md:text-left rounded-lg border border-outline-variant bg-white p-2 md:p-5">
-                <div class="min-w-0">
-                    <p class="font-label text-base md:text-label-md text-on-surface-variant">Paid</p>
-                    <p class="mt-1 font-headline text-headline-lg font-bold">{{ paid.length }}</p>
-                    <p class="hidden md:block text-body-sm text-green-500">{{ money(paidTotal) }} collected</p>
-                </div>
-                <span
-                    class="hidden md:flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-success-container text-green-500">
-                    <CircleCheck aria-hidden="true" class="h-5 w-5" />
-                </span>
-            </section>
-
-            <section
-                class="flex items-center justify-center gap-2 text-center md:justify-between md:text-left rounded-lg border border-outline-variant bg-white p-2 md:p-5">
-                <div class="min-w-0">
-                    <p class="font-label text-base md:text-label-md text-on-surface-variant">Pending</p>
-                    <p class="mt-1 font-headline text-headline-lg font-bold">{{ pending.length }}</p>
-                    <p class="hidden md:block text-body-sm text-on-surface-variant">Awaiting payment</p>
-                </div>
-                <span
-                    class="hidden md:flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-info-container text-info">
-                    <Clock3 aria-hidden="true" class="h-5 w-5" />
-                </span>
-            </section>
-
-            <section
-                class="flex items-center justify-center gap-2 text-center md:justify-between md:text-left rounded-lg border border-outline-variant bg-white p-2 md:p-5">
-                <div class="min-w-0">
-                    <p class="font-label text-base md:text-label-md text-on-surface-variant">Refunded</p>
-                    <p class="mt-1 font-headline text-headline-lg font-bold">{{ refunded.length }}</p>
-                    <p class="hidden md:block text-body-sm text-on-surface-variant">Payment status</p>
-                </div>
-                <span
-                    class="hidden md:flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-warning-container text-warning">
-                    <RotateCcw aria-hidden="true" class="h-5 w-5" />
-                </span>
-            </section>
-        </div>
+        <AnalysisStatCards :items="analysisStats" />
         <section
-            class="flex flex-col gap-4 rounded-lg border border-outline-variant bg-white p-4 sm:flex-row sm:flex-wrap sm:items-end sm:p-5">
-            <label class="min-w-55 flex-1">
+            class="grid grid-cols-2 gap-3 rounded-lg border border-outline-variant bg-white p-4 sm:flex sm:flex-wrap sm:items-end sm:gap-4 sm:p-5">
+            <label class="col-span-2 min-w-0 sm:min-w-55 sm:flex-1">
                 <span class="mb-1.5 block font-label text-label-md text-on-surface-variant">Search</span>
-                    <span class="relative block">
+                <span class="relative block">
                     <Search aria-hidden="true" class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-outline" />
-                    <input aria-label="Search transactions" v-model="query" type="search"
-                        placeholder="Transaction ID, order or customer"
-                        class="w-full rounded-md border border-outline-variant py-2.5 pl-9 pr-3 text-sm outline-none focus:border-brand-green focus:ring-2 focus:ring-primary-container" />
+                    <input v-model="query" aria-label="Search transactions" type="search"
+                        placeholder="ID, order or customer"
+                        class="h-11 w-full rounded-md border border-outline-variant pl-9 pr-3 text-base outline-none focus:border-brand-green focus:ring-2 focus:ring-primary-container sm:text-sm" />
                 </span>
             </label>
-            <label>
-                <span class="mb-1.5 block font-label text-label-md text-on-surface-variant">Payment
-                    status</span><select aria-label="Payment status" v-model="paymentFilter"
-                    class="w-full rounded-md border border-outline-variant bg-white px-3 py-2.5 text-sm sm:w-40">
+
+            <label class="min-w-0">
+                <span class="mb-1.5 block font-label text-label-md text-on-surface-variant">Status</span>
+                <select v-model="paymentFilter" aria-label="Payment status"
+                    class="h-11 w-full rounded-md border border-outline-variant bg-white px-3 text-base outline-none focus:border-brand-green focus:ring-2 focus:ring-primary-container sm:w-40 sm:text-sm">
                     <option value="">All statuses</option>
                     <option v-for="status in [...new Set(records.map(row => row.status))]" :key="status">{{ status }}
                     </option>
                 </select>
             </label>
-            <label><span class="mb-1.5 block font-label text-label-md text-on-surface-variant">Payment
-                    method</span><select aria-label="Payment method" v-model="methodFilter"
-                    class="w-full rounded-md border border-outline-variant bg-white px-3 py-2.5 text-sm sm:w-40">
+
+            <label class="min-w-0">
+                <span class="mb-1.5 block font-label text-label-md text-on-surface-variant">Method</span>
+                <select v-model="methodFilter" aria-label="Payment method"
+                    class="h-11 w-full rounded-md border border-outline-variant bg-white px-3 text-base outline-none focus:border-brand-green focus:ring-2 focus:ring-primary-container sm:w-40 sm:text-sm">
                     <option value="">All methods</option>
                     <option v-for="method in methods" :key="method">{{ method }}</option>
                 </select>
             </label>
-            <label>
+
+            <label class="min-w-0">
                 <span class="mb-1.5 block font-label text-label-md text-on-surface-variant">From</span>
                 <input v-model="dateFrom" type="date"
-                    class="rounded-md border border-outline-variant bg-white px-3 py-2.5 text-sm" /></label>
-            <label>
-                <span class="mb-1.5 block font-label text-label-md text-on-surface-variant">To</span><input
-                    v-model="dateTo" type="date"
-                    class="rounded-md border border-outline-variant bg-white px-3 py-2.5 text-sm" /></label>
-            <p class="text-body-sm text-on-surface-variant sm:ml-auto">Showing <b class="text-primary">{{
-                filtered.length }}</b> of {{ records.length }}</p>
+                    class="block h-11 w-full min-w-0 appearance-none rounded-md border border-outline-variant bg-white px-3 text-base outline-none focus:border-brand-green focus:ring-2 focus:ring-primary-container sm:w-auto sm:text-sm" />
+            </label>
+
+            <label class="min-w-0">
+                <span class="mb-1.5 block font-label text-label-md text-on-surface-variant">To</span>
+                <input v-model="dateTo" type="date"
+                    class="block h-11 w-full min-w-0 appearance-none rounded-md border border-outline-variant bg-white px-3 text-base outline-none focus:border-brand-green focus:ring-2 focus:ring-primary-container sm:w-auto sm:text-sm" />
+            </label>
+
+            <p
+                class="col-span-2 border-t border-outline-variant pt-3 text-center text-body-sm text-on-surface-variant sm:ml-auto sm:border-0 sm:pt-0">
+                Showing <b class="text-primary">{{ filtered.length }}</b> of {{ records.length }}
+            </p>
         </section>
         <section class="overflow-hidden rounded-lg border border-outline-variant bg-white">
             <div class="flex items-center justify-between border-b border-outline-variant px-5 py-4">
@@ -183,7 +178,7 @@ onMounted(refresh)
                 class="m-4 flex flex-wrap items-center justify-between gap-3 rounded border border-error bg-error-container p-4 text-sm text-error">
                 {{ error }}<button type="button" aria-label="refresh"
                     class="rounded bg-error px-3 py-2 font-semibold text-white" @click="refresh">Retry</button></div>
-            <div class="overflow-x-auto">
+            <div class="overflow-x-auto sm:block">
                 <table class="w-full min-w-225 border-collapse text-left">
                     <thead class="border-b border-outline-variant bg-surface-container-low">
                         <tr>
@@ -235,11 +230,57 @@ onMounted(refresh)
                     </tbody>
                 </table>
             </div>
-            <footer
+
+            <!-- <footer
                 class="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant px-5 py-3 text-body-sm text-on-surface-variant">
                 <span>Payment information is read from the order report.</span><span>Transaction IDs appear when
                     returned by the API.</span>
-            </footer>
+            </footer> -->
         </section>
+
+        <!-- Mobile: cards -->
+        <div class="sm:hidden">
+            <div v-if="loading" class="space-y-3 bg-surface-container-low p-3">
+                <div v-for="index in 5" :key="index" class="h-28 animate-pulse rounded-lg bg-surface-container" />
+            </div>
+
+            <div v-else-if="!filtered.length"
+                class="mx-auto flex max-w-sm flex-col items-center gap-2 px-4 py-12 text-center">
+                <ReceiptText aria-hidden="true" class="h-7 w-7 text-outline" />
+                <h3 class="font-headline text-title-lg font-semibold">
+                    {{ records.length ? 'No matching transactions' : 'No transactions yet' }}
+                </h3>
+                <p class="text-body-sm text-on-surface-variant">
+                    {{ records.length ? 'Try adjusting the filters.' : 'Payment records will appear here when orders are placed.' }}
+                </p>
+            </div>
+
+            <ul v-else class="space-y-3 bg-surface-container-low p-3">
+                <li v-for="item in filtered" :key="item.id"
+                    class="rounded-lg border border-outline-variant bg-white p-4">
+                    <div class="flex items-center justify-between gap-3">
+                        <p class="min-w-0 truncate font-mono-ui text-mono-md font-medium text-primary">
+                            #{{ item.order }}</p>
+                        <span class="shrink-0 rounded-full px-2.5 py-1 font-label text-label-sm"
+                            :class="statusClass(item.status)">{{ item.status }}</span>
+                    </div>
+
+                    <div class="mt-3 flex items-end justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="wrap-break-word text-body-md font-semibold">{{ item.customer }}</p>
+                            <p class="text-body-sm text-on-surface-variant">{{ item.method }}</p>
+                        </div>
+                        <p class="shrink-0 text-title-lg font-semibold tabular-nums">{{ money(item.amount) }}</p>
+                    </div>
+
+                    <div class="mt-3 border-t border-outline-variant pt-3 text-body-sm text-on-surface-variant">
+                        <p>{{ dateLabel(item.date) }}</p>
+                        <p v-if="item.reference" class="mt-1 break-all font-mono-ui text-mono-sm">ID:
+                            {{ item.reference }}</p>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
     </div>
 </template>
