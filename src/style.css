@@ -4,55 +4,75 @@
 @import "tw-animate-css";
 
 @font-face {
-  font-family: 'Inter';
+  font-family: "Inter";
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: 'Inter';
+  font-family: "Inter";
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url("@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  src: url("@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
-  font-family: 'Kantumruy Pro';
+  font-family: "Kantumruy Pro";
   font-style: normal;
   font-weight: 100 700;
   font-display: swap;
-  src: url("@fontsource-variable/kantumruy-pro/files/kantumruy-pro-khmer-wght-normal.woff2") format("woff2");
+  src: url("@fontsource-variable/kantumruy-pro/files/kantumruy-pro-khmer-wght-normal.woff2")
+    format("woff2");
   unicode-range: U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC;
 }
 
 @font-face {
-  font-family: 'Kantumruy Pro';
+  font-family: "Kantumruy Pro";
   font-style: normal;
   font-weight: 100 700;
   font-display: swap;
-  src: url("@fontsource-variable/kantumruy-pro/files/kantumruy-pro-latin-ext-wght-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  src: url("@fontsource-variable/kantumruy-pro/files/kantumruy-pro-latin-ext-wght-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
-  font-family: 'Kantumruy Pro';
+  font-family: "Kantumruy Pro";
   font-style: normal;
   font-weight: 100 700;
   font-display: swap;
-  src: url("@fontsource-variable/kantumruy-pro/files/kantumruy-pro-latin-wght-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  src: url("@fontsource-variable/kantumruy-pro/files/kantumruy-pro-latin-wght-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
 }
 
 /* One dark variant only (includes the .dark element itself). */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @plugin "daisyui" {
-  themes: light --default, dark, cupcake;
+  themes:
+    light --default,
+    dark,
+    cupcake;
 }
 
 html,
@@ -60,7 +80,7 @@ body {
   height: 100%;
   margin: 0;
   padding: 0;
-  font-family: var(--app-font-family, 'Inter', sans-serif);
+  font-family: var(--app-font-family, "Inter", sans-serif);
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -69,7 +89,7 @@ body {
 #app {
   height: 100%;
   height: 100dvh;
-  font-family: var(--app-font-family, 'Inter', sans-serif);
+  font-family: var(--app-font-family, "Inter", sans-serif);
   font-size: 16px;
   color: var(--app-text-primary);
 }
@@ -119,7 +139,10 @@ body {
 .gc-btn-primary {
   background-color: var(--app-color);
   color: #fff; /* was #00210a: too dark on the darker green */
-  transition: background-color 160ms ease, color 160ms ease, opacity 160ms ease;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    opacity 160ms ease;
 }
 
 .gc-btn-primary:hover:not(:disabled) {
@@ -131,7 +154,9 @@ body {
   background-color: var(--color-surface);
   color: var(--app-text-primary);
   border: 1px solid var(--color-app-line);
-  transition: background-color 160ms ease, border-color 160ms ease;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
 }
 
 .gc-btn-secondary:hover:not(:disabled) {
@@ -162,7 +187,9 @@ body {
   background-color: var(--color-surface);
   color: var(--app-text-primary);
   border: 1px solid var(--color-app-line);
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .gc-input::placeholder {
@@ -193,7 +220,10 @@ body {
   box-shadow: 0 1px 3px rgb(15 23 42 / 0.04);
 }
 
-.user-management-page .user-metrics>.user-metric-card:first-child>div:first-child {
+.user-management-page
+  .user-metrics
+  > .user-metric-card:first-child
+  > div:first-child {
   background-color: var(--app-color-light);
   color: var(--color-success);
 }
@@ -298,8 +328,8 @@ optgroup {
 /* Theme variables */
 @theme {
   --font-sans: var(--app-font-family);
-  --font-kantumruy: 'Kantumruy Pro', sans-serif;
-  --font-inter: 'Inter', sans-serif;
+  --font-kantumruy: "Kantumruy Pro", sans-serif;
+  --font-inter: "Inter", sans-serif;
   --font-display: var(--app-font-family);
   --font-headline: var(--app-font-family);
   --font-title: var(--app-font-family);
@@ -435,8 +465,8 @@ optgroup {
   --font-size-3xl: 1.875rem;
   /* 30px */
 
-  --ion-font-family: 'Inter', sans-serif;
-  --app-font-family: 'Inter', sans-serif;
+  --ion-font-family: "Inter", sans-serif;
+  --app-font-family: "Inter", sans-serif;
   font-family: var(--app-font-family);
   font-size: 16px;
   color: var(--app-text-primary);
@@ -497,21 +527,20 @@ body,
   font-size: 16px;
 }
 
-
 /* Explicit Language Rules */
 :lang(km),
 html[lang="km"],
 [lang="km"] {
-  --ion-font-family: 'Kantumruy Pro', sans-serif;
-  --app-font-family: 'Kantumruy Pro', sans-serif;
+  --ion-font-family: "Kantumruy Pro", sans-serif;
+  --app-font-family: "Kantumruy Pro", sans-serif;
   font-family: var(--app-font-family);
 }
 
 :lang(en),
 html[lang="en"],
 [lang="en"] {
-  --ion-font-family: 'Inter', sans-serif;
-  --app-font-family: 'Inter', sans-serif;
+  --ion-font-family: "Inter", sans-serif;
+  --app-font-family: "Inter", sans-serif;
   font-family: var(--app-font-family);
 }
 
@@ -525,14 +554,14 @@ html[lang="en"],
 
 .font-kantumruy,
 .kantumruy-pro {
-  font-family: 'Kantumruy Pro', sans-serif !important;
+  font-family: "Kantumruy Pro", sans-serif !important;
   font-optical-sizing: auto;
   font-style: normal;
 }
 
 .font-inter,
 .inter {
-  font-family: 'Inter', sans-serif !important;
+  font-family: "Inter", sans-serif !important;
   font-optical-sizing: auto;
   font-style: normal;
 }
@@ -606,7 +635,9 @@ html[lang="en"],
 /* Shared motion primitives used by storefront and admin route transitions. */
 .page-motion-enter-active,
 .page-motion-leave-active {
-  transition: opacity 180ms ease, transform 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition:
+    opacity 180ms ease,
+    transform 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
   will-change: opacity, transform;
 }
 
@@ -626,22 +657,25 @@ a,
 input,
 select,
 textarea {
-  transition-property: color, background-color, border-color, box-shadow, opacity;
+  transition-property:
+    color, background-color, border-color, box-shadow, opacity;
   transition-duration: 160ms;
   transition-timing-function: ease;
 }
 
 .modal-box,
-dialog> :not(form):not(.modal-backdrop) {
-  transition: box-shadow 180ms ease, border-color 180ms ease;
+dialog > :not(form):not(.modal-backdrop) {
+  transition:
+    box-shadow 180ms ease,
+    border-color 180ms ease;
 }
 
 dialog[open]::backdrop {
   animation: modal-backdrop-in 180ms ease both;
 }
 
-dialog[open]>.modal-box,
-dialog[open]>div {
+dialog[open] > .modal-box,
+dialog[open] > div {
   animation: modal-content-in 200ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
@@ -668,7 +702,6 @@ dialog[open]>div {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   *,
   *::before,
   *::after {
@@ -785,10 +818,16 @@ dialog[open]>div {
 
 /* In cards: no background box for icons (show ONLY the icon) */
 .admin-layout.dark [class*="card"] div:has(> svg),
-.admin-layout.dark [class*="w-"][class*="h-"][class*="rounded"][class*="bg-emerald-50"],
-.admin-layout.dark [class*="w-"][class*="h-"][class*="rounded"][class*="bg-blue-50"],
-.admin-layout.dark [class*="w-"][class*="h-"][class*="rounded"][class*="bg-indigo-50"],
-.admin-layout.dark [class*="w-"][class*="h-"][class*="rounded"][class*="bg-slate-100"]:has(> svg) {
+.admin-layout.dark
+  [class*="w-"][class*="h-"][class*="rounded"][class*="bg-emerald-50"],
+.admin-layout.dark
+  [class*="w-"][class*="h-"][class*="rounded"][class*="bg-blue-50"],
+.admin-layout.dark
+  [class*="w-"][class*="h-"][class*="rounded"][class*="bg-indigo-50"],
+.admin-layout.dark
+  [class*="w-"][class*="h-"][class*="rounded"][class*="bg-slate-100"]:has(
+    > svg
+  ) {
   background-color: transparent !important;
 }
 
@@ -911,7 +950,6 @@ dialog[open]>div {
 }
 
 @layer utilities {
-
   /* Hide scrollbar for Chrome, Safari and Opera */
   .no-scrollbar::-webkit-scrollbar {
     display: none !important;

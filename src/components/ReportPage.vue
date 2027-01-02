@@ -7,7 +7,6 @@ import {
 	CreditCard,
 	DollarSign,
 	FileSpreadsheet,
-	FileText,
 	ListChecks,
 	Package,
 	Printer,
@@ -531,11 +530,6 @@ function handlePrint() {
 	window.print()
 }
 
-function handleExportPdf() {
-	showToast('Opening print dialog — choose "Save as PDF"', 'info')
-	setTimeout(() => window.print(), 200)
-}
-
 async function loadData() {
 	loading.value = true
 	loadError.value = ''
@@ -579,7 +573,7 @@ onBeforeUnmount(() => clearTimeout(toastTimer))
 					type="button"
 					:disabled="loading"
 					@click="loadData"
-					class="inline-flex items-center gap-2 rounded-lg border border-outline-variant bg-white px-3.5 py-2 text-base font-semibold text-on-surface hover:border-brand-green cursor-pointer disabled:opacity-60 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
+					class="inline-flex h-11 items-center gap-2 rounded-lg border border-outline-variant bg-white px-4 text-base font-semibold text-on-surface hover:border-brand-green cursor-pointer disabled:opacity-60 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
 				>
 					<RefreshCw :size="18" :class="loading && 'animate-spin'" aria-hidden="true" />
 					<span>Refresh</span>
@@ -588,27 +582,18 @@ onBeforeUnmount(() => clearTimeout(toastTimer))
 				<button
 					type="button"
 					@click="handlePrint"
-					class="inline-flex items-center gap-2 rounded-lg border border-outline-variant bg-white px-3.5 py-2 text-base font-semibold text-on-surface hover:bg-surface-container-low cursor-pointer dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
+					class="inline-flex h-11 items-center gap-2 rounded-lg border border-outline-variant bg-white px-4 text-base font-semibold text-on-surface hover:bg-surface-container-low cursor-pointer dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
 				>
 					<Printer :size="18" aria-hidden="true" />
-					<span class="hidden sm:inline">Print</span>
-				</button>
-
-				<button
-					type="button"
-					@click="handleExportPdf"
-					class="inline-flex items-center gap-2 rounded-lg border border-outline-variant bg-white px-3.5 py-2 text-base font-semibold text-on-surface hover:bg-surface-container-low cursor-pointer dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
-				>
-					<FileText :size="18" aria-hidden="true" />
-					<span class="hidden sm:inline">Export PDF</span>
+					<span class="hidden sm:inline">Print / PDF</span>
 				</button>
 
 				<!-- Split Excel Export Button -->
-				<div class="relative inline-flex items-center">
+				<div class="relative inline-flex h-11 items-stretch">
 					<button
 						type="button"
 						@click="runExcelExport(['summary', 'sales', 'orders', 'products', 'customers', 'payments'])"
-						class="inline-flex items-center gap-2 rounded-l-lg bg-color hover-bg-color px-4 py-2 text-base font-semibold text-white cursor-pointer"
+						class="inline-flex h-full items-center gap-2 rounded-l-lg bg-color hover-bg-color px-4 text-base font-semibold text-white cursor-pointer"
 					>
 						<FileSpreadsheet :size="18" aria-hidden="true" />
 						<span>Export Excel</span>
@@ -616,8 +601,9 @@ onBeforeUnmount(() => clearTimeout(toastTimer))
 					<button
 						type="button"
 						aria-label="More export options"
+						:aria-expanded="exportMenuOpen"
 						@click="exportMenuOpen = !exportMenuOpen"
-						class="inline-flex items-center justify-center rounded-r-lg border-l border-white/25 bg-color hover-bg-color px-2.5 py-2 text-white cursor-pointer"
+						class="inline-flex h-full items-center justify-center rounded-r-lg border-l border-white/25 bg-color hover-bg-color px-3 text-white cursor-pointer"
 					>
 						<ChevronDown :size="18" aria-hidden="true" />
 					</button>

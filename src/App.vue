@@ -53,16 +53,16 @@ let pushRegistered = false
 
 function scheduleAuthenticatedNotifications() {
   const start = () => {
-    if (!authSession.isAuthenticated || !authSession.isAdmin || !(route.path === '/dashboard' || route.path.startsWith('/dashboard/'))) return
-    void initAdminNotifications()
+    if (!authSession.isAuthenticated) return
+    void initNotifications()
   }
   const idleWindow = window as Window & { requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number }
   if (idleWindow.requestIdleCallback) idleWindow.requestIdleCallback(start, { timeout: 5000 })
   else setTimeout(start, 1500)
 }
 
-async function initAdminNotifications() {
-  if (!authSession.isAdmin) return
+async function initNotifications() {
+  if (!authSession.isAuthenticated) return
   const [{ orderNotificationService }] = await Promise.all([import('./services/orderNotificationService')])
   notificationService = orderNotificationService
   notificationService.init()
@@ -76,9 +76,11 @@ async function initAdminNotifications() {
 
 onMounted(scheduleAuthenticatedNotifications)
 
-watch(() => [authSession.isAdmin, route.path] as const, ([isAdmin, path]) => {
-  if (isAdmin && (path === '/dashboard' || path.startsWith('/dashboard/'))) {
+watch(() => authSession.isAuthenticated, (isAuthenticated) => {
+  if (isAuthenticated) {
     scheduleAuthenticatedNotifications()
+  } else {
+    pushRegistered = false
   }
 })
 
