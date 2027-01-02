@@ -1,331 +1,751 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import {
-	Download, FileText, Search, ChevronDown, ChevronLeft, ChevronRight,
-	TrendingUp, TrendingDown, ShoppingCart, DollarSign, CheckCircle,
-	ArrowRight, MoreHorizontal,
-	Ellipsis
+	CheckCircle2,
+	ChevronDown,
+	Clock3,
+	CreditCard,
+	DollarSign,
+	FileSpreadsheet,
+	FileText,
+	ListChecks,
+	Package,
+	Printer,
+	RefreshCw,
+	ShoppingBag,
+	ShoppingCart,
+	TrendingUp,
+	Users,
+	Wallet,
+	XCircle,
 } from 'lucide-vue-next'
+import { useOrderIteamStore } from '../stores/OrderIteam.store'
+import { getAllProduct } from '../services/productService'
+import type { ProductResponse } from '../types/Product'
+import type { ReportOrderProduct } from '../types/orderProduct'
+import type { AnalysisStatItem } from '../types/ui'
+import type {
+	CustomerReportRow,
+	EnrichedReportRecord,
+	ProductReportRow,
+	ReportCategory,
+	ReportFilterState,
+	ReportKpiSummary,
+	ReportPreset,
+	ReportSheetKey,
+} from '../types/report'
+import { exportReportsExcel, exportRowsCsv } from '../utils/reportExport'
+import AnalysisStatCards from './AnalysisStatCards.vue'
+import ReportFiltersBar from './reports/ReportFiltersBar.vue'
+import ReportChartsGrid from './reports/ReportChartsGrid.vue'
+import ReportDataTable from './reports/ReportDataTable.vue'
+import ReportExportModal from './reports/ReportExportModal.vue'
 
-import type { ReportTransaction as Transaction } from '../types/ui'
+const orderStore = useOrderIteamStore()
 
-// ── Types 
-type StatusType = 'All Statuses' | 'Delivered' | 'Returned' | 'In Transit' | 'Pending'
-type RangeType = 'This Month' | 'This Year'
+const loading = ref(false)
+const loadError = ref('')
+const productsCatalog = ref<ProductResponse[]>([])
+const exportMenuOpen = ref(false)
+const exportModalRef = ref<InstanceType<typeof ReportExportModal> | null>(null)
+const toastMessage = ref('')
+const toastType = ref<'success' | 'info' | 'error'>('success')
+let toastTimer: ReturnType<typeof setTimeout> | undefined
 
-// ── State 
-const search = ref('')
-const status = ref<StatusType>('All Statuses')
-const statusOpen = ref(false)
-const dateRange = ref<RangeType>('This Month')
-const chartView = ref<'Monthly' | 'Yearly'>('Monthly')
-const currentPage = ref(1)
-const totalPages = 32
+const activeCategory = ref<ReportCategory>('sales')
+const activeSubTab = ref('Daily sales')
+const page = ref(1)
+const pageSize = 8
 
-const statuses: StatusType[] = ['All Statuses', 'Delivered', 'Returned', 'In Transit', 'Pending']
+const draftFilters = reactive<ReportFilterState>({
+	startDate: '',
+	endDate: '',
+	status: 'All',
+	payment: 'All',
+	category: 'All',
+	search: '',
+	preset: 'all',
+})
 
-const metrics = [
-	{ label: 'Total Orders', value: '1,284', change: '+12.5%', positive: true, icon: ShoppingCart },
-	{ label: 'Avg. Order Value', value: '$242.50', change: '+8.3%', positive: true, icon: DollarSign },
-	{ label: 'Fulfillment Rate', value: '98.2%', change: '-1.4%', positive: false, icon: CheckCircle },
-]
+const appliedFilters = reactive<ReportFilterState>({ ...draftFilters })
 
-const transactions: Transaction[] = [
-	{ id: '#LX-9024', date: 'Oct 24, 2023', customer: { name: 'Elena Kozlic', avatar: '', initials: 'EK', color: '#4f46e5' }, items: 'Vitamin C Serum, SPF 50+', total: '$185.00', status: 'DELIVERED', method: 'Visa — 4242' },
-	{ id: '#LX-9025', date: 'Oct 23, 2023', customer: { name: 'James Miller', avatar: '', initials: 'JM', color: '#0891b2' }, items: 'Retinol Complex (30ml)', total: '$110.00', status: 'RETURNED', method: 'PayPal' },
-	{ id: '#LX-9026', date: 'Oct 23, 2023', customer: { name: 'Sofia Ricci', avatar: 'https://i.pravatar.cc/32?img=5', initials: 'SR', color: '#be185d' }, items: 'Hyaluronic Kit, Cleanser', total: '$420.00', status: 'IN TRANSIT', method: 'Apple Pay' },
-	{ id: '#LX-9027', date: 'Oct 22, 2023', customer: { name: 'Alex Huang', avatar: 'https://i.pravatar.cc/32?img=11', initials: 'AH', color: '#15803d' }, items: 'Night Repair Elite (50ml)', total: '$295.00', status: 'DELIVERED', method: 'Mastercard — 5521' },
-]
-
-const statusConfig: Record<string, { label: string; classes: string }> = {
-	DELIVERED: { label: 'Delivered', classes: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/10' },
-	RETURNED: { label: 'Returned', classes: 'bg-rose-50 text-rose-600 ring-1 ring-rose-600/10' },
-	'IN TRANSIT': { label: 'In Transit', classes: 'bg-amber-50 text-amber-700 ring-1 ring-amber-600/10' },
-	PENDING: { label: 'Pending', classes: 'bg-slate-50 text-slate-600 ring-1 ring-slate-600/10' },
+const CATEGORY_META: Record<ReportCategory, { label: string; title: string; subtitle: string; icon: any; tabs: string[] }> = {
+	sales: {
+		label: 'Sales Reports',
+		title: 'Sales Reports',
+		subtitle: 'Detailed line-item revenue, quantities, and payment settlements',
+		icon: TrendingUp,
+		tabs: ['Daily sales', 'Revenue by payment method', 'Revenue by product'],
+	},
+	orders: {
+		label: 'Order Reports',
+		title: 'Order Reports',
+		subtitle: 'Order fulfillment lifecycle, delivery addresses, and status tracking',
+		icon: ShoppingBag,
+		tabs: ['Total orders', 'Pending orders', 'Processing orders', 'Delivered orders', 'Cancelled orders'],
+	},
+	products: {
+		label: 'Product Reports',
+		title: 'Product Reports',
+		subtitle: 'SKU velocity, inventory stock levels, and category revenue',
+		icon: Package,
+		tabs: ['Best-selling products', 'Lowest-selling products', 'Stock availability'],
+	},
+	customers: {
+		label: 'Customer Reports',
+		title: 'Customer Reports',
+		subtitle: 'Buyer retention, lifetime spend, and purchase history',
+		icon: Users,
+		tabs: ['Total customers', 'New customers', 'Returning customers'],
+	},
+	payments: {
+		label: 'Payment Reports',
+		title: 'Payment Reports',
+		subtitle: 'ABA PayWay, Bakong KHQR, and Cash settlement verification',
+		icon: Wallet,
+		tabs: ['All payments', 'ABA PayWay', 'Bakong KHQR', 'Paid', 'Pending', 'Failed'],
+	},
 }
 
-const sparklines = [
-	'M0,20 C10,18 20,10 30,12 S50,5 60,8 S80,2 90,6 S110,4 120,7',
-	'M0,18 C10,15 20,20 30,14 S50,8 60,12 S80,6 90,10 S110,8 120,9',
-	'M0,16 C10,20 20,14 30,18 S50,12 60,16 S80,14 90,12 S110,18 120,14',
-]
+const categoryKeys: ReportCategory[] = ['sales', 'orders', 'products', 'customers', 'payments']
 
-const chartData = [
-	{ month: 'JAN', h: 38 }, { month: 'FEB', h: 52 }, { month: 'MAR', h: 44 },
-	{ month: 'APR', h: 61 }, { month: 'MAY', h: 47 }, { month: 'JUN', h: 72 },
-	{ month: 'JUL', h: 58 }, { month: 'AUG', h: 83 }, { month: 'SEP', h: 65 }, { month: 'OCT', h: 55 },
-]
+function showToast(msg: string, type: 'success' | 'info' | 'error' = 'success') {
+	toastMessage.value = msg
+	toastType.value = type
+	clearTimeout(toastTimer)
+	toastTimer = setTimeout(() => {
+		toastMessage.value = ''
+	}, 3200)
+}
 
-const pages = computed(() => {
-	const arr: (number | '…')[] = []
-	if (totalPages <= 6) { for (let i = 1; i <= totalPages; i++) arr.push(i); return arr }
-	arr.push(1)
-	if (currentPage.value > 3) arr.push('…')
-	for (let i = Math.max(2, currentPage.value - 1); i <= Math.min(totalPages - 1, currentPage.value + 1); i++) arr.push(i)
-	if (currentPage.value < totalPages - 2) arr.push('…')
-	arr.push(totalPages)
-	return arr
+function fmtCurrency(value: number): string {
+	return `$${Number(value || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+}
+
+function fmtDate(iso: string): string {
+	if (!iso) return '—'
+	const [y, m, d] = iso.slice(0, 10).split('-')
+	return y && m && d ? `${d}/${m}/${y}` : iso
+}
+
+function toLocalIsoDate(date: Date): string {
+	const y = date.getFullYear()
+	const m = String(date.getMonth() + 1).padStart(2, '0')
+	const d = String(date.getDate()).padStart(2, '0')
+	return `${y}-${m}-${d}`
+}
+
+// Normalize backend order report rows into enriched records
+const allRecords = computed<EnrichedReportRecord[]>(() => {
+	const catalogById = new Map(productsCatalog.value.map((p) => [p.id, p]))
+	return (orderStore.reportOrderProduct as ReportOrderProduct[]).map((row, idx) => {
+		const extra = row as ReportOrderProduct & {
+			transactionId?: string
+			tranId?: string
+			transactionReference?: string
+		}
+		const product = catalogById.get(row.productId)
+		const qty = Number(row.quantity || 1)
+		const total = Number(row.totalPrice || 0)
+		return {
+			key: `${row.orderId || idx}-${row.productId || idx}-${idx}`,
+			orderId: String(row.orderId || row.orderNumber || idx),
+			orderNumber: String(row.orderNumber || row.orderId || '—'),
+			txnId: extra.transactionId || extra.tranId || extra.transactionReference || '',
+			date: String(row.orderDate || ''),
+			customerName: row.username || row.recipientName || 'Guest',
+			customerPhone: row.recipientPhone || '',
+			deliveryAddress: row.address || '',
+			productId: row.productId || '',
+			productName: row.productName || product?.name || 'Product',
+			sku: product?.barCode || row.productId?.slice(0, 8).toUpperCase() || '—',
+			category: row.categoryName || product?.categoryName || 'Uncategorized',
+			quantity: qty,
+			unitPrice: qty > 0 ? total / qty : total,
+			totalAmount: total,
+			paymentMethod: row.paymentMethodName || row.paymentMethod || 'Unspecified',
+			paymentStatus: String(row.paymentStatus || 'UNPAID').toUpperCase(),
+			orderStatus: String(row.orderStatus || 'PENDING').toUpperCase(),
+		}
+	})
 })
+
+const availableStatuses = computed(() =>
+	[...new Set(allRecords.value.map((r) => r.orderStatus).filter(Boolean))].sort(),
+)
+const availableMethods = computed(() =>
+	[...new Set(allRecords.value.map((r) => r.paymentMethod).filter(Boolean))].sort(),
+)
+const availableCategories = computed(() =>
+	[...new Set(allRecords.value.map((r) => r.category).filter(Boolean))].sort(),
+)
+
+const filteredRecords = computed(() =>
+	allRecords.value.filter((r) => {
+		const date = r.date.slice(0, 10)
+		if (appliedFilters.startDate && (!date || date < appliedFilters.startDate)) return false
+		if (appliedFilters.endDate && (!date || date > appliedFilters.endDate)) return false
+		if (appliedFilters.status !== 'All' && r.orderStatus !== appliedFilters.status) return false
+		if (appliedFilters.payment !== 'All' && r.paymentMethod !== appliedFilters.payment) return false
+		if (appliedFilters.category !== 'All' && r.category !== appliedFilters.category) return false
+		if (appliedFilters.search) {
+			const q = appliedFilters.search.trim().toLowerCase()
+			const hit = [r.orderNumber, r.customerName, r.productName, r.txnId].some((v) =>
+				v.toLowerCase().includes(q),
+			)
+			if (!hit) return false
+		}
+		return true
+	}),
+)
+
+const productReportRows = computed<ProductReportRow[]>(() => {
+	const map = new Map<string, ProductReportRow>()
+	for (const p of productsCatalog.value) {
+		map.set(p.id, {
+			sku: p.barCode || p.id.slice(0, 8).toUpperCase(),
+			productName: p.name,
+			category: p.categoryName || 'Uncategorized',
+			quantitySold: 0,
+			availableStock: Number(p.availableStock ?? 0),
+			unitPrice: Number(p.salePrice ?? 0),
+			totalRevenue: 0,
+		})
+	}
+	for (const r of filteredRecords.value) {
+		if (r.orderStatus === 'CANCELLED') continue
+		const key = r.productId || r.productName
+		if (!map.has(key)) {
+			map.set(key, {
+				sku: r.sku,
+				productName: r.productName,
+				category: r.category,
+				quantitySold: 0,
+				availableStock: 0,
+				unitPrice: r.unitPrice,
+				totalRevenue: 0,
+			})
+		}
+		const target = map.get(key)!
+		target.quantitySold += r.quantity
+		target.totalRevenue += r.totalAmount
+	}
+	return [...map.values()].sort((a, b) => b.totalRevenue - a.totalRevenue)
+})
+
+const customerReportRows = computed<CustomerReportRow[]>(() => {
+	const map = new Map<string, CustomerReportRow & { orderIds: Set<string> }>()
+	for (const r of filteredRecords.value) {
+		const key = r.customerName.toLowerCase()
+		if (!map.has(key)) {
+			map.set(key, {
+				customerKey: key,
+				customerName: r.customerName,
+				phone: r.customerPhone,
+				totalOrders: 0,
+				totalSpent: 0,
+				lastOrderDate: r.date,
+				customerType: 'New',
+				orderIds: new Set(),
+			})
+		}
+		const entry = map.get(key)!
+		entry.orderIds.add(r.orderId)
+		if (r.orderStatus !== 'CANCELLED') entry.totalSpent += r.totalAmount
+		if (r.date > entry.lastOrderDate) entry.lastOrderDate = r.date
+		if (!entry.phone && r.customerPhone) entry.phone = r.customerPhone
+	}
+	return [...map.values()]
+		.map(({ orderIds, ...rest }) => ({
+			...rest,
+			totalOrders: orderIds.size,
+			customerType: (orderIds.size > 1 ? 'Returning' : 'New') as 'New' | 'Returning',
+		}))
+		.sort((a, b) => b.totalSpent - a.totalSpent)
+})
+
+const kpiSummary = computed<ReportKpiSummary>(() => {
+	const orderStatusMap = new Map<string, string>()
+	let totalRevenue = 0
+	const activeOrderIds = new Set<string>()
+	const customers = new Set<string>()
+
+	for (const r of filteredRecords.value) {
+		if (!orderStatusMap.has(r.orderId)) orderStatusMap.set(r.orderId, r.orderStatus)
+		customers.add(r.customerName.toLowerCase())
+		if (r.orderStatus !== 'CANCELLED') {
+			totalRevenue += r.totalAmount
+			activeOrderIds.add(r.orderId)
+		}
+	}
+
+	const statuses = [...orderStatusMap.values()]
+	const completedOrders = statuses.filter((s) => s === 'DELIVERED').length
+	const pendingOrders = statuses.filter((s) => s === 'PENDING' || s === 'PROCESSING').length
+	const cancelledOrders = statuses.filter((s) => s === 'CANCELLED').length
+
+	return {
+		totalRevenue,
+		totalOrders: orderStatusMap.size,
+		completedOrders,
+		pendingOrders,
+		cancelledOrders,
+		uniqueCustomers: customers.size,
+		uniqueProducts: productsCatalog.value.length || productReportRows.value.length,
+		averageOrderValue: activeOrderIds.size ? totalRevenue / activeOrderIds.size : 0,
+	}
+})
+
+const primaryKpis = computed<AnalysisStatItem[]>(() => [
+	{ id: 'rev', label: 'Total Revenue', value: fmtCurrency(kpiSummary.value.totalRevenue), subtitle: 'Excludes cancelled', subtitleTone: 'success', icon: DollarSign, tone: 'success' },
+	{ id: 'orders', label: 'Total Orders', value: kpiSummary.value.totalOrders, subtitle: 'Filtered orders', icon: ShoppingCart, tone: 'primary' },
+	{ id: 'completed', label: 'Completed', value: kpiSummary.value.completedOrders, subtitle: 'Delivered orders', subtitleTone: 'success', icon: CheckCircle2, tone: 'success' },
+	{ id: 'pending', label: 'Pending', value: kpiSummary.value.pendingOrders, subtitle: 'Pending / processing', icon: Clock3, tone: 'warning' },
+])
+
+const secondaryKpis = computed<AnalysisStatItem[]>(() => [
+	{ id: 'cancelled', label: 'Cancelled', value: kpiSummary.value.cancelledOrders, subtitle: 'Voided orders', subtitleTone: 'error', icon: XCircle, tone: 'error' },
+	{ id: 'customers', label: 'Customers', value: kpiSummary.value.uniqueCustomers, subtitle: 'Unique buyers', icon: Users, tone: 'info' },
+	{ id: 'products', label: 'Products', value: kpiSummary.value.uniqueProducts, subtitle: 'Catalog items', icon: Package, tone: 'primary' },
+	{ id: 'aov', label: 'Avg. Order Value', value: fmtCurrency(kpiSummary.value.averageOrderValue), subtitle: 'Per active order', icon: CreditCard, tone: 'info' },
+])
+
+const categoryMeta = computed(() => CATEGORY_META[activeCategory.value])
+
+const tableData = computed(() => {
+	const sub = activeSubTab.value
+	const recs = filteredRecords.value
+
+	if (activeCategory.value === 'sales') {
+		if (sub === 'Revenue by payment method') {
+			const map = new Map<string, { method: string; orders: Set<string>; revenue: number }>()
+			for (const r of recs) {
+				if (!map.has(r.paymentMethod)) map.set(r.paymentMethod, { method: r.paymentMethod, orders: new Set(), revenue: 0 })
+				const entry = map.get(r.paymentMethod)!
+				entry.orders.add(r.orderId)
+				if (r.orderStatus !== 'CANCELLED') entry.revenue += r.totalAmount
+			}
+			return {
+				columns: ['Payment Method', 'Orders', 'Total Revenue'],
+				rows: [...map.values()].map((m) => [
+					{ text: m.method, strong: true },
+					{ text: String(m.orders.size) },
+					{ text: fmtCurrency(m.revenue), strong: true },
+				]),
+			}
+		}
+		if (sub === 'Revenue by product') {
+			return {
+				columns: ['SKU', 'Product', 'Category', 'Qty Sold', 'Revenue'],
+				rows: productReportRows.value.map((p) => [
+					{ text: p.sku, mono: true },
+					{ text: p.productName },
+					{ text: p.category },
+					{ text: String(p.quantitySold) },
+					{ text: fmtCurrency(p.totalRevenue), strong: true },
+				]),
+			}
+		}
+		return {
+			columns: ['Date', 'Order No.', 'Customer', 'Product', 'Qty', 'Total', 'Payment', 'Status'],
+			rows: recs.map((r) => [
+				{ text: fmtDate(r.date) },
+				{ text: `#${r.orderNumber}`, mono: true },
+				{ text: r.customerName },
+				{ text: r.productName },
+				{ text: String(r.quantity) },
+				{ text: fmtCurrency(r.totalAmount), strong: true },
+				{ text: r.paymentMethod },
+				{ text: r.orderStatus, badge: true },
+			]),
+		}
+	}
+
+	if (activeCategory.value === 'orders') {
+		let rows = recs
+		if (sub === 'Pending orders') rows = recs.filter((r) => r.orderStatus === 'PENDING')
+		if (sub === 'Processing orders') rows = recs.filter((r) => r.orderStatus === 'PROCESSING')
+		if (sub === 'Delivered orders') rows = recs.filter((r) => r.orderStatus === 'DELIVERED')
+		if (sub === 'Cancelled orders') rows = recs.filter((r) => r.orderStatus === 'CANCELLED')
+		return {
+			columns: ['Order No.', 'Customer', 'Phone', 'Delivery Address', 'Date', 'Payment', 'Status', 'Total'],
+			rows: rows.map((r) => [
+				{ text: `#${r.orderNumber}`, mono: true },
+				{ text: r.customerName },
+				{ text: r.customerPhone || '—' },
+				{ text: r.deliveryAddress || '—' },
+				{ text: fmtDate(r.date) },
+				{ text: r.paymentMethod },
+				{ text: r.orderStatus, badge: true },
+				{ text: fmtCurrency(r.totalAmount), strong: true },
+			]),
+		}
+	}
+
+	if (activeCategory.value === 'products') {
+		let prods = [...productReportRows.value]
+		if (sub === 'Lowest-selling products') prods.sort((a, b) => a.quantitySold - b.quantitySold)
+		if (sub === 'Stock availability') prods.sort((a, b) => a.availableStock - b.availableStock)
+		return {
+			columns: ['SKU', 'Product Name', 'Category', 'Qty Sold', 'Stock', 'Unit Price', 'Total Revenue'],
+			rows: prods.map((p) => [
+				{ text: p.sku, mono: true },
+				{ text: p.productName },
+				{ text: p.category },
+				{ text: String(p.quantitySold) },
+				{ text: p.availableStock < 15 ? `Low: ${p.availableStock}` : String(p.availableStock), badge: p.availableStock < 15 },
+				{ text: fmtCurrency(p.unitPrice) },
+				{ text: fmtCurrency(p.totalRevenue), strong: true },
+			]),
+		}
+	}
+
+	if (activeCategory.value === 'customers') {
+		let custs = customerReportRows.value
+		if (sub === 'New customers') custs = custs.filter((c) => c.customerType === 'New')
+		if (sub === 'Returning customers') custs = custs.filter((c) => c.customerType === 'Returning')
+		return {
+			columns: ['Customer Name', 'Phone', 'Orders', 'Total Spent', 'Last Order', 'Segment'],
+			rows: custs.map((c) => [
+				{ text: c.customerName, strong: true },
+				{ text: c.phone || '—' },
+				{ text: String(c.totalOrders) },
+				{ text: fmtCurrency(c.totalSpent), strong: true },
+				{ text: fmtDate(c.lastOrderDate) },
+				{ text: c.customerType, badge: true },
+			]),
+		}
+	}
+
+	// payments
+	let payRows = recs
+	if (sub === 'ABA PayWay') payRows = recs.filter((r) => r.paymentMethod.toUpperCase().includes('ABA'))
+	if (sub === 'Bakong KHQR') payRows = recs.filter((r) => /bakong|khqr/i.test(r.paymentMethod))
+	if (sub === 'Paid') payRows = recs.filter((r) => r.paymentStatus === 'PAID')
+	if (sub === 'Pending') payRows = recs.filter((r) => ['PENDING', 'UNPAID', 'PROCESSING'].includes(r.paymentStatus))
+	if (sub === 'Failed') payRows = recs.filter((r) => ['FAILED', 'CANCELLED'].includes(r.paymentStatus))
+	return {
+		columns: ['Transaction ID', 'Order No.', 'Customer', 'Method', 'Date', 'Amount', 'Txn Status'],
+		rows: payRows.map((r) => [
+			{ text: r.txnId || '—', mono: true },
+			{ text: `#${r.orderNumber}`, mono: true },
+			{ text: r.customerName },
+			{ text: r.paymentMethod },
+			{ text: fmtDate(r.date) },
+			{ text: fmtCurrency(r.totalAmount), strong: true },
+			{ text: r.paymentStatus, badge: true },
+		]),
+	}
+})
+
+function selectCategory(cat: ReportCategory) {
+	activeCategory.value = cat
+	activeSubTab.value = CATEGORY_META[cat].tabs[0] ?? ''
+	page.value = 1
+}
+
+function selectSubTab(tab: string) {
+	activeSubTab.value = tab
+	page.value = 1
+}
+
+function updateDraftFilters(patch: Partial<ReportFilterState>) {
+	Object.assign(draftFilters, patch)
+}
+
+function applyPreset(preset: ReportPreset) {
+	const today = new Date()
+	const yesterday = new Date(today)
+	yesterday.setDate(today.getDate() - 1)
+	const d7 = new Date(today)
+	d7.setDate(today.getDate() - 6)
+	const d30 = new Date(today)
+	d30.setDate(today.getDate() - 29)
+	const thisMonthStart = new Date(today.getFullYear(), today.getMonth(), 1)
+	const lastMonthStart = new Date(today.getFullYear(), today.getMonth() - 1, 1)
+	const lastMonthEnd = new Date(today.getFullYear(), today.getMonth(), 0)
+
+	const map: Record<ReportPreset, [string, string]> = {
+		today: [toLocalIsoDate(today), toLocalIsoDate(today)],
+		yesterday: [toLocalIsoDate(yesterday), toLocalIsoDate(yesterday)],
+		'7d': [toLocalIsoDate(d7), toLocalIsoDate(today)],
+		'30d': [toLocalIsoDate(d30), toLocalIsoDate(today)],
+		thisMonth: [toLocalIsoDate(thisMonthStart), toLocalIsoDate(today)],
+		lastMonth: [toLocalIsoDate(lastMonthStart), toLocalIsoDate(lastMonthEnd)],
+		all: ['', ''],
+	}
+	const [startDate, endDate] = map[preset]
+	draftFilters.preset = preset
+	draftFilters.startDate = startDate
+	draftFilters.endDate = endDate
+	applyFilters()
+}
+
+function applyFilters() {
+	Object.assign(appliedFilters, draftFilters)
+	page.value = 1
+}
+
+function resetFilters() {
+	Object.assign(draftFilters, {
+		startDate: '',
+		endDate: '',
+		status: 'All',
+		payment: 'All',
+		category: 'All',
+		search: '',
+		preset: 'all',
+	})
+	applyFilters()
+	showToast('Filters reset to all records', 'info')
+}
+
+function runExcelExport(sheets: ReportSheetKey[]) {
+	exportMenuOpen.value = false
+	try {
+		exportReportsExcel({
+			sheets,
+			records: filteredRecords.value,
+			products: productReportRows.value,
+			customers: customerReportRows.value,
+			kpis: kpiSummary.value,
+			filters: appliedFilters,
+		})
+		showToast(`Exported ${sheets.length} worksheet(s) to Excel`, 'success')
+	} catch (err: any) {
+		showToast(err?.message || 'Excel export failed', 'error')
+	}
+}
+
+function exportCurrentSheetCsv() {
+	const filename = `TolaRetail_${activeCategory.value}_${toLocalIsoDate(new Date())}.csv`
+	exportRowsCsv(
+		filename,
+		tableData.value.columns,
+		tableData.value.rows.map((r) => r.map((c) => c.text)),
+	)
+	showToast(`Exported ${categoryMeta.value.label} CSV`, 'success')
+}
+
+function handlePrint() {
+	window.print()
+}
+
+function handleExportPdf() {
+	showToast('Opening print dialog — choose "Save as PDF"', 'info')
+	setTimeout(() => window.print(), 200)
+}
+
+async function loadData() {
+	loading.value = true
+	loadError.value = ''
+	try {
+		const [_, productsRes] = await Promise.allSettled([
+			orderStore.handleReportOrderProduct(),
+			getAllProduct(),
+		])
+		if (productsRes.status === 'fulfilled' && Array.isArray(productsRes.value?.data)) {
+			productsCatalog.value = productsRes.value.data
+		}
+	} catch (err: any) {
+		loadError.value = err?.message || 'Could not load report data.'
+	} finally {
+		loading.value = false
+	}
+}
+
+onMounted(loadData)
+onBeforeUnmount(() => clearTimeout(toastTimer))
 </script>
 
 <template>
-	<div class="w-full h-full text-slate-600 antialiased p-6 selection:bg-emerald-500/10">
+	<div class="w-full min-w-0 space-y-6 px-3 sm:px-6 pb-10">
+		<!-- Header -->
+		<header class="flex flex-wrap items-start justify-between gap-4 border-b border-outline-variant pb-5 dark:border-white/10">
+			<div class="min-w-0">
+				<p class="font-label text-base font-bold uppercase tracking-[0.14em] text-primary">
+					Admin Analytics
+				</p>
+				<h1 class="mt-1 font-headline text-2xl sm:text-3xl font-bold tracking-tight text-on-surface dark:text-slate-100">
+					Reports &amp; Analytics
+				</h1>
+				<p class="mt-1 text-base text-on-surface-variant dark:text-slate-400">
+					Real-time e-commerce telemetry and multi-sheet Excel reporting
+				</p>
+			</div>
 
-		<nav class="flex items-center gap-1.5 text-xs font-medium text-slate-400 mb-3">
-			<span class="hover:text-slate-700 cursor-pointer transition-colors">Reports</span>
-			<ChevronRight class="w-3.5 h-3.5 text-slate-300" aria-hidden="true" />
-			<span class="text-slate-800 font-semibold">Order Reports</span>
+			<div class="no-print flex flex-wrap items-center gap-2">
+				<button
+					type="button"
+					:disabled="loading"
+					@click="loadData"
+					class="inline-flex items-center gap-2 rounded-lg border border-outline-variant bg-white px-3.5 py-2 text-base font-semibold text-on-surface hover:border-brand-green cursor-pointer disabled:opacity-60 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
+				>
+					<RefreshCw :size="18" :class="loading && 'animate-spin'" aria-hidden="true" />
+					<span>Refresh</span>
+				</button>
+
+				<button
+					type="button"
+					@click="handlePrint"
+					class="inline-flex items-center gap-2 rounded-lg border border-outline-variant bg-white px-3.5 py-2 text-base font-semibold text-on-surface hover:bg-surface-container-low cursor-pointer dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
+				>
+					<Printer :size="18" aria-hidden="true" />
+					<span class="hidden sm:inline">Print</span>
+				</button>
+
+				<button
+					type="button"
+					@click="handleExportPdf"
+					class="inline-flex items-center gap-2 rounded-lg border border-outline-variant bg-white px-3.5 py-2 text-base font-semibold text-on-surface hover:bg-surface-container-low cursor-pointer dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
+				>
+					<FileText :size="18" aria-hidden="true" />
+					<span class="hidden sm:inline">Export PDF</span>
+				</button>
+
+				<!-- Split Excel Export Button -->
+				<div class="relative inline-flex items-center">
+					<button
+						type="button"
+						@click="runExcelExport(['summary', 'sales', 'orders', 'products', 'customers', 'payments'])"
+						class="inline-flex items-center gap-2 rounded-l-lg bg-color hover-bg-color px-4 py-2 text-base font-semibold text-white cursor-pointer"
+					>
+						<FileSpreadsheet :size="18" aria-hidden="true" />
+						<span>Export Excel</span>
+					</button>
+					<button
+						type="button"
+						aria-label="More export options"
+						@click="exportMenuOpen = !exportMenuOpen"
+						class="inline-flex items-center justify-center rounded-r-lg border-l border-white/25 bg-color hover-bg-color px-2.5 py-2 text-white cursor-pointer"
+					>
+						<ChevronDown :size="18" aria-hidden="true" />
+					</button>
+
+					<div
+						v-if="exportMenuOpen"
+						class="absolute right-0 top-full z-40 mt-2 w-72 rounded-xl border border-outline-variant bg-white py-2 shadow-xl dark:border-white/10 dark:bg-[#111318]"
+					>
+						<button
+							type="button"
+							@click="runExcelExport(['summary', 'sales', 'orders', 'products', 'customers', 'payments'])"
+							class="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-base text-on-surface hover:bg-surface-container-low cursor-pointer dark:text-slate-200 dark:hover:bg-white/5"
+						>
+							<FileSpreadsheet :size="18" class="text-primary" aria-hidden="true" />
+							<span>Export All Reports (.xls)</span>
+						</button>
+						<button
+							type="button"
+							@click="exportMenuOpen = false; exportModalRef?.open()"
+							class="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-base text-on-surface hover:bg-surface-container-low cursor-pointer dark:text-slate-200 dark:hover:bg-white/5"
+						>
+							<ListChecks :size="18" class="text-primary" aria-hidden="true" />
+							<span>Select Worksheets…</span>
+						</button>
+						<div class="my-1.5 border-t border-outline-variant dark:border-white/10" />
+						<button
+							v-for="cat in categoryKeys"
+							:key="cat"
+							type="button"
+							@click="runExcelExport(['summary', cat])"
+							class="block w-full px-4 py-2 text-left text-base text-on-surface-variant hover:bg-surface-container-low cursor-pointer dark:text-slate-400 dark:hover:bg-white/5"
+						>
+							Export {{ CATEGORY_META[cat].label }}
+						</button>
+					</div>
+				</div>
+			</div>
+		</header>
+
+		<!-- Error Notice -->
+		<div
+			v-if="loadError"
+			role="alert"
+			class="rounded-xl border border-error bg-error-container p-4 text-base font-medium text-error"
+		>
+			{{ loadError }}
+		</div>
+
+		<!-- Horizontal Report Modules Bar (integrates cleanly with the existing Admin Sidebar) -->
+		<nav aria-label="Report modules" class="no-print flex flex-wrap gap-2">
+			<button
+				v-for="cat in categoryKeys"
+				:key="cat"
+				type="button"
+				@click="selectCategory(cat)"
+				:class="[
+					'inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-base font-semibold transition-colors cursor-pointer',
+					activeCategory === cat
+						? 'border-transparent bg-color text-white shadow-sm'
+						: 'border-outline-variant bg-white text-on-surface-variant hover:border-brand-green hover:text-primary dark:border-white/10 dark:bg-[#111318] dark:text-slate-300',
+				]"
+			>
+				<component :is="CATEGORY_META[cat].icon" :size="18" aria-hidden="true" />
+				<span>{{ CATEGORY_META[cat].label }}</span>
+			</button>
 		</nav>
 
-		<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-2">
-			<div>
-				<h1 class="text-2xl font-bold tracking-tight text-slate-900">Order Reports</h1>
-				<p class="text-xs sm:text-sm text-slate-400 mt-0.5">Track sales performance and fulfillment metrics</p>
-			</div>
-			<div class="flex items-center gap-2">
-				<button aria-label="Export PDF"
-					class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-all shadow-xs cursor-pointer">
-					<Download class="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-					Export PDF
-				</button>
-				<button aria-label="Export CSV" type="button"
-					class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 border border-emerald-700 rounded-xl hover:bg-emerald-700 transition-all shadow-xs cursor-pointer">
-					<FileText class="w-3.5 h-3.5 text-emerald-200" aria-hidden="true"/>
-					Export CSV
-				</button>
-			</div>
-		</div>
+		<!-- Filters Bar -->
+		<ReportFiltersBar
+			:filters="draftFilters"
+			:statuses="availableStatuses"
+			:payment-methods="availableMethods"
+			:categories="availableCategories"
+			:match-count="filteredRecords.length"
+			@update:filters="updateDraftFilters"
+			@preset="applyPreset"
+			@apply="applyFilters"
+			@reset="resetFilters"
+		/>
 
-		<div class="bg-white rounded-2xl border border-slate-100 shadow-xs p-5 mb-6">
-			<div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-				<div class="md:col-span-8 lg:col-span-9 relative">
-					<label class="block text-base font-bold text-slate-400 uppercase tracking-wider mb-2">Search
-						Registry</label>
-					<div class="relative">
-						<Search aria-hidden="true" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-						<input aria-label="Filter reports" v-model="search" type="text"
-							placeholder="Filter by client name, email alias, or explicit order token..."
-							class="w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all placeholder:text-slate-400 text-slate-800" />
-					</div>
-				</div>
+		<!-- 8 Executive KPI Cards (2 clean rows using AnalysisStatCards) -->
+		<section aria-label="Executive summary metrics" class="space-y-4">
+			<AnalysisStatCards :items="primaryKpis" />
+			<AnalysisStatCards :items="secondaryKpis" />
+		</section>
 
-				<div class="md:col-span-4 lg:col-span-3 relative">
-					<label class="block text-base font-bold text-slate-400 uppercase tracking-wider mb-2">State
-						Resolution</label>
-					<button aria-label="Select Status" type="button"
-						:aria-expanded="statusOpen" aria-controls="report-status-options"
-						class="w-full flex items-center justify-between gap-2 px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100/60 transition-all text-left cursor-pointer"
-						@click="statusOpen = !statusOpen">
-						<span :class="status !== 'All Statuses' ? 'text-slate-800 font-semibold' : 'text-slate-400'">{{
-							status }}</span>
-						<ChevronDown class="w-4 h-4 text-slate-400 transition-transform duration-200"
-							:class="statusOpen ? 'rotate-180' : ''" aria-hidden="true" />
-					</button>
+		<!-- 5 Interactive Charts -->
+		<ReportChartsGrid :records="filteredRecords" :products="productReportRows" />
 
-					<Transition enter-active-class="transition duration-100 ease-out"
-						enter-from-class="opacity-0 scale-95" enter-to-class="opacity-100 scale-100"
-						leave-active-class="transition duration-75 ease-in" leave-from-class="opacity-100 scale-100"
-						leave-to-class="opacity-0 scale-95">
-						<div v-if="statusOpen" id="report-status-options"
-							class="absolute z-20 right-0 mt-1.5 w-full bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden py-1">
-							<button type="button" v-for="s in statuses" :key="s"
-								class="w-full text-left px-4 py-2 text-xs sm:text-sm transition-colors cursor-pointer"
-								:class="status === s ? 'text-grren-500 font-semibold bg-emerald-50/60' : 'text-slate-700 hover:bg-slate-50'"
-								@click="status = s; statusOpen = false">
-								{{ s }}
-							</button>
-						</div>
-					</Transition>
-				</div>
-			</div>
+		<!-- Detailed Report Table -->
+		<ReportDataTable
+			:category="activeCategory"
+			:title="categoryMeta.title"
+			:subtitle="categoryMeta.subtitle"
+			:tabs="categoryMeta.tabs"
+			:active-tab="activeSubTab"
+			:columns="tableData.columns"
+			:rows="tableData.rows"
+			:loading="loading"
+			:page="page"
+			:page-size="pageSize"
+			@select-tab="selectSubTab"
+			@page="page = $event"
+			@export-sheet="exportCurrentSheetCsv"
+			@reset-filters="resetFilters"
+		/>
 
-			<div class="flex items-center justify-between flex-wrap gap-3 mt-4 pt-4 border-t border-slate-100">
-				<div class="flex items-center gap-2.5">
-					<span class="text-base font-bold text-slate-400 uppercase tracking-wider">Date Bound</span>
-					<div class="flex items-center bg-slate-100/80 rounded-lg p-0.5">
-						<button type="button" v-for="r in ['This Month', 'This Year'] as const" :key="r"
-							aria-label="Select date range"
-							class="px-2.5 py-1 text-base font-semibold rounded-md transition-all cursor-pointer"
-							:class="dateRange === r ? 'bg-white text-slate-800 shadow-xs' : 'text-slate-400 hover:text-slate-700'"
-							@click="dateRange = r">{{ r }}</button>
-					</div>
-				</div>
-				<div
-					class="flex items-center gap-2 text-base font-semibold text-slate-500 border border-slate-200 px-2.5 py-1 rounded-xl bg-slate-50">
-					<span class="opacity-75">📅</span>
-					<span>Oct 1, 2023 – Oct 31, 2023</span>
-				</div>
-			</div>
-		</div>
+		<!-- Worksheet Selection Modal -->
+		<ReportExportModal ref="exportModalRef" @confirm="runExcelExport" />
 
-		<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-			<div v-for="(m, i) in metrics" :key="m.label"
-				class="bg-gray-50 rounded-2xl border border-slate-100 shadow-xs p-5 flex flex-col justify-between relative overflow-hidden group hover:border-slate-200/80 transition-colors">
-				<div>
-					<div class="flex items-center justify-between mb-3.5">
-						<div
-							class="w-8.5 h-8.5 rounded-xl bg-slate-50 flex items-center justify-center border border-slate-100">
-							<component :is="m.icon" class="w-4 h-4 text-slate-400" />
-						</div>
-						<span class="flex items-center gap-0.5 text-base font-bold px-2 py-0.5 rounded-full"
-							:class="m.positive ? 'bggreen-50 text-green-500' : 'bg-rose-50 text-rose-600'">
-							<TrendingUp v-if="m.positive" class="w-3 h-3 shrink-0" aria-hidden="true" />
-							<TrendingDown v-else class="w-3 h-3 shrink-0" aria-hidden="true"/>
-							{{ m.change }}
-						</span>
-					</div>
-					<p class="text-base font-bold text-slate-400 uppercase tracking-wider mb-0.5">{{ m.label }}</p>
-					<p class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">{{ m.value }}</p>
-				</div>
-				<div class="mt-4 pt-1.5 opacity-35 group-hover:opacity-60 transition-opacity">
-					<svg viewBox="0 0 120 28" class="w-full h-6" fill="none">
-						<path :d="sparklines[i]" :stroke="m.positive ? '#10b981' : '#f43f5e'" stroke-width="1.5"
-							stroke-linecap="round" fill="none" />
-					</svg>
-				</div>
-			</div>
-		</div>
-
-		<div class="bg-white rounded-2xl border border-slate-100 shadow-xs p-5 sm:p-6 mb-6">
-			<div class="flex items-center justify-between mb-6 flex-wrap gap-3">
-				<div>
-					<h2 class="text-sm sm:text-base font-bold text-slate-900">Order Volume & Revenue</h2>
-					<p class="text-xs text-slate-400 mt-0.5">Performance metrics over selected timeframe</p>
-				</div>
-				<div class="flex items-center bg-slate-100/80 rounded-lg p-0.5">
-					<button v-for="v in ['Monthly', 'Yearly'] as const" :key="v" aria-label="Select chart view"
-						class="px-3 py-1 text-base font-semibold rounded-md transition-all cursor-pointer"
-						:class="chartView === v ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-400 hover:text-slate-700'"
-						@click="chartView = v">{{ v }}</button>
-				</div>
-			</div>
-
-			<div class="flex items-end gap-2 sm:gap-3 h-40 px-1 overflow-x-auto scrollbar-none">
-				<div v-for="d in chartData" :key="d.month"
-					class="flex-1 flex flex-col items-center gap-2 group h-full justify-end min-w-5">
-					<div class="w-full relative rounded-t-md overflow-hidden transition-all duration-300"
-						:style="{ height: d.h + '%' }">
-						<div class="absolute bottom-0 w-full h-full bg-slate-100 group-hover:bg-green-100 transition-colors"
-							:class="[d.month === 'AUG' ? 'bg-green-500' : 'bg-slate-200/70']" />
-					</div>
-					<span class="text-base font-bold text-slate-400 tracking-wider">{{ d.month }}</span>
-				</div>
-			</div>
-		</div>
-
-		<div class="bg-white rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
-			<div
-				class="flex flex-col sm:flex-row sm:items-center justify-between px-6 py-4.5 gap-2 border-b border-slate-100">
-				<div>
-					<h2 class="text-sm sm:text-base font-bold text-slate-900">Recent Transaction History</h2>
-					<p class="text-xs text-slate-400 mt-0.5">Overview of latest incoming purchases</p>
-				</div>
-				<button aria-label="View All Records" type="button"
-					class="inline-flex items-center gap-1 text-xs font-bold text-green-500 hover:text-green-600 transition-colors cursor-pointer w-fit">
-					View All Records
-					<ArrowRight class="w-3.5 h-3.5" aria-hidden="true"/>
-				</button>
-			</div>
-
-			<div class="overflow-x-auto w-full">
-				<table class="w-full border-collapse text-left">
-					<thead>
-						<tr class="bg-slate-50/70 border-b border-slate-100 whitespace-nowrap">
-							<th class="pl-6 pr-4 py-3 text-base font-bold text-slate-400 uppercase tracking-wider">
-								Order ID</th>
-							<th class="px-4 py-3 text-base font-bold text-slate-400 uppercase tracking-wider">Date
-							</th>
-							<th class="px-4 py-3 text-base font-bold text-slate-400 uppercase tracking-wider">Customer
-							</th>
-							<th class="px-4 py-3 text-base font-bold text-slate-400 uppercase tracking-wider">Items
-								Summary</th>
-							<th
-								class="px-4 py-3 text-right text-base font-bold text-slate-400 uppercase tracking-wider">
-								Total</th>
-							<th class="px-4 py-3 text-base font-bold text-slate-400 uppercase tracking-wider">Status
-							</th>
-							<th class="px-4 py-3 text-base font-bold text-slate-400 uppercase tracking-wider">Method
-							</th>
-							<th class="pl-4 pr-6 py-3"></th>
-						</tr>
-					</thead>
-					<tbody class="divide-y divide-slate-100/80">
-						<tr v-for="tx in transactions" :key="tx.id"
-							class="hover:bg-slate-50/40 transition-colors group">
-							<td class="pl-6 pr-4 py-3.5">
-								<span class="text-xs sm:text-sm font-bold text-slate-800">{{ tx.id }}</span>
-							</td>
-							<td class="px-4 py-3.5">
-								<span class="text-xs sm:text-sm text-slate-400 font-medium whitespace-nowrap">{{ tx.date
-								}}</span>
-							</td>
-							<td class="px-4 py-3.5">
-								<div class="flex items-center gap-2.5">
-									<div class="w-7 h-7 rounded-full flex items-center justify-center text-white text-base font-bold shrink-0 overflow-hidden"
-										:style="{ background: tx.customer.color }">
-										<img fetchpriority="high" v-if="tx.customer.avatar" :src="tx.customer.avatar"
-											class="w-full h-full object-cover" :alt="tx.customer.name" />
-										<span v-else>{{ tx.customer.initials }}</span>
-									</div>
-									<span class="text-xs sm:text-sm font-semibold text-slate-700 whitespace-nowrap">{{
-										tx.customer.name }}</span>
-								</div>
-							</td>
-							<td class="px-4 py-3.5">
-								<span
-									class="text-xs sm:text-sm text-slate-400 font-medium line-clamp-1 max-w-50 md:max-w-75">{{
-										tx.items }}</span>
-							</td>
-							<td class="px-4 py-3.5 text-right">
-								<span class="text-xs sm:text-sm font-bold text-slate-800">{{ tx.total }}</span>
-							</td>
-							<td class="px-4 py-3.5">
-								<span class="inline-flex items-center px-2 py-0.5 rounded-md text-base font-semibold"
-									:class="statusConfig[tx.status].classes">
-									{{ statusConfig[tx.status].label }}
-								</span>
-							</td>
-							<td class="px-4 py-3.5">
-								<span class="text-xs sm:text-sm text-slate-400 font-medium whitespace-nowrap">{{
-									tx.method }}</span>
-							</td>
-							<td class="pl-4 pr-6 py-3.5 text-right">
-								<button aria-label="View Details" type="button"
-									class="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity p-1 rounded-lg hover:bg-slate-100 cursor-pointer">
-									<MoreHorizontal class="w-4 h-4 text-slate-400" aria-hidden="true" />
-								</button>
-							</td>
-						</tr>
-					</tbody>
-				</table>
-			</div>
-
-			<div
-				class="flex flex-col sm:flex-row items-center justify-between px-6 py-4 gap-3 border-t border-slate-100 bg-slate-50/40">
-				<p class="text-xs font-semibold text-slate-400 order-2 sm:order-1">Showing 1 to 4 of 1,284 entries</p>
-				<div class="flex items-center gap-1 order-1 sm:order-2">
-					<button aria-label="Previous Page" type="button"
-						class="w-7.5 h-7.5 flex items-center justify-center rounded-lg text-slate-400 hover:bg-white hover:border-slate-200 border border-transparent disabled:opacity-25 transition-all cursor-pointer"
-						:disabled="currentPage === 1" @click="currentPage > 1 && currentPage--">
-						<ChevronLeft class="w-4 h-4" aria-hidden="true"/>
-					</button>
-					<template v-for="(p, i) in pages" :key="i">
-						<button type="button" v-if="p !== '…'"
-							class="w-7.5 h-7.5 flex items-center justify-center rounded-lg text-xs font-bold transition-all cursor-pointer"
-							:class="currentPage === p ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-400 hover:bg-white hover:border-slate-200 border border-transparent'"
-							@click="currentPage = p as number">{{ p }}</button>
-						<span v-else
-							class="w-7.5 h-7.5 flex items-center justify-center text-slate-300 text-xs font-bold">
-							<Ellipsis aria-hidden="true" />
-						</span>
-					</template>
-					<button type="button" aria-label="Next page"
-						class="w-7.5 h-7.5 flex items-center justify-center rounded-lg text-slate-400 hover:bg-white hover:border-slate-200 border border-transparent disabled:opacity-25 transition-all cursor-pointer"
-						:disabled="currentPage === totalPages" @click="currentPage < totalPages && currentPage++">
-						<ChevronRight class="w-4 h-4"aria-hidden="true" />
-					</button>
-				</div>
-			</div>
+		<!-- Toast -->
+		<div
+			v-if="toastMessage"
+			role="status"
+			:class="[
+				'no-print fixed bottom-5 right-5 z-50 rounded-xl px-5 py-3 text-base font-semibold text-white shadow-lg',
+				toastType === 'error' ? 'bg-error' : toastType === 'info' ? 'bg-slate-800' : 'bg-color',
+			]"
+		>
+			{{ toastMessage }}
 		</div>
 	</div>
 </template>
+
+<style scoped>
+@media print {
+	.no-print {
+		display: none !important;
+	}
+}
+</style>

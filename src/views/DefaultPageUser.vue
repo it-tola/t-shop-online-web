@@ -36,6 +36,7 @@ const { productResponse } = storeToRefs(productStore)
 
 const isViewportLocked = computed(() => !!route.meta.lockViewport)
 const isProductDetail = computed(() => !!route.meta.isProductDetail)
+const showDesktopFooter = computed(() => !isViewportLocked.value && !route.meta.hideFooter && route.name !== 'profile-setting')
 
 const userRefreshKey = ref(0)
 
@@ -213,8 +214,8 @@ const navigateToSearch = (search: string) => {
 					</div>
 				</main>
 
-				<!-- Desktop footer scrolls naturally after content -->
-				<DesktopFooter v-if="!isViewportLocked" class="shrink-0" />
+				<!-- Desktop footer scrolls naturally after content on user storefront pages -->
+				<DesktopFooter v-if="showDesktopFooter" class="shrink-0" />
 			</div>
 		</ion-content>
 

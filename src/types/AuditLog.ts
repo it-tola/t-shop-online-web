@@ -28,7 +28,7 @@ export interface PageResponse<T> {
   totalElements: number;
   hasNext: boolean;
   hasPrevious: boolean;
-  timeStamp: string; // e.g. "2026-09-29"
+  timeStamp: string;
 }
 
 export type AuditLogResponse = PageResponse<AuditLog>;

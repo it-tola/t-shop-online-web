@@ -46,7 +46,7 @@ function handleNavigation(destination: "profile" | "switch" | "profile-setting")
   } else if (destination === "switch") {
     router.push({ name: "register" })
   } else if (destination === "profile-setting") {
-    router.push({ name: "profile-setting" })
+    router.push({ name: "admin-profile-setting" })
   }
 }
 

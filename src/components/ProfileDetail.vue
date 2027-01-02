@@ -151,8 +151,8 @@ onMounted(loadProfile)
                             <div
                                 class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-brand-green bg-surface-container text-2xl font-bold text-primary">
                                 <img v-if="profile.avatar" :src="profile.avatar" :alt="fullName"
-                                    class="h-full w-full object-cover"><span v-else>{{fullName.split(' ').map(name =>
-                                        name[0]).slice(0, 2).join('').toUpperCase()}}</span>
+                                    class="h-full w-full object-cover"><span v-else>{{ fullName.split(' ').map(name =>
+                                        name[0]).slice(0, 2).join('').toUpperCase() }}</span>
                             </div>
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-2">
@@ -176,7 +176,7 @@ onMounted(loadProfile)
                                 <span class="min-w-0 break-all">{{ profile.phoneNumber }}</span>
                             </p>
                         </div><button type="button" aria-label="address"
-                            class="inline-flex w-full items-center justify-center gap-2 rounded bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-green"
+                            class="inline-flex w-full items-center justify-center gap-2 rounded bg-green-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-green-600"
                             @click="openAddress">
                             <Pencil class="h-4 w-4" aria-hidden="true" />Edit delivery details
                         </button>

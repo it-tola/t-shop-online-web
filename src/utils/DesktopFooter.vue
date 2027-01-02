@@ -144,7 +144,7 @@ function navigateTo(path: string) {
                 </div>
 
                 <div>
-                    © 2026 Tola Retail. All rights reserved.
+                    © {{ new Date().getFullYear() }} Tola Retail. All rights reserved.
                 </div>
             </div>
         </div>

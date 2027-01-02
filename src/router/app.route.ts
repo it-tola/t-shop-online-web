@@ -111,7 +111,7 @@ const router = createRouter({
           name: "profile-setting",
           // @ts-ignore Vue SFC declaration is unavailable in this project configuration.
           component: () => import("../components/ProfileDetail.vue"),
-          meta: { requiresAuth: true },
+          meta: { requiresAuth: true, hideFooter: true },
         },
         {
           path: "checkout",
@@ -349,6 +349,24 @@ const router = createRouter({
       meta: {
         requiresAuth: true,
         roles: ["ROLE_SUPER_ADMIN", "ROLE_ADMIN", "ROLE_DBA"] as Role[],
+      },
+    },
+    {
+      path: "/admin/profile-setting",
+      name: "admin-profile-setting",
+      // @ts-ignore Vue SFC declaration is unavailable in this project configuration.
+      component: () => import("../components/ProfileDetail.vue"),
+      meta: {
+        requiresAuth: true,
+        roles: [
+          "ROLE_SUPER_ADMIN",
+          "ROLE_ADMIN",
+          "ROLE_SUPERVISOR",
+          "ROLE_MANAGER",
+          "ROLE_AUDIT",
+          "ROLE_DBA",
+          "ROLE_SALE",
+        ] as Role[],
       },
     },
     // ─── Utility & Error Routes
